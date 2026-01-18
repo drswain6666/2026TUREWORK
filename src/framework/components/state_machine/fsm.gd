@@ -14,9 +14,6 @@ var states: Dictionary = {}
 @onready var entity: Entity = get_parent() as Entity
 
 func _ready() -> void:
-	# 等待一帧确保所有子节点（状态）都已就绪
-	await get_tree().process_frame
-	
 	for child in get_children():
 		if child is State:
 			states[child.name.to_lower()] = child
@@ -47,9 +44,9 @@ func change_state(state_name: String) -> void:
 	if current_state:
 		current_state.exit()
 	
-	var old_state_name = current_state.name if current_state else ""
+	var old_state_name = current_state.name if current_state else "None"
 	current_state = new_state
 	current_state.enter()
 	
+	print("[%s] 状态切换: %s -> %s" % [entity.name if entity else "FSM", old_state_name, state_name])
 	state_changed.emit(current_state.name.to_lower(), old_state_name.to_lower())
-	# print("[FSM] 状态切换至: ", state_name)

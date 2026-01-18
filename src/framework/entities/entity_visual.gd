@@ -36,6 +36,9 @@ func _on_animation_requested(anim_name: String, is_high_priority: bool) -> void:
 	_play_visual_animation(anim_name)
 
 func _on_fsm_state_changed(new_state: String, _old_state: String) -> void:
+	if _is_high_priority_playing:
+		return
+		
 	# 默认行为：尝试直接播放同名动画
 	# 例如 State 叫 "idle"，就播放 "idle" 动画
 	_play_visual_animation(new_state)
