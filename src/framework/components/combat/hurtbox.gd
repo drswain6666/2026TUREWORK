@@ -29,10 +29,10 @@ func handle_hit(damage_data: DamageData) -> void:
 	if not health_component and entity:
 		health_component = entity.health_component
 
-	print("[Hurtbox 调试] 目标=", entity.name if entity else "空", 
-		" 来源=", damage_data.source_node.name if damage_data.source_node else "空",
-		" 伤害=", damage_data.amount,
-		" 生命与组件=", health_component)
+	# print("[Hurtbox 调试] 目标=", entity.name if entity else "空", 
+	# 	" 来源=", damage_data.source_node.name if damage_data.source_node else "空",
+	# 	" 伤害=", damage_data.amount,
+	# 	" 生命与组件=", health_component)
 
 	if is_invincible:
 		return

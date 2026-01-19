@@ -8,9 +8,36 @@ static var alternate_slash: bool = true
 @onready var hitbox: Hitbox = $Hitbox
 @export var rotation_offset: float = 0.0
 
+## 帧同步配置：在那一帧开启碰撞盒，在那一帧关闭
+@export var active_frame_start: int = 1
+@export var active_frame_end: int = 4
+
 var cloned_weapon: Node2D
 var _original_weapon: Node2D
 
+func _ready() -> void:
+	# 初始状态关闭碰撞盒，等待特定帧开启
+	if hitbox:
+		hitbox.monitorable = false
+		hitbox.monitoring = false
+	
+	if animated_sprite:
+		animated_sprite.frame_changed.connect(_on_frame_changed)
+		# 修正：直接连接 animation_finished 到 _finish_attack，移除 _process 中的判断
+		animated_sprite.animation_finished.connect(_finish_attack)
+
+func _on_frame_changed() -> void:
+	if not hitbox: return
+	
+	var current_frame = animated_sprite.frame
+	
+	# 在指定帧范围内激活碰撞盒
+	var is_active = current_frame >= active_frame_start and current_frame <= active_frame_end
+	hitbox.monitorable = is_active
+	hitbox.monitoring = is_active
+	
+	# 调试：可以通过颜色反馈
+	# hitbox.debug_color = Color(1, 0, 0, 0.5) if is_active else Color(0, 1, 0, 0.5)
 
 func _activate(context: AbilityContext):
 	var mouse_pos = get_viewport().get_camera_2d().get_global_mouse_position()
@@ -53,21 +80,11 @@ func _activate(context: AbilityContext):
 
 		cloned_weapon.rotation = weapon_angle + PI / 2
 
-func _process(_delta: float) -> void:
-
-	##动画播放完毕后删除该节点，frame_progress可以用来计算动画播放的进度，范围是0.0-1.0，1.0表示动画播放完毕
-	if animated_sprite.frame_progress >=1.0:
-		_finish_attack()
-		
-
 func _finish_attack():
-	self.hide()
-	
 	if is_instance_valid(_original_weapon):
 		_original_weapon.show()
 		
 	if cloned_weapon:
-		await get_tree().create_timer(0.1,false).timeout
 		cloned_weapon.queue_free()
 
 	queue_free()

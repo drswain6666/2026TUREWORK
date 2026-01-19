@@ -18,6 +18,7 @@ cooldown = 0.0
 [node name="AbilityAnimationRunner" type="Node" parent="."]
 script = ExtResource("2_xdcrg")
 animation_name = "throw"
+hide_weapon = true
 metadata/_custom_type_script = "uid://conblm46oyvdc"
 
 [node name="DelayedSpawn" type="Node" parent="."]

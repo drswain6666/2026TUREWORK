@@ -8,6 +8,11 @@ extends Node2D
 
 var _is_high_priority_playing: bool = false
 
+## 帧事件映射表 (Frame-Event Mapping)
+## 格式: { "动画名": { 帧序号: "事件名" } }
+## 例如: { "slash": { 3: "impact" } }
+var frame_event_map: Dictionary = {}
+
 func _ready() -> void:
 	if not entity:
 		push_error("EntityVisual 必须作为 Entity 的子节点！")
@@ -20,7 +25,24 @@ func _ready() -> void:
 	entity.animation_requested.connect(_on_animation_requested)
 	entity.fsm_state_changed.connect(_on_fsm_state_changed)
 	
+	# 连接序列帧变化信号，用于同步逻辑事件
+	var sprite = get_sprite_node()
+	if sprite:
+		sprite.frame_changed.connect(_on_sprite_frame_changed)
+	
 	_setup_visual()
+
+func _on_sprite_frame_changed() -> void:
+	var sprite = get_sprite_node()
+	if not sprite: return
+	
+	var anim = sprite.animation
+	var frame = sprite.frame
+	
+	if frame_event_map.has(anim):
+		var events = frame_event_map[anim]
+		if events.has(frame):
+			trigger_visual_event(events[frame])
 
 func _setup_visual() -> void:
 	# 关键修复：物理复制材质，防止所有实例共享同一个 ShaderMaterial 导致“一被打全闪红”
@@ -52,6 +74,11 @@ func _on_animated_sprite_2d_animation_finished() -> void:
 	if entity:
 		entity.on_action_finished()
 
+## 供外部（如 AnimationPlayer 的方法轨道）调用，用于同步逻辑事件
+func trigger_visual_event(event_name: String) -> void:
+	if entity:
+		entity.visual_event.emit(event_name)
+
 func _on_health_changed(_current: float, _max: float) -> void:
 	_show_hurt_effect()
 
@@ -78,3 +105,9 @@ func get_weapon_node() -> Node2D:
 
 func get_sprite_node() -> AnimatedSprite2D:
 	return get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+
+## 公共接口：控制武器显示隐藏（常用于技能状态）
+func set_weapon_visible(visible: bool) -> void:
+	var weapon = get_node_or_null("Weapon") as CanvasItem
+	if weapon:
+		weapon.visible = visible

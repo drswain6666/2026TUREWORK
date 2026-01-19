@@ -25,6 +25,7 @@ signal damaged(amount: float) # 传递受到的伤害数值
 signal died(entity: Entity)
 signal animation_requested(anim_name: String, is_high_priority: bool) # 旧的动画请求，建议逐渐弃用
 signal fsm_state_changed(new_state: String, old_state: String) # 转发 FSM 信号，供 Visual 层使用
+signal visual_event(event_name: String) # 表现同步信号：由表现层触发，逻辑层监听（如同步攻击判定点）
 
 func _ready() -> void:
 	_setup_health_component()
@@ -83,7 +84,7 @@ func apply_damage(damage: float) -> void:
 	if is_dead or not health_component: 
 		return
 
-	print("[%s] 受到伤害: %.1f" % [name, damage])
+	# print("[%s] 受到伤害: %.1f" % [name, damage])
 	health_component.apply_damage(damage)
 
 func heal(amount: float) -> void:

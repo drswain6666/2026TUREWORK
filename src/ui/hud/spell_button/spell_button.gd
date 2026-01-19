@@ -68,13 +68,13 @@ func set_ability(_ability: Ability):
 	cooldownlabel.text = ""
 
 func _on_pressed() -> void:
-	print("点击了技能按钮")
+	# print("点击了技能按钮")
 	if ability == null: 
-		print("技能没有绑定") 
+		# print("技能没有绑定") 
 		return
 	
 	if disabled:
-		print("技能冷却中，无法释放")
+		# print("技能冷却中，无法释放")
 		return
 
 	disabled = true

@@ -48,5 +48,5 @@ func change_state(state_name: String) -> void:
 	current_state = new_state
 	current_state.enter()
 	
-	print("[%s] 状态切换: %s -> %s" % [entity.name if entity else "FSM", old_state_name, state_name])
+	# print("[%s] 状态切换: %s -> %s" % [entity.name if entity else "FSM", old_state_name, state_name])
 	state_changed.emit(current_state.name.to_lower(), old_state_name.to_lower())

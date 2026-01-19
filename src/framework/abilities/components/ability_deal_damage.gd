@@ -16,7 +16,7 @@ func _activate(context: AbilityContext):
 	for target in targets:
 		if target != null:
 			if target is Entity:
-				print("[AbilityDealDamage 调试] 对实体应用伤害: ", target.name)
+				# print("[AbilityDealDamage 调试] 对实体应用伤害: ", target.name)
 				target.apply_damage(final_damage)
 
 				for child in get_children():

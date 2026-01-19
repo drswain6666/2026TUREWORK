@@ -19,6 +19,13 @@ func _setup_visual() -> void:
 	# 物理复制材质，防止共享
 	if sprite.material:
 		sprite.material = sprite.material.duplicate()
+	
+	# 设置帧事件映射
+	# 比如：在 "attack" 动画的第 3 帧触发 "impact" 事件
+	frame_event_map = {
+		"attack": { 3: "impact" },
+		"slash": { 1: "spawn_vfx" }
+	}
 
 func _process(delta: float) -> void:
 	if not entity or entity.is_dead:
@@ -38,6 +45,10 @@ func _handle_movement_visuals(_delta: float) -> void:
 		sprite.play("run")
 	else:
 		sprite.play("idle")
+	
+	# 确保非高优先级状态下武器可见（除非逻辑显式隐藏）
+	if weapon and not weapon.visible:
+		weapon.visible = true
 	
 	# 2. 处理翻转
 	# 优先通过当前移动速度判断
