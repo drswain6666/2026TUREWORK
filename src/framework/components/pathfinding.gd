@@ -29,6 +29,18 @@ func _ready() -> void:
 func set_target_position(target_pos: Vector2):
 	agent.target_position = target_pos
 
+## 动态设置避障半径
+func set_avoidance_radius(r: float) -> void:
+	radius = r
+	if agent:
+		agent.radius = r
+
+## 动态开启/关闭避障
+func set_avoidance_enabled(enabled: bool) -> void:
+	avoidance_enabled = enabled
+	if agent:
+		agent.avoidance_enabled = enabled
+
 ## 检查是否已到达目标点
 func is_navigation_finished() -> bool:
 	if not agent: return true
