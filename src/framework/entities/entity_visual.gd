@@ -38,11 +38,13 @@ func set_highlight(active: bool) -> void:
 	if sprite:
 		if sprite.material:
 			sprite.material.set_shader_parameter("is_highlighted", active)
-			print("[%s] Shader parameter is_highlighted set to: %s" % [entity.name if entity else name, active])
+			# print("[%s] Shader parameter is_highlighted set to: %s" % [entity.name if entity else name, active])
 		else:
-			print("[%s] Sprite found but has NO material!" % [entity.name if entity else name])
+			# print("[%s] Sprite found but has NO material!" % [entity.name if entity else name])
+			pass
 	else:
-		print("[%s] AnimatedSprite2D NOT found in Visual!" % [entity.name if entity else name])
+		# print("[%s] AnimatedSprite2D NOT found in Visual!" % [entity.name if entity else name])
+		pass
 
 func _on_sprite_frame_changed() -> void:
 	var sprite = get_sprite_node()

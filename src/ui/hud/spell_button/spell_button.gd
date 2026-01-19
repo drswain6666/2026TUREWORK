@@ -48,7 +48,7 @@ func _process(_delta: float):
 		cooldownlabel.text = ""
 
 func set_ability(_ability: Ability):
-	print("绑定技能：%s" % _ability.name)
+	# print("绑定技能：%s" % _ability.name)
 
 	# 自带的禁用技能按钮功能，disabled=false表示启用按钮
 	disabled = false

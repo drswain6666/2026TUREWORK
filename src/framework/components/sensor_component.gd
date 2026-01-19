@@ -21,7 +21,7 @@ func set_radius(radius: float) -> void:
 		var shape = CircleShape2D.new()
 		collision.shape = shape
 		add_child(collision)
-		print("[%s] SensorComponent 自动创建了缺失的 CollisionShape2D" % get_parent().name)
+		# print("[%s] SensorComponent 自动创建了缺失的 CollisionShape2D" % get_parent().name)
 
 	if collision.shape is CircleShape2D:
 		collision.shape = collision.shape.duplicate() # 隔离实例资源

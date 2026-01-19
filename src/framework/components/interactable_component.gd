@@ -18,7 +18,7 @@ func _ready() -> void:
 	monitorable = true # 但需要被射线检测看到（可选）
 	
 	# 设置很高或很低的 z_index 看看有没有变化？不，先打印。
-	print("--- [%s] InteractableComponent Ready! Pickable: %s ---" % [get_parent().name, input_pickable])
+	# print("--- [%s] InteractableComponent Ready! Pickable: %s ---" % [get_parent().name, input_pickable])
 	
 	# 连接自身信号
 	if not mouse_entered.is_connected(_on_mouse_entered):
@@ -32,7 +32,7 @@ func _ready() -> void:
 		parent.died.connect(func(_e): _on_mouse_exited())
 
 func _on_mouse_entered() -> void:
-	print(">>> [INTERACTION] MOUSE ENTERED: ", get_parent().name)
+	# print(">>> [INTERACTION] MOUSE ENTERED: ", get_parent().name)
 	hovered_started.emit()
 	
 	# 如果存在 CursorManager 单例，直接通知切换
@@ -43,7 +43,7 @@ func _on_mouse_entered() -> void:
 	_toggle_highlight(true)
 
 func _on_mouse_exited() -> void:
-	print("<<< [INTERACTION] MOUSE EXITED: ", get_parent().name)
+	# print("<<< [INTERACTION] MOUSE EXITED: ", get_parent().name)
 	hovered_ended.emit()
 	
 	if get_tree().root.has_node("CursorManager"):
@@ -55,12 +55,13 @@ func _toggle_highlight(active: bool) -> void:
 	var parent = get_parent()
 	var visual = parent.get_node_or_null("Visual")
 	
-	print("[%s] Toggle Highlight: %s (Visual Found: %s)" % [parent.name, active, visual != null])
+	# print("[%s] Toggle Highlight: %s (Visual Found: %s)" % [parent.name, active, visual != null])
 	
 	if visual:
 		if visual.has_method("set_highlight"):
 			visual.set_highlight(active)
 		else:
-			print("[%s] Visual node exists but has no set_highlight method!" % parent.name)
+			# print("[%s] Visual node exists but has no set_highlight method!" % parent.name)
+			pass
 	elif parent.has_method("set_highlight"):
 		parent.set_highlight(active)

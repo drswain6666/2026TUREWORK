@@ -19,8 +19,8 @@ func has_command() -> bool:
 func _set_command(cmd: PlayerCommand) -> void:
 	current_command = cmd
 	command_changed.emit(current_command)
-	if current_command:
-		print("[Command] New command: ", PlayerCommand.Type.keys()[current_command.type], " at ", current_command.target_position)
+	# if current_command:
+	# 	print("[Command] New command: ", PlayerCommand.Type.keys()[current_command.type], " at ", current_command.target_position)
 
 ## 清除指令（当任务完成或被强制停止时）
 func clear_command() -> void:

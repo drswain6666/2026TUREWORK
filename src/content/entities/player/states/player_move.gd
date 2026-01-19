@@ -41,7 +41,7 @@ func physics_update(_delta: float) -> void:
 		pathfinding.set_target_position(target_pos)
 		
 		if pathfinding.is_navigation_finished() or entity.global_position.distance_to(target_pos) < 15.0:
-			print("[State] PlayerMoveState: reached destination")
+			# print("[State] PlayerMoveState: reached destination")
 			command_receiver.clear_command()
 			fsm.change_state("idle")
 			return

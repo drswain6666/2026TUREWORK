@@ -38,7 +38,7 @@ func _perform_attack() -> void:
 	if ability_controller.basic_attack:
 		# 逻辑朝向对准目标
 		entity.facing_direction = (target.global_position - entity.global_position).normalized()
-		print("[State] PlayerAttackState: Triggering Basic Attack")
+		# print("[State] PlayerAttackState: Triggering Basic Attack")
 		ability_controller.trigger_ability(ability_controller.basic_attack)
 	else:
 		fsm.change_state("idle")

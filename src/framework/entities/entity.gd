@@ -43,11 +43,16 @@ func _ready() -> void:
 	# MOBA 框架组件初始化
 	ability_controller = get_node_or_null("AbilityController")
 	
-	# 自动配置传感器：如果不存在则动态创建一个，确保软碰撞和感知逻辑生效
+	# 初始化传感器
 	sensor_component = get_node_or_null("SensorComponent")
 	if not sensor_component:
 		_create_default_sensor()
-	
+	else:
+		# 强制确保现有的 Sensor 不参与任何物理探测
+		sensor_component.input_pickable = false
+		sensor_component.monitorable = false
+		sensor_component.collision_layer = 0
+
 	# 如果找到了 AbilityController，通知它同步一次范围（因为动态创建的 Sensor 错过了原本的 Ready 同步）
 	if ability_controller and ability_controller.has_method("_sync_sensor_range"):
 		ability_controller._sync_sensor_range()
@@ -63,6 +68,8 @@ func _create_default_sensor() -> void:
 	sensor_component.name = "SensorComponent"
 	# 传感器不需要响应鼠标，禁用以防干扰交互
 	sensor_component.input_pickable = false
+	# 核心修复：Sensor 只探测别人，不被别人探测，确保其完全不参与物理/重叠逻辑
+	sensor_component.monitorable = false
 	
 	# 创建碰撞形状
 	var shape2d = CircleShape2D.new()
@@ -77,7 +84,7 @@ func _create_default_sensor() -> void:
 	sensor_component.collision_mask = 2 | 8 | 32
 	
 	add_child(sensor_component)
-	print("[%s] 自动创建了 SensorComponent" % name)
+	# print("[%s] 自动创建了 SensorComponent" % name)
 
 func _setup_health_component() -> void:
 	# 优先寻找预定义的子节点，没有则动态创建一个
@@ -120,42 +127,8 @@ func _physics_process(delta: float) -> void:
 	if is_dead: 
 		return
 	
-	# MOBA 优化：处理软碰撞（防止单位重叠并被带跑）
-	_handle_soft_collision(delta)
-	
 	# 统一执行移动滑动逻辑
 	move_and_slide()
-
-## 软碰撞处理：当两个单位重叠时，产生一个微小的相互排斥力
-func _handle_soft_collision(_delta: float) -> void:
-	if not sensor_component or not sensor_component.monitoring: return
-	
-	var push_vector = Vector2.ZERO
-	# 获取传感器范围内的其他 Area
-	var overlapping_areas = sensor_component.get_overlapping_areas()
-	for area in overlapping_areas:
-		# 寻找任何属于实体的 Area (Hurtbox, Interactable 等)
-		var other = null
-		if area is Hurtbox or area is InteractableComponent:
-			other = area.get_parent()
-		
-		if other is Entity and other != self and not other.is_dead:
-			# 计算排斥方向
-			var diff = global_position - other.global_position
-			var dist = diff.length()
-			
-			# 动态阈值：根据两个实体的形状判定，这里简单取一个常用值
-			var target_dist = 20.0 
-			if dist < target_dist and dist > 0.1:
-				# 距离越近，排斥力越强
-				var strength = (target_dist - dist) / target_dist
-				push_vector += diff.normalized() * strength * 300.0
-			elif dist <= 0.1:
-				# 完全重叠时，给一个随机方向强制弹开
-				push_vector += Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized() * 300.0
-	
-	# 将排斥力应用到速度上
-	velocity += push_vector
 
 ## 碰撞形状同步：将子组件（受击盒、交互盒）的形状强制同步为根节点的 PhysicsCollision
 ## 这样你只需要在编辑器里调整一个 PhysicsCollision，其他都会自动创建并对齐
@@ -200,7 +173,7 @@ func _get_or_create_col_shape(parent: Node, node_name: String) -> CollisionShape
 		col = CollisionShape2D.new()
 		col.name = node_name
 		parent.add_child(col)
-		print("[%s] 为 %s 自动创建了碰撞形状" % [name, parent.name])
+		# print("[%s] 为 %s 自动创建了碰撞形状" % [name, parent.name])
 		
 	return col
 

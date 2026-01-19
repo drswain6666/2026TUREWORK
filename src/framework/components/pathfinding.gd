@@ -3,8 +3,8 @@ extends Node2D
 
 signal velocity_computed(safe_velocity: Vector2)
 
-@export var avoidance_enabled: bool = true
-@export var radius: float = 20.0 # 避障半径，根据您的怪物大小调整
+@export var avoidance_enabled: bool = false # 修改默认值为 false，防止自动避障导致的“挤开”感
+@export var radius: float = 0.0 # 避障半径设为 0
 @export var max_neighbors: int = 4 # 优化：降低检测邻居数量 (原6)
 @export var neighbor_distance: float = 50.0 # 优化：降低检测邻居范围 (原100)
 

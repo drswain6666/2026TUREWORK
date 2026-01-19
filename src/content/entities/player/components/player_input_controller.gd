@@ -29,7 +29,7 @@ func _input(event: InputEvent) -> void:
 	# 1. 处理 A 键逻辑 (切换鼠标样式/显示范围)
 	if event.is_action_pressed("attack_modifier"):
 		is_attack_modifier_active = !is_attack_modifier_active
-		print("[Input] A key toggled, state: ", is_attack_modifier_active)
+		# print("[Input] A key toggled, state: ", is_attack_modifier_active)
 		_update_cursor()
 		return
 
@@ -38,7 +38,7 @@ func _input(event: InputEvent) -> void:
 		var world_pos = player.get_global_mouse_position()
 		var target_entity = _find_entity_at_position(world_pos)
 		
-		print("[Input] Clicked world_pos: ", world_pos, " Button: ", event.button_index, " Target: ", target_entity.name if target_entity else "None")
+		# print("[Input] Clicked world_pos: ", world_pos, " Button: ", event.button_index, " Target: ", target_entity.name if target_entity else "None")
 
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			_process_right_click(world_pos, target_entity)
@@ -47,7 +47,7 @@ func _input(event: InputEvent) -> void:
 
 func _process_right_click(pos: Vector2, target: Entity) -> void:
 	if is_attack_modifier_active:
-		print("[Input] A + Right Click -> Attack Move to ", pos)
+		# print("[Input] A + Right Click -> Attack Move to ", pos)
 		# A + 右键逻辑：触发攻击移动视觉 (15.ico)
 		_spawn_click_vfx(pos, attack_move_icon)
 		if target:
@@ -55,7 +55,7 @@ func _process_right_click(pos: Vector2, target: Entity) -> void:
 		else:
 			command_receiver.current_command = PlayerCommand.attack_move(pos)
 	else:
-		print("[Input] Right Click -> Move to ", pos)
+		# print("[Input] Right Click -> Move to ", pos)
 		# 普通右键逻辑：触发移动视觉 (16.ico)
 		_spawn_click_vfx(pos, move_icon)
 		if target:
