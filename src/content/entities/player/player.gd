@@ -19,6 +19,23 @@ func _ready() -> void:
 	add_to_group("player")
 	spawn_location = position
 
+func _setup_collision_identity() -> void:
+	# 英雄身份：第 2 格
+	collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_PLAYER)
+	
+	# 英雄需要被墙(1)阻挡，且被怪物(4)阻挡防止穿体
+	collision_mask = CollisionConfig.mask([
+		CollisionConfig.LAYER_WORLD,
+		CollisionConfig.LAYER_ENEMY
+	])
+	
+	# 英雄的传感器视力：看敌军(4)和交互物(6)
+	if sensor_component:
+		sensor_component.collision_mask = CollisionConfig.mask([
+			CollisionConfig.LAYER_ENEMY,
+			CollisionConfig.LAYER_INTERACTABLE
+		])
+
 	EventBus.play_cast_ability.connect(_handle_ability)
 	
 	# 连接生命值变化到全局信号

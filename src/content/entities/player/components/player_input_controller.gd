@@ -24,6 +24,12 @@ func _ready() -> void:
 	command_receiver = player.get_node_or_null("CommandReceiverComponent")
 	if not command_receiver:
 		push_error("PlayerInputController 需要 CommandReceiverComponent！")
+	
+	# 统一掩码：英雄的操作需要探测 4(Enemy) 和 6(Interactable)
+	target_mask = CollisionConfig.mask([
+		CollisionConfig.LAYER_ENEMY, 
+		CollisionConfig.LAYER_INTERACTABLE
+	])
 
 func _input(event: InputEvent) -> void:
 	# 1. 处理 A 键逻辑 (切换鼠标样式/显示范围)

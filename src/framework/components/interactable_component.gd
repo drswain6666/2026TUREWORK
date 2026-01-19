@@ -17,6 +17,10 @@ func _ready() -> void:
 	monitoring = false # 交互组件不需要监控其他 Area
 	monitorable = true # 但需要被射线检测看到（可选）
 	
+	# 设置统一的物理交互层：第 6 格
+	collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_INTERACTABLE)
+	collision_mask = 0 # 交互层本身不看别人
+	
 	# 设置很高或很低的 z_index 看看有没有变化？不，先打印。
 	# print("--- [%s] InteractableComponent Ready! Pickable: %s ---" % [get_parent().name, input_pickable])
 	

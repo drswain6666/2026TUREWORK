@@ -19,6 +19,22 @@ func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player") as Player
 	add_to_group("enemy")
 
+func _setup_collision_identity() -> void:
+	# 怪物身份：第 4 格
+	collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
+	
+	# 怪物需要被墙(1)阻挡，且被其他怪物(4)阻挡防止堆叠
+	# 同时也可以被玩家(2)阻挡（可选，取决于是否允许穿过英雄）
+	collision_mask = CollisionConfig.mask([
+		CollisionConfig.LAYER_WORLD,
+		CollisionConfig.LAYER_ENEMY,
+		CollisionConfig.LAYER_PLAYER
+	])
+	
+	# 怪物的传感器视力：看英雄(2)
+	if sensor_component:
+		sensor_component.collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_PLAYER)
+
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	

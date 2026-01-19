@@ -6,7 +6,12 @@ extends Area2D
 
 signal received_hit(damage_data: DamageData)
 
-@export_enum("Player", "Enemy", "Neutral") var team: String = "Neutral"
+@export_enum("Player", "Enemy", "Neutral") var team: String = "Neutral":
+	set(value):
+		team = value
+		if is_inside_tree():
+			_update_collision_layer()
+
 @export var is_invincible: bool = false # 无敌状态
 
 # 组件引用：它需要知道把血量扣给谁
@@ -22,6 +27,20 @@ func _ready() -> void:
 	# 设置属性
 	monitoring = false # 受击盒不需要主动探测，它等着被撞
 	monitorable = true
+	
+	_update_collision_layer()
+
+func _update_collision_layer() -> void:
+	# 统一物理层：根据阵营选择 2(Player) 或 4(Enemy)
+	if team == "Player":
+		collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_PLAYER)
+	elif team == "Enemy":
+		collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
+	else:
+		# 中立受击盒可能在其他层，这里暂定为交互层 6
+		collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_INTERACTABLE)
+	
+	collision_mask = 0
 
 ## 处理被命中的核心逻辑
 func handle_hit(damage_data: DamageData) -> void:

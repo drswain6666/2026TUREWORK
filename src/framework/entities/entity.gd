@@ -62,8 +62,15 @@ func _ready() -> void:
 	if ability_controller and ability_controller.has_method("_sync_sensor_range"):
 		ability_controller._sync_sensor_range()
 	
+	_setup_collision_identity()
+
 	if stats and health_component:
 		health_component.initialize(stats.max_health)
+
+## 定义实体的物理身份标识
+func _setup_collision_identity() -> void:
+	# 基类空实现，由 Player/Enemy 子类覆盖
+	pass
 
 func _create_default_sensor() -> void:
 	sensor_component = SensorComponent.new()
@@ -81,9 +88,9 @@ func _create_default_sensor() -> void:
 	col_shape.shape = shape2d
 	sensor_component.add_child(col_shape)
 	
-	# 设置默认掩码：能够感知玩家(2)和敌人(8)
+	# 默认配置：基类保持中立，不属于任何层，也不看任何层 (Ghost & Blind)
 	sensor_component.collision_layer = 0
-	sensor_component.collision_mask = 2 | 8 | 32
+	sensor_component.collision_mask = 0
 	
 	add_child(sensor_component)
 	# print("[%s] 自动创建了 SensorComponent" % name)
