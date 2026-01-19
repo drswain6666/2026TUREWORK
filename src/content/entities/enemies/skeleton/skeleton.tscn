@@ -21,8 +21,7 @@
 [ext_resource type="Script" uid="uid://bgq0ja7443jo" path="res://src/framework/components/combat/hurtbox.gd" id="19_hurtbox"]
 [ext_resource type="Script" uid="uid://ci61dn7b6vkfu" path="res://src/framework/components/interactable_component.gd" id="20_interact"]
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_d7bxq"]
-height = 49.999992
+[sub_resource type="CircleShape2D" id="CircleShape2D_eldwo"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2di4e"]
 shader = ExtResource("1_2di4e")
@@ -374,9 +373,8 @@ script = ExtResource("17_chase")
 script = ExtResource("18_attack")
 
 [node name="PhysicsCollision" type="CollisionShape2D" parent="."]
-position = Vector2(-2.842171e-14, 21.25)
-scale = Vector2(1, 0.5000008)
-shape = SubResource("CapsuleShape2D_d7bxq")
+position = Vector2(1.2499999, 23.75)
+shape = SubResource("CircleShape2D_eldwo")
 
 [node name="AbilityController" type="Node" parent="."]
 script = ExtResource("5_d7bxq")
@@ -391,7 +389,13 @@ script = ExtResource("19_hurtbox")
 team = "Enemy"
 
 [node name="Pathfinding" type="Node2D" parent="."]
+visible = false
 script = ExtResource("10_tgcwm")
+
+[node name="NavigationObstacle2D" type="NavigationObstacle2D" parent="."]
+position = Vector2(1.25, 21.25)
+scale = Vector2(0.71148247, 0.26670688)
+radius = 18.0
 
 [node name="InteractableComponent" type="Area2D" parent="."]
 collision_layer = 32
@@ -404,7 +408,7 @@ script = ExtResource("2_visual")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visual"]
 texture_filter = 1
 material = SubResource("ShaderMaterial_2di4e")
-position = Vector2(3.7499995, 0)
+position = Vector2(3.7499998, 0)
 sprite_frames = SubResource("SpriteFrames_tgcwm")
 animation = &"idle"
 autoplay = "idle"

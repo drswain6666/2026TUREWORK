@@ -12,8 +12,11 @@ func enter() -> void:
 		
 	if entity:
 		entity.play_anim("idle")
+		# 强制清零所有速度相关状态
+		entity.velocity = Vector2.ZERO
 		if entity.mover_component:
-			entity.mover_component.move_in_direction(Vector2.ZERO)
+			entity.mover_component.input_direction = Vector2.ZERO
+			entity.mover_component.stop()
 
 func physics_update(_delta: float) -> void:
 	# 1. 检查是否有主动指令

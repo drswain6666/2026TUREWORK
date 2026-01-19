@@ -36,9 +36,7 @@ volume_db = -1.0
 bus = &"sfx"
 metadata/_custom_type_script = "uid://clo7b3t1pq370"
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
-radius = 8.0
-height = 24.0
+[sub_resource type="CircleShape2D" id="CircleShape2D_roy55"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_g2vtq"]
 shader = ExtResource("2_hp4bs")
@@ -329,8 +327,9 @@ script = ExtResource("24_chase")
 script = ExtResource("25_attack")
 
 [node name="PhysicsCollision" type="CollisionShape2D" parent="."]
-position = Vector2(0, 4)
-shape = SubResource("CapsuleShape2D_player")
+position = Vector2(0, 9)
+scale = Vector2(0.8, 0.8)
+shape = SubResource("CircleShape2D_roy55")
 
 [node name="Hurtbox" type="Area2D" parent="."]
 collision_layer = 2

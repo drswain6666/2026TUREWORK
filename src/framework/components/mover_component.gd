@@ -12,6 +12,7 @@ extends Node
 
 var input_direction: Vector2 = Vector2.ZERO
 var max_speed: float = 200.0
+var _external_velocity_set: bool = false # 标记是否由外部设置了速度
 
 func _ready() -> void:
 	if not entity:
@@ -32,6 +33,7 @@ func apply_velocity(velocity: Vector2) -> void:
 	if velocity.length() > 0.1:
 		entity.facing_direction = velocity.normalized()
 	entity.velocity = velocity
+	_external_velocity_set = true # 标记为外部设置，避免被 _physics_process 覆盖
 
 ## 外部指令：立即停止
 func stop() -> void:
@@ -39,6 +41,11 @@ func stop() -> void:
 
 func _physics_process(delta: float) -> void:
 	if not entity or entity.is_dead:
+		return
+	
+	# 如果速度是由外部设置（如避障系统），不要覆盖
+	if _external_velocity_set:
+		_external_velocity_set = false
 		return
 	
 	if entity.is_acting:

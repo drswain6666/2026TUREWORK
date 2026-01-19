@@ -7,6 +7,10 @@ const PATH_UPDATE_INTERVAL: float = 0.2
 func enter() -> void:
 	if entity:
 		entity.play_anim("run")
+	
+	# 怪物不使用避障系统，直接追击
+	var enemy = entity as Enemy
+	
 	_last_path_update_time = randf_range(0, PATH_UPDATE_INTERVAL) # 随机化初始时间，防止大量怪合同帧寻路
 
 func physics_update(delta: float) -> void:
@@ -32,7 +36,9 @@ func physics_update(delta: float) -> void:
 		
 		var next_pos = enemy.pathfinding.get_next_path_position()
 		var direction = (next_pos - enemy.global_position).normalized()
-		enemy.pathfinding.set_velocity(direction * enemy.stats.speed)
+		# 怪物不使用避障，直接移动
+		if enemy.mover_component:
+			enemy.mover_component.move_in_direction(direction)
 	else:
 		# 无避障寻路时的直线移动
 		var direction = (enemy.player.global_position - enemy.global_position).normalized()

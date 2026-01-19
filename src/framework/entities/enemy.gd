@@ -18,9 +18,6 @@ func _ready() -> void:
 	last_position = position
 	player = get_tree().get_first_node_in_group("player") as Player
 	add_to_group("enemy")
-	
-	if pathfinding != null:
-		pathfinding.velocity_computed.connect(_on_navigation_velocity_computed)
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
@@ -50,7 +47,7 @@ func _physics_process(delta: float) -> void:
 			if position.distance_squared_to(player.global_position) > stop_dist * stop_dist:
 				var next_path_pos = pathfinding.get_next_path_position()
 				direction = (next_path_pos - global_position).normalized()
-				pathfinding.set_velocity(direction * stats.speed)
+				if mover_component: mover_component.move_in_direction(direction)
 			else:
 				if mover_component: mover_component.stop()
 				facing_direction = (player.global_position - global_position).normalized()
@@ -64,11 +61,3 @@ func _physics_process(delta: float) -> void:
 				if mover_component: mover_component.stop()
 				facing_direction = direction
 				ability_controller.trigger_ability_by_idx(0)
-
-func _on_navigation_velocity_computed(safe_velocity: Vector2) -> void:
-	if is_dead or is_acting:
-		if mover_component: mover_component.stop()
-		return
-	
-	if mover_component:
-		mover_component.apply_velocity(safe_velocity)

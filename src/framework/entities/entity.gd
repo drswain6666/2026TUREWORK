@@ -32,12 +32,9 @@ signal visual_event(event_name: String) # 表现同步信号：由表现层触�
 func _ready() -> void:
 	# MOBA 2D 设置：启用 Top-Down 模式（不考虑重力）
 	motion_mode = MOTION_MODE_FLOATING
+	wall_min_slide_angle = deg_to_rad(0)
 	# 显式禁用实体的鼠标拾取，确保子节点 InteractableComponent 能接收到信号
 	input_pickable = false
-	
-	# MOBA 物理特性优化：增加滑动连贯性，减少突发停顿
-	max_slides = 6
-	wall_min_slide_angle = deg_to_rad(5.0)
 	
 	_setup_health_component()
 	_setup_mover_component()
@@ -60,29 +57,12 @@ func _ready() -> void:
 	# 自动化配置：同步所有碰撞形状，减少手动维护开销
 	_sync_collision_shapes()
 	
-	# 避障半径自动化：根据物理碰撞形状自动设置避障范围
-	_setup_navigation_avoidance()
-
 	# 如果找到了 AbilityController，通知它同步一次范围（因为动态创建的 Sensor 错过了原本的 Ready 同步）
 	if ability_controller and ability_controller.has_method("_sync_sensor_range"):
 		ability_controller._sync_sensor_range()
 	
 	if stats and health_component:
 		health_component.initialize(stats.max_health)
-
-func _setup_navigation_avoidance() -> void:
-	var pathfinding = get_node_or_null("PathfindingComponent")
-	if not pathfinding:
-		# 兼容旧路径
-		pathfinding = get_node_or_null("Pathfinding")
-		
-	if pathfinding and pathfinding.has_method("set_avoidance_radius"):
-		var master_node = get_node_or_null("PhysicsCollision")
-		if master_node and master_node is CollisionShape2D and master_node.shape is CircleShape2D:
-			# 核心逻辑：避障半径略大于物理半径 (1.2倍)，实现提前绕行
-			var r = master_node.shape.radius * 1.2
-			pathfinding.set_avoidance_radius(r)
-			pathfinding.set_avoidance_enabled(true) # 自动恢复避障功能
 
 func _create_default_sensor() -> void:
 	sensor_component = SensorComponent.new()

@@ -11,7 +11,6 @@ func enter() -> void:
 	if not sensor: sensor = entity.get_node_or_null("SensorComponent")
 	
 	if entity:
-		# MOBA 核心逻辑：右键移动强制打断普攻后摇
 		entity.is_acting = false 
 		entity.play_anim("run")
 
@@ -22,12 +21,10 @@ func physics_update(_delta: float) -> void:
 		
 	var cmd = command_receiver.current_command
 	
-	# 如果切换到了非移动指令（例如点击了敌人），如果是右键点击导致的转变，InputController 已经改了 cmd
 	if cmd.type != PlayerCommand.Type.MOVE_TO_POS and cmd.type != PlayerCommand.Type.ATTACK_MOVE_TO_POS:
-		fsm.change_state("idle") # 让挂载逻辑重新分配状态
+		fsm.change_state("idle")
 		return
 
-	# 1. 如果是攻击移动，检查途中是否有敌人
 	if cmd.type == PlayerCommand.Type.ATTACK_MOVE_TO_POS and sensor:
 		var target = sensor.get_nearest_enemy()
 		if target:
@@ -35,24 +32,28 @@ func physics_update(_delta: float) -> void:
 			fsm.change_state("chase")
 			return
 
-	# 2. 寻路移动逻辑
 	var target_pos = cmd.target_position
 	if pathfinding:
 		pathfinding.set_target_position(target_pos)
 		
 		if pathfinding.is_navigation_finished() or entity.global_position.distance_to(target_pos) < 15.0:
-			# print("[State] PlayerMoveState: reached destination")
 			command_receiver.clear_command()
+			if entity:
+				entity.velocity = Vector2.ZERO
+				if entity.mover_component:
+					entity.mover_component.stop()
 			fsm.change_state("idle")
 			return
 			
 		var next_pos = pathfinding.get_next_path_position()
 		var direction = (next_pos - entity.global_position).normalized()
 		
-		# print("[State] PlayerMoving toward: ", target_pos, " next: ", next_pos)
-			
 		if entity.mover_component:
 			entity.mover_component.move_in_direction(direction)
-	
+
 func exit() -> void:
-	pass
+	if entity:
+		entity.velocity = Vector2.ZERO
+		if entity.mover_component:
+			entity.mover_component.stop()
+			entity.mover_component.stop()
