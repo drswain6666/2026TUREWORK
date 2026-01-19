@@ -11,6 +11,8 @@ var spawn_location: Vector2
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	# 英雄死亡后不执行自动销毁，以便后续实现复活逻辑
+	should_cleanup_on_death = false
 	super._ready()
 
 	# 将玩家实体添加到“player”组，以便敌人可以轻松找到玩家实例

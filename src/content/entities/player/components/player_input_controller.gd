@@ -46,26 +46,21 @@ func _input(event: InputEvent) -> void:
 			_process_left_click(world_pos, target_entity)
 
 func _process_right_click(pos: Vector2, target: Entity) -> void:
-	if is_attack_modifier_active:
-		# print("[Input] A + Right Click -> Attack Move to ", pos)
-		# A + 右键逻辑：触发攻击移动视觉 (15.ico)
-		_spawn_click_vfx(pos, attack_move_icon)
-		if target:
-			command_receiver.current_command = PlayerCommand.attack_target(target)
-		else:
-			command_receiver.current_command = PlayerCommand.attack_move(pos)
-	else:
-		# print("[Input] Right Click -> Move to ", pos)
-		# 普通右键逻辑：触发移动视觉 (16.ico)
-		_spawn_click_vfx(pos, move_icon)
-		if target:
-			command_receiver.current_command = PlayerCommand.attack_target(target)
-		else:
-			command_receiver.current_command = PlayerCommand.move_to(pos)
+	# 核心逻辑修正：鼠标右键在任何情况下都是“强制移动”，不会触发攻击移动
+	# MOBA 习惯中，A+左键才是攻击移动，右键是重置状态的强制位移
 	
-	# 右键始终重置 A 状态
-	is_attack_modifier_active = false
-	_update_cursor()
+	# 触发移动视觉 (16.ico)
+	_spawn_click_vfx(pos, move_icon)
+	
+	if target:
+		command_receiver.current_command = PlayerCommand.attack_target(target)
+	else:
+		command_receiver.current_command = PlayerCommand.move_to(pos)
+	
+	# 右键始终重置 A 处理状态
+	if is_attack_modifier_active:
+		is_attack_modifier_active = false
+		_update_cursor()
 
 func _process_left_click(pos: Vector2, target: Entity) -> void:
 	if is_attack_modifier_active:

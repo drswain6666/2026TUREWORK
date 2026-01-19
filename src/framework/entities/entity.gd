@@ -2,6 +2,7 @@ class_name Entity
 extends CharacterBody2D
 
 @export var stats: EntityStats # 数据资源
+@export var should_cleanup_on_death: bool = true # 死亡后是否自动删除（怪物为true，英雄通常为false）
 
 var is_dead: bool = false
 var is_acting: bool = false
@@ -201,8 +202,8 @@ func die(entity_ref: Entity = self) -> void:
 	# MOBA 核心机制：死亡瞬间立即剥离物理/交互层，防止尸体挡路
 	_disable_all_collisions()
 	
-	# 怪物死亡后，尸体在一段时间后消失
-	_cleanup_corpse()
+	if should_cleanup_on_death:
+		_cleanup_corpse()
 
 func _disable_all_collisions() -> void:
 	# 1. 立即清除实体的物理层级，使其不再参与寻路、阻挡或受击

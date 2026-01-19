@@ -26,6 +26,14 @@ func _handle_movement_visuals() -> void:
 	if abs(flip_target) > 0.1:
 		sprite.flip_h = flip_target < 0
 
+## 覆盖基类方法：怪物被选中时使用红色描边
+func set_highlight(active: bool) -> void:
+	if sprite and sprite.material:
+		if active:
+			# 设置为红色描边 (R=1.0, G=0.0, B=0.0)
+			sprite.material.set_shader_parameter("outline_color", Color(1.0, 0.0, 0.0, 1.0))
+		sprite.material.set_shader_parameter("is_highlighted", active)
+
 func _play_visual_animation(anim_name: String) -> void:
 	if not sprite: return
 	

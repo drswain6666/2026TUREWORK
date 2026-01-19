@@ -11,7 +11,7 @@ func _ready() -> void:
 	agent.debug_enabled = true
 	add_child(agent)
 
-func set_target_position(target_pos: Vector2):
+func set_target_position(target_pos: Vector2) -> void:
 	agent.target_position = target_pos
 
 ## 检查是否已到达目标点
