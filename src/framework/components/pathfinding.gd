@@ -1,4 +1,4 @@
-class_name Pathfinding
+class_name PathfindingComponent
 extends Node2D
 
 signal velocity_computed(safe_velocity: Vector2)
@@ -29,9 +29,27 @@ func _ready() -> void:
 func set_target_position(target_pos: Vector2):
 	agent.target_position = target_pos
 
+## 检查是否已到达目标点
+func is_navigation_finished() -> bool:
+	if not agent: return true
+	return agent.is_navigation_finished()
+
+## 检查目标是否可达
+func is_target_reachable() -> bool:
+	if not agent: return false
+	return agent.is_target_reachable()
+
 func get_next_path_position() -> Vector2:
+	# 如果目标就在附近，直接走过去，不需要经过复杂的路径规划，这有助于解决在小范围 NavMesh 上的卡顿
+	var dist_to_target = global_position.distance_to(agent.target_position)
+	if dist_to_target < 20.0:
+		return agent.target_position
+
 	# 确保在第一帧不会报错，或者如果路径未就绪直接返回当前位置
 	if not agent.is_target_reachable():
+		# 后退一步逻辑：如果目标不可达但距离很近，尝试直供
+		if dist_to_target < 100.0:
+			return agent.target_position
 		return global_position
 		
 	return agent.get_next_path_position()

@@ -27,4 +27,14 @@ func _handle_movement_visuals() -> void:
 		sprite.flip_h = flip_target < 0
 
 func _play_visual_animation(anim_name: String) -> void:
-	sprite.play(anim_name)
+	if not sprite: return
+	
+	if sprite.sprite_frames.has_animation(anim_name):
+		sprite.play(anim_name)
+	else:
+		# MOBA 状态机映射回基础动画
+		if anim_name == "move" or anim_name == "chase" or anim_name == "run":
+			if sprite.sprite_frames.has_animation("walk"):
+				sprite.play("walk")
+			elif sprite.sprite_frames.has_animation("run"):
+				sprite.play("run")

@@ -1,11 +1,10 @@
-[gd_scene load_steps=15 format=3 uid="uid://cdqlge8i51rl8"]
+[gd_scene load_steps=14 format=3 uid="uid://cdqlge8i51rl8"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_se5wr"]
 [ext_resource type="Script" uid="uid://ci7f4rcjapq7t" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="2_e41qq"]
 [ext_resource type="Texture2D" uid="uid://cicasvc46olih" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc728.png" id="2_tj2ge"]
 [ext_resource type="Script" uid="uid://conblm46oyvdc" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="2_xdcrg"]
 [ext_resource type="PackedScene" uid="uid://b1ukbthaa71ng" path="res://src/content/manifestation/slash/slash_manifest.tscn" id="3_7vueh"]
-[ext_resource type="Script" uid="uid://bcw8tr5210k33" path="res://src/framework/abilities/components/ability_push_back.gd" id="4_1oiae"]
 [ext_resource type="Script" uid="uid://vgoe2ulg7p2l" path="res://src/framework/abilities/components/ability_turn_to_mouse.gd" id="5_wm4fp"]
 [ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="6_ycjrp"]
 [ext_resource type="AudioStream" uid="uid://vg8u4tmsngwr" path="res://assets/audio/Super Dialogue Audio Pack v1/Step 2 - Audio Files/7 - Damage/Female/Karen Cenon/damage_1_karen.wav" id="7_htjim"]
@@ -24,7 +23,7 @@ metadata/_custom_type_script = "uid://clo7b3t1pq370"
 script = ExtResource("1_se5wr")
 icon_texture = ExtResource("2_tj2ge")
 stats = ExtResource("17_stats_res")
-cooldown = 0.0
+cooldown = 0.8
 
 [node name="AbilityAnimationRunner" type="Node" parent="."]
 script = ExtResource("2_xdcrg")
@@ -35,10 +34,6 @@ hide_weapon = true
 script = ExtResource("2_e41qq")
 manifest_scene = ExtResource("3_7vueh")
 set_as_child = true
-
-[node name="Pushback" type="Node" parent="."]
-script = ExtResource("4_1oiae")
-duration = 0.1
 
 [node name="TurnToMouse" type="Node" parent="."]
 script = ExtResource("5_wm4fp")

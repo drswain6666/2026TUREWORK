@@ -44,7 +44,10 @@ func change_state(state_name: String) -> void:
 	if current_state:
 		current_state.exit()
 	
-	var old_state_name = current_state.name if current_state else "None"
+	var old_state_name: String = "None"
+	if current_state:
+		old_state_name = str(current_state.name)
+		
 	current_state = new_state
 	current_state.enter()
 	

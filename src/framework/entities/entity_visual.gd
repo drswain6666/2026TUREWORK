@@ -32,6 +32,18 @@ func _ready() -> void:
 	
 	_setup_visual()
 
+## 设置高光显示
+func set_highlight(active: bool) -> void:
+	var sprite = get_node_or_null("AnimatedSprite2D")
+	if sprite:
+		if sprite.material:
+			sprite.material.set_shader_parameter("is_highlighted", active)
+			print("[%s] Shader parameter is_highlighted set to: %s" % [entity.name if entity else name, active])
+		else:
+			print("[%s] Sprite found but has NO material!" % [entity.name if entity else name])
+	else:
+		print("[%s] AnimatedSprite2D NOT found in Visual!" % [entity.name if entity else name])
+
 func _on_sprite_frame_changed() -> void:
 	var sprite = get_sprite_node()
 	if not sprite: return
@@ -107,7 +119,7 @@ func get_sprite_node() -> AnimatedSprite2D:
 	return get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 
 ## 公共接口：控制武器显示隐藏（常用于技能状态）
-func set_weapon_visible(visible: bool) -> void:
+func set_weapon_visible(p_visible: bool) -> void:
 	var weapon = get_node_or_null("Weapon") as CanvasItem
 	if weapon:
-		weapon.visible = visible
+		weapon.visible = p_visible

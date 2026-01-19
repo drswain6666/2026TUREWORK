@@ -1,0 +1,66 @@
+class_name InteractableComponent
+extends Area2D
+
+## 交互组件 (Interactable Component)
+## 使实体能够感知鼠标悬停，并触发相关视觉反馈
+
+signal hovered_started
+signal hovered_ended
+
+@export_group("Settings")
+## 此单位被悬停时，鼠标应显示的样式
+@export var cursor_type: int = 1 # 对应 CursorManager.CursorType.ATTACK
+
+func _ready() -> void:
+	# 确保 Area2D 配置正确
+	input_pickable = true
+	monitoring = false # 交互组件不需要监控其他 Area
+	monitorable = true # 但需要被射线检测看到（可选）
+	
+	# 设置很高或很低的 z_index 看看有没有变化？不，先打印。
+	print("--- [%s] InteractableComponent Ready! Pickable: %s ---" % [get_parent().name, input_pickable])
+	
+	# 连接自身信号
+	if not mouse_entered.is_connected(_on_mouse_entered):
+		mouse_entered.connect(_on_mouse_entered)
+	if not mouse_exited.is_connected(_on_mouse_exited):
+		mouse_exited.connect(_on_mouse_exited)
+	
+	# 连接父实体的死亡信号，确保死亡时清理状态
+	var parent = get_parent()
+	if parent is Entity:
+		parent.died.connect(func(_e): _on_mouse_exited())
+
+func _on_mouse_entered() -> void:
+	print(">>> [INTERACTION] MOUSE ENTERED: ", get_parent().name)
+	hovered_started.emit()
+	
+	# 如果存在 CursorManager 单例，直接通知切换
+	if get_tree().root.has_node("CursorManager"):
+		get_node("/root/CursorManager").set_hover_cursor(cursor_type)
+	
+	# 可以在这里触发父级 Visual 的高亮逻辑
+	_toggle_highlight(true)
+
+func _on_mouse_exited() -> void:
+	print("<<< [INTERACTION] MOUSE EXITED: ", get_parent().name)
+	hovered_ended.emit()
+	
+	if get_tree().root.has_node("CursorManager"):
+		get_node("/root/CursorManager").clear_hover_cursor()
+		
+	_toggle_highlight(false)
+
+func _toggle_highlight(active: bool) -> void:
+	var parent = get_parent()
+	var visual = parent.get_node_or_null("Visual")
+	
+	print("[%s] Toggle Highlight: %s (Visual Found: %s)" % [parent.name, active, visual != null])
+	
+	if visual:
+		if visual.has_method("set_highlight"):
+			visual.set_highlight(active)
+		else:
+			print("[%s] Visual node exists but has no set_highlight method!" % parent.name)
+	elif parent.has_method("set_highlight"):
+		parent.set_highlight(active)

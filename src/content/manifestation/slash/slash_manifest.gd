@@ -48,7 +48,19 @@ func _activate(context: AbilityContext):
 		if context.ability.stats:
 			hitbox.damage_amount = context.ability.stats.parameters.get("damage", 10.0)
 			hitbox.knockback_force = context.ability.stats.parameters.get("knockback", 0.0)
-		hitbox.team = "Player" # 或者从 context.caster 获取
+			
+			# 物理数据驱动：根据 Stats 调整碰撞盒尺寸
+			var r = context.ability.stats.parameters.get("radius", 30.0)
+			var shape_node = hitbox.get_node_or_null("CollisionShape2D")
+			if shape_node and shape_node.shape is CircleShape2D:
+				shape_node.shape = shape_node.shape.duplicate() # 防止影响其他实例
+				shape_node.shape.radius = r
+				# 同时同步视觉缩放 (假设原始半径是 30)
+				if animated_sprite:
+					var visual_scale = r / 30.0 * 0.2 # 0.2 是原始 scale
+					animated_sprite.scale = Vector2(visual_scale, visual_scale)
+					
+		hitbox.team = "Player"
 
 	# 交替挥砍武器方向
 	alternate_slash = not alternate_slash

@@ -1,4 +1,4 @@
-[gd_scene load_steps=65 format=3 uid="uid://cgq8wr81n0i2q"]
+[gd_scene load_steps=66 format=3 uid="uid://cgq8wr81n0i2q"]
 
 [ext_resource type="Shader" uid="uid://d36k77idc43f0" path="res://src/framework/shaders/entity.gdshader" id="1_2di4e"]
 [ext_resource type="Texture2D" uid="uid://cr21gh0cau33g" path="res://assets/textures/Skeletons_Free_Pack/Skeleton_Sword/Skeleton_White/Skeleton_Without_VFX/Skeleton_01_White_Idle.png" id="1_cyrxt"]
@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://b4telgflk2jko" path="res://src/content/abilities/instances/enemy/skeleton_stash.tscn" id="6_lm2m6"]
 [ext_resource type="PackedScene" uid="uid://df7mjlhl8x386" path="res://src/content/vfx/hit_particles.tscn" id="7_jafab"]
 [ext_resource type="Script" uid="uid://dxrpi2hjaj7tl" path="res://src/framework/components/pathfinding.gd" id="10_tgcwm"]
-[ext_resource type="Resource" path="res://resources/stats/enemies/skeleton_basic.tres" id="12_stats_res"]
+[ext_resource type="Resource" uid="uid://jnfkq14bpcv8" path="res://resources/stats/enemies/skeleton_basic.tres" id="12_stats_res"]
 [ext_resource type="Script" uid="uid://qwhp10hubtcj" path="res://src/framework/components/health_component.gd" id="13_health"]
 [ext_resource type="Script" uid="uid://cppidkpmix460" path="res://src/framework/components/mover_component.gd" id="14_mover"]
 [ext_resource type="Script" uid="uid://cv55q2fa1c8lp" path="res://src/framework/components/state_machine/fsm.gd" id="15_fsm"]
@@ -19,14 +19,18 @@
 [ext_resource type="Script" uid="uid://c1x5b6vuj5is6" path="res://src/content/entities/enemies/states/enemy_chase.gd" id="17_chase"]
 [ext_resource type="Script" uid="uid://cbmhwhwkerknm" path="res://src/content/entities/enemies/states/enemy_attack.gd" id="18_attack"]
 [ext_resource type="Script" uid="uid://bgq0ja7443jo" path="res://src/framework/components/combat/hurtbox.gd" id="19_hurtbox"]
+[ext_resource type="Script" uid="uid://ci61dn7b6vkfu" path="res://src/framework/components/interactable_component.gd" id="20_interact"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_d7bxq"]
 height = 49.999992
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2di4e"]
 shader = ExtResource("1_2di4e")
-shader_parameter/hurt_color = Vector4(1, 0, 0, 1)
+shader_parameter/hurt_color = Color(1, 1, 1, 1)
 shader_parameter/is_hurt = false
+shader_parameter/outline_color = Color(1, 1, 1, 1)
+shader_parameter/outline_width = 1.0
+shader_parameter/is_highlighted = false
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_jcewa"]
 atlas = ExtResource("3_lm2m6")
@@ -370,7 +374,8 @@ script = ExtResource("17_chase")
 script = ExtResource("18_attack")
 
 [node name="PhysicsCollision" type="CollisionShape2D" parent="."]
-position = Vector2(-2.5, 10)
+position = Vector2(-2.842171e-14, 21.25)
+scale = Vector2(1, 0.5000008)
 shape = SubResource("CapsuleShape2D_d7bxq")
 
 [node name="AbilityController" type="Node" parent="."]
@@ -385,12 +390,13 @@ collision_mask = 0
 script = ExtResource("19_hurtbox")
 team = "Enemy"
 
-[node name="HurtboxCollision" type="CollisionShape2D" parent="Hurtbox"]
-position = Vector2(-2.4999998, 10)
-shape = SubResource("CapsuleShape2D_d7bxq")
-
 [node name="Pathfinding" type="Node2D" parent="."]
 script = ExtResource("10_tgcwm")
+
+[node name="InteractableComponent" type="Area2D" parent="."]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("20_interact")
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("2_visual")

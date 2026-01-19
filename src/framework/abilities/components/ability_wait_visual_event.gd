@@ -15,16 +15,16 @@ func _activate(context: AbilityContext):
 	await _wait_for_signal(caster, event_name)
 
 func _wait_for_signal(caster: Entity, target_event: String):
-	var received = false
+	var state = {"received": false}
 	var on_event = func(name: String):
 		if name == target_event:
-			received = true
+			state.received = true
 	
 	caster.visual_event.connect(on_event)
 	
 	# 安全检查：如果超过 timeout 还没收到，就强制继续
 	var start_time = Time.get_ticks_msec()
-	while not received:
+	while not state.received:
 		await get_tree().process_frame
 		if (Time.get_ticks_msec() - start_time) > timeout * 1000:
 			push_warning("AbilityWaitVisualEvent: 等待事件 '%s' 超时！" % target_event)

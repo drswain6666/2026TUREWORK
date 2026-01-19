@@ -9,4 +9,5 @@ func _ready() -> void:
 
 # Called every frame. '_delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
-	self.position = follow_target.position
+	if is_instance_valid(follow_target):
+		self.position = follow_target.position

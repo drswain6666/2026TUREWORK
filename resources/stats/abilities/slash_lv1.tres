@@ -1,14 +1,13 @@
-[gd_resource type="Resource" script_class="AbilityStats" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="AbilityStats" load_steps=2 format=3 uid="uid://du876atmyi8iu"]
 
-[ext_resource type="Script" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
 
 [resource]
 script = ExtResource("1_stats")
 ability_name = "挥砍"
 description = "近身范围攻击"
 cooldown = 0.5
-mana_cost = 0.0
 parameters = {
 "damage": 15.0,
-"radius": 55.0
+"radius": 30.0
 }

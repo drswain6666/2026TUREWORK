@@ -296,28 +296,10 @@ z_index = 100
 position = Vector2(8, 46)
 
 [node name="Skeleton" parent="." instance=ExtResource("4_fid5c")]
-position = Vector2(-152, 31.999996)
-
-[node name="Skeleton3" parent="." instance=ExtResource("4_fid5c")]
-position = Vector2(199.99998, 31.999996)
-
-[node name="Skeleton2" parent="." instance=ExtResource("4_fid5c")]
-position = Vector2(18.999985, -89.99999)
-
-[node name="Skeleton4" parent="." instance=ExtResource("4_fid5c")]
-position = Vector2(-40.000008, -7.999996)
-
-[node name="Skeleton5" parent="." instance=ExtResource("4_fid5c")]
-position = Vector2(72.00001, -7.999996)
-
-[node name="Skeleton6" parent="." instance=ExtResource("4_fid5c")]
-position = Vector2(-47.999992, 71.99999)
+position = Vector2(-213, 5)
 
 [node name="Demon" parent="." instance=ExtResource("5_ksm61")]
-position = Vector2(136, 88)
-
-[node name="Demon2" parent="." instance=ExtResource("5_ksm61")]
-position = Vector2(104, 120)
+position = Vector2(683, -419)
 
 [node name="Map" type="Node2D" parent="."]
 metadata/_edit_lock_ = true

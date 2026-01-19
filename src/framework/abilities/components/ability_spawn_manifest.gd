@@ -39,16 +39,16 @@ func _do_spawn(context: AbilityContext):
 	ability_manifest.activate(context)
 
 func _wait_for_event(caster: Entity, event_name: String):
-	var received = false
+	var state = {"received": false}
 	var on_event = func(name: String):
 		if name == event_name:
-			received = true
+			state.received = true
 	
 	caster.visual_event.connect(on_event)
 	
 	# 安全超时 1.0s
 	var start_time = Time.get_ticks_msec()
-	while not received:
+	while not state.received:
 		await get_tree().process_frame
 		if (Time.get_ticks_msec() - start_time) > 1000:
 			break

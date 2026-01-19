@@ -64,7 +64,17 @@ func _handle_movement_visuals(_delta: float) -> void:
 			weapon.position = _weapon_left_pos if side else _weapon_right_pos
 
 func _play_visual_animation(anim_name: String) -> void:
-	sprite.play(anim_name)
+	if not sprite: return
+	
+	if sprite.sprite_frames.has_animation(anim_name):
+		sprite.play(anim_name)
+	else:
+		# MOBA 状态机映射回基础动画
+		if anim_name == "move" or anim_name == "chase" or anim_name == "walk":
+			if sprite.sprite_frames.has_animation("run"):
+				sprite.play("run")
+			elif sprite.sprite_frames.has_animation("walk"):
+				sprite.play("walk")
 
 func _handle_footstep_visuals(delta: float) -> void:
 	if not "is_moving" in entity: return

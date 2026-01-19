@@ -1,8 +1,7 @@
 ﻿class_name Enemy
 extends Entity
 
-@onready var ability_controller: AbilityController = $AbilityController
-@onready var pathfinding: Pathfinding = $Pathfinding
+@onready var pathfinding: Node = $Pathfinding
 
 var enemy_stats: EnemyStats:
 	get: return stats as EnemyStats

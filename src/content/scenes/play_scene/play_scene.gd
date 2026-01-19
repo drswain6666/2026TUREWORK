@@ -8,6 +8,10 @@ var fps_label: Label
 func _ready() -> void:
 	# 限制游戏最大帧率为 60，保证流畅度并节省性能
 	Engine.max_fps = 60
+	
+	# 重要修复：确保屏闪/转场覆盖层不遮挡鼠标交互
+	if screen_transition:
+		screen_transition.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	# 连接玩家死亡信号
 	var player = get_node_or_null("player")

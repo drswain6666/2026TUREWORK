@@ -1,7 +1,6 @@
 class_name Player
 extends Entity
 
-@onready var ability_controller: AbilityController = $AbilityController
 @export var footstep_clip: AudioConfig
 
 var player_stats: PlayerStats:
@@ -30,25 +29,14 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if is_dead: return
 
-	# 如果有状态机，逻辑由状态机接管
-	if fsm: return
+	# MOBA 模式下，逻辑完全由组件和状态机接管
+	# 外部 InputController 会向 CommandReceiver 填充数据
+	# 状态机读取 CommandReceiver 执行动作
+	pass
 
-	# 处理输入并计算速度 (Legacy 模式)
-	_handle_input()
-
+# 移除 Legacy WASD 处理
 func _handle_input() -> void:
-	# 处理移动逻辑
-	var horizontal = Input.get_axis("left", "right")
-	var vertical = Input.get_axis("up", "down")
-	
-	var movement = Vector2(horizontal, vertical)
-	var n_movement = movement.normalized()
-
-	# 现在的逻辑：不再自己算 velocity，而是传给 MoverComponent
-	if mover_component:
-		mover_component.move_in_direction(n_movement)
-
-	is_moving = n_movement.length() > 0
+	pass
 
 func _handle_ability(ability: Ability) -> void:
 	ability_controller.trigger_ability(ability)
