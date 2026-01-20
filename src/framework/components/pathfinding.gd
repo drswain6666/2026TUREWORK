@@ -11,7 +11,7 @@ func _ready() -> void:
 	agent = NavigationAgent2D.new()
 	agent.path_desired_distance = 5.0
 	agent.target_desired_distance = 10.0
-	agent.debug_enabled = true
+	# agent.debug_enabled = true
 	add_child(agent)
 
 func set_target_position(target_pos: Vector2) -> void:
