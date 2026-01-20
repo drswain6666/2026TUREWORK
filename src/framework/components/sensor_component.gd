@@ -1,8 +1,7 @@
+## 传感器组件 (Sensor Component)
+## 负责定期探测指定物理层内的实体（如寻找敌人），作为 AI 决策的核心感知单元。
 class_name SensorComponent
 extends Area2D
-
-## 传感器组件 (Sensor Component)
-## 负责探测范围内的实体（如敌对目标）
 
 @export_flags_2d_physics var detect_mask: int = 2
 

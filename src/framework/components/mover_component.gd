@@ -1,8 +1,7 @@
+## 移动组件 (Mover Component)
+## 负责管理实体的位移物理逻辑，包括速度计算、摩擦力处理及平滑移动控制。
 class_name MoverComponent
 extends Node
-
-## 负责管理实体的位移物理逻辑
-## 职责：处理速度计算、摩擦力、平滑移动控制
 
 @onready var entity: Entity = get_parent() as Entity
 

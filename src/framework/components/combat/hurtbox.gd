@@ -1,8 +1,7 @@
+## 受击盒组件 (Hurtbox)
+## 作为实体的受击判定区域，负责接收伤害信号并校验团队属性等有效性。
 class_name Hurtbox
 extends Area2D
-
-## 受击盒组件 (Hurtbox)
-## 职责：作为“身体”接收伤害，并筛选有效攻击
 
 signal received_hit(damage_data: DamageData)
 

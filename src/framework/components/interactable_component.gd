@@ -1,8 +1,7 @@
+## 交互组件 (Interactable Component)
+## 负责捕捉鼠标交互（悬停、点击），并在逻辑与表现层之间同步交互反馈。
 class_name InteractableComponent
 extends Area2D
-
-## 交互组件 (Interactable Component)
-## 使实体能够感知鼠标悬停，并触发相关视觉反馈
 
 signal hovered_started
 signal hovered_ended

@@ -1,3 +1,5 @@
+## 技能伤害结算组件 (Ability Deal Damage)
+## 负责对 context 中的目标实体执行伤害逻辑。
 class_name AbilityDealDamage
 extends AbilityComponent
 

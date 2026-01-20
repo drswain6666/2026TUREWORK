@@ -1,8 +1,7 @@
+## 伤害盒组件 (Hitbox)
+## 定义伤害范围及属性，负责与其重叠的 Hurtbox 进行伤害结算。
 class_name Hitbox
 extends Area2D
-
-## 攻击盒组件 (Hitbox)
-## 职责：主动寻找并“揍” Hurtbox
 
 signal hit_hurtbox(hurtbox: Hurtbox)
 

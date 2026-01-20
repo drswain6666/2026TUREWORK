@@ -1,4 +1,6 @@
-﻿class_name AbilityAnimationRunner
+﻿## 技能动画执行器 (Ability Animation Runner)
+## 负责在技能激活时请求实体的表现层播放特定动画，可控制是否隐藏武器。
+class_name AbilityAnimationRunner
 extends AbilityComponent
 
 @export var animation_name: String

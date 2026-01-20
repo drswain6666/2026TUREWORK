@@ -1,8 +1,7 @@
+## 伤害数据载荷 (Damage Data)
+## 在 Hitbox 和 Hurtbox 之间传递所有伤害相关信息（伤害量、击退力、施法者引用等）。
 class_name DamageData
 extends RefCounted
-
-## 战斗载荷数据
-## 职责：在 Hitbox 和 Hurtbox 之间传递所有伤害相关信息
 
 var amount: float = 0.0          # 伤害数值
 var source_node: Node            # 来源节点（谁打出的伤害）

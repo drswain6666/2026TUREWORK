@@ -1,4 +1,6 @@
-﻿class_name Enemy
+﻿## 敌对实体 (Enemy Entity)
+## 继承自 Entity，专门用于处理敌对目标的逻辑，如 AI 行为、自动寻路等。
+class_name Enemy
 extends Entity
 
 @onready var pathfinding: Node = $Pathfinding

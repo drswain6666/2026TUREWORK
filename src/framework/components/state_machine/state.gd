@@ -1,8 +1,7 @@
+## 状态基类 (State Base)
+## 逻辑单元基类，所有具体行为状态（如 Idle, Move, Attack）都必须继承自此类。
 class_name State
 extends Node
-
-## 状态基类
-## 所有具体状态（如 Idle, Move, Attack）都应继承自此类
 
 # 状态持有 FSM 引用
 var fsm: FiniteStateMachine

@@ -1,11 +1,13 @@
 [gd_scene load_steps=3 format=3 uid="uid://b8t1x5p3v8k2"]
 
-[ext_resource type="Script" path="res://src/framework/vfx/click_feedback.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/ui/cursor/StoneCursorWenrexa/PNG/16.png" id="2_tex"]
+[ext_resource type="Script" uid="uid://cr22dspore5q4" path="res://src/framework/vfx/click_feedback.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://1pufsujuygcp" path="res://assets/ui/cursor/StoneCursorWenrexa/PNG/16.png" id="2_tex"]
 
 [node name="ClickFeedback" type="Node2D"]
 z_index = 10
+scale = Vector2(0.3, 0.3)
 script = ExtResource("1_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
 texture = ExtResource("2_tex")

@@ -1,8 +1,7 @@
+## 表现中介基类 (Visual Bridge Base)
+## 负责监听 Entity 的状态变化并驱动视觉效果（动画、粒子、声音等），实现逻辑与表现的分离。
 class_name EntityVisual
 extends Node2D
-
-## 表现中介基类 (Visual Bridge Base)
-## 负责监听 Entity 的状态变化并驱动视觉效果
 
 @onready var entity: Entity = get_parent() as Entity
 

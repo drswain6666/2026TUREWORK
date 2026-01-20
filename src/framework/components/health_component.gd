@@ -1,8 +1,7 @@
+## 生命组件 (Health Component)
+## 负责管理实体的生命值逻辑，包括数值增减、死亡判定及信号分发。
 class_name HealthComponent
 extends Node
-
-## 负责管理实体的生命值逻辑
-## 职责：数值增减、死亡判定、发射信号
 
 signal health_changed(current: float, max_health: float)
 signal damaged(amount: float)

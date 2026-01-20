@@ -1,3 +1,5 @@
+## 技能击退组件 (Ability Push Back)
+## 负责对 context 中的目标执行位移击退效果。
 class_name AbilityPushBack
 extends AbilityComponent
 

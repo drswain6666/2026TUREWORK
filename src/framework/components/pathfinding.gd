@@ -1,6 +1,9 @@
 class_name PathfindingComponent
 extends Node2D
 
+## 寻路组件 (Pathfinding Component)
+## 封装 NavigationAgent2D，提供目标设置、路径点追踪以及自动避障逻辑
+
 var agent: NavigationAgent2D
 
 func _ready() -> void:

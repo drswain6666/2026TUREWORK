@@ -1,3 +1,5 @@
+## 技能残影组件 (Ability Trail)
+## 在技能执行期间为施法者视觉节点生成平滑消失的残影轨迹。
 class_name AbilityTrail
 extends AbilityComponent
 

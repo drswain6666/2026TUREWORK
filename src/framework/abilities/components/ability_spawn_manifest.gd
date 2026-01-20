@@ -1,3 +1,5 @@
+## 技能表现实例生成器 (Ability Spawn Manifest)
+## 负责实例化技能的表现层（如投射物、范围特效），并初始化其上下文。
 class_name AbilitySpawnManifest
 extends AbilityComponent
 

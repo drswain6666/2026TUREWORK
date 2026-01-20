@@ -1,9 +1,7 @@
+## 指令接收器 (Command Receiver)
+## 存储和管理实体的当前“意图(Intent)”，作为输入层与状态机之间的中介逻辑。
 class_name CommandReceiverComponent
 extends Node
-
-## 指令接收组件 (Command Receiver Component)
-## 核心职责：存储和管理实体的当前“意图(Intent)”
-## 状态机通过查询此组件来决定下一帧的行为
 
 signal command_changed(new_command: PlayerCommand)
 signal command_completed(command: PlayerCommand)

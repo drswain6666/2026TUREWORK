@@ -1,5 +1,8 @@
 extends Camera2D
 
+## 跟随摄像机 (Follow Camera)
+## 负责平滑地跟随目标节点（如玩家），支持平滑度开启/关闭以及速度调节
+
 @export var follow_target:Node2D
 @export var smooth_speed: float = 10.0 # 平滑跟随速度
 @export var use_smoothing: bool = true

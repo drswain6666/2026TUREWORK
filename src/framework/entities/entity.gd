@@ -1,3 +1,5 @@
+## 实体基类 (Entity Base)
+## 游戏中所有活动对象（英雄、怪物、NPC）的父类，处理核心数据、状态管理及通用生命周期。
 class_name Entity
 extends CharacterBody2D
 

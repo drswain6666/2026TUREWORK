@@ -1,7 +1,7 @@
+## 技能基础配置资源 (Ability Configuration Resource)
+## 定义技能的基础数值（施法距离、冷却、消耗等），作为数据驱动架构的核心资源。
 class_name AbilityStats
 extends Resource
-
-## 技能基础配置资源 (Ability Configuration Resource)
 
 @export_group("Basic Info")
 @export var ability_name: String = "New Ability"

@@ -1,8 +1,7 @@
+## 有限状态机 (Finite State Machine)
+## 核心逻辑控制器，负责管理状态切换、生命周期维护以及分发更新指令。
 class_name FiniteStateMachine
 extends Node
-
-## 有限状态机控制器
-## 职责：管理状态切换、分发物理与逻辑更新
 
 @export var initial_state: State
 
