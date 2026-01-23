@@ -368,6 +368,9 @@ script = ExtResource("27_path")
 [node name="RangeIndicator" type="Node2D" parent="."]
 script = ExtResource("26_range")
 
+[node name="AudioListener2D" type="AudioListener2D" parent="."]
+current = true
+
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("2_visual")
 
@@ -425,8 +428,5 @@ gravity = Vector2(0, 80)
 initial_velocity_min = 80.0
 initial_velocity_max = 120.0
 scale_amount_curve = SubResource("Curve_ihjo1")
-
-[node name="AudioListener2D" type="AudioListener2D" parent="Visual"]
-current = true
 
 [connection signal="animation_finished" from="Visual/AnimatedSprite2D" to="Visual" method="_on_animated_sprite_2d_animation_finished"]

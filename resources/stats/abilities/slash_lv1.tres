@@ -8,6 +8,5 @@ ability_name = "挥砍"
 description = "近身范围攻击"
 cooldown = 0.5
 parameters = {
-"damage": 15.0,
-"radius": 30.0
+"damage": 15.0
 }

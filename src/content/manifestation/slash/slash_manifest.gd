@@ -5,7 +5,7 @@ extends AbilityManifest
 static var alternate_slash: bool = true
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
-@onready var hitbox: Hitbox = $Hitbox
+@onready var hitbox_spawner: HitboxSpawner = $HitboxSpawner
 @export var rotation_offset: float = 0.0
 
 ## 帧同步配置：在那一帧开启碰撞盒，在那一帧关闭
@@ -14,12 +14,10 @@ static var alternate_slash: bool = true
 
 var cloned_weapon: Node2D
 var _original_weapon: Node2D
+var generated_hitbox: Hitbox # 运行时生成的 Hitbox 引用
 
 func _ready() -> void:
-	# 初始状态关闭碰撞盒，等待特定帧开启
-	if hitbox:
-		hitbox.monitorable = false
-		hitbox.monitoring = false
+	# 由于 Hitbox 是动态生成的，这里初始时不处理 generated_hitbox
 	
 	if animated_sprite:
 		animated_sprite.frame_changed.connect(_on_frame_changed)
@@ -27,14 +25,14 @@ func _ready() -> void:
 		animated_sprite.animation_finished.connect(_finish_attack)
 
 func _on_frame_changed() -> void:
-	if not hitbox: return
+	if not generated_hitbox: return
 	
 	var current_frame = animated_sprite.frame
 	
 	# 在指定帧范围内激活碰撞盒
 	var is_active = current_frame >= active_frame_start and current_frame <= active_frame_end
-	hitbox.monitorable = is_active
-	hitbox.monitoring = is_active
+	generated_hitbox.monitorable = is_active
+	generated_hitbox.monitoring = is_active
 	
 	# 调试：可以通过颜色反馈
 	# hitbox.debug_color = Color(1, 0, 0, 0.5) if is_active else Color(0, 1, 0, 0.5)
@@ -43,24 +41,27 @@ func _activate(context: AbilityContext):
 	var mouse_pos = get_viewport().get_camera_2d().get_global_mouse_position()
 	look_at(mouse_pos)
 
-	# 初始化攻击盒数据
-	if hitbox:
+	# 现在的逻辑：配置 Spawner -> 生成 Hitbox
+	if hitbox_spawner:
 		if context.ability.stats:
-			hitbox.damage_amount = context.ability.stats.parameters.get("damage", 10.0)
-			hitbox.knockback_force = context.ability.stats.parameters.get("knockback", 0.0)
-			
-			# 物理数据驱动：根据 Stats 调整碰撞盒尺寸
-			var r = context.ability.stats.parameters.get("radius", 30.0)
-			var shape_node = hitbox.get_node_or_null("CollisionShape2D")
-			if shape_node and shape_node.shape is CircleShape2D:
-				shape_node.shape = shape_node.shape.duplicate() # 防止影响其他实例
-				shape_node.shape.radius = r
-				# 同时同步视觉缩放 (假设原始半径是 30)
-				if animated_sprite:
-					var visual_scale = r / 30.0 * 0.2 # 0.2 是原始 scale
-					animated_sprite.scale = Vector2(visual_scale, visual_scale)
-					
-		hitbox.team = "Player"
+			# 只读取数值强度相关参数，形状参数(Radius, Angle等)直接使用场景中的配置
+			hitbox_spawner.damage = context.ability.stats.parameters.get("damage", 10.0)
+			hitbox_spawner.knockback = context.ability.stats.parameters.get("knockback", 0.0)
+				
+		# 动态获取施法者阵营
+		var caster_team = "Neutral"
+		if context.caster.hurtbox:
+			caster_team = context.caster.hurtbox.team
+		elif context.caster.is_in_group("player"):
+			caster_team = "Player"
+		elif context.caster.is_in_group("enemy"):
+			caster_team = "Enemy"
+		
+		# 执行生成，Spawner 会根据内部的 target_mode 自动处理逻辑
+		generated_hitbox = hitbox_spawner.spawn_hitbox(caster_team)
+		
+		# 初始状态同步（生成后立即应用当前的帧逻辑）
+		_on_frame_changed()
 
 	# 交替挥砍武器方向
 	alternate_slash = not alternate_slash
@@ -98,5 +99,5 @@ func _finish_attack():
 		
 	if cloned_weapon:
 		cloned_weapon.queue_free()
-
+		
 	queue_free()

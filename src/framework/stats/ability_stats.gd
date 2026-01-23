@@ -4,12 +4,17 @@ class_name AbilityStats
 extends Resource
 
 @export_group("Basic Info")
+## 技能名称：在UI界面（技能栏、详情页）显示的名称。
 @export var ability_name: String = "New Ability"
+## 技能图标：在UI界面显示的图标资源。
 @export var icon: Texture2D
-@export var description: String = ""
+## 技能描述：对技能效果的文字说明，支持多行文本。
+@export_multiline var description: String = ""
 
 @export_group("Common Parameters")
+## 冷却时间：技能释放后的基础冷却时间（秒）。
 @export var cooldown: float = 1.0
+## 魔法消耗：释放技能所需消耗的法力值/能量值。
 @export var mana_cost: float = 0.0
 
 @export_group("Advanced Parameters")

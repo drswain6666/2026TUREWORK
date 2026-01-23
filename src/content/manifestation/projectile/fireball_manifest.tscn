@@ -8,8 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://cs5yfgkankiuq" path="res://assets/textures/FB00_nyknck/FB003.png" id="4_hg1ah"]
 [ext_resource type="Texture2D" uid="uid://dnlvdhaifc6bx" path="res://assets/textures/FB00_nyknck/FB004.png" id="5_ggx20"]
 [ext_resource type="Texture2D" uid="uid://dcb8l320smc0h" path="res://assets/textures/FB00_nyknck/FB005.png" id="6_oc3ko"]
-
-[ext_resource type="Script" path="res://src/framework/components/combat/hitbox.gd" id="7_hitbox"]
+[ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="9_u52qg"]
 
 [sub_resource type="Resource" id="Resource_oc3ko"]
 script = ExtResource("3_ggx20")
@@ -59,8 +58,6 @@ animations = [{
 "speed": 12.0
 }]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_1pj3r"]
-
 [node name="FireballAbilityManifest" type="Node2D"]
 z_index = 100
 script = ExtResource("1_1pj3r")
@@ -75,12 +72,9 @@ sprite_frames = SubResource("SpriteFrames_7hwns")
 autoplay = "default"
 frame_progress = 0.38300714
 
-[node name="Hitbox" type="Area2D" parent="."]
-collision_layer = 16
-collision_mask = 2
-script = ExtResource("7_hitbox")
-team = "Enemy"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
-position = Vector2(10, 0)
-shape = SubResource("CircleShape2D_1pj3r")
+[node name="HitboxSpawner" type="Node2D" parent="."]
+script = ExtResource("9_u52qg")
+shape_type = 1
+center_offset = Vector2(10, 0)
+radius = 10.0
+metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"

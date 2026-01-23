@@ -18,18 +18,40 @@ signal projectile_fired()
 func activate(context: AbilityContext):
 	projectile_fired.emit()
 	
-	# 初始化 Hitbox 数据
-	var hitbox = get_node_or_null("Hitbox")
-	if hitbox and hitbox is Hitbox:
-		hitbox.damage_amount = damage
-		# 如果是敌人发射的，设置 Team 为 Enemy
-		if context.caster.is_in_group("enemy"):
-			hitbox.team = "Enemy"
-		elif context.caster.is_in_group("player"):
-			hitbox.team = "Player"
-		
-		# 连接命中信号用于销毁
-		hitbox.hit_hurtbox.connect(_on_hitbox_hit)
+	# 从 Stats 读取最新属性覆盖默认值
+	if context.ability.stats:
+		damage = context.ability.stats.parameters.get("damage", damage)
+		speed = context.ability.stats.parameters.get("speed", speed)
+	
+	# 获取施法者阵营
+	var caster_team = "Neutral"
+	if context.caster.hurtbox:
+		caster_team = context.caster.hurtbox.team
+	elif context.caster.is_in_group("player"):
+		caster_team = "Player"
+	elif context.caster.is_in_group("enemy"):
+		caster_team = "Enemy"
+	
+	# 新逻辑：优先寻找 HitboxSpawner
+	var spawner = get_node_or_null("HitboxSpawner")
+	var active_hitbox: Hitbox = null
+	
+	if spawner and spawner is HitboxSpawner:
+		# 映射数据配置
+		spawner.damage = damage
+		# 生成 Hitbox
+		active_hitbox = spawner.spawn_hitbox(caster_team)
+	else:
+		# 兼容旧逻辑：寻找现成的 Hitbox 节点
+		var hitbox = get_node_or_null("Hitbox")
+		if hitbox and hitbox is Hitbox:
+			active_hitbox = hitbox
+			active_hitbox.damage_amount = damage
+			active_hitbox.team = caster_team # 使用统一生成的阵营逻辑
+
+	# 连接命中信号用于销毁
+	if active_hitbox:
+		active_hitbox.hit_hurtbox.connect(_on_hitbox_hit)
 
 	if context.targets.size()>0:
 		var target_pos = context.get_target_position(0)

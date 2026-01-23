@@ -2,14 +2,10 @@
 
 [ext_resource type="Script" uid="uid://dh57qs5mx5qwc" path="res://src/framework/abilities/base/projectile_manifest.gd" id="1_biu64"]
 [ext_resource type="Texture2D" uid="uid://o011mrvlw5iq" path="res://assets/textures/weapons/Sprites/dagger.png" id="2_vq5us"]
-
-[ext_resource type="Script" path="res://src/framework/components/combat/hitbox.gd" id="3_hitbox"]
+[ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="3_337c6"]
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_1iv0l"]
 diffuse_texture = ExtResource("2_vq5us")
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jcyxe"]
-size = Vector2(9, 22)
 
 [node name="WeaponThrowAbilityManifest" type="Node2D"]
 z_index = 100
@@ -24,12 +20,8 @@ rotation_speed = 720.0
 texture_filter = 1
 texture = SubResource("CanvasTexture_1iv0l")
 
-[node name="Hitbox" type="Area2D" parent="."]
-collision_layer = 16
-collision_mask = 8
-script = ExtResource("3_hitbox")
-team = "Player"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
-position = Vector2(1, 0)
-shape = SubResource("RectangleShape2D_jcyxe")
+[node name="HitboxSpawner" type="Node2D" parent="."]
+script = ExtResource("3_337c6")
+shape_type = 2
+rect_size = Vector2(10, 20)
+metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"

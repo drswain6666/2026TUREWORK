@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://b1ukbthaa71ng"]
+[gd_scene load_steps=10 format=3 uid="uid://b1ukbthaa71ng"]
 
 [ext_resource type="Script" uid="uid://bf7ji112xle3j" path="res://src/content/manifestation/slash/slash_manifest.gd" id="1_kljft"]
 [ext_resource type="Texture2D" uid="uid://ceq30wtt12414" path="res://assets/textures/Pixel Art Animations - Warrior (FREE)/VFX 4/sprite-sheet.png" id="1_qyx4o"]
@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://bjw47731yy2gx" path="res://assets/textures/SlashEffect/NPT101.png" id="3_lnphn"]
 [ext_resource type="Texture2D" uid="uid://cfggrvs3o8w4u" path="res://assets/textures/SlashEffect/NPT102.png" id="4_tkgv5"]
 [ext_resource type="Texture2D" uid="uid://d0feud232wwvu" path="res://assets/textures/SlashEffect/NPT103.png" id="5_cynk2"]
-[ext_resource type="Script" uid="uid://bv6puxr3qbjjx" path="res://src/framework/components/combat/hitbox.gd" id="6_hitbox"]
+[ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="6_spawner"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4xcvh"]
 atlas = ExtResource("1_qyx4o")
@@ -35,9 +35,6 @@ animations = [{
 "speed": 12.0
 }]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_7hwns"]
-radius = 40.0
-
 [node name="SlashAbilityManifest" type="Node2D"]
 z_index = 100
 script = ExtResource("1_kljft")
@@ -47,14 +44,9 @@ rotation_offset = -165.0
 scale = Vector2(0.2, 0.2)
 sprite_frames = SubResource("SpriteFrames_7hwns")
 autoplay = "default"
-frame = 4
-frame_progress = 1.0
 
-[node name="Hitbox" type="Area2D" parent="."]
-collision_layer = 16
-collision_mask = 8
-script = ExtResource("6_hitbox")
-team = "Player"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
-shape = SubResource("CircleShape2D_7hwns")
+[node name="HitboxSpawner" type="Node2D" parent="."]
+script = ExtResource("6_spawner")
+damage = 15.0
+radius = 50.0
+sector_angle = 148.397
