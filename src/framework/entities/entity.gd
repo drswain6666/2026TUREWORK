@@ -108,7 +108,9 @@ func create_sensor() -> SensorComponent:
 	sensor.collision_layer = 0
 	sensor.collision_mask = 0
 	
-	add_child(sensor)
+	# 设置引用，避免 getter 重复触发 find_child (因为 add_child 可能延迟生效)
+	sensor_component = sensor
+	add_child.call_deferred(sensor)
 	# print("[%s] 动态创建了 SensorComponent" % name)
 	return sensor
 

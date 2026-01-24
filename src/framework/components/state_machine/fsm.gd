@@ -10,7 +10,7 @@ signal state_changed(new_state_name: String, old_state_name: String)
 var current_state: State
 var states: Dictionary = {}
 
-@onready var entity: Entity = get_parent() as Entity
+@onready var entity: Entity = owner if owner is Entity else get_parent() as Entity
 
 func _ready() -> void:
 	for child in get_children():

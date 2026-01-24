@@ -9,7 +9,7 @@ extends Node
 ## 默认：8 (Enemy) | 32 (Interactable)
 @export_flags_2d_physics var target_mask: int = 8 | 32 
 
-@onready var player: Entity = get_parent()
+@onready var player: Entity = owner
 # 假设 CommandReceiverComponent 挂载在 Player 节点下
 var command_receiver: CommandReceiverComponent
 

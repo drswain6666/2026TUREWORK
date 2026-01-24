@@ -91,9 +91,10 @@ func get_all_enemies() -> Array[Entity]:
 	return enemies
 
 func _get_entity_from_node(node: Node) -> Entity:
-	if node is InteractableComponent:
-		return node.get_parent() as Entity
-	var p = node.get_parent()
-	if p is Entity:
-		return p as Entity
+	# 鲁棒性升级：向上递归寻找第一个 Entity 类型的父节点
+	var current = node
+	while current != null:
+		if current is Entity:
+			return current
+		current = current.get_parent()
 	return null

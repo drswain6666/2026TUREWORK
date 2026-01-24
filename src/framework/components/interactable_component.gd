@@ -10,6 +10,8 @@ signal hovered_ended
 ## 此单位被悬停时，鼠标应显示的样式
 @export var cursor_type: int = 1 # 对应 CursorManager.CursorType.ATTACK
 
+@onready var entity: Entity = owner if owner is Entity else get_parent() as Entity
+
 func _ready() -> void:
 	# 确保 Area2D 配置正确
 	input_pickable = true
@@ -30,12 +32,11 @@ func _ready() -> void:
 		mouse_exited.connect(_on_mouse_exited)
 	
 	# 连接父实体的死亡信号，确保死亡时清理状态
-	var parent = get_parent()
-	if parent is Entity:
-		parent.died.connect(func(_e): _on_mouse_exited())
+	if entity:
+		entity.died.connect(func(_e): _on_mouse_exited())
 
 func _on_mouse_entered() -> void:
-	# print(">>> [INTERACTION] MOUSE ENTERED: ", get_parent().name)
+	# print(">>> [INTERACTION] MOUSE ENTERED: ", entity.name if entity else name)
 	hovered_started.emit()
 	
 	# 如果存在 CursorManager 单例，直接通知切换

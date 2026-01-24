@@ -9,6 +9,9 @@ var player_stats: PlayerStats:
 var is_moving: bool = false
 var spawn_location: Vector2
 
+## 移动速度阀值，用于判断播放脚步声
+const MOVE_SPEED_THRESHOLD: float = 10.0
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	# 英雄死亡后不执行自动销毁，以便后续实现复活逻辑
@@ -49,7 +52,7 @@ func _process(_delta: float) -> void:
 	if is_dead: return
 
 	# 更新移动状态，供表现层（如脚步声）使用
-	is_moving = velocity.length() > 10.0
+	is_moving = velocity.length() > MOVE_SPEED_THRESHOLD
 
 	# MOBA 模式下，逻辑完全由组件和状态机接管
 	# 外部 InputController 会向 CommandReceiver 填充数据

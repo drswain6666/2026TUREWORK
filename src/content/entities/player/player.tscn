@@ -39,6 +39,30 @@ metadata/_custom_type_script = "uid://clo7b3t1pq370"
 
 [sub_resource type="Animation" id="Animation_RESET"]
 length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("../Components/AbilityController/Slash:manifest_toggle")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("../Components/AbilityController/Slash:hitbox_toggle")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
 
 [sub_resource type="Animation" id="Animation_attack"]
 resource_name = "attack"
@@ -58,11 +82,11 @@ tracks/0/keys = {
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("../AbilityController/Slash:manifest_toggle")
+tracks/1/path = NodePath("../Components/AbilityController/Slash:manifest_toggle")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0.10000001, 0.16666667),
+"times": PackedFloat32Array(0.1, 0.16666667),
 "transitions": PackedFloat32Array(1, 1),
 "update": 1,
 "values": [true, false]
@@ -70,11 +94,11 @@ tracks/1/keys = {
 tracks/2/type = "value"
 tracks/2/imported = false
 tracks/2/enabled = true
-tracks/2/path = NodePath("../AbilityController/Slash:hitbox_toggle")
+tracks/2/path = NodePath("../Components/AbilityController/Slash:hitbox_toggle")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0.10000001, 0.36666667),
+"times": PackedFloat32Array(0.1, 0.16666667),
 "transitions": PackedFloat32Array(1, 1),
 "update": 1,
 "values": [true, false]
@@ -352,42 +376,50 @@ script = ExtResource("1_7omxl")
 footstep_clip = SubResource("Resource_j4wxg")
 stats = ExtResource("14_stats_res")
 
-[node name="HealthComponent" type="Node" parent="."]
+[node name="Components" type="Node2D" parent="."]
+
+[node name="HealthComponent" type="Node" parent="Components"]
 script = ExtResource("15_health")
 
-[node name="MoverComponent" type="Node" parent="."]
+[node name="MoverComponent" type="Node" parent="Components"]
 script = ExtResource("16_mover")
 
-[node name="CommandReceiverComponent" type="Node" parent="."]
+[node name="CommandReceiverComponent" type="Node" parent="Components"]
 script = ExtResource("21_cmd")
 
-[node name="PlayerInputController" type="Node" parent="."]
+[node name="PlayerInputController" type="Node" parent="Components"]
 script = ExtResource("22_input")
 target_mask = 32
 
-[node name="PathfindingComponent" type="Node2D" parent="."]
+[node name="PathfindingComponent" type="Node2D" parent="Components"]
 script = ExtResource("27_path")
 
-[node name="AbilityController" type="Node" parent="." node_paths=PackedStringArray("basic_attack")]
+[node name="AbilityController" type="Node" parent="Components" node_paths=PackedStringArray("basic_attack")]
 script = ExtResource("3_u4c7w")
 basic_attack = NodePath("Slash")
 
-[node name="Slash" parent="AbilityController" instance=ExtResource("4_hsluc")]
+[node name="Slash" parent="Components/AbilityController" instance=ExtResource("4_hsluc")]
 
-[node name="WeaponThrowAbility" parent="AbilityController" instance=ExtResource("6_hp4bs")]
+[node name="WeaponThrowAbility" parent="Components/AbilityController" instance=ExtResource("6_hp4bs")]
 
-[node name="DashAbility" parent="AbilityController" instance=ExtResource("11_34jf3")]
+[node name="DashAbility" parent="Components/AbilityController" instance=ExtResource("11_34jf3")]
+
+[node name="Hurtbox" type="Area2D" parent="Components"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("20_hurtbox")
+team = "Player"
+
+[node name="AudioListener2D" type="AudioListener2D" parent="Components"]
+current = true
+
+[node name="RangeIndicator" type="Node2D" parent="Components"]
+script = ExtResource("26_range")
 
 [node name="PhysicsCollision" type="CollisionShape2D" parent="."]
 position = Vector2(0, 9)
 scale = Vector2(0.8, 0.8)
 shape = SubResource("CircleShape2D_roy55")
-
-[node name="Hurtbox" type="Area2D" parent="."]
-collision_layer = 2
-collision_mask = 0
-script = ExtResource("20_hurtbox")
-team = "Player"
 
 [node name="FSM" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("17_fsm")
@@ -468,11 +500,5 @@ gravity = Vector2(0, 80)
 initial_velocity_min = 80.0
 initial_velocity_max = 120.0
 scale_amount_curve = SubResource("Curve_ihjo1")
-
-[node name="AudioListener2D" type="AudioListener2D" parent="."]
-current = true
-
-[node name="RangeIndicator" type="Node2D" parent="."]
-script = ExtResource("26_range")
 
 [connection signal="animation_finished" from="Visual/AnimatedSprite2D" to="Visual" method="_on_animated_sprite_2d_animation_finished"]
