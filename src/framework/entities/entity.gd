@@ -175,13 +175,8 @@ func _sync_collision_shapes() -> void:
 		hb_col.position = shared_pos
 		hb_col.scale = shared_scale
 			
-	# 2. 同步 Interactable
-	var interactable = find_child("InteractableComponent", true, false)
-	if interactable:
-		var int_col = _get_or_create_col_shape(interactable, "CollisionShape2D")
-		int_col.shape = shared_shape
-		int_col.position = shared_pos
-		int_col.scale = shared_scale
+	# 3. 同步能力感知范围 (如果有的话)
+	# 注：InteractableComponent 的形状现在改为由策划在编辑器中手动配置，不再强制同步。
 
 ## 助手方法：寻找或创建一个 CollisionShape2D 子节点
 func _get_or_create_col_shape(parent: Node, node_name: String) -> CollisionShape2D:
@@ -228,6 +223,28 @@ func die(entity_ref: Entity = self) -> void:
 	if should_cleanup_on_death:
 		_cleanup_corpse()
 
+## 复活逻辑：恢复状态并重新开启物理层
+func revive() -> void:
+	is_dead = false
+	is_acting = false
+	modulate.a = 1.0 # 恢复透明度（防止残影）
+	
+	# 恢复血量
+	if health_component:
+		health_component.current_health = stats.max_health if stats else 100.0
+		health_component.health_changed.emit(health_component.current_health, health_component.max_health)
+	
+	# 恢复物理层与碰撞
+	_setup_collision_identity()
+	_enable_all_collisions()
+	
+	# 重置状态机
+	if fsm:
+		fsm.change_state("idle")
+	
+	# 播放初始动画
+	play_anim("idle")
+
 func _disable_all_collisions() -> void:
 	# 1. 立即清除实体的物理层级，使其不再参与寻路、阻挡或受击
 	collision_layer = 0
@@ -248,6 +265,32 @@ func _disable_nodes_recursive(node: Node) -> void:
 	
 	for child in node.get_children():
 		_disable_nodes_recursive(child)
+
+func _enable_all_collisions() -> void:
+	_enable_nodes_recursive(self)
+
+func _enable_nodes_recursive(node: Node) -> void:
+	# 某些特定组件有自己的开关逻辑，这里执行基础恢复
+	if node is Area2D:
+		# 根据组件类型恢复默认的监测状态
+		if node is Hurtbox:
+			node.set_deferred("monitoring", false)
+			node.set_deferred("monitorable", true)
+		elif node is SensorComponent:
+			node.set_deferred("monitoring", true)
+			node.set_deferred("monitorable", false)
+		else:
+			node.set_deferred("monitoring", true)
+			node.set_deferred("monitorable", true)
+			
+		if "input_pickable" in node:
+			node.set_deferred("input_pickable", true)
+	
+	if node is CollisionShape2D or node is CollisionPolygon2D:
+		node.set_deferred("disabled", false)
+	
+	for child in node.get_children():
+		_enable_nodes_recursive(child)
 
 func _cleanup_corpse() -> void:
 	# 延时 2-3 秒后消失，给死亡动画留出时间

@@ -39,13 +39,18 @@ func _setup_collision_identity() -> void:
 			CollisionConfig.LAYER_INTERACTABLE
 		])
 
-	EventBus.play_cast_ability.connect(_handle_ability)
+	if not EventBus.play_cast_ability.is_connected(_handle_ability):
+		EventBus.play_cast_ability.connect(_handle_ability)
 	
 	# 连接生命值变化到全局信号
-	health_changed.connect(func(curr, m): EventBus.player_health_changed.emit(curr, m))
+	if not health_changed.is_connected(_on_health_changed_bus_sync):
+		health_changed.connect(_on_health_changed_bus_sync)
 	
 	# 通知 UI 玩家已就绪
 	EventBus.player_ready.emit(self)
+
+func _on_health_changed_bus_sync(curr: float, m: float) -> void:
+	EventBus.player_health_changed.emit(curr, m)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:

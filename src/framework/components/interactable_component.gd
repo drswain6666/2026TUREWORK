@@ -56,16 +56,14 @@ func _on_mouse_exited() -> void:
 	_toggle_highlight(false)
 
 func _toggle_highlight(active: bool) -> void:
-	var parent = get_parent()
-	var visual = parent.get_node_or_null("Visual")
-	
-	# print("[%s] Toggle Highlight: %s (Visual Found: %s)" % [parent.name, active, visual != null])
-	
-	if visual:
-		if visual.has_method("set_highlight"):
+	if entity and entity.has_method("set_highlight"):
+		entity.set_highlight(active)
+	else:
+		# Fallback: 尝试直接找 Visual 或 Parent
+		var parent = get_parent()
+		var visual = parent.get_node_or_null("Visual")
+		if visual and visual.has_method("set_highlight"):
 			visual.set_highlight(active)
-		else:
-			# print("[%s] Visual node exists but has no set_highlight method!" % parent.name)
-			pass
-	elif parent.has_method("set_highlight"):
+		elif parent.has_method("set_highlight"):
+			parent.set_highlight(active)
 		parent.set_highlight(active)

@@ -35,9 +35,10 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, range_radius, 0, TAU, 64, color, line_width, true)
 
 func _process(_delta: float) -> void:
-	# 如果正在瞄准（由 PlayerInputController 控制），显示指示器
-	var input = player.get_node_or_null("PlayerInputController")
+	# 鲁棒性升级：使用 find_child 寻找输入控制器，兼容收纳后的节点结构
+	var input = player.find_child("PlayerInputController", true, false)
+	
 	if input:
-		var should_show = input.is_attack_modifier_active
-		if should_show != is_active_indicator:
+		var should_show = input.get("is_attack_modifier_active")
+		if should_show != null and should_show != is_active_indicator:
 			self.is_active_indicator = should_show

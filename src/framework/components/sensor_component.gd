@@ -58,9 +58,14 @@ func get_nearest_enemy() -> Entity:
 	while i >= 0:
 		var entity = _in_range_entities[i]
 		
-		# 清理失效的引用或已死亡的目标
-		if not is_instance_valid(entity) or entity.is_dead:
+		# 清理已注销/被销毁的引用
+		if not is_instance_valid(entity):
 			_in_range_entities.remove_at(i)
+			i -= 1
+			continue
+		
+		# skip 已死亡的目标，但不要从缓存中移除（因为他们可能复活且仍在范围内）
+		if entity.is_dead:
 			i -= 1
 			continue
 			

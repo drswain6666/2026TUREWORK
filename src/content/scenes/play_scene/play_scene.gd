@@ -46,9 +46,7 @@ func handle_game_over(player:Player):
 	tween = fade_out_overlay()
 	await tween.finished
 
-	player.is_dead = false
-	player.current_health = player.stats.max_health
-	player.health_changed.emit(player.current_health, player.stats.max_health)
+	player.revive()
 
 func fade_out_overlay():
 	var tween = create_tween()
