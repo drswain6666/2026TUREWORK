@@ -18,35 +18,35 @@ var stun_timer: float = 0.0      # 僵直计时器
 # 组件引用 (使用 Lazy Getter 确保跨节点 Ready 顺序的安全访问)
 var health_component: HealthComponent:
 	get:
-		if not health_component: health_component = find_child("HealthComponent", true, false)
+		if not health_component: health_component = NodeUtils.get_child_of_type(self, HealthComponent, true)
 		return health_component
 var mover_component: MoverComponent:
 	get:
-		if not mover_component: mover_component = find_child("MoverComponent", true, false)
+		if not mover_component: mover_component = NodeUtils.get_child_of_type(self, MoverComponent, true)
 		return mover_component
 var fsm: FiniteStateMachine:
 	get:
-		if not fsm: fsm = find_child("FSM", true, false)
+		if not fsm: fsm = NodeUtils.get_child_of_type(self, FiniteStateMachine, true)
 		return fsm
 var hurtbox: Hurtbox:
 	get:
-		if not hurtbox: hurtbox = find_child("Hurtbox", true, false)
+		if not hurtbox: hurtbox = NodeUtils.get_child_of_type(self, Hurtbox, true)
 		return hurtbox
 var ability_controller: Node: # 类型通常为 AbilityController
 	get:
-		if not ability_controller: ability_controller = find_child("AbilityController", true, false)
+		if not ability_controller: ability_controller = NodeUtils.get_child_of_type(self, AbilityController, true)
 		return ability_controller
 var sensor_component: SensorComponent:
 	get:
-		if not sensor_component: sensor_component = find_child("SensorComponent", true, false)
+		if not sensor_component: sensor_component = NodeUtils.get_child_of_type(self, SensorComponent, true)
 		return sensor_component
 var command_receiver: Node: # 类型通常为 CommandReceiverComponent
 	get:
-		if not command_receiver: command_receiver = find_child("CommandReceiverComponent", true, false)
+		if not command_receiver: command_receiver = NodeUtils.get_child_of_type(self, CommandReceiverComponent, true)
 		return command_receiver
 var pathfinding: Node: # 类型通常为 PathfindingComponent
 	get:
-		if not pathfinding: pathfinding = find_child("Pathfinding*", true, false)
+		if not pathfinding: pathfinding = NodeUtils.get_child_of_type(self, PathfindingComponent, true)
 		return pathfinding
 
 # 向后兼容的存取器
@@ -121,7 +121,7 @@ func create_sensor() -> SensorComponent:
 
 func _setup_health_component() -> void:
 	# 优先寻找预定义的子节点，没有则动态创建一个
-	health_component = find_child("HealthComponent", true, false)
+	health_component = NodeUtils.get_child_of_type(self, HealthComponent, true)
 	if not health_component:
 		health_component = HealthComponent.new()
 		health_component.name = "HealthComponent"
@@ -135,7 +135,7 @@ func _setup_health_component() -> void:
 	health_component.died.connect(die)
 
 func _setup_mover_component() -> void:
-	mover_component = find_child("MoverComponent", true, false)
+	mover_component = NodeUtils.get_child_of_type(self, MoverComponent, true)
 	# 注意：移动组件通常需要在场景编辑器中配置参数（如加速度），
 	# 所以这里不自动创建，而是如果不存在就打印提示，或者使用默认参数创建
 	if not mover_component:
@@ -144,13 +144,13 @@ func _setup_mover_component() -> void:
 		add_child(mover_component)
 
 func _setup_fsm() -> void:
-	fsm = find_child("FSM", true, false)
+	fsm = NodeUtils.get_child_of_type(self, FiniteStateMachine, true)
 	if fsm:
 		fsm.state_changed.connect(func(n, o): fsm_state_changed.emit(n, o))
 
 func _setup_combat_components() -> void:
 	# 寻找 Hurtbox，它通常是 Area2D
-	hurtbox = find_child("Hurtbox", true, false)
+	hurtbox = NodeUtils.get_child_of_type(self, Hurtbox, true)
 	if not hurtbox:
 		# 尝试在子节点中递归寻找 - 已通过 find_child 覆盖
 		pass
@@ -178,7 +178,7 @@ func _physics_process(delta: float) -> void:
 ## 碰撞形状同步：将子组件（受击盒、交互盒）的形状强制同步为根节点的 PhysicsCollision
 ## 这样你只需要在编辑器里调整一个 PhysicsCollision，其他都会自动创建并对齐
 func _sync_collision_shapes() -> void:
-	var master_node = find_child("PhysicsCollision", true, false)
+	var master_node = NodeUtils.get_child_of_type(self, CollisionShape2D, true)
 	if not master_node or not master_node is CollisionShape2D:
 		return
 		

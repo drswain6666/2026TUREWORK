@@ -36,7 +36,7 @@ func _draw() -> void:
 
 func _process(_delta: float) -> void:
 	# 鲁棒性升级：使用 find_child 寻找输入控制器，兼容收纳后的节点结构
-	var input = player.find_child("PlayerInputController", true, false)
+	var input = NodeUtils.get_child_of_type(player, PlayerInputController, true)
 	
 	if input:
 		var should_show = input.get("is_attack_modifier_active")

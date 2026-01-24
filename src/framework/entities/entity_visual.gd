@@ -171,7 +171,7 @@ func _show_hurt_effect(damage_data: DamageData = null) -> void:
 			get_tree().create_timer(2.0).timeout.connect(func(): scene_instance.queue_free())
 	else:
 		# 播放通用受击粒子
-		var particles = find_child("HitParticles", true, false)
+		var particles = NodeUtils.get_child_of_type(self, CPUParticles2D, true)
 		if particles is CPUParticles2D:
 			if damage_data and damage_data.direction.length() > 0.1:
 				var hit_dir = damage_data.direction
@@ -192,7 +192,7 @@ func get_weapon_node() -> Node2D:
 	return get_node_or_null("Weapon") as Node2D
 
 func get_sprite_node() -> AnimatedSprite2D:
-	return get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	return NodeUtils.get_child_of_type(self, AnimatedSprite2D, true) as AnimatedSprite2D
 
 ## 公共接口：控制武器显示隐藏（常用于技能状态）
 func set_weapon_visible(p_visible: bool) -> void:

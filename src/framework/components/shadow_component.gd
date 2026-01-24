@@ -140,7 +140,7 @@ func _generate_pixel_shadow_texture(w: int, h: int) -> ImageTexture:
 func _find_physics_shape() -> CollisionShape2D:
 	var entity = NodeUtils.get_first_parent_of_type(self, Entity)
 	if entity:
-		var node = entity.find_child("PhysicsCollision", true, false)
+		var node = NodeUtils.get_child_of_type(entity, CollisionShape2D, true)
 		if node is CollisionShape2D: return node
 		
 		# 保底：遍历直接子节点
