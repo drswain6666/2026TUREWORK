@@ -16,6 +16,8 @@ extends Resource
 @export var cooldown: float = 1.0
 ## 魔法消耗：释放技能所需消耗的法力值/能量值。
 @export var mana_cost: float = 0.0
+## 技能范围：统一定义技能的有效释放距离/高度感知范围。
+@export var ability_range: float = 100.0
 
 @export_group("Advanced Parameters")
 ## 用于存储特定组件需要的数值 (如：radius, damage, force)

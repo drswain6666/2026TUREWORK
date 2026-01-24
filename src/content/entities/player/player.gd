@@ -48,6 +48,9 @@ func _setup_collision_identity() -> void:
 func _process(_delta: float) -> void:
 	if is_dead: return
 
+	# 更新移动状态，供表现层（如脚步声）使用
+	is_moving = velocity.length() > 10.0
+
 	# MOBA 模式下，逻辑完全由组件和状态机接管
 	# 外部 InputController 会向 CommandReceiver 填充数据
 	# 状态机读取 CommandReceiver 执行动作

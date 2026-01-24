@@ -14,33 +14,36 @@ func enter() -> void:
 	_last_path_update_time = randf_range(0, PATH_UPDATE_INTERVAL) # 随机化初始时间，防止大量怪合同帧寻路
 
 func physics_update(delta: float) -> void:
-	var enemy = entity as Enemy
-	if not enemy or enemy.is_dead or not enemy.player:
+	if not entity or entity.is_dead or not entity.ability_controller:
 		fsm.change_state("idle")
 		return
 
-	# 1. 距离检查：如果进入攻击范围，切换到攻击状态
-	var dist_sq = enemy.global_position.distance_squared_to(enemy.player.global_position)
-	var stop_dist = enemy.enemy_stats.stop_distance if enemy.enemy_stats else 30.0
+	# 获取当前技能的目标
+	var target = entity.ability_controller.get_basic_attack_target()
+	if not target:
+		fsm.change_state("idle")
+		return
+
+	# 1. 距离检查：使用技能组件定义的范围
+	var dist_sq = entity.global_position.distance_squared_to(target.global_position)
+	var attack_range = entity.ability_controller.get_basic_attack_range()
 	
-	if dist_sq <= stop_dist * stop_dist:
+	if dist_sq <= attack_range * attack_range:
 		fsm.change_state("attack")
 		return
 
-	# 2. 寻路/移动逻辑
-	if enemy.pathfinding:
+	# 2. 寻路/移动逻辑：追击该目标
+	if entity.pathfinding:
 		_last_path_update_time += delta
 		if _last_path_update_time >= PATH_UPDATE_INTERVAL:
-			enemy.pathfinding.set_target_position(enemy.player.global_position)
+			entity.pathfinding.set_target_position(target.global_position)
 			_last_path_update_time = 0.0
 		
-		var next_pos = enemy.pathfinding.get_next_path_position()
-		var direction = (next_pos - enemy.global_position).normalized()
-		# 怪物不使用避障，直接移动
-		if enemy.mover_component:
-			enemy.mover_component.move_in_direction(direction)
+		var next_pos = entity.pathfinding.get_next_path_position()
+		var direction = (next_pos - entity.global_position).normalized()
+		if entity.mover_component:
+			entity.mover_component.move_in_direction(direction)
 	else:
-		# 无避障寻路时的直线移动
-		var direction = (enemy.player.global_position - enemy.global_position).normalized()
-		if enemy.mover_component:
-			enemy.mover_component.move_in_direction(direction)
+		var direction = (target.global_position - entity.global_position).normalized()
+		if entity.mover_component:
+			entity.mover_component.move_in_direction(direction)

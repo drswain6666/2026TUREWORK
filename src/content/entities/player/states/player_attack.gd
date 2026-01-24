@@ -6,8 +6,9 @@ var ability_controller: AbilityController
 var attack_timer: float = 0.0
 
 func enter() -> void:
-	if not command_receiver: command_receiver = entity.get_node_or_null("CommandReceiverComponent")
-	if not ability_controller: ability_controller = entity.get_node_or_null("AbilityController")
+	if entity:
+		command_receiver = entity.command_receiver
+		ability_controller = entity.ability_controller as AbilityController
 	
 	attack_timer = 0.5 # 设定一个基础后摇时间
 	_perform_attack()

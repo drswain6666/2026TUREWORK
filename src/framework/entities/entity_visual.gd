@@ -4,6 +4,7 @@ class_name EntityVisual
 extends Node2D
 
 @onready var entity: Entity = get_parent() as Entity
+@onready var weapon_animation: AnimationPlayer = get_node_or_null("WeaponAnimation")
 
 var _is_high_priority_playing: bool = false
 
@@ -18,16 +19,29 @@ func _ready() -> void:
 		return
 	
 	# 连接基础信号
-	entity.health_changed.connect(_on_health_changed)
-	entity.damaged.connect(_on_damaged)
-	entity.died.connect(_on_died)
-	entity.animation_requested.connect(_on_animation_requested)
-	entity.fsm_state_changed.connect(_on_fsm_state_changed)
+	if not entity.health_changed.is_connected(_on_health_changed):
+		entity.health_changed.connect(_on_health_changed)
+	if not entity.damaged.is_connected(_on_damaged):
+		entity.damaged.connect(_on_damaged)
+	if not entity.died.is_connected(_on_died):
+		entity.died.connect(_on_died)
+	if not entity.animation_requested.is_connected(_on_animation_requested):
+		entity.animation_requested.connect(_on_animation_requested)
+	if not entity.fsm_state_changed.is_connected(_on_fsm_state_changed):
+		entity.fsm_state_changed.connect(_on_fsm_state_changed)
 	
 	# 连接序列帧变化信号，用于同步逻辑事件
 	var sprite = get_sprite_node()
 	if sprite:
-		sprite.frame_changed.connect(_on_sprite_frame_changed)
+		if not sprite.frame_changed.is_connected(_on_sprite_frame_changed):
+			sprite.frame_changed.connect(_on_sprite_frame_changed)
+		if sprite.has_signal("animation_finished"):
+			if not sprite.animation_finished.is_connected(_on_animated_sprite_2d_animation_finished):
+				sprite.animation_finished.connect(_on_animated_sprite_2d_animation_finished)
+	
+	if weapon_animation:
+		if not weapon_animation.animation_finished.is_connected(_on_weapon_animation_finished):
+			weapon_animation.animation_finished.connect(_on_weapon_animation_finished)
 	
 	_setup_visual()
 
@@ -77,12 +91,26 @@ func _on_fsm_state_changed(new_state: String, _old_state: String) -> void:
 	# 默认行为：尝试直接播放同名动画
 	# 例如 State 叫 "idle"，就播放 "idle" 动画
 	_play_visual_animation(new_state)
+	
+	# 如果回到基础状态，尝试重置武器动画
+	if weapon_animation and weapon_animation.has_animation("RESET"):
+		weapon_animation.play("RESET")
 
 func _play_visual_animation(_anim_name: String) -> void:
 	# 子类实现具体播放逻辑 (Sprite or AnimationPlayer)
 	pass
 
+## 播放武器专门的动画（由 WeaponAnimation 提供）
+func play_weapon_animation(anim_name: String) -> void:
+	if weapon_animation and weapon_animation.has_animation(anim_name):
+		weapon_animation.play(anim_name)
+
 func _on_animated_sprite_2d_animation_finished() -> void:
+	_is_high_priority_playing = false
+	if entity:
+		entity.on_action_finished()
+
+func _on_weapon_animation_finished(_anim_name: String) -> void:
 	_is_high_priority_playing = false
 	if entity:
 		entity.on_action_finished()

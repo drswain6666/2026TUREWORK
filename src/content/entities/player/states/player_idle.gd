@@ -5,12 +5,10 @@ var command_receiver: CommandReceiverComponent
 var sensor: SensorComponent
 
 func enter() -> void:
-	if not command_receiver:
-		command_receiver = entity.get_node_or_null("CommandReceiverComponent")
-	if not sensor:
-		sensor = entity.get_node_or_null("SensorComponent")
-		
 	if entity:
+		command_receiver = entity.command_receiver
+		sensor = entity.sensor_component
+		
 		entity.play_anim("idle")
 		# 强制清零所有速度相关状态
 		entity.velocity = Vector2.ZERO
@@ -36,7 +34,7 @@ func physics_update(_delta: float) -> void:
 		# 确保 target 不是自己
 		if target and target != entity and not target.is_dead:
 			# MOBA 框架：围绕普攻进行判断
-			var ac = entity.get_node_or_null("AbilityController")
+			var ac = entity.ability_controller
 			if ac and ac.basic_attack:
 				var attack_range = ac.get_basic_attack_range()
 				var dist = entity.global_position.distance_to(target.global_position)

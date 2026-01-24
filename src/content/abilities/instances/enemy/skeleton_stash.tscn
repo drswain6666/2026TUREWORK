@@ -1,12 +1,21 @@
 [gd_scene load_steps=5 format=3 uid="uid://b4telgflk2jko"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_1w75i"]
+[ext_resource type="Script" path="res://src/framework/abilities/components/ability_range.gd" id="2_range"]
+[ext_resource type="Script" path="res://src/framework/abilities/components/ability_target_nearest.gd" id="3_targeting"]
 [ext_resource type="Script" uid="uid://conblm46oyvdc" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="2_or6sr"]
 [ext_resource type="Script" uid="uid://1f1iy64navpu" path="res://src/framework/abilities/components/ability_deal_damage.gd" id="3_n23n6"]
 [ext_resource type="Script" uid="uid://6d10xic78swb" path="res://src/framework/abilities/components/ability_target_player.gd" id="4_s5q2f"]
 
 [node name="SkeletonStash" type="Node2D"]
 script = ExtResource("1_1w75i")
+
+[node name="AbilityRange" type="Node" parent="."]
+script = ExtResource("2_range")
+attack_range = 120.0
+
+[node name="AbilityTargetNearest" type="Node" parent="."]
+script = ExtResource("3_targeting")
 
 [node name="AbilityAnimationRunner" type="Node" parent="."]
 script = ExtResource("2_or6sr")

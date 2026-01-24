@@ -24,7 +24,7 @@ func _handle_movement_visuals() -> void:
 		flip_target = entity.velocity.x
 
 	if abs(flip_target) > 0.1:
-		sprite.flip_h = flip_target < 0
+		scale.x = -1.0 if flip_target < 0 else 1.0
 
 ## 覆盖基类方法：怪物被选中时使用红色描边
 func set_highlight(active: bool) -> void:

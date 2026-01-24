@@ -2,24 +2,22 @@ class_name EnemyAttackState
 extends State
 
 func enter() -> void:
-	var enemy = entity as Enemy
-	if not enemy: return
+	if not entity or not entity.ability_controller: return
 	
-	if enemy.mover_component:
-		enemy.mover_component.stop()
+	if entity.mover_component:
+		entity.mover_component.stop()
 	
-	# 面向玩家
-	if enemy.player:
-		enemy.facing_direction = (enemy.player.global_position - enemy.global_position).normalized()
+	# 获取当前目标进行朝向同步
+	var target = entity.ability_controller.get_basic_attack_target()
+	if target:
+		entity.facing_direction = (target.global_position - entity.global_position).normalized()
 	
-	# 触发攻击技能（默认 idx 0）
-	if enemy.ability_controller:
-		enemy.ability_controller.trigger_ability_by_idx(0)
+	# 触发攻击技能（默认使用配置的普攻）
+	entity.ability_controller.trigger_ability(entity.ability_controller.basic_attack)
 
 func physics_update(_delta: float) -> void:
-	var enemy = entity as Enemy
-	if not enemy or enemy.is_dead: return
+	if not entity or entity.is_dead: return
 	
 	# 如果动作结束且不在攻击冷却，可以回到追击状态
-	if not enemy.is_acting:
+	if not entity.is_acting:
 		fsm.change_state("chase")

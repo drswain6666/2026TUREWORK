@@ -8,6 +8,11 @@ func enter() -> void:
 			entity.mover_component.stop()
 
 func physics_update(_delta: float) -> void:
-	var enemy = entity as Enemy
-	if enemy and enemy.player and not enemy.is_dead:
-		fsm.change_state("chase")
+	if not entity or entity.is_dead: return
+	
+	# 通过 AbilityController 获取普攻的首选目标
+	# 这会自动调用 Ability 里的 TargetNearest/TargetSearcher 组件
+	if entity.ability_controller:
+		var target = entity.ability_controller.get_basic_attack_target()
+		if target:
+			fsm.change_state("chase")

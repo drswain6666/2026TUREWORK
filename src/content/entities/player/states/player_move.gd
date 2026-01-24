@@ -6,11 +6,11 @@ var pathfinding: PathfindingComponent
 var sensor: SensorComponent
 
 func enter() -> void:
-	if not command_receiver: command_receiver = entity.get_node_or_null("CommandReceiverComponent")
-	if not pathfinding: pathfinding = entity.get_node_or_null("PathfindingComponent")
-	if not sensor: sensor = entity.get_node_or_null("SensorComponent")
-	
 	if entity:
+		command_receiver = entity.command_receiver
+		pathfinding = entity.pathfinding
+		sensor = entity.sensor_component
+		
 		entity.is_acting = false 
 		entity.play_anim("run")
 

@@ -15,7 +15,21 @@ extends AbilityComponent
 ## 视觉同步：等待表现层发出此信号后再生成（为空则立即生成）
 @export var wait_for_visual_event: String = ""
 
+## 外部开关控制：由 Ability.manifest_toggle 驱动生成和销毁
+@export var use_toggle_control: bool = false
+
+var _current_manifest: AbilityManifest = null
+var _last_context: AbilityContext = null
+
 func _activate(context: AbilityContext):
+	_last_context = context
+	
+	if use_toggle_control:
+		# 监听开关信号
+		if not get_parent().manifest_toggle_changed.is_connected(_on_toggle_changed):
+			get_parent().manifest_toggle_changed.connect(_on_toggle_changed)
+		return
+
 	if manifest_scene == null:
 		print("No object scene assigned to SpawnObjectAC.")
 		return
@@ -25,7 +39,19 @@ func _activate(context: AbilityContext):
 	
 	_do_spawn(context)
 
-func _do_spawn(context: AbilityContext):
+func _on_toggle_changed(state: bool):
+	if state:
+		if _current_manifest == null:
+			_current_manifest = _do_spawn(_last_context)
+	else:
+		if _current_manifest != null:
+			if _current_manifest.has_method("deactivate"):
+				_current_manifest.deactivate()
+			else:
+				_current_manifest.queue_free()
+			_current_manifest = null
+
+func _do_spawn(context: AbilityContext) -> AbilityManifest:
 	##告诉编辑器这个节点是个Node2D类型，方便节点识别调用AbilityManifest的方法
 	var ability_manifest = manifest_scene.instantiate() as AbilityManifest
 	var caster = context.caster
@@ -39,6 +65,7 @@ func _do_spawn(context: AbilityContext):
 
 	ability_manifest.position += spawn_offset
 	ability_manifest.activate(context)
+	return ability_manifest
 
 # “挂起”技能的生成过程，直到施法者的动画播放到了指定的关键帧（事件）后再继续
 func _wait_for_event(caster: Entity, event_name: String):

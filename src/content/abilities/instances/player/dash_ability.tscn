@@ -10,7 +10,6 @@
 script = ExtResource("1_12vgi")
 icon_texture = ExtResource("2_uqs5r")
 stats = ExtResource("5_stats_res")
-cooldown = 0.0
 metadata/_custom_type_script = "uid://mju3ujqfhuf8"
 
 [node name="AbilityPushBack" type="Node" parent="."]

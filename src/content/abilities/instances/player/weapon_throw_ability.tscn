@@ -13,12 +13,11 @@
 script = ExtResource("1_dmgyh")
 icon_texture = ExtResource("2_353ni")
 stats = ExtResource("7_stats_res")
-cooldown = 0.0
 
 [node name="AbilityAnimationRunner" type="Node" parent="."]
 script = ExtResource("2_xdcrg")
 animation_name = "throw"
-hide_weapon = true
+weapon_animation_name = "attack"
 metadata/_custom_type_script = "uid://conblm46oyvdc"
 
 [node name="DelayedSpawn" type="Node" parent="."]

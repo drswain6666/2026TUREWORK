@@ -20,10 +20,10 @@ var attack_move_icon = preload("res://assets/ui/cursor/StoneCursorWenrexa/PNG/15
 var is_attack_modifier_active: bool = false
 
 func _ready() -> void:
-	# 等待一帧确保其他组件初始化完毕，或者直接 lookup
-	command_receiver = player.get_node_or_null("CommandReceiverComponent")
+	# 统一通过缓存获取，Lazy Getter 已确保跨节点 Ready 顺序的安全
+	command_receiver = player.command_receiver as CommandReceiverComponent
 	if not command_receiver:
-		push_error("PlayerInputController 需要 CommandReceiverComponent！")
+		push_error("PlayerInputController 找不到 CommandReceiverComponent！")
 	
 	# 统一掩码：英雄的操作需要探测 4(Enemy) 和 6(Interactable)
 	target_mask = CollisionConfig.mask([

@@ -7,15 +7,9 @@ extends EntityVisual
 @onready var weapon: Sprite2D = $Weapon
 @onready var footstep_effect: FootstepEffect = $FootstepEffect
 
-var _weapon_right_pos: Vector2
-var _weapon_left_pos: Vector2
 var _footstep_timer: float = 0.0
 
 func _setup_visual() -> void:
-	if weapon:
-		_weapon_right_pos = weapon.position
-		_weapon_left_pos = Vector2(-weapon.position.x, weapon.position.y)
-	
 	# 物理复制材质，防止共享
 	if sprite.material:
 		sprite.material = sprite.material.duplicate()
@@ -50,18 +44,16 @@ func _handle_movement_visuals(_delta: float) -> void:
 	if weapon and not weapon.visible:
 		weapon.visible = true
 	
-	# 2. 处理翻转
-	# 优先通过当前移动速度判断
+	# 2. 处理翻转 (使用整体缩放，包含武器和特效)
 	var flip_target = entity.facing_direction.x
 	if abs(vel.x) > 0.1:
 		flip_target = vel.x
 		
 	if abs(flip_target) > 0.1:
 		var side = flip_target < 0
-		sprite.flip_h = side
-		if weapon:
-			weapon.flip_h = side
-			weapon.position = _weapon_left_pos if side else _weapon_right_pos
+		# 核心优化：直接缩放整个 Visual 节点
+		# 这样子节点（AnimatedSprite2D, Weapon, FootstepEffect）会自动同步镜像
+		scale.x = -1.0 if side else 1.0
 
 func _play_visual_animation(anim_name: String) -> void:
 	if not sprite: return

@@ -1,9 +1,6 @@
 class_name SlashManifest
 extends AbilityManifest
 
-# static静态变量，所有实例共享（内存中只有一份）,程序运行期间一直存在
-static var alternate_slash: bool = true
-
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var hitbox_spawner: HitboxSpawner = $HitboxSpawner
 @export var rotation_offset: float = 0.0
@@ -12,33 +9,48 @@ static var alternate_slash: bool = true
 @export var active_frame_start: int = 1
 @export var active_frame_end: int = 4
 
-var cloned_weapon: Node2D
-var _original_weapon: Node2D
+## 手动控制配置：是否使用 Ability 的 hitbox_toggle 来控制
+@export var use_manual_hitbox_control: bool = true
+
 var generated_hitbox: Hitbox # 运行时生成的 Hitbox 引用
+var _ability_ref: Ability = null
 
 func _ready() -> void:
 	# 由于 Hitbox 是动态生成的，这里初始时不处理 generated_hitbox
 	
 	if animated_sprite:
-		animated_sprite.frame_changed.connect(_on_frame_changed)
+		if not use_manual_hitbox_control:
+			animated_sprite.frame_changed.connect(_on_frame_changed)
+			
 		# 修正：直接连接 animation_finished 到 _finish_attack，移除 _process 中的判断
 		animated_sprite.animation_finished.connect(_finish_attack)
 
 func _on_frame_changed() -> void:
-	if not generated_hitbox: return
+	if not generated_hitbox or use_manual_hitbox_control: return
 	
 	var current_frame = animated_sprite.frame
 	
 	# 在指定帧范围内激活碰撞盒
 	var is_active = current_frame >= active_frame_start and current_frame <= active_frame_end
-	generated_hitbox.monitorable = is_active
-	generated_hitbox.monitoring = is_active
-	
-	# 调试：可以通过颜色反馈
-	# hitbox.debug_color = Color(1, 0, 0, 0.5) if is_active else Color(0, 1, 0, 0.5)
+	_set_hitbox_active(is_active)
+
+func _on_hitbox_toggle_changed(state: bool):
+	_set_hitbox_active(state)
+
+func _set_hitbox_active(active: bool):
+	if generated_hitbox:
+		generated_hitbox.monitorable = active
+		generated_hitbox.monitoring = active
 
 func _activate(context: AbilityContext):
+	_ability_ref = context.ability
+	if use_manual_hitbox_control and _ability_ref:
+		_ability_ref.hitbox_toggle_changed.connect(_on_hitbox_toggle_changed)
+		# 同步初始状态
+		_set_hitbox_active(_ability_ref.hitbox_toggle)
+
 	var mouse_pos = get_viewport().get_camera_2d().get_global_mouse_position()
+	look_at(mouse_pos)
 	look_at(mouse_pos)
 
 	# 现在的逻辑：配置 Spawner -> 生成 Hitbox
@@ -63,41 +75,16 @@ func _activate(context: AbilityContext):
 		# 初始状态同步（生成后立即应用当前的帧逻辑）
 		_on_frame_changed()
 
-	# 交替挥砍武器方向
-	alternate_slash = not alternate_slash
-	animated_sprite.flip_v = alternate_slash
-
-	var visual = context.caster.get_visual()
-	if visual:
-		_original_weapon = visual.get_weapon_node()
-
-	# 给武器添加一个偏移量
-	if _original_weapon != null:
-		_original_weapon.hide()
-		var base_angle = (mouse_pos - _original_weapon.global_position).angle()
-		var offset_rad = deg_to_rad(rotation_offset)
-
-		# 交替挥砍武器方向
-		if not animated_sprite.flip_v:
-			offset_rad = -offset_rad
-
-		var weapon_angle = base_angle + offset_rad
-		var weapon_direction = Vector2(cos(weapon_angle), sin(weapon_angle))
-
-		cloned_weapon = _original_weapon.duplicate() as Node2D
-		cloned_weapon.show()
-		context.caster.add_child(cloned_weapon)
-
-		# 给武器加上远离角色30的偏移
-		cloned_weapon.global_position = context.caster.global_position + weapon_direction * 30
-
-		cloned_weapon.rotation = weapon_angle + PI / 2
+func deactivate():
+	if _ability_ref and _ability_ref.hitbox_toggle_changed.is_connected(_on_hitbox_toggle_changed):
+		_ability_ref.hitbox_toggle_changed.disconnect(_on_hitbox_toggle_changed)
+		
+	# 可以在这里播放收尾动画，或者直接销毁
+	if animated_sprite:
+		# 如果有收尾动画可以播放，否则直接清理
+		queue_free()
+	else:
+		queue_free()
 
 func _finish_attack():
-	if is_instance_valid(_original_weapon):
-		_original_weapon.show()
-		
-	if cloned_weapon:
-		cloned_weapon.queue_free()
-		
 	queue_free()

@@ -3,7 +3,6 @@
 class_name Enemy
 extends Entity
 
-@onready var pathfinding: Node = $Pathfinding
 
 var enemy_stats: EnemyStats:
 	get: return stats as EnemyStats

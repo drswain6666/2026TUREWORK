@@ -54,14 +54,16 @@ func set_ability(_ability: Ability):
 	disabled = false
 	ability = _ability
 	
-	# 数据驱动：优先从 stats 获取图标和冷却上限
-	var cd = _ability.cooldown
+	# 数据驱动：强制从 stats 获取图标和冷却上限
+	var cd = 1.0
 	var tex = _ability.icon_texture
 	
 	if _ability.stats:
 		cd = _ability.stats.cooldown
 		if _ability.stats.icon:
 			tex = _ability.stats.icon
+	else:
+		push_error("Ability %s is missing its stats resource!" % _ability.name)
 			
 	icon.texture = tex
 	progress_bar.max_value = cd

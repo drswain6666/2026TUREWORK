@@ -1,4 +1,4 @@
-[gd_scene load_steps=66 format=3 uid="uid://cgq8wr81n0i2q"]
+[gd_scene load_steps=67 format=3 uid="uid://cgq8wr81n0i2q"]
 
 [ext_resource type="Shader" uid="uid://d36k77idc43f0" path="res://src/framework/shaders/entity.gdshader" id="1_2di4e"]
 [ext_resource type="Texture2D" uid="uid://cr21gh0cau33g" path="res://assets/textures/Skeletons_Free_Pack/Skeleton_Sword/Skeleton_White/Skeleton_Without_VFX/Skeleton_01_White_Idle.png" id="1_cyrxt"]
@@ -20,6 +20,7 @@
 [ext_resource type="Script" uid="uid://cbmhwhwkerknm" path="res://src/content/entities/enemies/states/enemy_attack.gd" id="18_attack"]
 [ext_resource type="Script" uid="uid://bgq0ja7443jo" path="res://src/framework/components/combat/hurtbox.gd" id="19_hurtbox"]
 [ext_resource type="Script" uid="uid://ci61dn7b6vkfu" path="res://src/framework/components/interactable_component.gd" id="20_interact"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/skeleton_stash.tres" id="22_stats_stash"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_eldwo"]
 
@@ -381,6 +382,7 @@ script = ExtResource("5_d7bxq")
 metadata/_custom_type_script = "uid://cp6ya7fsfvppx"
 
 [node name="SkeletonStash" parent="AbilityController" instance=ExtResource("6_lm2m6")]
+stats = ExtResource("22_stats_stash")
 
 [node name="Hurtbox" type="Area2D" parent="."]
 collision_layer = 8

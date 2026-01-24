@@ -4,18 +4,19 @@ class_name AbilityAnimationRunner
 extends AbilityComponent
 
 @export var animation_name: String
-@export var hide_weapon: bool = false
+@export var weapon_animation_name: String
 
 func _activate(context: AbilityContext):
 	var caster = context.caster
-	caster.play_anim(animation_name, true)
 	
-	if hide_weapon:
+	if animation_name and not animation_name.is_empty():
+		caster.play_anim(animation_name, true)
+	else:
+		# 核心修复：即使没有全身动画，如果指定了武器动画，也要进入高优先级状态，防止被移动动画打断
+		if weapon_animation_name and not weapon_animation_name.is_empty():
+			caster.play_anim("", true)
+	
+	if weapon_animation_name and not weapon_animation_name.is_empty():
 		var visual = caster.get_visual()
-		if visual and visual.has_method("set_weapon_visible"):
-			visual.set_weapon_visible(false)
-			# 监听动作结束，自动恢复武器
-			caster.animation_requested.connect(func(_name, priority): 
-				if not priority: # 回到非高优先级（Idle/Run）时恢复
-					visual.set_weapon_visible(true)
-			, CONNECT_ONE_SHOT)
+		if visual and visual.has_method("play_weapon_animation"):
+			visual.play_weapon_animation(weapon_animation_name)

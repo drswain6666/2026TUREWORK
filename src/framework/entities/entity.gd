@@ -10,13 +10,39 @@ var is_dead: bool = false
 var is_acting: bool = false
 var facing_direction: Vector2 = Vector2.RIGHT # 逻辑上的朝向
 
-# 组件引用
-var health_component: HealthComponent
-var mover_component: MoverComponent
-var fsm: FiniteStateMachine
-var hurtbox: Hurtbox
-var ability_controller: Node # 类型通常为 AbilityController
-var sensor_component: SensorComponent
+# 组件引用 (使用 Lazy Getter 确保跨节点 Ready 顺序的安全访问)
+var health_component: HealthComponent:
+	get:
+		if not health_component: health_component = find_child("HealthComponent", true, false)
+		return health_component
+var mover_component: MoverComponent:
+	get:
+		if not mover_component: mover_component = find_child("MoverComponent", true, false)
+		return mover_component
+var fsm: FiniteStateMachine:
+	get:
+		if not fsm: fsm = find_child("FSM", true, false)
+		return fsm
+var hurtbox: Hurtbox:
+	get:
+		if not hurtbox: hurtbox = find_child("Hurtbox", true, false)
+		return hurtbox
+var ability_controller: Node: # 类型通常为 AbilityController
+	get:
+		if not ability_controller: ability_controller = find_child("AbilityController", true, false)
+		return ability_controller
+var sensor_component: SensorComponent:
+	get:
+		if not sensor_component: sensor_component = find_child("SensorComponent", true, false)
+		return sensor_component
+var command_receiver: Node: # 类型通常为 CommandReceiverComponent
+	get:
+		if not command_receiver: command_receiver = find_child("CommandReceiverComponent", true, false)
+		return command_receiver
+var pathfinding: Node: # 类型通常为 PathfindingComponent
+	get:
+		if not pathfinding: pathfinding = find_child("Pathfinding*", true, false)
+		return pathfinding
 
 # 向后兼容的存取器
 var current_health: float:
@@ -44,23 +70,10 @@ func _ready() -> void:
 	_setup_fsm()
 	_setup_combat_components()
 	
-	# MOBA 框架组件初始化
-	ability_controller = get_node_or_null("AbilityController")
-	
-	# 初始化传感器
-	sensor_component = get_node_or_null("SensorComponent")
-	if not sensor_component:
-		_create_default_sensor()
-	else:
-		# 强制确保现有的 Sensor 不参与任何物理探测
-		sensor_component.input_pickable = false
-		sensor_component.monitorable = false
-		sensor_component.collision_layer = 0
-	
 	# 自动化配置：同步所有碰撞形状，减少手动维护开销
 	_sync_collision_shapes()
 	
-	# 如果找到了 AbilityController，通知它同步一次范围（因为动态创建的 Sensor 错过了原本的 Ready 同步）
+	# 如果找到了 AbilityController，通知它同步一次范围
 	if ability_controller and ability_controller.has_method("_sync_sensor_range"):
 		ability_controller._sync_sensor_range()
 	
@@ -74,32 +87,34 @@ func _setup_collision_identity() -> void:
 	# 基类空实现，由 Player/Enemy 子类覆盖
 	pass
 
-func _create_default_sensor() -> void:
-	sensor_component = SensorComponent.new()
-	sensor_component.name = "SensorComponent"
+## 动态创建一个传感器组件 (用于 AI 感知)
+func create_sensor() -> SensorComponent:
+	var sensor = SensorComponent.new()
+	sensor.name = "SensorComponent"
 	# 传感器不需要响应鼠标，禁用以防干扰交互
-	sensor_component.input_pickable = false
+	sensor.input_pickable = false
 	# 核心修复：Sensor 只探测别人，不被别人探测，确保其完全不参与物理/重叠逻辑
-	sensor_component.monitorable = false
+	sensor.monitorable = false
 	
 	# 创建碰撞形状
+	var col_shape = CollisionShape2D.new()
+	col_shape.name = "CollisionShape2D"
 	var shape2d = CircleShape2D.new()
 	shape2d.radius = 100.0 # 默认 100，会被 AbilityController 同步
-	
-	var col_shape = CollisionShape2D.new()
 	col_shape.shape = shape2d
-	sensor_component.add_child(col_shape)
+	sensor.add_child(col_shape)
 	
 	# 默认配置：基类保持中立，不属于任何层，也不看任何层 (Ghost & Blind)
-	sensor_component.collision_layer = 0
-	sensor_component.collision_mask = 0
+	sensor.collision_layer = 0
+	sensor.collision_mask = 0
 	
-	add_child(sensor_component)
-	# print("[%s] 自动创建了 SensorComponent" % name)
+	add_child(sensor)
+	# print("[%s] 动态创建了 SensorComponent" % name)
+	return sensor
 
 func _setup_health_component() -> void:
 	# 优先寻找预定义的子节点，没有则动态创建一个
-	health_component = get_node_or_null("HealthComponent")
+	health_component = find_child("HealthComponent", true, false)
 	if not health_component:
 		health_component = HealthComponent.new()
 		health_component.name = "HealthComponent"
@@ -111,7 +126,7 @@ func _setup_health_component() -> void:
 	health_component.died.connect(die)
 
 func _setup_mover_component() -> void:
-	mover_component = get_node_or_null("MoverComponent")
+	mover_component = find_child("MoverComponent", true, false)
 	# 注意：移动组件通常需要在场景编辑器中配置参数（如加速度），
 	# 所以这里不自动创建，而是如果不存在就打印提示，或者使用默认参数创建
 	if not mover_component:
@@ -120,19 +135,16 @@ func _setup_mover_component() -> void:
 		add_child(mover_component)
 
 func _setup_fsm() -> void:
-	fsm = get_node_or_null("FSM")
+	fsm = find_child("FSM", true, false)
 	if fsm:
 		fsm.state_changed.connect(func(n, o): fsm_state_changed.emit(n, o))
 
 func _setup_combat_components() -> void:
 	# 寻找 Hurtbox，它通常是 Area2D
-	hurtbox = get_node_or_null("Hurtbox")
+	hurtbox = find_child("Hurtbox", true, false)
 	if not hurtbox:
-		# 尝试在子节点中递归寻找
-		for child in get_children():
-			if child is Hurtbox:
-				hurtbox = child
-				break
+		# 尝试在子节点中递归寻找 - 已通过 find_child 覆盖
+		pass
 
 func _physics_process(delta: float) -> void:
 	if is_dead: 
@@ -144,7 +156,7 @@ func _physics_process(delta: float) -> void:
 ## 碰撞形状同步：将子组件（受击盒、交互盒）的形状强制同步为根节点的 PhysicsCollision
 ## 这样你只需要在编辑器里调整一个 PhysicsCollision，其他都会自动创建并对齐
 func _sync_collision_shapes() -> void:
-	var master_node = get_node_or_null("PhysicsCollision")
+	var master_node = find_child("PhysicsCollision", true, false)
 	if not master_node or not master_node is CollisionShape2D:
 		return
 		
@@ -162,7 +174,7 @@ func _sync_collision_shapes() -> void:
 		hb_col.scale = shared_scale
 			
 	# 2. 同步 Interactable
-	var interactable = get_node_or_null("InteractableComponent")
+	var interactable = find_child("InteractableComponent", true, false)
 	if interactable:
 		var int_col = _get_or_create_col_shape(interactable, "CollisionShape2D")
 		int_col.shape = shared_shape

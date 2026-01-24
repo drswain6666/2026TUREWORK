@@ -6,11 +6,11 @@ var pathfinding: PathfindingComponent
 var ability_controller: AbilityController
 
 func enter() -> void:
-    if not command_receiver: command_receiver = entity.get_node_or_null("CommandReceiverComponent")
-    if not pathfinding: pathfinding = entity.get_node_or_null("PathfindingComponent")
-    if not ability_controller: ability_controller = entity.get_node_or_null("AbilityController")
-    
     if entity:
+        command_receiver = entity.command_receiver
+        pathfinding = entity.pathfinding
+        ability_controller = entity.ability_controller as AbilityController
+        
         entity.play_anim("run")
 
 func physics_update(_delta: float) -> void:

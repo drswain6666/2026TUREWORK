@@ -25,17 +25,58 @@ func _ready() -> void:
 
 func _sync_sensor_range() -> void:
 	if not entity: return
-	var sensor = entity.get_node_or_null("SensorComponent")
-	if sensor and sensor.has_method("set_radius"):
+	var sensor = entity.sensor_component
+	if not sensor:
+		sensor = entity.create_sensor()
+		
+	if sensor:
 		var range_val = get_basic_attack_range()
-		# 感知范围严格等于普攻距离
 		sensor.set_radius(range_val)
+		# 同步掩码（确保动态生成的传感器也能看到目标）
+		if entity.has_method("_setup_collision_identity"):
+			entity._setup_collision_identity()
 
 func get_basic_attack_range() -> float:
-	if basic_attack and basic_attack.stats:
-		# 统一取 radius 作为攻击距离和感知范围
-		return basic_attack.stats.parameters.get("radius", 100.0)
+	return get_ability_range(basic_attack)
+
+## 获取普攻当前的首选目标
+func get_basic_attack_target() -> Entity:
+	var targets = get_ability_targets(basic_attack)
+	if targets.size() > 0 and targets[0] is Entity:
+		return targets[0]
+	return null
+
+## 获取指定技能的范围
+func get_ability_range(ability: Ability) -> float:
+	if not ability: return 100.0
+	
+	# 优先级：1. 技能节点下的 AbilityRange 组件
+	var range_comp = ability.get_range_component()
+	if range_comp:
+		return range_comp.get_range()
+	
+	# 优先级：2. 技能绑定的 Stats 资源
+	if ability.stats:
+		return ability.stats.ability_range
+		
 	return 100.0
+
+## 获取指定技能当前可用的目标（由技能自己的搜索组件决定）
+func get_ability_targets(ability: Ability) -> Array:
+	if not ability: return []
+	
+	var searcher = ability.get_target_searcher()
+	if searcher:
+		# 创建一个临时的 context 进行搜索测试
+		var context = AbilityContext.new(entity, ability)
+		return searcher.search_targets(context)
+	
+	# 如果技能没配搜索器，默认使用实体的通用传感器寻找最近敌人
+	if entity.sensor_component:
+		var t = entity.sensor_component.get_nearest_enemy()
+		return [t] if t else []
+		
+	return []
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
@@ -64,9 +105,11 @@ func trigger_ability(ability: Ability):
 
 	ability.activate(entity)
 	
-	# 数据驱动：优先从 AbilityStats 获取冷却时间
-	var cd: float = ability.cooldown
+	# 数据驱动：强制从 AbilityStats 获取冷却时间，缺失则报错或使用 fallback
+	var cd: float = 1.0
 	if ability.stats:
 		cd = ability.stats.cooldown
+	else:
+		push_error("[%s] Ability %s has no AbilityStats resource!" % [entity.name, ability.name])
 		
 	cooldowns[ability] = cd
