@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="7_l8w1q"]
 [ext_resource type="AudioStream" uid="uid://b0qhylm2gvv7u" path="res://assets/audio/DSGNMisc_SKILL RELEASE-Flame Ball_HY_PC-001.wav" id="8_l8w1q"]
 [ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/stats/audio_config.gd" id="9_0rw3s"]
+[ext_resource type="Script" uid="uid://cppakcxh3wgof" path="res://src/framework/components/combat/damage_component.gd" id="10_damage"]
 
 [sub_resource type="Resource" id="Resource_tquom"]
 script = ExtResource("9_0rw3s")
@@ -45,3 +46,7 @@ manifest_scene = ExtResource("3_4stdu")
 script = ExtResource("7_l8w1q")
 audio_config = SubResource("Resource_tquom")
 metadata/_custom_type_script = "uid://devatwyxkem5y"
+
+[node name="DamageComponent" type="Node" parent="."]
+script = ExtResource("10_damage")
+damage_amount = 8.0

@@ -1,32 +1,55 @@
-[gd_scene load_steps=5 format=3 uid="uid://b4telgflk2jko"]
+[gd_scene load_steps=12 format=3 uid="uid://b4telgflk2jko"]
 
-[ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_1w75i"]
-[ext_resource type="Script" path="res://src/framework/abilities/components/ability_range.gd" id="2_range"]
-[ext_resource type="Script" path="res://src/framework/abilities/components/ability_target_nearest.gd" id="3_targeting"]
-[ext_resource type="Script" uid="uid://conblm46oyvdc" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="2_or6sr"]
-[ext_resource type="Script" uid="uid://1f1iy64navpu" path="res://src/framework/abilities/components/ability_deal_damage.gd" id="3_n23n6"]
-[ext_resource type="Script" uid="uid://6d10xic78swb" path="res://src/framework/abilities/components/ability_target_player.gd" id="4_s5q2f"]
+[ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1"]
+[ext_resource type="Script" uid="uid://dpx5m6o4wbhyi" path="res://src/framework/abilities/components/ability_range.gd" id="2"]
+[ext_resource type="Script" uid="uid://b6ayx5bmoyslt" path="res://src/framework/abilities/components/ability_target_nearest.gd" id="3"]
+[ext_resource type="Script" uid="uid://conblm46oyvdc" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="4"]
+[ext_resource type="Script" uid="uid://6d10xic78swb" path="res://src/framework/abilities/components/ability_target_player.gd" id="5"]
+[ext_resource type="Script" uid="uid://687qwxwi2fdq" path="res://src/framework/components/combat/damage_component.gd" id="6"]
+[ext_resource type="Script" uid="uid://nai6qwc2rg1s" path="res://src/framework/components/combat/knockback_component.gd" id="7"]
+[ext_resource type="Resource" uid="uid://dpnwggs8vjf07" path="res://resources/system/hit_effects/standard_hit.tres" id="8"]
+[ext_resource type="Script" uid="uid://y0q2kn21cvmv" path="res://src/framework/components/combat/hit_effect_component.gd" id="9"]
+[ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="10"]
+[ext_resource type="Script" uid="uid://6gm832x06ne4" path="res://src/framework/abilities/components/ability_hitbox_toggle.gd" id="11"]
 
-[node name="SkeletonStash" type="Node2D"]
-script = ExtResource("1_1w75i")
+[node name="SkeletonStash" type="Node"]
+script = ExtResource("1")
 
 [node name="AbilityRange" type="Node" parent="."]
-script = ExtResource("2_range")
-attack_range = 120.0
+script = ExtResource("2")
 
 [node name="AbilityTargetNearest" type="Node" parent="."]
-script = ExtResource("3_targeting")
+script = ExtResource("3")
 
 [node name="AbilityAnimationRunner" type="Node" parent="."]
-script = ExtResource("2_or6sr")
+script = ExtResource("4")
 animation_name = "slash"
 metadata/_custom_type_script = "uid://conblm46oyvdc"
 
 [node name="AbilityTargetPlayer" type="Node" parent="."]
-script = ExtResource("4_s5q2f")
+script = ExtResource("5")
 metadata/_custom_type_script = "uid://6d10xic78swb"
 
-[node name="AbilityDealDamage" type="Node" parent="."]
-script = ExtResource("3_n23n6")
-exec_delay = 0.5
-metadata/_custom_type_script = "uid://1f1iy64navpu"
+[node name="DamageComponent" type="Node" parent="."]
+script = ExtResource("6")
+damage_amount = 12.0
+metadata/_custom_type_script = "uid://687qwxwi2fdq"
+
+[node name="KnockbackComponent" type="Node" parent="."]
+script = ExtResource("7")
+knockback_force = 100.0
+metadata/_custom_type_script = "uid://bv6puxr3qbjjx"
+
+[node name="HitEffectComponent" type="Node" parent="."]
+script = ExtResource("9")
+hit_effect_data = ExtResource("8")
+metadata/_custom_type_script = "uid://y0q2kn21cvmv"
+
+[node name="HitboxSpawner" type="Node2D" parent="."]
+script = ExtResource("10")
+radius = 50.0
+metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"
+
+[node name="HitboxToggle" type="Node" parent="."]
+script = ExtResource("11")
+exec_delay = 0.3

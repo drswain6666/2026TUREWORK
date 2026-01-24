@@ -59,7 +59,9 @@ func handle_hit(damage_data: DamageData) -> void:
 	received_hit.emit(damage_data)
 	
 	# 1. 扣除血量
-	if health_component:
+	if entity:
+		entity.apply_damage(damage_data.amount, damage_data)
+	elif health_component:
 		health_component.apply_damage(damage_data.amount)
 	else:
 		print("[Hurtbox 错误] 在实体上未找到生命组件: ", entity.name if entity else "未知")

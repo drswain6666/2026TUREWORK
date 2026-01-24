@@ -10,6 +10,11 @@ var is_dead: bool = false
 var is_acting: bool = false
 var facing_direction: Vector2 = Vector2.RIGHT # 逻辑上的朝向
 
+# 受击推力相关
+var knockback_velocity: Vector2 = Vector2.ZERO
+var knockback_drag: float = 12.0 # 阻力，决定推力衰减速度
+var stun_timer: float = 0.0      # 僵直计时器
+
 # 组件引用 (使用 Lazy Getter 确保跨节点 Ready 顺序的安全访问)
 var health_component: HealthComponent:
 	get:
@@ -52,7 +57,7 @@ var current_health: float:
 			health_component.current_health = value
 
 signal health_changed(current_health: float, max_health: float)
-signal damaged(amount: float) # 传递受到的伤害数值
+signal damaged(amount: float, damage_data: DamageData) # 传递受到的伤害数值及详细数据
 signal died(entity: Entity)
 signal animation_requested(anim_name: String, is_high_priority: bool) # 旧的动画请求，建议逐渐弃用
 signal fsm_state_changed(new_state: String, old_state: String) # 转发 FSM 信号，供 Visual 层使用
@@ -124,7 +129,9 @@ func _setup_health_component() -> void:
 	
 	# 连接组件信号到实体的转发信号（维持中介身份）
 	health_component.health_changed.connect(func(c, m): health_changed.emit(c, m))
-	health_component.damaged.connect(func(a): damaged.emit(a))
+	# 核心修复：移除重复转发 damaged 信号。
+	# Entity.apply_damage 会手动发出带 DamageData 的信号，转发 health_component 的信号会导致重复。
+	# health_component.damaged.connect(func(a): damaged.emit(a))
 	health_component.died.connect(die)
 
 func _setup_mover_component() -> void:
@@ -151,6 +158,19 @@ func _setup_combat_components() -> void:
 func _physics_process(delta: float) -> void:
 	if is_dead: 
 		return
+	
+	# 处理僵直计时
+	if stun_timer > 0:
+		stun_timer -= delta
+	
+	# 处理推力速度衰减
+	if knockback_velocity.length() > 1.0:
+		# 注意：这里我们直接叠加到当前帧的 velocity 上执行移动
+		# 如果处于僵直状态，基础 velocity 应该已经被 FSM 或者 Mover 清零了
+		velocity += knockback_velocity
+		knockback_velocity = knockback_velocity.lerp(Vector2.ZERO, knockback_drag * delta)
+	else:
+		knockback_velocity = Vector2.ZERO
 	
 	# 统一执行移动滑动逻辑
 	move_and_slide()
@@ -197,12 +217,33 @@ func _get_or_create_col_shape(parent: Node, node_name: String) -> CollisionShape
 		
 	return col
 
-func apply_damage(damage: float) -> void:
+func apply_damage(damage: float, damage_data: DamageData = null) -> void:
 	if is_dead or not health_component: 
 		return
 
-	# print("[%s] 受到伤害: %.1f" % [name, damage])
+	# 处理物理推力 (Knockback)
+	if damage_data and damage_data.direction.length() > 0.01:
+		var base_force = damage_data.knockback_force
+		# 如果带有高级打击配置，优先使用配置里的推力
+		if damage_data.hit_effect:
+			base_force = damage_data.hit_effect.knockback_force
+			
+		# 计算最终推力：受质量 (mass) 影响
+		# 质量越大，加速度越小。公式：F = m * a => a = F / m
+		var mass = stats.mass if stats else 1.0
+		var final_knockback = (damage_data.direction.normalized() * base_force) / max(0.1, mass)
+		
+		# 叠加推力速度（或者直接覆盖，取决于你想不想让力叠加）
+		knockback_velocity += final_knockback
+		
+		# 处理僵直时间
+		if damage_data.hit_effect:
+			stun_timer = max(stun_timer, damage_data.hit_effect.stun_duration)
+		else:
+			stun_timer = max(stun_timer, 0.1) # 默认轻微僵直
+
 	health_component.apply_damage(damage)
+	damaged.emit(damage, damage_data)
 
 func heal(amount: float) -> void:
 	if is_dead or not health_component:
@@ -227,6 +268,8 @@ func die(entity_ref: Entity = self) -> void:
 func revive() -> void:
 	is_dead = false
 	is_acting = false
+	knockback_velocity = Vector2.ZERO
+	stun_timer = 0.0
 	modulate.a = 1.0 # 恢复透明度（防止残影）
 	
 	# 恢复血量

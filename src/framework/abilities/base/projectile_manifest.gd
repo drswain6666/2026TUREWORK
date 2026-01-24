@@ -37,9 +37,7 @@ func activate(context: AbilityContext):
 	var active_hitbox: Hitbox = null
 	
 	if spawner and spawner is HitboxSpawner:
-		# 映射数据配置
-		spawner.damage = damage
-		# 生成 Hitbox
+		# 生成 Hitbox (HitboxSpawner 会自动向上通过 context 寻找 DamageComponent 等数据)
 		active_hitbox = spawner.spawn_hitbox(caster_team)
 	else:
 		# 兼容旧逻辑：寻找现成的 Hitbox 节点
@@ -91,8 +89,8 @@ func _on_area_2d_area_entered(area: Area2D) -> void:
 			_handle_impact(parent)
 
 func _handle_impact(target: Entity) -> void:
-	# 逻辑：施加伤害
-	target.apply_damage(damage)
+	# 核心修复：移除直接扣血逻辑，现在由 Hitbox 统一负责伤害结算（包含推力、特效等数据）
+	# target.apply_damage(damage) 
 	
 	# 表现：发射信号（可用于触发爆炸特效、打击音效等）
 	projectile_hit.emit(target)

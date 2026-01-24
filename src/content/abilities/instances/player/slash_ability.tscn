@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://cdqlge8i51rl8"]
+[gd_scene load_steps=19 format=3 uid="uid://cdqlge8i51rl8"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_se5wr"]
 [ext_resource type="Script" uid="uid://ci7f4rcjapq7t" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="2_e41qq"]
@@ -13,6 +13,10 @@
 [ext_resource type="Resource" uid="uid://du876atmyi8iu" path="res://resources/stats/abilities/slash_lv1.tres" id="17_stats_res"]
 [ext_resource type="Script" uid="uid://dpx5m6o4wbhyi" path="res://src/framework/abilities/components/ability_range.gd" id="18_range"]
 [ext_resource type="Script" uid="uid://b6ayx5bmoyslt" path="res://src/framework/abilities/components/ability_target_nearest.gd" id="19_targeting"]
+[ext_resource type="Script" uid="uid://cppakcxh3wgof" path="res://src/framework/components/combat/damage_component.gd" id="20_damage"]
+[ext_resource type="Script" uid="uid://dihr14n5i207p" path="res://src/framework/components/combat/knockback_component.gd" id="21_knockback"]
+[ext_resource type="Script" uid="uid://27e678ksgm5n" path="res://src/framework/components/combat/hit_effect_component.gd" id="22_effect"]
+[ext_resource type="Resource" uid="uid://dpnwggs8vjf07" path="res://resources/system/hit_effects/standard_hit.tres" id="23_standard_hit"]
 
 [sub_resource type="Resource" id="Resource_tj2ge"]
 script = ExtResource("10_3ldfj")
@@ -27,7 +31,6 @@ stats = ExtResource("17_stats_res")
 
 [node name="AbilityRange" type="Node" parent="."]
 script = ExtResource("18_range")
-attack_range = 80.0
 
 [node name="AbilityTargetNearest" type="Node" parent="."]
 script = ExtResource("19_targeting")
@@ -45,3 +48,15 @@ use_toggle_control = true
 [node name="PlaySound" type="Node" parent="."]
 script = ExtResource("6_ycjrp")
 audio_config = SubResource("Resource_tj2ge")
+
+[node name="DamageComponent" type="Node" parent="."]
+script = ExtResource("20_damage")
+damage_amount = 15.0
+
+[node name="KnockbackComponent" type="Node" parent="."]
+script = ExtResource("21_knockback")
+knockback_force = 150.0
+
+[node name="HitEffectComponent" type="Node" parent="."]
+script = ExtResource("22_effect")
+hit_effect_data = ExtResource("23_standard_hit")

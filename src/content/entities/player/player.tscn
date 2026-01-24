@@ -27,6 +27,7 @@
 [ext_resource type="Script" uid="uid://tl1hclrqfchk" path="res://src/content/entities/player/states/player_attack.gd" id="25_attack"]
 [ext_resource type="Script" uid="uid://bvgusx1moecax" path="res://src/framework/components/range_indicator.gd" id="26_range"]
 [ext_resource type="Script" uid="uid://dxrpi2hjaj7tl" path="res://src/framework/components/pathfinding.gd" id="27_path"]
+[ext_resource type="PackedScene" uid="uid://df7mjlhl8x386" path="res://src/content/vfx/hit_particles.tscn" id="28_hit_vfx"]
 
 [sub_resource type="Resource" id="Resource_j4wxg"]
 script = ExtResource("5_u7b46")
@@ -459,6 +460,8 @@ rotation = 0.7853982
 scale = Vector2(0.7603429, 0.52464014)
 texture = ExtResource("6_oh5ij")
 offset = Vector2(0, -15)
+
+[node name="HitParticles" parent="Visual" instance=ExtResource("28_hit_vfx")]
 
 [node name="FootstepEffect" type="Node2D" parent="Visual"]
 position = Vector2(1, 16)

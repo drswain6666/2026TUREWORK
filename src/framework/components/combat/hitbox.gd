@@ -7,6 +7,7 @@ signal hit_hurtbox(hurtbox: Hurtbox)
 
 @export var damage_amount: float = 10.0
 @export var knockback_force: float = 0.0
+@export var hit_effect_data: HitEffectData # 打击表现资源注入
 
 # 阵营标识，更改时会自动同步物理层掩码
 @export_enum("Player", "Enemy", "Neutral") var team: String = "Neutral":
@@ -49,12 +50,25 @@ func _on_area_entered(area: Area2D) -> void:
 		if hurtbox.team == self.team:
 			return
 		
+		# 优先使用注入的打击效果，如果没有则尝试从同级寻找（旧版兼容）
+		var effect_data = hit_effect_data
+		if not effect_data:
+			var effect_comp = get_node_or_null("../HitEffectComponent")
+			if effect_comp and "hit_effect_data" in effect_comp:
+				effect_data = effect_comp.hit_effect_data
+
 		# 2. 构造战斗载荷数据
 		var damage_data = DamageData.new()
 		damage_data.amount = damage_amount
 		damage_data.source_node = owner # 伤害来源是挂载该场景的根节点
 		damage_data.knockback_force = knockback_force
-		damage_data.direction = (hurtbox.global_position - global_position).normalized()
+		damage_data.hit_effect = effect_data # 注入打击反馈数据
+		
+		# 核心优化：方向优先从施法者中心算起，而不是攻击盒中心，防止大型攻击盒导致方向偏移
+		var source_pos = global_position
+		if owner is Node2D:
+			source_pos = owner.global_position
+		damage_data.direction = (hurtbox.global_position - source_pos).normalized()
 		
 		# 3. “握手”：把数据交给受击盒
 		hurtbox.handle_hit(damage_data)

@@ -21,8 +21,8 @@ func _on_player_ready(player: Player) -> void:
 	for child in container.get_children():
 		child.queue_free()
 	
-	# 如果玩家没有技能控制器或技能，直接返回
-	if not player.ability_controller or not player.ability_controller.abilities:
+	# 如果玩家没有技能控制器，直接返回
+	if not player.ability_controller:
 		return
 	
 	var ability_button_scene = null
@@ -33,9 +33,11 @@ func _on_player_ready(player: Player) -> void:
 		push_error("Ability button scene not found in manifest!")
 		return
 
-	# 根据玩家技能动态创建按钮
+	# 使用控制器提供的 UI 专用技能列表（已排除普攻）
 	var index = 1
-	for ability: Ability in player.ability_controller.abilities:
+	var ui_abilities = player.ability_controller.get_ui_abilities()
+	
+	for ability: Ability in ui_abilities:
 		var btn = ability_button_scene.instantiate()
 		container.add_child(btn)
 		

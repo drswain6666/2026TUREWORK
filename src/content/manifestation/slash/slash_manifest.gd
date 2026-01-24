@@ -65,11 +65,6 @@ func _activate(context: AbilityContext):
 
 	# 现在的逻辑：配置 Spawner -> 生成 Hitbox
 	if hitbox_spawner:
-		if context.ability.stats:
-			# 只读取数值强度相关参数，形状参数(Radius, Angle等)直接使用场景中的配置
-			hitbox_spawner.damage = context.ability.stats.parameters.get("damage", 10.0)
-			hitbox_spawner.knockback = context.ability.stats.parameters.get("knockback", 0.0)
-				
 		# 动态获取施法者阵营
 		var caster_team = "Neutral"
 		if context.caster.hurtbox:

@@ -52,6 +52,15 @@ func get_basic_attack_target() -> Entity:
 		return targets[0]
 	return null
 
+## 获取用于在 UI（技能栏）中显示的技能列表
+## 排除标记为普攻的技能，因为它们通常绑定在鼠标按键上
+func get_ui_abilities() -> Array[Ability]:
+	var list: Array[Ability] = []
+	for a in abilities:
+		if a != basic_attack:
+			list.append(a)
+	return list
+
 ## 获取指定技能的范围
 func get_ability_range(ability: Ability) -> float:
 	if not ability: return 100.0

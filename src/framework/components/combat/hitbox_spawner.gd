@@ -18,12 +18,8 @@ enum TargetMode {
 	ALL        ## 全选：无差别攻击
 }
 
-# --- 战斗参数 ---
-@export_group("Combat Config")
-## 基础伤害值
-@export var damage: float = 10.0
-## 击退力度
-@export var knockback: float = 0.0
+# --- 战斗配置 (从 Ability 组件自动获取，不再本地存储) ---
+@export_group("Targeting")
 ## 触发阵营模式 (敌对: 自动指向对方阵营 | 友方: 指向相同阵营 | 全部: 无差别攻击)
 @export var target_team_mode: TargetMode = TargetMode.OPPONENT
 
@@ -49,6 +45,8 @@ enum TargetMode {
 
 # --- 尺寸参数 ---
 @export_group("Dimensions")
+@export var damage_fallback: float = 10.0 # 当没有 DamageComponent 时使用的备用伤害
+@export var knockback_fallback: float = 0.0 # 备用击退力
 ## 半径 (用于扇形和圆形)
 @export var radius: float = 40.0:
 	set(value):
@@ -70,19 +68,113 @@ enum TargetMode {
 ## 生成的 Hitbox 引用
 var spawned_hitbox: Hitbox
 
+## 自动管理模式下的活动 Hitbox (用于直接挂载在 Ability 下的情况)
+var active_hitbox: Hitbox
+
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	# 保持 visible = true，否则 Godot 的 Debug Collision Shapes 也无法显示生成的子节点
-	pass
+	
+	# 检查是否直接挂载在 Ability 下，开启自动管理模式
+	var p = get_parent()
+	if p is Ability:
+		p.hitbox_toggle_changed.connect(_on_ability_hitbox_toggle)
+		# 初始状态同步
+		_on_ability_hitbox_toggle(p.hitbox_toggle)
+
+func _process(_delta: float) -> void:
+	if Engine.is_editor_hint(): return
+	
+	# 自动跟随实体的朝向旋转 (仅在自动管理模式下生效)
+	if active_hitbox and is_instance_valid(active_hitbox):
+		var ent = _get_caster_entity()
+		if ent and ent.facing_direction.length() > 0.01:
+			# 如果 Hitbox 的父节点是 Entity，需要加上配置的旋转偏移
+			active_hitbox.rotation = ent.facing_direction.angle() + deg_to_rad(rotation_offset_deg)
+
+func _on_ability_hitbox_toggle(state: bool):
+	if state:
+		# 自动获取阵营
+		var team = "Neutral"
+		var ent = _get_caster_entity()
+		if ent and ent.hurtbox:
+			team = ent.hurtbox.team
+
+		if not active_hitbox:
+			active_hitbox = spawn_hitbox(team)
+		else:
+			# 每次开启时重新同步一次战斗数据，防止数值在运行时变化没更新
+			_refresh_hitbox_data(active_hitbox)
+		
+		active_hitbox.monitoring = true
+		active_hitbox.monitorable = true
+	else:
+		if active_hitbox:
+			active_hitbox.monitoring = false
+			active_hitbox.monitorable = false
+
+## 内部方法：递归向上寻找负责施法的实体
+func _get_caster_entity() -> Entity:
+	var p = get_parent()
+	while p:
+		if p is Entity:
+			return p
+		p = p.get_parent()
+	return null
+
+## 内部方法：从 Ability 重新提取并同步数据到既存的 Hitbox
+func _refresh_hitbox_data(hitbox: Hitbox):
+	var ability = get_parent() as Ability
+	if not ability: return
+	
+	var damage_data = DamageData.new()
+	damage_data.amount = damage_fallback
+	damage_data.knockback_force = knockback_fallback
+	
+	ability.populate_combat_data(damage_data)
+	
+	hitbox.damage_amount = damage_data.amount
+	hitbox.knockback_force = damage_data.knockback_force
+	hitbox.hit_effect_data = damage_data.hit_effect
 
 ## 核心方法：执行生成过程
 func spawn_hitbox(caster_team: String = "Neutral") -> Hitbox:
-	# 1. 创建 Hitbox 节点
+	# 0. 尝试多路径获取 Ability 数据源
+	var ability: Ability = null
+	
+	# 路径 A: 通过 AbilityManifest
+	var manifest = owner as AbilityManifest
+	if not manifest:
+		var p = get_parent()
+		while p and not (p is AbilityManifest):
+			p = p.get_parent()
+		manifest = p as AbilityManifest
+	
+	if manifest and manifest.context:
+		ability = manifest.context.ability
+	
+	# 路径 B: 直接向上寻找 Ability (兼容怪物直接挂载方案)
+	if not ability:
+		var p = get_parent()
+		while p and not (p is Ability):
+			p = p.get_parent()
+		ability = p as Ability
+
+	# 1. 创建载荷模板
+	var damage_data = DamageData.new()
+	damage_data.amount = damage_fallback
+	damage_data.knockback_force = knockback_fallback
+	
+	# 2. 注入数据
+	if ability:
+		ability.populate_combat_data(damage_data)
+
+	# 3. 创建 Hitbox 节点
 	var hitbox = Hitbox.new()
-	hitbox.name = "Hitbox" # 名字为了调试好看
-	hitbox.damage_amount = damage
-	hitbox.knockback_force = knockback
+	hitbox.name = "Hitbox" 
+	hitbox.damage_amount = damage_data.amount
+	hitbox.knockback_force = damage_data.knockback_force
+	hitbox.hit_effect_data = damage_data.hit_effect
 	
 	# 阵营逻辑映射
 	match target_team_mode:
@@ -99,16 +191,34 @@ func spawn_hitbox(caster_team: String = "Neutral") -> Hitbox:
 	hitbox.monitoring = true
 	hitbox.monitorable = false
 	
-	# 2. 创建物理形状
+	# 3. 创建物理形状
 	var poly = CollisionPolygon2D.new()
 	poly.name = "CollisionPolygon2D"
 	poly.polygon = _generate_points()
 	
-	# 3. 组装并添加到场景
-	# 注意：为了让 Hitbox 跟随 Manifest 移动，它应该作为我们的父类(Manifest)的子节点，或者直接作为我们的子节点
-	# 如果 HitboxSpawner 本身在 Manifest 下，作为子节点最方便
-	add_child(hitbox)
-	hitbox.add_child(poly)
+	# 4. 组装并添加到场景
+	# 修复：如果 HitboxSpawner 挂在 Ability (Node) 下，需要将 Hitbox 添加到 Entity 身上
+	# 这样才能获得正确的空间位置
+	var entity = _get_caster_entity()
+	var target_parent: Node = self
+	
+	# 检查是否挂在非空间节点下（如 Ability 是 Node 类型）
+	if entity and not (get_parent() is Node2D):
+		target_parent = entity
+		entity.add_child(hitbox)
+		hitbox.add_child(poly)
+		
+		# 使用 Entity 的位置加上配置的偏移
+		hitbox.position = center_offset + position
+		
+		# 初始旋转对齐实体朝向
+		if entity.facing_direction.length() > 0.01:
+			hitbox.rotation = entity.facing_direction.angle() + deg_to_rad(rotation_offset_deg)
+	else:
+		# 如果挂在 Manifest 或其他 Node2D 下，作为子节点添加
+		add_child(hitbox)
+		hitbox.add_child(poly)
+		hitbox.position = center_offset
 	
 	spawned_hitbox = hitbox
 	return hitbox

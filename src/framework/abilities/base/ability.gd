@@ -30,6 +30,14 @@ func get_range_component() -> AbilityRange:
 			return child
 	return null
 
+## 核心架构接口：让当前技能的所有战斗逻辑组件注入数据
+func populate_combat_data(data: DamageData) -> void:
+	# 遍历所有子节点，寻找具备 apply_to_damage_data 接口的组件
+	# 这种方式允许用户通过简单挂载 KnockbackComponent 等节点来“插槽式”添加逻辑
+	for child in get_children():
+		if child.has_method("apply_to_damage_data"):
+			child.apply_to_damage_data(data)
+
 ## 获取该技能定义的目标搜索组件
 func get_target_searcher() -> AbilityTargetSearcher:
 	for child in get_children():

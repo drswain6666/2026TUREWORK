@@ -42,6 +42,11 @@ func _physics_process(delta: float) -> void:
 	if not entity or entity.is_dead:
 		return
 	
+	# 如果处于僵直状态，禁止自主移动，归零基础速度
+	if entity.stun_timer > 0:
+		entity.velocity = Vector2.ZERO
+		return
+		
 	# 如果速度是由外部设置（如避障系统），不要覆盖
 	if _external_velocity_set:
 		_external_velocity_set = false

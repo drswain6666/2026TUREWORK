@@ -6,6 +6,12 @@ extends Node2D
 @onready var entity: Entity = owner if owner is Entity else get_parent() as Entity
 @onready var weapon_animation: AnimationPlayer = get_node_or_null("WeaponAnimation")
 
+@export_group("Shadow Settings")
+@export var show_shadow: bool = true
+@export var shadow_scale: Vector2 = Vector2(0.8, 0.4)
+@export var shadow_offset: Vector2 = Vector2(0, 16)
+@export var shadow_opacity: float = 0.3
+
 var _is_high_priority_playing: bool = false
 
 ## 帧事件映射表 (Frame-Event Mapping)
@@ -44,6 +50,29 @@ func _ready() -> void:
 			weapon_animation.animation_finished.connect(_on_weapon_animation_finished)
 	
 	_setup_visual()
+	_setup_shadow()
+
+func _setup_shadow() -> void:
+	if not show_shadow: return
+	
+	# 动态创建一个影子节点
+	if not has_node("Shadow"):
+		var shadow = Sprite2D.new()
+		shadow.name = "Shadow"
+		# 使用一个内置的小图标或者简单的纯色块
+		# shadow.texture = preload("res://assets/textures/icon/icon_white_circle_small.png") if FileAccess.file_exists("res://assets/textures/icon/icon_white_circle_small.png") else null
+		
+		# 如果没有贴图，可以用绘图解决，但这里先用代码兜底生成一个
+		if not shadow.texture:
+			var img = Image.create(32, 16, false, Image.FORMAT_RGBA8)
+			img.fill(Color.WHITE)
+			shadow.texture = ImageTexture.create_from_image(img)
+			
+		shadow.modulate = Color(0, 0, 0, shadow_opacity) # 透明黑
+		shadow.scale = shadow_scale
+		shadow.position = shadow_offset # 脚底位置
+		shadow.z_index = -1 # 在实体下方
+		add_child(shadow)
 
 ## 设置高光显示
 func set_highlight(active: bool) -> void:
@@ -76,6 +105,9 @@ func _setup_visual() -> void:
 	var sprite = get_node_or_null("AnimatedSprite2D")
 	if sprite and sprite.material:
 		sprite.material = sprite.material.duplicate()
+		# 启用默认的黑色常驻描边
+		sprite.material.set_shader_parameter("base_outline_width", 1.0)
+		sprite.material.set_shader_parameter("base_outline_color", Color.BLACK)
 
 func _on_animation_requested(anim_name: String, is_high_priority: bool) -> void:
 	if _is_high_priority_playing and not is_high_priority:
@@ -121,9 +153,12 @@ func trigger_visual_event(event_name: String) -> void:
 		entity.visual_event.emit(event_name)
 
 func _on_health_changed(_current: float, _max: float) -> void:
-	_show_hurt_effect()
+	pass
 
-func _on_damaged(amount: float) -> void:
+func _on_damaged(amount: float, damage_data: DamageData = null) -> void:
+	# 触发受击视觉反馈（闪白、抖动、定向粒子）
+	_show_hurt_effect(damage_data)
+	
 	# 表现层决定飘字位置：在实体中心点上方浮动
 	var spawn_pos = global_position + Vector2(0, -20)
 	var color = entity.stats.damage_text_color if entity.stats else Color.WHITE
@@ -132,13 +167,54 @@ func _on_damaged(amount: float) -> void:
 func _on_died(_entity: Entity) -> void:
 	_on_animation_requested("die", true)
 
-func _show_hurt_effect() -> void:
-	# 查找可能存在的精灵并设置 Shader 参数
+func _show_hurt_effect(damage_data: DamageData = null) -> void:
+	# 获取打击配置（如果没有则使用默认值）
+	var effect: HitEffectData = damage_data.hit_effect if damage_data and damage_data.hit_effect else null
+	var shake_val: float = effect.shake_intensity if effect else 4.0
+	var shake_dur: float = effect.shake_duration if effect else 0.12
+	var flash_dur: float = effect.hit_flash_duration if effect else 0.12
+
+	# 1. Shader 闪白反馈
 	var sprite = get_node_or_null("AnimatedSprite2D")
 	if sprite and sprite.material:
 		sprite.material.set_shader_parameter("is_hurt", true)
-		await get_tree().create_timer(0.1).timeout
-		sprite.material.set_shader_parameter("is_hurt", false)
+		get_tree().create_timer(flash_dur).timeout.connect(func(): sprite.material.set_shader_parameter("is_hurt", false))
+
+	# 2. 快速抖动反馈 (Hit Shake)
+	var tween = create_tween()
+	var original_pos = position
+	var shake_offset = Vector2(randf_range(-shake_val, shake_val), randf_range(-shake_val*0.5, shake_val*0.5))
+	tween.tween_property(self, "position", original_pos + shake_offset, shake_dur * 0.33)
+	tween.tween_property(self, "position", original_pos - shake_offset * 0.5, shake_dur * 0.33)
+	tween.tween_property(self, "position", original_pos, shake_dur * 0.33)
+
+	# 3. 定向粒子噴出 (Directional Hit Particles)
+	# 检查是否需要生成覆盖型的专用特效粒子
+	if effect and effect.override_particles and effect.hit_particle_scene:
+		var scene_instance = effect.hit_particle_scene.instantiate()
+		if scene_instance is Node2D:
+			add_child(scene_instance)
+			scene_instance.global_position = global_position
+			if scene_instance.has_method("restart"): scene_instance.restart()
+			# 自动清理：如果场景里没有自销毁逻辑，简单延迟后删除
+			get_tree().create_timer(2.0).timeout.connect(func(): scene_instance.queue_free())
+	else:
+		# 播放通用受击粒子
+		var particles = find_child("HitParticles", true, false)
+		if particles is CPUParticles2D:
+			if damage_data and damage_data.direction.length() > 0.1:
+				var hit_dir = damage_data.direction
+				hit_dir.x *= sign(scale.x)
+				particles.direction = hit_dir
+			else:
+				var backward = -entity.facing_direction if entity else Vector2.UP
+				backward.x *= sign(scale.x)
+				particles.direction = backward
+				
+			if particles.has_method("restart"):
+				particles.restart()
+			else:
+				particles.emitting = true
 
 ## 公共视觉接口，供外部（如技能表现层）调用，避免直接耦合节点名
 func get_weapon_node() -> Node2D:
