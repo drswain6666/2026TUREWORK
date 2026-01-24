@@ -60,7 +60,7 @@ func _physics_process(delta: float) -> void:
 				pathfinding.set_target_position(player.global_position)
 				_last_path_update_time = 0.0
 
-			var stop_dist = enemy_stats.stop_distance if enemy_stats else 10.0
+			var stop_dist = 20.0
 			if position.distance_squared_to(player.global_position) > stop_dist * stop_dist:
 				var next_path_pos = pathfinding.get_next_path_position()
 				direction = (next_path_pos - global_position).normalized()
@@ -71,7 +71,7 @@ func _physics_process(delta: float) -> void:
 				ability_controller.trigger_ability_by_idx(0)
 		else:
 			direction = (player.global_position - global_position).normalized()
-			var stop_dist = enemy_stats.stop_distance if enemy_stats else 10.0
+			var stop_dist = 20.0
 			if position.distance_squared_to(player.global_position) > stop_dist * stop_dist:
 				if mover_component: mover_component.move_in_direction(direction)
 			else:

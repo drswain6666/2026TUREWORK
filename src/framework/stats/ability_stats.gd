@@ -16,7 +16,9 @@ extends Resource
 @export var cooldown: float = 1.0
 ## 魔法消耗：释放技能所需消耗的法力值/能量值。
 @export var mana_cost: float = 0.0
-## 技能范围：统一定义技能的有效释放距离/高度感知范围。
+## 追踪范围：传感器发现敌人的距离，决定了角色开始追踪/产生反应的半径。
+@export var tracking_range: float = 300.0
+## 攻击范围：统一定义技能的有效释放距离，决定了角色何时停下并开始施放技能。
 @export var ability_range: float = 100.0
 
 @export_group("Advanced Parameters")

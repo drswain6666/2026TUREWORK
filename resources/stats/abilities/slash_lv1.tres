@@ -7,7 +7,7 @@ script = ExtResource("1_stats")
 ability_name = "挥砍"
 description = "近身范围攻击"
 cooldown = 0.5
-ability_range = 50.0
+ability_range = 30.0
 parameters = {
 "damage": 15.0
 }

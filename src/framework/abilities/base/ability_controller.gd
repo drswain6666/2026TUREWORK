@@ -30,7 +30,7 @@ func _sync_sensor_range() -> void:
 		sensor = entity.create_sensor()
 		
 	if sensor:
-		var range_val = get_basic_attack_range()
+		var range_val = get_basic_attack_tracking_range()
 		sensor.set_radius(range_val)
 		# 同步掩码（确保动态生成的传感器也能看到目标）
 		if entity.has_method("_setup_collision_identity"):
@@ -38,6 +38,11 @@ func _sync_sensor_range() -> void:
 
 func get_basic_attack_range() -> float:
 	return get_ability_range(basic_attack)
+
+func get_basic_attack_tracking_range() -> float:
+	if basic_attack and basic_attack.stats:
+		return basic_attack.stats.tracking_range
+	return 300.0
 
 ## 获取普攻当前的首选目标
 func get_basic_attack_target() -> Entity:

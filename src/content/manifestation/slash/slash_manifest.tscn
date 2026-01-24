@@ -30,9 +30,10 @@ texture_filter = 1
 scale = Vector2(1.5, 1.5)
 sprite_frames = SubResource("SpriteFrames_7hwns")
 autoplay = "default"
+frame_progress = 1.0
 
 [node name="HitboxSpawner" type="Node2D" parent="."]
 script = ExtResource("6_spawner")
 damage = 15.0
-radius = 50.0
+radius = 30.0
 sector_angle = 148.397

@@ -5,9 +5,27 @@ extends Area2D
 
 @export_flags_2d_physics var detect_mask: int = 2
 
+## 缓存列表：当前在范围内的所有实体
+var _in_range_entities: Array[Entity] = []
+
 func _ready() -> void:
 	# 传感器通常不需要响应鼠标，禁用以防干扰交互
 	input_pickable = false
+	
+	# 连接信号，实现被动感知机制，避免每帧轮询物理引擎
+	area_entered.connect(_on_area_entered)
+	area_exited.connect(_on_area_exited)
+
+func _on_area_entered(area: Area2D) -> void:
+	var entity = _get_entity_from_node(area)
+	if entity and entity != _find_owner_entity():
+		if not _in_range_entities.has(entity):
+			_in_range_entities.append(entity)
+
+func _on_area_exited(area: Area2D) -> void:
+	var entity = _get_entity_from_node(area)
+	if entity:
+		_in_range_entities.erase(entity)
 
 ## 修改检测半径
 func set_radius(radius: float) -> void:
@@ -28,22 +46,29 @@ func set_radius(radius: float) -> void:
 
 ## 获取范围内最近的敌对单位
 func get_nearest_enemy() -> Entity:
-	if not monitoring: return null # 关键修复：关闭监控时直接返回
+	if not monitoring: return null
 	
-	var areas = get_overlapping_areas()
 	var nearest_enemy: Entity = null
 	var min_dist = INF
+	var my_pos = global_position
 	
-	# 获取宿主实体，确保不攻击自己
-	var owner_entity = _find_owner_entity()
-	
-	for area in areas:
-		var entity = _get_entity_from_node(area)
-		if entity and entity != owner_entity and not entity.is_dead:
-			var dist = global_position.distance_to(entity.global_position)
-			if dist < min_dist:
-				min_dist = dist
-				nearest_enemy = entity
+	# 关键优化：不再调用 get_overlapping_areas() 轮询物理引擎
+	# 而是遍历由信号驱动维护的缓存列表
+	var i = _in_range_entities.size() - 1
+	while i >= 0:
+		var entity = _in_range_entities[i]
+		
+		# 清理失效的引用或已死亡的目标
+		if not is_instance_valid(entity) or entity.is_dead:
+			_in_range_entities.remove_at(i)
+			i -= 1
+			continue
+			
+		var dist = my_pos.distance_squared_to(entity.global_position)
+		if dist < min_dist:
+			min_dist = dist
+			nearest_enemy = entity
+		i -= 1
 				
 	return nearest_enemy
 

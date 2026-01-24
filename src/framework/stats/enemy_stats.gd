@@ -1,7 +1,6 @@
 class_name EnemyStats
 extends EntityStats
 
-@export_group("AI Parameters")
-@export var stop_distance: float = 10.0
-@export var xp_reward: int = 10
-@export var aggro_range: float = 200.0
+@export_group("Reward")
+## 击杀奖励金币（暂存，预留给商店系统）
+@export var gold_reward: int = 5

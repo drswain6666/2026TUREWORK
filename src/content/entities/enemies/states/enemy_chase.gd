@@ -27,7 +27,13 @@ func physics_update(delta: float) -> void:
 	# 1. 距离检查：使用技能组件定义的范围
 	var dist_sq = entity.global_position.distance_squared_to(target.global_position)
 	var attack_range = entity.ability_controller.get_basic_attack_range()
+	var tracking_range = entity.ability_controller.get_basic_attack_tracking_range()
 	
+	# 如果目标超出了追踪范围，放弃追击，回到待机
+	if dist_sq > tracking_range * tracking_range:
+		fsm.change_state("idle")
+		return
+		
 	if dist_sq <= attack_range * attack_range:
 		fsm.change_state("attack")
 		return
