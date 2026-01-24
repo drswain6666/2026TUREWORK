@@ -352,13 +352,42 @@ scale = Vector2(0.8, 0.8)
 script = ExtResource("1_mb7nf")
 stats = ExtResource("12_stats_res")
 
-[node name="HealthComponent" type="Node" parent="."]
+[node name="Components" type="Node2D" parent="."]
+
+[node name="HealthComponent" type="Node" parent="Components"]
 script = ExtResource("13_health")
 
-[node name="MoverComponent" type="Node" parent="."]
+[node name="MoverComponent" type="Node" parent="Components"]
 script = ExtResource("14_mover")
 acceleration = 500.0
 friction = 300.0
+
+[node name="AbilityController" type="Node" parent="Components"]
+script = ExtResource("5_d7bxq")
+metadata/_custom_type_script = "uid://cp6ya7fsfvppx"
+
+[node name="SkeletonStash" parent="Components/AbilityController" instance=ExtResource("6_lm2m6")]
+stats = ExtResource("22_stats_stash")
+
+[node name="Hurtbox" type="Area2D" parent="Components"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("19_hurtbox")
+team = "Enemy"
+
+[node name="Pathfinding" type="Node2D" parent="Components"]
+visible = false
+script = ExtResource("10_tgcwm")
+
+[node name="NavigationObstacle2D" type="NavigationObstacle2D" parent="Components"]
+position = Vector2(1.25, 21.25)
+scale = Vector2(0.71148247, 0.26670688)
+radius = 18.0
+
+[node name="InteractableComponent" type="Area2D" parent="Components"]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("20_interact")
 
 [node name="FSM" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("15_fsm")
@@ -376,33 +405,6 @@ script = ExtResource("18_attack")
 [node name="PhysicsCollision" type="CollisionShape2D" parent="."]
 position = Vector2(1.2499999, 23.75)
 shape = SubResource("CircleShape2D_eldwo")
-
-[node name="AbilityController" type="Node" parent="."]
-script = ExtResource("5_d7bxq")
-metadata/_custom_type_script = "uid://cp6ya7fsfvppx"
-
-[node name="SkeletonStash" parent="AbilityController" instance=ExtResource("6_lm2m6")]
-stats = ExtResource("22_stats_stash")
-
-[node name="Hurtbox" type="Area2D" parent="."]
-collision_layer = 8
-collision_mask = 0
-script = ExtResource("19_hurtbox")
-team = "Enemy"
-
-[node name="Pathfinding" type="Node2D" parent="."]
-visible = false
-script = ExtResource("10_tgcwm")
-
-[node name="NavigationObstacle2D" type="NavigationObstacle2D" parent="."]
-position = Vector2(1.25, 21.25)
-scale = Vector2(0.71148247, 0.26670688)
-radius = 18.0
-
-[node name="InteractableComponent" type="Area2D" parent="."]
-collision_layer = 32
-collision_mask = 0
-script = ExtResource("20_interact")
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("2_visual")

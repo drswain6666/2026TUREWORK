@@ -226,13 +226,40 @@ scale = Vector2(-0.5, 0.5)
 script = ExtResource("1_pdsyd")
 stats = ExtResource("12_stats_res")
 
-[node name="HealthComponent" type="Node" parent="."]
-script = ExtResource("13_health")
+[node name="Components" type="Node2D" parent="."]
 
-[node name="MoverComponent" type="Node" parent="."]
-script = ExtResource("14_mover")
+[node name="HealthComponent" type="Node" parent="Components"]
+script = ExtResource("12_health")
+
+[node name="MoverComponent" type="Node" parent="Components"]
+script = ExtResource("13_mover")
 acceleration = 500.0
 friction = 300.0
+
+[node name="AbilityController" type="Node" parent="Components"]
+script = ExtResource("5_d7bxq")
+
+[node name="FireballAbility" parent="Components/AbilityController" instance=ExtResource("9_pdsyd")]
+
+[node name="Hurtbox" type="Area2D" parent="Components"]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("14_hurtbox")
+team = "Enemy"
+
+[node name="Pathfinding" type="Node2D" parent="Components"]
+visible = false
+script = ExtResource("10_8d8d2")
+
+[node name="NavigationObstacle2D" type="NavigationObstacle2D" parent="Components"]
+position = Vector2(0, 4)
+scale = Vector2(1, 0.4)
+radius = 20.0
+
+[node name="InteractableComponent" type="Area2D" parent="Components"]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("15_interact")
 
 [node name="FSM" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("15_fsm")
@@ -249,26 +276,6 @@ script = ExtResource("18_attack")
 
 [node name="PhysicsCollision" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_pdsyd")
-
-[node name="AbilityController" type="Node" parent="."]
-script = ExtResource("8_3pxp0")
-metadata/_custom_type_script = "uid://cp6ya7fsfvppx"
-
-[node name="FireballAbility" parent="AbilityController" instance=ExtResource("9_pdsyd")]
-
-[node name="Hurtbox" type="Area2D" parent="."]
-collision_layer = 8
-collision_mask = 0
-script = ExtResource("19_hurtbox")
-team = "Enemy"
-
-[node name="Pathfinding" type="Node2D" parent="."]
-visible = false
-script = ExtResource("10_hrbwj")
-
-[node name="NavigationObstacle2D" type="NavigationObstacle2D" parent="."]
-radius = 20.0
-avoidance_enabled = true
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("2_visual")
@@ -287,10 +294,5 @@ lifetime_randomness = 0.6
 initial_velocity_min = 30.0
 initial_velocity_max = 60.0
 color_ramp = SubResource("Gradient_jafab")
-
-[node name="InteractableComponent" type="Area2D" parent="."]
-collision_layer = 32
-collision_mask = 0
-script = ExtResource("20_interact")
 
 [connection signal="animation_finished" from="Visual/AnimatedSprite2D" to="Visual" method="_on_animated_sprite_2d_animation_finished"]
