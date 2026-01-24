@@ -1,19 +1,18 @@
-[gd_scene load_steps=14 format=3 uid="uid://cdqlge8i51rl8"]
+[gd_scene load_steps=15 format=3 uid="uid://cdqlge8i51rl8"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_se5wr"]
 [ext_resource type="Script" uid="uid://ci7f4rcjapq7t" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="2_e41qq"]
 [ext_resource type="Texture2D" uid="uid://cicasvc46olih" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc728.png" id="2_tj2ge"]
 [ext_resource type="Script" uid="uid://conblm46oyvdc" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="2_xdcrg"]
 [ext_resource type="PackedScene" uid="uid://b1ukbthaa71ng" path="res://src/content/manifestation/slash/slash_manifest.tscn" id="3_7vueh"]
-[ext_resource type="Script" uid="uid://vgoe2ulg7p2l" path="res://src/framework/abilities/components/ability_turn_to_mouse.gd" id="5_wm4fp"]
 [ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="6_ycjrp"]
 [ext_resource type="AudioStream" uid="uid://vg8u4tmsngwr" path="res://assets/audio/Super Dialogue Audio Pack v1/Step 2 - Audio Files/7 - Damage/Female/Karen Cenon/damage_1_karen.wav" id="7_htjim"]
 [ext_resource type="AudioStream" uid="uid://be8f4dv6ihk1d" path="res://assets/audio/Super Dialogue Audio Pack v1/Step 2 - Audio Files/7 - Damage/Female/Karen Cenon/damage_2_karen.wav" id="8_uytme"]
 [ext_resource type="AudioStream" uid="uid://w47dyosyafyq" path="res://assets/audio/Super Dialogue Audio Pack v1/Step 2 - Audio Files/7 - Damage/Female/Karen Cenon/damage_3_karen.wav" id="9_0riq3"]
 [ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/stats/audio_config.gd" id="10_3ldfj"]
 [ext_resource type="Resource" uid="uid://du876atmyi8iu" path="res://resources/stats/abilities/slash_lv1.tres" id="17_stats_res"]
-[ext_resource type="Script" path="res://src/framework/abilities/components/ability_range.gd" id="18_range"]
-[ext_resource type="Script" path="res://src/framework/abilities/components/ability_target_nearest.gd" id="19_targeting"]
+[ext_resource type="Script" uid="uid://dpx5m6o4wbhyi" path="res://src/framework/abilities/components/ability_range.gd" id="18_range"]
+[ext_resource type="Script" uid="uid://b6ayx5bmoyslt" path="res://src/framework/abilities/components/ability_target_nearest.gd" id="19_targeting"]
 
 [sub_resource type="Resource" id="Resource_tj2ge"]
 script = ExtResource("10_3ldfj")
@@ -42,11 +41,6 @@ script = ExtResource("2_e41qq")
 manifest_scene = ExtResource("3_7vueh")
 set_as_child = true
 use_toggle_control = true
-exec_delay = 0.0
-
-[node name="TurnToMouse" type="Node" parent="."]
-script = ExtResource("5_wm4fp")
-metadata/_custom_type_script = "uid://vgoe2ulg7p2l"
 
 [node name="PlaySound" type="Node" parent="."]
 script = ExtResource("6_ycjrp")

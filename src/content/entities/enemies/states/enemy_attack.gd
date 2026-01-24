@@ -7,12 +7,8 @@ func enter() -> void:
 	if entity.mover_component:
 		entity.mover_component.stop()
 	
-	# 获取当前目标进行朝向同步
-	var target = entity.ability_controller.get_basic_attack_target()
-	if target:
-		entity.facing_direction = (target.global_position - entity.global_position).normalized()
-	
 	# 触发攻击技能（默认使用配置的普攻）
+	# 注意：朝向由技能内部的目标搜索组件自动同步
 	entity.ability_controller.trigger_ability(entity.ability_controller.basic_attack)
 
 func physics_update(_delta: float) -> void:

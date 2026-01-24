@@ -37,9 +37,8 @@ func _perform_attack() -> void:
 
 	# MOBA 框架：触发核心普攻 (Basic Attack)
 	if ability_controller.basic_attack:
-		# 逻辑朝向对准目标
-		entity.facing_direction = (target.global_position - entity.global_position).normalized()
 		# print("[State] PlayerAttackState: Triggering Basic Attack")
+		# 注意：朝向逻辑现在由技能内部的目标搜索组件（如 AbilityTargetNearest）自动处理
 		ability_controller.trigger_ability(ability_controller.basic_attack)
 	else:
 		fsm.change_state("idle")

@@ -49,9 +49,19 @@ func _activate(context: AbilityContext):
 		# 同步初始状态
 		_set_hitbox_active(_ability_ref.hitbox_toggle)
 
-	var mouse_pos = get_viewport().get_camera_2d().get_global_mouse_position()
-	look_at(mouse_pos)
-	look_at(mouse_pos)
+	# 统一朝向逻辑：优先看向目标列表的首个目标，如果没有目标则看向施法者的逻辑朝向
+	var look_direction = context.caster.facing_direction
+	if context.targets.size() > 0:
+		var first_target = context.targets[0]
+		var target_pos: Vector2
+		if first_target is Node2D:
+			target_pos = first_target.global_position
+		else:
+			target_pos = first_target
+		look_direction = (target_pos - global_position).normalized()
+	
+	if look_direction.length() > 0.1:
+		rotation = look_direction.angle()
 
 	# 现在的逻辑：配置 Spawner -> 生成 Hitbox
 	if hitbox_spawner:
