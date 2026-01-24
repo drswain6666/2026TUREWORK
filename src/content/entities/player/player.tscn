@@ -1,4 +1,4 @@
-[gd_scene load_steps=64 format=3 uid="uid://658v4co7jd07"]
+[gd_scene load_steps=66 format=3 uid="uid://658v4co7jd07"]
 
 [ext_resource type="Texture2D" uid="uid://1mot2lsduok2" path="res://assets/textures/player/AnimationSheet_Character.png" id="1_7j80i"]
 [ext_resource type="Script" uid="uid://becf2c5pbtjn7" path="res://src/content/entities/player/player.gd" id="1_7omxl"]
@@ -28,6 +28,7 @@
 [ext_resource type="Script" uid="uid://bvgusx1moecax" path="res://src/framework/components/range_indicator.gd" id="26_range"]
 [ext_resource type="Script" uid="uid://dxrpi2hjaj7tl" path="res://src/framework/components/pathfinding.gd" id="27_path"]
 [ext_resource type="PackedScene" uid="uid://df7mjlhl8x386" path="res://src/content/vfx/hit_particles.tscn" id="28_hit_vfx"]
+[ext_resource type="Script" uid="uid://dxe6yvkhcqq17" path="res://src/framework/components/shadow_component.gd" id="29_shadow"]
 
 [sub_resource type="Resource" id="Resource_j4wxg"]
 script = ExtResource("5_u7b46")
@@ -118,6 +119,8 @@ shader_parameter/is_hurt = false
 shader_parameter/outline_color = Color(1, 1, 1, 1)
 shader_parameter/outline_width = 1.0
 shader_parameter/is_highlighted = false
+shader_parameter/base_outline_color = Color(0, 0, 0, 1)
+shader_parameter/base_outline_width = 0.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_j4wxg"]
 atlas = ExtResource("1_7j80i")
@@ -417,8 +420,13 @@ current = true
 [node name="RangeIndicator" type="Node2D" parent="Components"]
 script = ExtResource("26_range")
 
+[node name="ShadowComponent" type="Node2D" parent="Components"]
+script = ExtResource("29_shadow")
+shadow_width_ratio = 1.0
+height_offset = -1.0
+
 [node name="PhysicsCollision" type="CollisionShape2D" parent="."]
-position = Vector2(0, 9)
+position = Vector2(0, 7)
 scale = Vector2(0.8, 0.8)
 shape = SubResource("CircleShape2D_roy55")
 

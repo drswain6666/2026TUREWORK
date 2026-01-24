@@ -20,6 +20,7 @@
 [ext_resource type="Script" uid="uid://cbmhwhwkerknm" path="res://src/content/entities/enemies/states/enemy_attack.gd" id="18_attack"]
 [ext_resource type="Script" uid="uid://bgq0ja7443jo" path="res://src/framework/components/combat/hurtbox.gd" id="19_hurtbox"]
 [ext_resource type="Script" uid="uid://ci61dn7b6vkfu" path="res://src/framework/components/interactable_component.gd" id="20_interact"]
+[ext_resource type="Script" path="res://src/framework/components/shadow_component.gd" id="21_shadow"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pdsyd"]
 radius = 16.0
@@ -265,6 +266,11 @@ script = ExtResource("20_interact")
 position = Vector2(-8, 8)
 scale = Vector2(1.3, 1.3)
 shape = SubResource("CircleShape2D_pdsyd")
+
+[node name="ShadowComponent" type="Node2D" parent="Components"]
+script = ExtResource("21_shadow")
+shadow_width_ratio = 1.3
+height_offset = 20.0
 
 [node name="FSM" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("15_fsm")

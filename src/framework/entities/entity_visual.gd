@@ -6,12 +6,6 @@ extends Node2D
 @onready var entity: Entity = owner if owner is Entity else get_parent() as Entity
 @onready var weapon_animation: AnimationPlayer = get_node_or_null("WeaponAnimation")
 
-@export_group("Shadow Settings")
-@export var show_shadow: bool = true
-@export var shadow_scale: Vector2 = Vector2(0.8, 0.4)
-@export var shadow_offset: Vector2 = Vector2(0, 16)
-@export var shadow_opacity: float = 0.3
-
 var _is_high_priority_playing: bool = false
 
 ## 帧事件映射表 (Frame-Event Mapping)
@@ -50,29 +44,6 @@ func _ready() -> void:
 			weapon_animation.animation_finished.connect(_on_weapon_animation_finished)
 	
 	_setup_visual()
-	_setup_shadow()
-
-func _setup_shadow() -> void:
-	if not show_shadow: return
-	
-	# 动态创建一个影子节点
-	if not has_node("Shadow"):
-		var shadow = Sprite2D.new()
-		shadow.name = "Shadow"
-		# 使用一个内置的小图标或者简单的纯色块
-		# shadow.texture = preload("res://assets/textures/icon/icon_white_circle_small.png") if FileAccess.file_exists("res://assets/textures/icon/icon_white_circle_small.png") else null
-		
-		# 如果没有贴图，可以用绘图解决，但这里先用代码兜底生成一个
-		if not shadow.texture:
-			var img = Image.create(32, 16, false, Image.FORMAT_RGBA8)
-			img.fill(Color.WHITE)
-			shadow.texture = ImageTexture.create_from_image(img)
-			
-		shadow.modulate = Color(0, 0, 0, shadow_opacity) # 透明黑
-		shadow.scale = shadow_scale
-		shadow.position = shadow_offset # 脚底位置
-		shadow.z_index = -1 # 在实体下方
-		add_child(shadow)
 
 ## 设置高光显示
 func set_highlight(active: bool) -> void:
