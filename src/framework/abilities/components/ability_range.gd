@@ -5,7 +5,7 @@ extends AbilityComponent
 
 ## 获取该技能的实际范围（优先从绑定的 Stats 资源中获取）
 func get_range() -> float:
-	var ability = get_parent() as Ability
+	var ability = NodeUtils.get_first_parent_of_type(self, Ability)
 	if ability and ability.stats:
 		return ability.stats.ability_range
 	
@@ -14,7 +14,7 @@ func get_range() -> float:
 
 ## 获取该技能的追踪半径（传感器感知的边界）
 func get_tracking_range() -> float:
-	var ability = get_parent() as Ability
+	var ability = NodeUtils.get_first_parent_of_type(self, Ability)
 	if ability and ability.stats:
 		return ability.stats.tracking_range
 	return 0.0

@@ -115,16 +115,11 @@ func _on_ability_hitbox_toggle(state: bool):
 
 ## 内部方法：递归向上寻找负责施法的实体
 func _get_caster_entity() -> Entity:
-	var p = get_parent()
-	while p:
-		if p is Entity:
-			return p
-		p = p.get_parent()
-	return null
+	return NodeUtils.get_first_parent_of_type(self, Entity)
 
 ## 内部方法：从 Ability 重新提取并同步数据到既存的 Hitbox
 func _refresh_hitbox_data(hitbox: Hitbox):
-	var ability = get_parent() as Ability
+	var ability = NodeUtils.get_first_parent_of_type(self, Ability)
 	if not ability: return
 	
 	var damage_data = DamageData.new()

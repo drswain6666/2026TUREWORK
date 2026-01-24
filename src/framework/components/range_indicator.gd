@@ -10,7 +10,7 @@ extends Node2D
 var range_radius: float = 0.0
 var is_active_indicator: bool = false : set = _set_indicator_active
 
-@onready var player: Entity = owner if owner is Entity else get_parent()
+@onready var player: Entity = NodeUtils.get_first_parent_of_type(self, Entity)
 var ability_controller: AbilityController
 
 func _ready() -> void:

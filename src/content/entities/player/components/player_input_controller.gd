@@ -95,7 +95,7 @@ func _spawn_click_vfx(pos: Vector2, texture: Texture2D) -> void:
 
 func _update_cursor() -> void:
 	if not get_tree().root.has_node("CursorManager"): return
-	var cm = get_node("/root/CursorManager")
+	var cm = CursorManager
 	
 	if is_attack_modifier_active:
 		cm.set_system_cursor(2) # CursorType.SELECT
@@ -115,9 +115,9 @@ func _find_entity_at_position(pos: Vector2) -> Entity:
 		# 寻找实体根节点
 		var target: Entity = null
 		if collider is InteractableComponent:
-			target = collider.get_parent() as Entity
-		elif collider.get_parent() is Entity:
-			target = collider.get_parent() as Entity
+			target = collider.entity
+		else:
+			target = NodeUtils.get_first_parent_of_type(collider, Entity)
 			
 		# 核心修复：点击时也要排除自己，防止误点击自己导致原地攻击
 		if target and target != player:

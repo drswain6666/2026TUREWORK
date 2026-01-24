@@ -26,8 +26,9 @@ func _activate(context: AbilityContext):
 	
 	if use_toggle_control:
 		# 监听开关信号
-		if not get_parent().manifest_toggle_changed.is_connected(_on_toggle_changed):
-			get_parent().manifest_toggle_changed.connect(_on_toggle_changed)
+		var ability = NodeUtils.get_first_parent_of_type(self, Ability)
+		if ability and not ability.manifest_toggle_changed.is_connected(_on_toggle_changed):
+			ability.manifest_toggle_changed.connect(_on_toggle_changed)
 		return
 
 	if manifest_scene == null:

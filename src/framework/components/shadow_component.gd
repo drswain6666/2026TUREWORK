@@ -138,25 +138,15 @@ func _generate_pixel_shadow_texture(w: int, h: int) -> ImageTexture:
 
 ## 辅助：寻找物理盒
 func _find_physics_shape() -> CollisionShape2D:
-	# 向上递归寻找最近的 Entity 节点（或者任何可能的根节点）
-	# 这样即使组件被深埋在 Components 下也能找到根实体
-	var root = get_parent()
-	while root:
-		# 尝试在当前节点下找 PhysicsCollision
-		var node = root.find_child("PhysicsCollision", false, false)
+	var entity = NodeUtils.get_first_parent_of_type(self, Entity)
+	if entity:
+		var node = entity.find_child("PhysicsCollision", true, false)
 		if node is CollisionShape2D: return node
 		
-		# 如果当前节点是 Entity，也可以遍历找第一个 Shape
-		if root is Entity:
-			for child in root.get_children():
-				if child is CollisionShape2D: return child
-		
-		# 继续向上找
-		if root is Entity: # 既然已经到了 Entity 还没找到，说明可能真的没有，但也可能结构特殊，这里假设 Entity 就是根
-			break
+		# 保底：遍历直接子节点
+		for child in entity.get_children():
+			if child is CollisionShape2D: return child
 			
-		root = root.get_parent()
-	
 	return null
 
 ## 辅助：获取形状的边界矩形 (相对于父节点)

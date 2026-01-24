@@ -8,10 +8,10 @@ extends RefCounted
 ## @param node: 起始节点
 ## @param type: 目标类型 (如 Entity, Node2D 等)
 ## @return: 找到的第一个符合类型的父节点，未找到返回 null
-static func get_first_parent_of_type(node: Node, type) -> Node:
+static func get_first_parent_of_type(node: Node, target_type) -> Node:
 	var p = node.get_parent()
 	while p:
-		if p is type:
+		if is_instance_of(p, target_type):
 			return p
 		p = p.get_parent()
 	return null

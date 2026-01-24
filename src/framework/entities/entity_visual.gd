@@ -3,7 +3,7 @@
 class_name EntityVisual
 extends Node2D
 
-@onready var entity: Entity = owner if owner is Entity else get_parent() as Entity
+@onready var entity: Entity = NodeUtils.get_first_parent_of_type(self, Entity)
 @onready var weapon_animation: AnimationPlayer = get_node_or_null("WeaponAnimation")
 
 var _is_high_priority_playing: bool = false

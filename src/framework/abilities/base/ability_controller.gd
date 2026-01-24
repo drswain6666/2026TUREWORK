@@ -10,8 +10,7 @@ var entity: Entity = null
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	# 英雄收纳后不再是 get_parent()，改为 owner 获取
-	entity = owner if owner is Entity else get_parent() as Entity
+	entity = NodeUtils.get_first_parent_of_type(self, Entity)
 
 	for child in get_children():
 		if child is Ability:

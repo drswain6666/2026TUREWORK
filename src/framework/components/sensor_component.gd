@@ -38,7 +38,8 @@ func set_radius(radius: float) -> void:
 		var shape = CircleShape2D.new()
 		collision.shape = shape
 		add_child(collision)
-		# print("[%s] SensorComponent 自动创建了缺失的 CollisionShape2D" % get_parent().name)
+		# var ent = NodeUtils.get_first_parent_of_type(self, Entity)
+		# print("[%s] SensorComponent 自动创建了缺失的 CollisionShape2D" % (ent.name if ent else "Unknown"))
 
 	if collision.shape is CircleShape2D:
 		collision.shape = collision.shape.duplicate() # 隔离实例资源
@@ -78,28 +79,17 @@ func get_nearest_enemy() -> Entity:
 	return nearest_enemy
 
 func _find_owner_entity() -> Entity:
-	var p = get_parent()
-	while p != null:
-		if p is Entity:
-			return p
-		p = p.get_parent()
-	return null
+	return NodeUtils.get_first_parent_of_type(self, Entity)
 
 ## 获取范围内所有活跃单位
 func get_all_enemies() -> Array[Entity]:
 	var owner_entity = _find_owner_entity()
 	var enemies: Array[Entity] = []
 	for area in get_overlapping_areas():
-		var entity = _get_entity_from_node(area)
+		var entity = NodeUtils.get_first_parent_of_type(area, Entity)
 		if entity and entity != owner_entity and not entity.is_dead:
 			enemies.append(entity)
 	return enemies
 
 func _get_entity_from_node(node: Node) -> Entity:
-	# 鲁棒性升级：向上递归寻找第一个 Entity 类型的父节点
-	var current = node
-	while current != null:
-		if current is Entity:
-			return current
-		current = current.get_parent()
-	return null
+	return NodeUtils.get_first_parent_of_type(node, Entity)

@@ -10,7 +10,7 @@ signal hovered_ended
 ## 此单位被悬停时，鼠标应显示的样式
 @export var cursor_type: int = 1 # 对应 CursorManager.CursorType.ATTACK
 
-@onready var entity: Entity = owner if owner is Entity else get_parent() as Entity
+@onready var entity: Entity = NodeUtils.get_first_parent_of_type(self, Entity)
 
 func _ready() -> void:
 	# 确保 Area2D 配置正确
@@ -41,7 +41,7 @@ func _on_mouse_entered() -> void:
 	
 	# 如果存在 CursorManager 单例，直接通知切换
 	if get_tree().root.has_node("CursorManager"):
-		get_node("/root/CursorManager").set_hover_cursor(cursor_type)
+		CursorManager.set_hover_cursor(cursor_type)
 	
 	# 可以在这里触发父级 Visual 的高亮逻辑
 	_toggle_highlight(true)
@@ -51,19 +51,15 @@ func _on_mouse_exited() -> void:
 	hovered_ended.emit()
 	
 	if get_tree().root.has_node("CursorManager"):
-		get_node("/root/CursorManager").clear_hover_cursor()
+		CursorManager.clear_hover_cursor()
 		
 	_toggle_highlight(false)
 
 func _toggle_highlight(active: bool) -> void:
-	if entity and entity.has_method("set_highlight"):
-		entity.set_highlight(active)
-	else:
-		# Fallback: 尝试直接找 Visual 或 Parent
-		var parent = get_parent()
-		var visual = parent.get_node_or_null("Visual")
-		if visual and visual.has_method("set_highlight"):
-			visual.set_highlight(active)
-		elif parent.has_method("set_highlight"):
-			parent.set_highlight(active)
-		parent.set_highlight(active)
+	if entity:
+		if entity.has_method("set_highlight"):
+			entity.set_highlight(active)
+		else:
+			var visual = entity.get_visual()
+			if visual and visual.has_method("set_highlight"):
+				visual.set_highlight(active)

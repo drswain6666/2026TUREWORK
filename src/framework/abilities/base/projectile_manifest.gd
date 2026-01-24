@@ -82,11 +82,10 @@ func _on_hitbox_hit(_hurtbox: Hurtbox) -> void:
 	queue_free()
 
 func _on_area_2d_area_entered(area: Area2D) -> void:
-	var parent = area.get_parent()
+	var target_entity = NodeUtils.get_first_parent_of_type(area, Entity)
 
-	if parent != null and parent.is_in_group(target_group):
-		if parent is Entity:
-			_handle_impact(parent)
+	if target_entity != null and target_entity.is_in_group(target_group):
+		_handle_impact(target_entity)
 
 func _handle_impact(target: Entity) -> void:
 	# 核心修复：移除直接扣血逻辑，现在由 Hitbox 统一负责伤害结算（包含推力、特效等数据）
