@@ -6,7 +6,7 @@ func search_targets(context: AbilityContext) -> Array:
 	var caster = context.caster
 	if not caster: return []
 	
-	var sensor = caster.sensor_component
+	var sensor = caster.get_component(SensorComponent)
 	if sensor:
 		var target = sensor.get_nearest_enemy()
 		if target:

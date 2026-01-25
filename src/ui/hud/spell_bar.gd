@@ -22,7 +22,8 @@ func _on_player_ready(player: Player) -> void:
 		child.queue_free()
 	
 	# 如果玩家没有技能控制器，直接返回
-	if not player.ability_controller:
+	var ac = player.get_component(AbilityController)
+	if not ac:
 		return
 	
 	var ability_button_scene = null
@@ -35,7 +36,7 @@ func _on_player_ready(player: Player) -> void:
 
 	# 使用控制器提供的 UI 专用技能列表（已排除普攻）
 	var index = 1
-	var ui_abilities = player.ability_controller.get_ui_abilities()
+	var ui_abilities = ac.get_ui_abilities()
 	
 	for ability: Ability in ui_abilities:
 		var btn = ability_button_scene.instantiate()

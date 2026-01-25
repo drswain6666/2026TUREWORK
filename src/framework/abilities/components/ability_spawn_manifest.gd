@@ -69,7 +69,7 @@ func _do_spawn(context: AbilityContext) -> AbilityManifest:
 	return ability_manifest
 
 # “挂起”技能的生成过程，直到施法者的动画播放到了指定的关键帧（事件）后再继续
-func _wait_for_event(caster: Entity, event_name: String):
+func _wait_for_event(caster: Node, event_name: String):
 	var state = {"received": false}
 	var on_event = func(name: String):
 		if name == event_name:

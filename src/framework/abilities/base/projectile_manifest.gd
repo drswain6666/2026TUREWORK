@@ -12,7 +12,7 @@ extends AbilityManifest
 var current_dir: Vector2 = Vector2.ZERO
 var current_distance: float = 0.0
 
-signal projectile_hit(target: Entity)
+signal projectile_hit(target: Node)
 signal projectile_fired()
 
 func activate(context: AbilityContext):
@@ -25,8 +25,9 @@ func activate(context: AbilityContext):
 	
 	# 获取施法者阵营
 	var caster_team = "Neutral"
-	if context.caster.hurtbox:
-		caster_team = context.caster.hurtbox.team
+	var hurtbox = context.caster.get_component(Hurtbox)
+	if hurtbox:
+		caster_team = hurtbox.team
 	elif context.caster.is_in_group("player"):
 		caster_team = "Player"
 	elif context.caster.is_in_group("enemy"):
@@ -87,7 +88,7 @@ func _on_area_2d_area_entered(area: Area2D) -> void:
 	if target_entity != null and target_entity.is_in_group(target_group):
 		_handle_impact(target_entity)
 
-func _handle_impact(target: Entity) -> void:
+func _handle_impact(target: Node) -> void:
 	# 核心修复：移除直接扣血逻辑，现在由 Hitbox 统一负责伤害结算（包含推力、特效等数据）
 	# target.apply_damage(damage) 
 	

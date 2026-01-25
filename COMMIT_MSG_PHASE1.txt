@@ -1,5 +1,0 @@
-refactor(core): 使用类型查找替代硬编码字符串查找 (Phase 1)
-
-1. 扩展 NodeUtils，新增 get_child_of_type 和 get_children_of_type 方法。
-2. 重构 Entity.gd，所有核心组件查找改为基于类型。
-3. 重构 EntityVisual、ShadowComponent、RangeIndicator，移除 find_child 和字符串节点名依赖。

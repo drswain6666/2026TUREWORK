@@ -9,7 +9,7 @@ extends Node
 ## 默认：8 (Enemy) | 32 (Interactable)
 @export_flags_2d_physics var target_mask: int = 8 | 32 
 
-@onready var player: Entity = owner
+@onready var player: Node = owner
 # 假设 CommandReceiverComponent 挂载在 Player 节点下
 var command_receiver: CommandReceiverComponent
 
@@ -21,7 +21,7 @@ var is_attack_modifier_active: bool = false
 
 func _ready() -> void:
 	# 统一通过缓存获取，Lazy Getter 已确保跨节点 Ready 顺序的安全
-	command_receiver = player.command_receiver as CommandReceiverComponent
+	command_receiver = player.get_component(CommandReceiverComponent) as CommandReceiverComponent
 	if not command_receiver:
 		push_error("PlayerInputController 找不到 CommandReceiverComponent！")
 	
@@ -51,7 +51,7 @@ func _input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			_process_left_click(world_pos, target_entity)
 
-func _process_right_click(pos: Vector2, target: Entity) -> void:
+func _process_right_click(pos: Vector2, target: Node) -> void:
 	# 核心逻辑修正：鼠标右键在任何情况下都是“强制移动”，不会触发攻击移动
 	# MOBA 习惯中，A+左键才是攻击移动，右键是重置状态的强制位移
 	
@@ -68,7 +68,7 @@ func _process_right_click(pos: Vector2, target: Entity) -> void:
 		is_attack_modifier_active = false
 		_update_cursor()
 
-func _process_left_click(pos: Vector2, target: Entity) -> void:
+func _process_left_click(pos: Vector2, target: Node) -> void:
 	if is_attack_modifier_active:
 		# A + 左键逻辑
 		# 创建点击反馈特效 (攻击样样式 - 15.ico)
@@ -113,7 +113,7 @@ func _find_entity_at_position(pos: Vector2) -> Entity:
 	for res in results:
 		var collider = res.collider
 		# 寻找实体根节点
-		var target: Entity = null
+		var target: Node = null
 		if collider is InteractableComponent:
 			target = collider.entity
 		else:

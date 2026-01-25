@@ -5,19 +5,19 @@ class_name  AbilityContext
 # 适合做纯数据 / 逻辑的自定义类（非场景显示类），是 Godot 4.x 里管理内存的常用方式。
 extends RefCounted
 
-var caster: Entity
+var caster: Node
 var ability: Ability
 
 # Variant 可以存任何类型的数据，类似动态类型；
 var targets:Array[Variant] = []
 
-func _init(_caster: Entity, _ability: Ability):
+func _init(_caster: Node, _ability: Ability):
 	self.caster = _caster
 	self.ability = _ability
 
 func get_target_position(idx:int) -> Vector2:
 	var target = targets[idx]
-	if target is Entity:
+	if target is Node2D:
 		return target.global_position
 	elif target is Vector2:
 		return target

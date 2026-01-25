@@ -7,9 +7,9 @@ var ability_controller: AbilityController
 
 func enter() -> void:
     if entity:
-        command_receiver = entity.command_receiver
-        pathfinding = entity.pathfinding
-        ability_controller = entity.ability_controller as AbilityController
+        command_receiver = entity.get_component(CommandReceiverComponent)
+        pathfinding = entity.get_component(PathfindingComponent)
+        ability_controller = entity.get_component(AbilityController) as AbilityController
         
         entity.play_anim("run")
 
@@ -23,7 +23,7 @@ func physics_update(_delta: float) -> void:
         fsm.change_state("move")
         return
         
-    var target = command_receiver.get_target_entity() as Entity
+    var target = command_receiver.get_target_entity() as Node
     if not target or target.is_dead or target == entity:
         command_receiver.clear_command()
         fsm.change_state("idle")
@@ -48,8 +48,8 @@ func physics_update(_delta: float) -> void:
             return
         else:
             entity.play_anim("idle")
-            if entity.mover_component:
-                entity.mover_component.move_in_direction(Vector2.ZERO)
+            if entity.get_component(MoverComponent):
+                entity.get_component(MoverComponent).move_in_direction(Vector2.ZERO)
             return
         
     if pathfinding:
@@ -58,12 +58,12 @@ func physics_update(_delta: float) -> void:
         var next_pos = pathfinding.get_next_path_position()
         var direction = (next_pos - entity.global_position).normalized()
         
-        if entity.mover_component:
-            entity.mover_component.move_in_direction(direction)
+        if entity.get_component(MoverComponent):
+            entity.get_component(MoverComponent).move_in_direction(direction)
 
 func exit() -> void:
     if entity:
         entity.velocity = Vector2.ZERO
-        if entity.mover_component:
-            entity.mover_component.move_in_direction(Vector2.ZERO)
-            entity.mover_component.move_in_direction(Vector2.ZERO)
+        if entity.get_component(MoverComponent):
+            entity.get_component(MoverComponent).move_in_direction(Vector2.ZERO)
+            entity.get_component(MoverComponent).move_in_direction(Vector2.ZERO)

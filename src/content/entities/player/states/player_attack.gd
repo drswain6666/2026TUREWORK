@@ -7,8 +7,8 @@ var attack_timer: float = 0.0
 
 func enter() -> void:
 	if entity:
-		command_receiver = entity.command_receiver
-		ability_controller = entity.ability_controller as AbilityController
+		command_receiver = entity.get_component(CommandReceiverComponent)
+		ability_controller = entity.get_component(AbilityController) as AbilityController
 	
 	attack_timer = 0.5 # 设定一个基础后摇时间
 	_perform_attack()
@@ -30,7 +30,7 @@ func _perform_attack() -> void:
 		fsm.change_state("idle")
 		return
 		
-	var target = command_receiver.get_target_entity() as Entity
+	var target = command_receiver.get_target_entity() as Node
 	if not target or target.is_dead:
 		fsm.change_state("idle")
 		return

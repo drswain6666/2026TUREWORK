@@ -3,7 +3,7 @@
 class_name EntityVisual
 extends Node2D
 
-@onready var entity: Entity = NodeUtils.get_first_parent_of_type(self, Entity)
+@onready var entity: Node = NodeUtils.get_first_parent_of_type(self, CharacterBody2D)
 @onready var weapon_animation: AnimationPlayer = get_node_or_null("WeaponAnimation")
 
 var _is_high_priority_playing: bool = false
@@ -135,7 +135,7 @@ func _on_damaged(amount: float, damage_data: DamageData = null) -> void:
 	var color = entity.stats.damage_text_color if entity.stats else Color.WHITE
 	FloatText.show_damage_text(str(amount), spawn_pos, color)
 
-func _on_died(_entity: Entity) -> void:
+func _on_died(_entity: Node) -> void:
 	_on_animation_requested("die", true)
 
 func _show_hurt_effect(damage_data: DamageData = null) -> void:

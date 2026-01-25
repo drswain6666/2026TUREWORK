@@ -10,7 +10,7 @@ signal hovered_ended
 ## 此单位被悬停时，鼠标应显示的样式
 @export var cursor_type: int = 1 # 对应 CursorManager.CursorType.ATTACK
 
-@onready var entity: Entity = NodeUtils.get_first_parent_of_type(self, Entity)
+@onready var entity: Node = NodeUtils.get_first_parent_of_type(self, CharacterBody2D)
 
 func _ready() -> void:
 	# 确保 Area2D 配置正确

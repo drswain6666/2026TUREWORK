@@ -15,13 +15,13 @@ signal received_hit(damage_data: DamageData)
 
 # 组件引用：它需要知道把血量扣给谁
 var health_component: HealthComponent
-var entity: Entity
+var entity: Node
 
 func _ready() -> void:
 	# 自动寻找所属实体的组件
-	entity = owner as Entity
-	if entity:
-		health_component = entity.health_component
+	entity = owner
+	if entity and entity.has_method("get_component"):
+		health_component = entity.get_component(HealthComponent)
 	
 	# 设置属性
 	monitoring = false # 受击盒不需要主动探测，它等着被撞
@@ -45,7 +45,7 @@ func _update_collision_layer() -> void:
 func handle_hit(damage_data: DamageData) -> void:
 	# 尝试延迟获取 health_component，防止初始化顺序导致为空
 	if not health_component and entity:
-		health_component = entity.health_component
+		health_component = entity.get_component(HealthComponent)
 
 	# print("[Hurtbox 调试] 目标=", entity.name if entity else "空", 
 	# 	" 来源=", damage_data.source_node.name if damage_data.source_node else "空",

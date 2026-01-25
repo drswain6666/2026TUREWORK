@@ -1,4 +1,4 @@
-﻿## 敌对实体 (Enemy Entity)
+## 敌对实体 (Enemy Entity)
 ## 继承自 Entity，专门用于处理敌对目标的逻辑，如 AI 行为、自动寻路等。
 class_name Enemy
 extends Entity
@@ -7,7 +7,7 @@ extends Entity
 var enemy_stats: EnemyStats:
 	get: return stats as EnemyStats
 
-var player: Player
+var player: Node2D
 var last_position: Vector2
 
 var _last_path_update_time: float = 0.0
@@ -17,7 +17,7 @@ func _ready() -> void:
 	super._ready()
 	
 	last_position = position
-	player = get_tree().get_first_node_in_group("player") as Player
+	player = get_tree().get_first_node_in_group("player") as Node2D
 	add_to_group("enemy")
 
 func _setup_collision_identity() -> void:
@@ -33,8 +33,9 @@ func _setup_collision_identity() -> void:
 	])
 	
 	# 怪物的传感器视力：看英雄(2)
-	if sensor_component:
-		sensor_component.collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_PLAYER)
+	var sensor = get_component(SensorComponent)
+	if sensor:
+		sensor.collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_PLAYER)
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
@@ -42,39 +43,43 @@ func _physics_process(delta: float) -> void:
 	if is_dead: return
 
 	# 如果有状态机，逻辑由状态机接管
-	if fsm: return
+	var fsm_comp = get_component(FiniteStateMachine)
+	if fsm_comp: return
 
 	# --- Legacy Logic (如果没有挂载 FSM 节点则执行) ---
 	# 动作锁定检查
 	if is_acting:
-		if mover_component:
-			mover_component.stop()
+		if get_component(MoverComponent):
+			get_component(MoverComponent).stop()
 		return
 
 	if player != null:
 		var direction = Vector2.ZERO
 
-		if pathfinding != null:
+		var pathfinding_comp = get_component(PathfindingComponent)
+		if pathfinding_comp:
 			_last_path_update_time += delta
 			if _last_path_update_time >= PATH_UPDATE_INTERVAL:
-				pathfinding.set_target_position(player.global_position)
+				pathfinding_comp.set_target_position(player.global_position)
 				_last_path_update_time = 0.0
 
 			var stop_dist = 20.0
 			if position.distance_squared_to(player.global_position) > stop_dist * stop_dist:
-				var next_path_pos = pathfinding.get_next_path_position()
+				var next_path_pos = pathfinding_comp.get_next_path_position()
 				direction = (next_path_pos - global_position).normalized()
-				if mover_component: mover_component.move_in_direction(direction)
+				if get_component(MoverComponent): get_component(MoverComponent).move_in_direction(direction)
 			else:
-				if mover_component: mover_component.stop()
+				if get_component(MoverComponent): get_component(MoverComponent).stop()
 				facing_direction = (player.global_position - global_position).normalized()
-				ability_controller.trigger_ability_by_idx(0)
+				var ac = get_component(AbilityController)
+				if ac: ac.trigger_ability_by_idx(0)
 		else:
 			direction = (player.global_position - global_position).normalized()
 			var stop_dist = 20.0
 			if position.distance_squared_to(player.global_position) > stop_dist * stop_dist:
-				if mover_component: mover_component.move_in_direction(direction)
+				if get_component(MoverComponent): get_component(MoverComponent).move_in_direction(direction)
 			else:
-				if mover_component: mover_component.stop()
+				if get_component(MoverComponent): get_component(MoverComponent).stop()
 				facing_direction = direction
-				ability_controller.trigger_ability_by_idx(0)
+				var ac = get_component(AbilityController)
+				if ac: ac.trigger_ability_by_idx(0)

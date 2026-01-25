@@ -15,50 +15,24 @@ var knockback_velocity: Vector2 = Vector2.ZERO
 var knockback_drag: float = 12.0 # 阻力，决定推力衰减速度
 var stun_timer: float = 0.0      # 僵直计时器
 
-# 组件引用 (使用 Lazy Getter 确保跨节点 Ready 顺序的安全访问)
-var health_component: HealthComponent:
-	get:
-		if not health_component: health_component = NodeUtils.get_child_of_type(self, HealthComponent, true)
-		return health_component
-var mover_component: MoverComponent:
-	get:
-		if not mover_component: mover_component = NodeUtils.get_child_of_type(self, MoverComponent, true)
-		return mover_component
-var fsm: FiniteStateMachine:
-	get:
-		if not fsm: fsm = NodeUtils.get_child_of_type(self, FiniteStateMachine, true)
-		return fsm
-var hurtbox: Hurtbox:
-	get:
-		if not hurtbox: hurtbox = NodeUtils.get_child_of_type(self, Hurtbox, true)
-		return hurtbox
-var ability_controller: Node: # 类型通常为 AbilityController
-	get:
-		if not ability_controller: ability_controller = NodeUtils.get_child_of_type(self, AbilityController, true)
-		return ability_controller
-var sensor_component: SensorComponent:
-	get:
-		if not sensor_component: sensor_component = NodeUtils.get_child_of_type(self, SensorComponent, true)
-		return sensor_component
-var command_receiver: Node: # 类型通常为 CommandReceiverComponent
-	get:
-		if not command_receiver: command_receiver = NodeUtils.get_child_of_type(self, CommandReceiverComponent, true)
-		return command_receiver
-var pathfinding: Node: # 类型通常为 PathfindingComponent
-	get:
-		if not pathfinding: pathfinding = NodeUtils.get_child_of_type(self, PathfindingComponent, true)
-		return pathfinding
+## 通用组件获取方法
+func get_component(type) -> Node:
+	return NodeUtils.get_child_of_type(self, type, true)
+
 
 # 向后兼容的存取器
 var current_health: float:
-	get: return health_component.current_health if health_component else 0.0
+	get: 
+		var comp = get_component(HealthComponent)
+		return comp.current_health if comp else 0.0
 	set(value):
-		if health_component:
-			health_component.current_health = value
+		var comp = get_component(HealthComponent)
+		if comp:
+			comp.current_health = value
 
 signal health_changed(current_health: float, max_health: float)
 signal damaged(amount: float, damage_data: DamageData) # 传递受到的伤害数值及详细数据
-signal died(entity: Entity)
+signal died(entity: Node)
 signal animation_requested(anim_name: String, is_high_priority: bool) # 旧的动画请求，建议逐渐弃用
 signal fsm_state_changed(new_state: String, old_state: String) # 转发 FSM 信号，供 Visual 层使用
 signal visual_event(event_name: String) # 表现同步信号：由表现层触发，逻辑层监听（如同步攻击判定点）
@@ -78,14 +52,16 @@ func _ready() -> void:
 	# 自动化配置：同步所有碰撞形状，减少手动维护开销
 	_sync_collision_shapes()
 	
-	# 如果找到了 AbilityController，通知它同步一次范围
-	if ability_controller and ability_controller.has_method("_sync_sensor_range"):
-		ability_controller._sync_sensor_range()
-	
 	_setup_collision_identity()
+	
+	# 如果找到了 AbilityController，通知它同步一次范围（在 _setup_collision_identity 之后，确保传感器的 collision_mask 已设置）
+	var ac = get_component(AbilityController)
+	if ac and ac.has_method("_sync_sensor_range"):
+		ac._sync_sensor_range()
 
-	if stats and health_component:
-		health_component.initialize(stats.max_health)
+	var hp_comp = get_component(HealthComponent)
+	if stats and hp_comp:
+		hp_comp.initialize(stats.max_health)
 
 ## 定义实体的物理身份标识
 func _setup_collision_identity() -> void:
@@ -100,6 +76,8 @@ func create_sensor() -> SensorComponent:
 	sensor.input_pickable = false
 	# 核心修复：Sensor 只探测别人，不被别人探测，确保其完全不参与物理/重叠逻辑
 	sensor.monitorable = false
+	# 确保传感器启用监测功能
+	sensor.monitoring = true
 	
 	# 创建碰撞形状
 	var col_shape = CollisionShape2D.new()
@@ -113,51 +91,56 @@ func create_sensor() -> SensorComponent:
 	sensor.collision_layer = 0
 	sensor.collision_mask = 0
 	
-	# 设置引用，避免 getter 重复触发 find_child (因为 add_child 可能延迟生效)
-	sensor_component = sensor
 	add_child.call_deferred(sensor)
 	# print("[%s] 动态创建了 SensorComponent" % name)
 	return sensor
 
 func _setup_health_component() -> void:
 	# 优先寻找预定义的子节点，没有则动态创建一个
-	health_component = NodeUtils.get_child_of_type(self, HealthComponent, true)
-	if not health_component:
-		health_component = HealthComponent.new()
-		health_component.name = "HealthComponent"
-		add_child(health_component)
+	var comp = get_component(HealthComponent)
+	if not comp:
+		comp = HealthComponent.new()
+		comp.name = "HealthComponent"
+		add_child(comp)
 	
 	# 连接组件信号到实体的转发信号（维持中介身份）
-	health_component.health_changed.connect(func(c, m): health_changed.emit(c, m))
+	if not comp.health_changed.is_connected(health_changed.emit):
+		comp.health_changed.connect(func(c, m): health_changed.emit(c, m))
 	# 核心修复：移除重复转发 damaged 信号。
 	# Entity.apply_damage 会手动发出带 DamageData 的信号，转发 health_component 的信号会导致重复。
 	# health_component.damaged.connect(func(a): damaged.emit(a))
-	health_component.died.connect(die)
+	if not comp.died.is_connected(die):
+		comp.died.connect(die)
 
 func _setup_mover_component() -> void:
-	mover_component = NodeUtils.get_child_of_type(self, MoverComponent, true)
+	var comp = get_component(MoverComponent)
 	# 注意：移动组件通常需要在场景编辑器中配置参数（如加速度），
 	# 所以这里不自动创建，而是如果不存在就打印提示，或者使用默认参数创建
-	if not mover_component:
-		mover_component = MoverComponent.new()
-		mover_component.name = "MoverComponent"
-		add_child(mover_component)
+	if not comp:
+		comp = MoverComponent.new()
+		comp.name = "MoverComponent"
+		add_child(comp)
 
 func _setup_fsm() -> void:
-	fsm = NodeUtils.get_child_of_type(self, FiniteStateMachine, true)
-	if fsm:
-		fsm.state_changed.connect(func(n, o): fsm_state_changed.emit(n, o))
+	var comp = get_component(FiniteStateMachine)
+	if comp:
+		if not comp.state_changed.is_connected(fsm_state_changed.emit):
+			comp.state_changed.connect(func(n, o): fsm_state_changed.emit(n, o))
 
 func _setup_combat_components() -> void:
 	# 寻找 Hurtbox，它通常是 Area2D
-	hurtbox = NodeUtils.get_child_of_type(self, Hurtbox, true)
-	if not hurtbox:
+	var comp = get_component(Hurtbox)
+	if not comp:
 		# 尝试在子节点中递归寻找 - 已通过 find_child 覆盖
 		pass
 
 func _physics_process(delta: float) -> void:
 	if is_dead: 
 		return
+	
+	# 2D等距视角深度排序：根据Y坐标动态更新z_index
+	# Y坐标小的（前面的）应该有更大的z_index，这样才会被后绘制，显示在前面
+	_update_z_index()
 	
 	# 处理僵直计时
 	if stun_timer > 0:
@@ -175,10 +158,19 @@ func _physics_process(delta: float) -> void:
 	# 统一执行移动滑动逻辑
 	move_and_slide()
 
+## 更新实体的z_index以实现2D等距视角的深度排序
+func _update_z_index() -> void:
+	# 基础z_index值（保持与场景中设置的100一致）
+	var base_z_index: int = 100
+	# 根据Y坐标计算z_index偏移
+	# 在等距/俯视视角中，Y坐标大的（屏幕下方的，更靠近摄像机的）应该有更大的z_index，这样才会被后绘制，显示在前面
+	# 直接加上Y坐标，这样Y坐标大的会有更大的z_index
+	z_index = base_z_index + int(global_position.y)
+
 ## 碰撞形状同步：将子组件（受击盒、交互盒）的形状强制同步为根节点的 PhysicsCollision
 ## 这样你只需要在编辑器里调整一个 PhysicsCollision，其他都会自动创建并对齐
 func _sync_collision_shapes() -> void:
-	var master_node = NodeUtils.get_child_of_type(self, CollisionShape2D, true)
+	var master_node = get_component(CollisionShape2D)
 	if not master_node or not master_node is CollisionShape2D:
 		return
 		
@@ -189,8 +181,9 @@ func _sync_collision_shapes() -> void:
 	if not shared_shape: return
 	
 	# 1. 同步 Hurtbox
-	if hurtbox:
-		var hb_col = _get_or_create_col_shape(hurtbox, "HurtboxCollision")
+	var hb = get_component(Hurtbox)
+	if hb:
+		var hb_col = _get_or_create_col_shape(hb, "HurtboxCollision")
 		hb_col.shape = shared_shape
 		hb_col.position = shared_pos
 		hb_col.scale = shared_scale
@@ -218,7 +211,8 @@ func _get_or_create_col_shape(parent: Node, node_name: String) -> CollisionShape
 	return col
 
 func apply_damage(damage: float, damage_data: DamageData = null) -> void:
-	if is_dead or not health_component: 
+	var hp_comp = get_component(HealthComponent)
+	if is_dead or not hp_comp: 
 		return
 
 	# 处理物理推力 (Knockback)
@@ -242,15 +236,16 @@ func apply_damage(damage: float, damage_data: DamageData = null) -> void:
 		else:
 			stun_timer = max(stun_timer, 0.1) # 默认轻微僵直
 
-	health_component.apply_damage(damage)
+	hp_comp.apply_damage(damage)
 	damaged.emit(damage, damage_data)
 
 func heal(amount: float) -> void:
-	if is_dead or not health_component:
+	var comp = get_component(HealthComponent)
+	if is_dead or not comp:
 		return
-	health_component.heal(amount)
+	comp.heal(amount)
 
-func die(entity_ref: Entity = self) -> void:
+func die(entity_ref: Node = self) -> void:
 	# 已经在 health_component 中判定过了，这里执行实体的清理/表现逻辑
 	if is_dead and entity_ref == self: return 
 	
@@ -273,17 +268,19 @@ func revive() -> void:
 	modulate.a = 1.0 # 恢复透明度（防止残影）
 	
 	# 恢复血量
-	if health_component:
-		health_component.current_health = stats.max_health if stats else 100.0
-		health_component.health_changed.emit(health_component.current_health, health_component.max_health)
+	var hp_comp = get_component(HealthComponent)
+	if hp_comp:
+		hp_comp.current_health = stats.max_health if stats else 100.0
+		hp_comp.health_changed.emit(hp_comp.current_health, hp_comp.max_health)
 	
 	# 恢复物理层与碰撞
 	_setup_collision_identity()
 	_enable_all_collisions()
 	
 	# 重置状态机
-	if fsm:
-		fsm.change_state("idle")
+	var fsm_comp = get_component(FiniteStateMachine)
+	if fsm_comp:
+		fsm_comp.change_state("idle")
 	
 	# 播放初始动画
 	play_anim("idle")

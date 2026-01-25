@@ -67,8 +67,9 @@ func _activate(context: AbilityContext):
 	if hitbox_spawner:
 		# 动态获取施法者阵营
 		var caster_team = "Neutral"
-		if context.caster.hurtbox:
-			caster_team = context.caster.hurtbox.team
+		var hurtbox = context.caster.get_component(Hurtbox)
+		if hurtbox:
+			caster_team = hurtbox.team
 		elif context.caster.is_in_group("player"):
 			caster_team = "Player"
 		elif context.caster.is_in_group("enemy"):

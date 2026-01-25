@@ -3,7 +3,7 @@
 class_name MoverComponent
 extends Node
 
-@onready var entity: Entity = NodeUtils.get_first_parent_of_type(self, Entity)
+@onready var entity: Node = NodeUtils.get_first_parent_of_type(self, Entity)
 
 @export var acceleration: float = 2000.0  # 加速度
 @export var friction: float = 1200.0      # 摩擦力

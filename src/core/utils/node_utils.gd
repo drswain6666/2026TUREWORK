@@ -23,11 +23,8 @@ static func get_component_implementing(node: Node, method_name: String) -> Node:
 	while p:
 		if p.has_method(method_name):
 			return p
-		# 如果父节点是 Entity，尝试在 Entity 的子节点中查找
-		if p is Entity:
-			for child in p.get_children():
-				if child.has_method(method_name):
-					return child
+		# 移除对 Entity 的强引用以避免循环依赖
+		# 如果需要在子节点查找，建议由调用方处理或使用更通用的逻辑
 		p = p.get_parent()
 	return null
 

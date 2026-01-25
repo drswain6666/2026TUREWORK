@@ -4,5 +4,6 @@
 
 [resource]
 script = ExtResource("1_stats")
+max_health = 10000.0
 speed = 50.0
 damage_text_color = Color(0.698039, 0.133333, 0.133333, 1)

@@ -97,8 +97,9 @@ func _on_ability_hitbox_toggle(state: bool):
 		# 自动获取阵营
 		var team = "Neutral"
 		var ent = _get_caster_entity()
-		if ent and ent.hurtbox:
-			team = ent.hurtbox.team
+		var hurtbox = ent.get_component(Hurtbox)
+		if ent and hurtbox:
+			team = hurtbox.team
 
 		if not active_hitbox:
 			active_hitbox = spawn_hitbox(team)

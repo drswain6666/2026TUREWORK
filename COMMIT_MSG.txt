@@ -1,0 +1,7 @@
+refactor: Entity瘦身与弱类型化; 修复2D深度排序z_index; 传感器与碰撞初始化顺序
+
+- Entity: 去掉强类型Entity引用, 改用get_component()与Node/Node2D/CharacterBody2D
+- 消除循环依赖, 解决 Parser Error: Could not resolve class "Entity"
+- z_index: 修正公式为 base + int(global_position.y), Y大者绘于前
+- SensorComponent: monitoring=true, _scan_existing_areas; 初始化后同步collision_mask
+- Entity._ready: _setup_collision_identity 先于 _sync_sensor_range

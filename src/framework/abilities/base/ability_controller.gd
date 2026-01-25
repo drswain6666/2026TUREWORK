@@ -3,14 +3,14 @@ extends Node
 
 var abilities: Array[Ability] = []
 var cooldowns: Dictionary = {}
-var entity: Entity = null
+var entity: Node = null
 
 ## 当前实体的普攻 (Basic Attack)
 @export var basic_attack: Ability
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	entity = NodeUtils.get_first_parent_of_type(self, Entity)
+	entity = NodeUtils.get_first_parent_of_type(self, CharacterBody2D)
 
 	for child in get_children():
 		if child is Ability:
@@ -25,16 +25,16 @@ func _ready() -> void:
 
 func _sync_sensor_range() -> void:
 	if not entity: return
-	var sensor = entity.sensor_component
+	var sensor = entity.get_component(SensorComponent)
 	if not sensor:
 		sensor = entity.create_sensor()
+		# 如果传感器是动态创建的，需要重新设置 collision_mask
+		if entity.has_method("_setup_collision_identity"):
+			entity._setup_collision_identity()
 		
 	if sensor:
 		var range_val = get_basic_attack_tracking_range()
 		sensor.set_radius(range_val)
-		# 同步掩码（确保动态生成的传感器也能看到目标）
-		if entity.has_method("_setup_collision_identity"):
-			entity._setup_collision_identity()
 
 func get_basic_attack_range() -> float:
 	return get_ability_range(basic_attack)
@@ -45,10 +45,10 @@ func get_basic_attack_tracking_range() -> float:
 	return 300.0
 
 ## 获取普攻当前的首选目标
-func get_basic_attack_target() -> Entity:
+func get_basic_attack_target() -> Node:
 	var targets = get_ability_targets(basic_attack)
-	if targets.size() > 0 and targets[0] is Entity:
-		return targets[0]
+	if targets.size() > 0 and (targets[0] is CharacterBody2D):
+		return targets[0] as Node
 	return null
 
 ## 获取用于在 UI（技能栏）中显示的技能列表
@@ -86,8 +86,8 @@ func get_ability_targets(ability: Ability) -> Array:
 		return searcher.search_targets(context)
 	
 	# 如果技能没配搜索器，默认使用实体的通用传感器寻找最近敌人
-	if entity.sensor_component:
-		var t = entity.sensor_component.get_nearest_enemy()
+	if entity.get_component(SensorComponent):
+		var t = entity.get_component(SensorComponent).get_nearest_enemy()
 		return [t] if t else []
 		
 	return []

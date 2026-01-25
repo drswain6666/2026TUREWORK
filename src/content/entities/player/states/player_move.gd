@@ -7,9 +7,9 @@ var sensor: SensorComponent
 
 func enter() -> void:
 	if entity:
-		command_receiver = entity.command_receiver
-		pathfinding = entity.pathfinding
-		sensor = entity.sensor_component
+		command_receiver = entity.get_component(CommandReceiverComponent)
+		pathfinding = entity.get_component(PathfindingComponent)
+		sensor = entity.get_component(SensorComponent)
 		
 		entity.is_acting = false 
 		entity.play_anim("run")
@@ -40,20 +40,20 @@ func physics_update(_delta: float) -> void:
 			command_receiver.clear_command()
 			if entity:
 				entity.velocity = Vector2.ZERO
-				if entity.mover_component:
-					entity.mover_component.stop()
+				if entity.get_component(MoverComponent):
+					entity.get_component(MoverComponent).stop()
 			fsm.change_state("idle")
 			return
 			
 		var next_pos = pathfinding.get_next_path_position()
 		var direction = (next_pos - entity.global_position).normalized()
 		
-		if entity.mover_component:
-			entity.mover_component.move_in_direction(direction)
+		if entity.get_component(MoverComponent):
+			entity.get_component(MoverComponent).move_in_direction(direction)
 
 func exit() -> void:
 	if entity:
 		entity.velocity = Vector2.ZERO
-		if entity.mover_component:
-			entity.mover_component.stop()
-			entity.mover_component.stop()
+		if entity.get_component(MoverComponent):
+			entity.get_component(MoverComponent).stop()
+			entity.get_component(MoverComponent).stop()

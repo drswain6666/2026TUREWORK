@@ -9,25 +9,25 @@ func enter() -> void:
 		entity.play_anim("run")
 	
 	# 怪物不使用避障系统，直接追击
-	var enemy = entity as Enemy
+	# var enemy = entity as Enemy  # 不再需要类型转换
 	
 	_last_path_update_time = randf_range(0, PATH_UPDATE_INTERVAL) # 随机化初始时间，防止大量怪合同帧寻路
 
 func physics_update(delta: float) -> void:
-	if not entity or entity.is_dead or not entity.ability_controller:
+	if not entity or entity.is_dead or not entity.get_component(AbilityController):
 		fsm.change_state("idle")
 		return
 
 	# 获取当前技能的目标
-	var target = entity.ability_controller.get_basic_attack_target()
+	var target = entity.get_component(AbilityController).get_basic_attack_target()
 	if not target:
 		fsm.change_state("idle")
 		return
 
 	# 1. 距离检查：使用技能组件定义的范围
 	var dist_sq = entity.global_position.distance_squared_to(target.global_position)
-	var attack_range = entity.ability_controller.get_basic_attack_range()
-	var tracking_range = entity.ability_controller.get_basic_attack_tracking_range()
+	var attack_range = entity.get_component(AbilityController).get_basic_attack_range()
+	var tracking_range = entity.get_component(AbilityController).get_basic_attack_tracking_range()
 	
 	# 如果目标超出了追踪范围，放弃追击，回到待机
 	if dist_sq > tracking_range * tracking_range:
@@ -39,17 +39,17 @@ func physics_update(delta: float) -> void:
 		return
 
 	# 2. 寻路/移动逻辑：追击该目标
-	if entity.pathfinding:
+	if entity.get_component(PathfindingComponent):
 		_last_path_update_time += delta
 		if _last_path_update_time >= PATH_UPDATE_INTERVAL:
-			entity.pathfinding.set_target_position(target.global_position)
+			entity.get_component(PathfindingComponent).set_target_position(target.global_position)
 			_last_path_update_time = 0.0
 		
-		var next_pos = entity.pathfinding.get_next_path_position()
+		var next_pos = entity.get_component(PathfindingComponent).get_next_path_position()
 		var direction = (next_pos - entity.global_position).normalized()
-		if entity.mover_component:
-			entity.mover_component.move_in_direction(direction)
+		if entity.get_component(MoverComponent):
+			entity.get_component(MoverComponent).move_in_direction(direction)
 	else:
 		var direction = (target.global_position - entity.global_position).normalized()
-		if entity.mover_component:
-			entity.mover_component.move_in_direction(direction)
+		if entity.get_component(MoverComponent):
+			entity.get_component(MoverComponent).move_in_direction(direction)

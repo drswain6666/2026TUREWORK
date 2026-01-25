@@ -6,15 +6,15 @@ var sensor: SensorComponent
 
 func enter() -> void:
 	if entity:
-		command_receiver = entity.command_receiver
-		sensor = entity.sensor_component
+		command_receiver = entity.get_component(CommandReceiverComponent)
+		sensor = entity.get_component(SensorComponent)
 		
 		entity.play_anim("idle")
 		# 强制清零所有速度相关状态
 		entity.velocity = Vector2.ZERO
-		if entity.mover_component:
-			entity.mover_component.input_direction = Vector2.ZERO
-			entity.mover_component.stop()
+		if entity.get_component(MoverComponent):
+			entity.get_component(MoverComponent).input_direction = Vector2.ZERO
+			entity.get_component(MoverComponent).stop()
 
 func physics_update(_delta: float) -> void:
 	# 1. 检查是否有主动指令
@@ -34,7 +34,7 @@ func physics_update(_delta: float) -> void:
 		# 确保 target 不是自己
 		if target and target != entity and not target.is_dead:
 			# MOBA 框架：围绕普攻进行判断
-			var ac = entity.ability_controller
+			var ac = entity.get_component(AbilityController)
 			if ac and ac.basic_attack:
 				var attack_range = ac.get_basic_attack_range()
 				var dist = entity.global_position.distance_to(target.global_position)

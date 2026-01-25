@@ -10,7 +10,7 @@ signal state_changed(new_state_name: String, old_state_name: String)
 var current_state: State
 var states: Dictionary = {}
 
-@onready var entity: Entity = NodeUtils.get_first_parent_of_type(self, Entity)
+@onready var entity: Node = NodeUtils.get_first_parent_of_type(self, Entity)
 
 func _ready() -> void:
 	for child in get_children():

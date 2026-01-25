@@ -6,7 +6,7 @@ extends Node
 # 状态持有 FSM 引用
 var fsm: FiniteStateMachine
 # 状态持有 Entity 引用
-var entity: Entity
+var entity: Node
 
 func enter() -> void:
 	pass

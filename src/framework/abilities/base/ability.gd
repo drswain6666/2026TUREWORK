@@ -45,7 +45,7 @@ func get_target_searcher() -> AbilityTargetSearcher:
 			return child
 	return null
 
-func activate(entity: Entity):
+func activate(entity: Node):
 
 	# .new会自动调用_init函数
 	var context	= AbilityContext.new(entity, self)

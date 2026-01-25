@@ -33,8 +33,9 @@ func _setup_collision_identity() -> void:
 	])
 	
 	# 英雄的传感器视力：看敌军(4)和交互物(6)
-	if sensor_component:
-		sensor_component.collision_mask = CollisionConfig.mask([
+	var sensor = get_component(SensorComponent)
+	if sensor:
+		sensor.collision_mask = CollisionConfig.mask([
 			CollisionConfig.LAYER_ENEMY,
 			CollisionConfig.LAYER_INTERACTABLE
 		])
@@ -69,4 +70,5 @@ func _handle_input() -> void:
 	pass
 
 func _handle_ability(ability: Ability) -> void:
-	ability_controller.trigger_ability(ability)
+	var ac = get_component(AbilityController)
+	if ac: ac.trigger_ability(ability)
