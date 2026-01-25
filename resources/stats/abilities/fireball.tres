@@ -1,0 +1,26 @@
+; ============================================
+; 火球术技能配置 (Fireball Ability Stats)
+; ============================================
+; ability_name   - 技能名称
+; description    - 技能描述
+; cooldown       - 冷却时间（秒）
+; tracking_range - 追踪范围（AI用）
+; ability_range  - 技能释放范围
+; parameters:
+;   damage       - 技能固定伤害
+; ============================================
+
+[gd_resource type="Resource" script_class="AbilityStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+ability_name = "火球术"
+description = "恶魔发射火球"
+cooldown = 2.0
+tracking_range = 200.0
+ability_range = 150.0
+parameters = {
+"damage": 8.0
+}
