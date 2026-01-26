@@ -1,23 +1,54 @@
+## 投射物表现 (Projectile Manifest)
+##
+## 投射物技能（火球、箭矢等）的视觉表现基类。
+## [br]继承自 [AbilityManifest]，处理投射物的移动、命中和销毁。
+## [br][br]
+## [b]特性：[/b]
+## [br]• 沿直线飞行直到命中目标或达到最大距离
+## [br]• 支持旋转飞行效果
+## [br]• 命中时自动施加 Buff（可选）
+## [br]• 触发 Ability.ability_hit 信号
 class_name ProjectileManifest
 extends AbilityManifest
 
-@export var damage = 10.0
+## 伤害数值
+@export var damage: float = 10.0
+
+## 飞行速度（像素/秒）
 @export var speed: float = 20.0
+
+## 目标分组（用于碰撞检测）
 @export var target_group: String
+
+## 最大飞行距离（超过后自动销毁）
 @export var max_distance: float = 1000.0
+
+## 是否在飞行时旋转
 @export var rotating: bool = false
-@export var rotation_speed: float = 180.0 # 每秒旋转角度，单位度
+
+## 旋转速度（度/秒）
+@export var rotation_speed: float = 180.0
+
+## 命中音效配置
 @export var hit_sound: AudioConfig
+
 ## 命中时应用的 Buff（可选）
 @export var hit_buff: BuffData
 
+## 当前飞行方向
 var current_dir: Vector2 = Vector2.ZERO
+
+## 已飞行距离
 var current_distance: float = 0.0
 
+## 投射物命中目标时触发
 signal projectile_hit(target: Node)
+
+## 投射物发射时触发
 signal projectile_fired()
 
-func activate(p_context: AbilityContext):
+
+func activate(p_context: AbilityContext) -> void:
 	# 保存上下文到成员变量（基类定义）
 	context = p_context
 	projectile_fired.emit()
@@ -28,8 +59,8 @@ func activate(p_context: AbilityContext):
 		speed = p_context.ability.stats.parameters.get("speed", speed)
 	
 	# 获取施法者阵营
-	var caster_team = "Neutral"
-	var hurtbox = p_context.caster.get_component(Hurtbox)
+	var caster_team: String = "Neutral"
+	var hurtbox: Hurtbox = p_context.caster.get_component(Hurtbox)
 	if hurtbox:
 		caster_team = hurtbox.team
 	elif p_context.caster.is_in_group("player"):
@@ -38,7 +69,7 @@ func activate(p_context: AbilityContext):
 		caster_team = "Enemy"
 	
 	# 新逻辑：优先寻找 HitboxSpawner
-	var spawner = get_node_or_null("HitboxSpawner")
+	var spawner: HitboxSpawner = get_node_or_null("HitboxSpawner")
 	var active_hitbox: Hitbox = null
 	
 	if spawner and spawner is HitboxSpawner:
@@ -46,36 +77,41 @@ func activate(p_context: AbilityContext):
 		active_hitbox = spawner.spawn_hitbox(caster_team)
 	else:
 		# 兼容旧逻辑：寻找现成的 Hitbox 节点
-		var hitbox = get_node_or_null("Hitbox")
+		var hitbox: Hitbox = get_node_or_null("Hitbox")
 		if hitbox and hitbox is Hitbox:
 			active_hitbox = hitbox
 			active_hitbox.damage_amount = damage
-			active_hitbox.team = caster_team # 使用统一生成的阵营逻辑
+			active_hitbox.team = caster_team
 
 	# 连接命中信号用于销毁
 	if active_hitbox:
 		active_hitbox.hit_hurtbox.connect(_on_hitbox_hit)
 
 	if p_context.targets.size() > 0:
-		var target_pos = p_context.get_target_position(0)
-		current_dir = (target_pos - global_position).normalized()
-		look_at(target_pos)
+		var target_pos: Vector2 = p_context.get_target_position(0)
+		# 防御性检查：确保目标位置有效
+		if target_pos == Vector2.INF:
+			push_warning("[ProjectileManifest] 目标位置无效，使用施法者朝向作为方向")
+			current_dir = p_context.caster.facing_direction if p_context.caster else Vector2.RIGHT
+		else:
+			current_dir = (target_pos - global_position).normalized()
+			look_at(target_pos)
+
 
 func _process(delta: float) -> void:
-		var movement = current_dir * speed * delta
-		current_distance += movement.length()
-		global_position += movement
+	var movement: Vector2 = current_dir * speed * delta
+	current_distance += movement.length()
+	global_position += movement
 
-		if rotating:
-			rotate(deg_to_rad(rotation_speed * delta))
+	if rotating:
+		rotate(deg_to_rad(rotation_speed * delta))
 
-		if current_distance >= max_distance:
-			queue_free()
+	if current_distance >= max_distance:
+		queue_free()
 
 
 func _on_hitbox_hit(_hurtbox: Hurtbox) -> void:
 	# 表现：发射信号（可用于触发爆炸特效、打击音效等）
-	# 注意：这里的 target 我们可以从 hurtbox.entity 获取
 	if _hurtbox.entity:
 		projectile_hit.emit(_hurtbox.entity)
 		# 应用命中 Buff（如果配置了）
@@ -99,7 +135,7 @@ func _apply_hit_buff(target: Node) -> void:
 	if not target.has_method("get_component"):
 		return
 	
-	var buff_comp = target.get_component(BuffComponent)
+	var buff_comp: BuffComponent = target.get_component(BuffComponent)
 	if buff_comp:
 		# 使用投射物的 context.caster 作为来源
 		var source: Node = null
@@ -113,20 +149,19 @@ func _notify_ability_hit(target: Node) -> void:
 	if context and context.ability:
 		context.ability.ability_hit.emit(target, context)
 
+
 func _on_area_2d_area_entered(area: Area2D) -> void:
-	var target_entity = NodeUtils.get_first_parent_of_type(area, Entity)
+	var target_entity: Entity = NodeUtils.get_first_parent_of_type(area, Entity)
 
 	if target_entity != null and target_entity.is_in_group(target_group):
 		_handle_impact(target_entity)
 
+
 func _handle_impact(target: Node) -> void:
-	# 核心修复：移除直接扣血逻辑，现在由 Hitbox 统一负责伤害结算（包含推力、特效等数据）
-	# target.apply_damage(damage) 
-	
 	# 表现：发射信号（可用于触发爆炸特效、打击音效等）
 	projectile_hit.emit(target)
 	
-	# 如果有简单音效配置，直接播放（或由表现层监听信号播放）
+	# 如果有简单音效配置，直接播放
 	if hit_sound != null:
 		AudioController.play(hit_sound, global_position)
 	
