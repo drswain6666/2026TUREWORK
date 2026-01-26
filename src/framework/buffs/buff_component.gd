@@ -215,13 +215,19 @@ func _create_new_instance(buff_data: BuffData, source: Node, key: StringName) ->
 	var instance := BuffInstance.new()
 	instance.initialize(buff_data, _owner, source)
 	
-	instance.expired.connect(_on_buff_expired.bind(key))
+	# 连接信号：expired 使用 ONE_SHOT 因为只触发一次
+	# stacks_changed 会多次触发，但 BuffInstance 是 RefCounted，
+	# 从 _active_buffs 移除后会被 GC，信号连接自动清理
+	instance.expired.connect(_on_buff_expired.bind(key), CONNECT_ONE_SHOT)
 	instance.stacks_changed.connect(_on_stacks_changed.bind(key))
 	
 	_active_buffs[key] = instance
 	set_process(true)
 	
 	buff_applied.emit(buff_data.buff_id, instance)
+	
+	# 显示 Buff 飘字效果
+	_show_buff_float_text(buff_data)
 	
 	return instance
 
@@ -261,3 +267,36 @@ func _on_buff_expired(_buff_id: StringName) -> void:
 
 func _on_stacks_changed(_old_stacks: int, new_stacks: int, buff_id: StringName) -> void:
 	buff_stacks_changed.emit(buff_id, new_stacks)
+
+
+## 显示 Buff 飘字效果
+func _show_buff_float_text(buff_data: BuffData) -> void:
+	# 检查是否启用飘字
+	if not buff_data.show_float_text:
+		return
+	
+	# 隐藏类型的 Buff 不显示飘字
+	if buff_data.buff_type == BuffData.BuffType.HIDDEN:
+		return
+	
+	# 获取实体位置
+	if not is_instance_valid(_owner):
+		return
+	
+	var spawn_pos: Vector2
+	if _owner is Node2D:
+		spawn_pos = (_owner as Node2D).global_position
+	else:
+		push_warning("[BuffComponent] Owner 不是 Node2D，无法获取位置")
+		return
+	
+	# 获取飘字文本
+	var text: String = buff_data.get_float_text()
+	if text.is_empty():
+		return
+	
+	# 使用自定义颜色或默认颜色
+	if buff_data.has_custom_float_text_color():
+		FloatText.show(text, spawn_pos, buff_data.float_text_color, buff_data.float_text_animation)
+	else:
+		FloatText.show_buff(text, spawn_pos, buff_data.buff_type, buff_data.float_text_animation)

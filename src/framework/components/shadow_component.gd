@@ -1,9 +1,9 @@
+## 像素阴影组件 (Shadow Component)
+##
+## 自动根据父级或指定实体的物理碰撞盒生成像素风格的阴影。
+## [br]挂载方式：作为 [Entity] 或其他物体的子节点即可。
 class_name ShadowComponent
 extends Node2D
-
-## 通用像素阴影组件
-## 自动根据父级或指定实体的物理碰撞盒生成像素风格的阴影。
-## 挂载方式：作为 Entity 或其他物体的子节点即可。
 
 @export_group("Settings")
 ## 是否启用阴影

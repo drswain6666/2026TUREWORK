@@ -1,10 +1,14 @@
+## 范围指示器 (Range Indicator)
+##
+## 绘制技能或攻击的范围可视化圆圈。
+## [br]挂载在实体下，通过 [AbilityController] 控制显示状态。
 class_name RangeIndicator
 extends Node2D
 
-## 范围指示器 (Range Indicator)
-## 负责绘制技能或攻击的范围
+## 指示器颜色
+@export var color: Color = Color(0.2, 0.8, 1, 0.5)
 
-@export var color: Color = Color(0.2, 0.8, 1, 0.5) # 青蓝色更加醒目
+## 圆圈线条宽度
 @export var line_width: float = 3.0
 
 var range_radius: float = 0.0

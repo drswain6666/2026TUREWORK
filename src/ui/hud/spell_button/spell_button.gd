@@ -1,12 +1,33 @@
+## 技能按钮 (Spell Button)
+##
+## HUD 上的技能图标按钮，显示技能图标、冷却时间和快捷键。
+## [br]支持主动技能和被动技能的不同显示样式。
+## [br][br]
+## [b]功能：[/b]
+## [br]• 显示技能图标和冷却进度
+## [br]• 支持键盘快捷键绑定
+## [br]• 被动技能自动切换为缩小+变暗样式
+## [br]• 点击或按键触发技能释放
 class_name SpellButton
 extends TextureButton
 
-var ability:Ability = null
-@export var icon:TextureRect
-@export var progress_bar:TextureProgressBar
-@export var cooldownlabel:Label
-@export var keybind_label:Label
-@export var passive_label:Label  ## 被动技能标签
+## 绑定的技能实例
+var ability: Ability = null
+
+## 技能图标显示节点
+@export var icon: TextureRect
+
+## 冷却进度条
+@export var progress_bar: TextureProgressBar
+
+## 冷却时间文本标签
+@export var cooldownlabel: Label
+
+## 快捷键绑定标签
+@export var keybind_label: Label
+
+## 被动技能标签
+@export var passive_label: Label
 
 ## 被动技能图标变暗程度
 const PASSIVE_MODULATE: Color = Color(0.6, 0.6, 0.6, 1.0)
@@ -61,7 +82,10 @@ func _process(_delta: float):
 	else:
 		cooldownlabel.text = ""
 
-func set_ability(_ability: Ability):
+## 绑定技能到按钮
+## [br][br]
+## @param _ability 要绑定的技能实例
+func set_ability(_ability: Ability) -> void:
 	# print("绑定技能：%s" % _ability.name)
 
 	# 自带的禁用技能按钮功能，disabled=false表示启用按钮

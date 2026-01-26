@@ -1,20 +1,27 @@
 ## 受击盒组件 (Hurtbox)
-## 作为实体的受击判定区域，负责接收伤害信号并校验团队属性等有效性。
+##
+## 作为实体的受击判定区域，负责接收伤害信号并校验阵营属性。
+## [br]与 [Hitbox] 配合，实现伤害结算逻辑。
 class_name Hurtbox
 extends Area2D
 
+## 收到伤害时触发
 signal received_hit(damage_data: DamageData)
 
+## 阵营标识（决定物理层，实现敌我识别）
 @export_enum("Player", "Enemy", "Neutral") var team: String = "Neutral":
 	set(value):
 		team = value
 		if is_inside_tree():
 			_update_collision_layer()
 
-@export var is_invincible: bool = false # 无敌状态
+## 是否处于无敌状态
+@export var is_invincible: bool = false
 
-# 组件引用：它需要知道把血量扣给谁
+## 生命组件引用（用于扣血）
 var health_component: HealthComponent
+
+## 所属实体引用
 var entity: Node
 
 func _ready() -> void:

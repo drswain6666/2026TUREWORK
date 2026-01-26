@@ -1,15 +1,23 @@
 ## 伤害盒组件 (Hitbox)
-## 定义伤害范围及属性，负责与其重叠的 Hurtbox 进行伤害结算。
+##
+## 定义伤害范围及属性，负责与其重叠的 [Hurtbox] 进行伤害结算。
+## [br]自动根据阵营设置碰撞层，实现敌我识别。
 class_name Hitbox
 extends Area2D
 
+## 命中受击盒时触发
 signal hit_hurtbox(hurtbox: Hurtbox)
 
+## 伤害数值
 @export var damage_amount: float = 10.0
-@export var knockback_force: float = 0.0
-@export var hit_effect_data: HitEffectData # 打击表现资源注入
 
-# 阵营标识，更改时会自动同步物理层掩码
+## 击退力度
+@export var knockback_force: float = 0.0
+
+## 打击表现资源（震动、闪白、粒子等）
+@export var hit_effect_data: HitEffectData
+
+## 阵营标识（更改时会自动同步物理层掩码）
 @export_enum("Player", "Enemy", "Neutral") var team: String = "Neutral":
 	set(value):
 		team = value

@@ -1,7 +1,8 @@
+## 薇恩表现层 (Vayne Visual)
+##
+## 薇恩专属的表现中介，继承自 [EntityVisual]。
+## [br]负责动画播放、翻转同步、武器显示及脚步特效。
 extends EntityVisual
-
-## Vayne 表现中介 (Vayne Visual Bridge)
-## 负责 Vayne 的动画、翻转、武器同步及特效
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var weapon: Sprite2D = $Weapon

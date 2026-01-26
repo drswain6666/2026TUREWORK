@@ -1,23 +1,42 @@
+## 玩家输入控制器 (Player Input Controller)
+##
+## 将用户的鼠标和键盘操作转化为 [PlayerCommand]，并发给 [CommandReceiverComponent]。
+## [br]处理 MOBA 风格的输入逻辑：
+## [br]• 右键点击：移动/攻击目标
+## [br]• A + 左键：攻击移动
+## [br][br]
+## [b]按键说明：[/b]
+## [br]• 右键点击地面 - 移动到该位置
+## [br]• 右键点击敌人 - 攻击该目标
+## [br]• A 键 - 切换攻击移动模式
+## [br]• A + 左键点击 - 攻击移动到该位置
 class_name PlayerInputController
 extends Node
 
-## 玩家输入控制器 (Player Input Controller)
-## 将用户的鼠标和键盘操作转化为 PlayerCommand，并发给 CommandReceiver
-
 @export_group("Collision Config")
+
 ## 用于检测敌人的碰撞层 (Collision Mask)
-## 默认：8 (Enemy) | 32 (Interactable)
+## [br]默认：8 (Enemy) | 32 (Interactable)
 @export_flags_2d_physics var target_mask: int = 8 | 32 
 
+## 所属玩家实体引用
 @onready var player: Node = owner
-# 假设 CommandReceiverComponent 挂载在 Player 节点下
+
+## 命令接收器组件引用
 var command_receiver: CommandReceiverComponent
 
-var click_vfx_scene = preload("res://src/framework/vfx/click_feedback.tscn")
-var move_icon = preload("res://assets/ui/cursor/StoneCursorWenrexa/PNG/16.png")
-var attack_move_icon = preload("res://assets/ui/cursor/StoneCursorWenrexa/PNG/15.png")
+## 点击反馈特效场景
+var click_vfx_scene: PackedScene = preload("res://src/framework/vfx/click_feedback.tscn")
 
+## 移动指令图标（普通移动时显示）
+var move_icon: Texture2D = preload("res://assets/ui/cursor/StoneCursorWenrexa/PNG/16.png")
+
+## 攻击移动指令图标（A + 点击时显示）
+var attack_move_icon: Texture2D = preload("res://assets/ui/cursor/StoneCursorWenrexa/PNG/15.png")
+
+## 攻击移动修饰键是否激活（按 A 键切换）
 var is_attack_modifier_active: bool = false
+
 
 func _ready() -> void:
 	# 统一通过缓存获取，Lazy Getter 已确保跨节点 Ready 顺序的安全
@@ -31,31 +50,29 @@ func _ready() -> void:
 		CollisionConfig.LAYER_INTERACTABLE
 	])
 
+
 func _input(event: InputEvent) -> void:
 	# 1. 处理 A 键逻辑 (切换鼠标样式/显示范围)
 	if event.is_action_pressed("attack_modifier"):
 		is_attack_modifier_active = !is_attack_modifier_active
-		# print("[Input] A key toggled, state: ", is_attack_modifier_active)
 		_update_cursor()
 		return
 
 	# 2. 处理鼠标点击
 	if event is InputEventMouseButton and event.pressed:
-		var world_pos = player.get_global_mouse_position()
-		var target_entity = _find_entity_at_position(world_pos)
-		
-		# print("[Input] Clicked world_pos: ", world_pos, " Button: ", event.button_index, " Target: ", target_entity.name if target_entity else "None")
+		var world_pos: Vector2 = player.get_global_mouse_position()
+		var target_entity: Entity = _find_entity_at_position(world_pos)
 
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			_process_right_click(world_pos, target_entity)
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			_process_left_click(world_pos, target_entity)
 
+
+## 处理右键点击
+## [br]右键在任何情况下都是"强制移动"或"攻击目标"，不会触发攻击移动
 func _process_right_click(pos: Vector2, target: Node) -> void:
-	# 核心逻辑修正：鼠标右键在任何情况下都是“强制移动”，不会触发攻击移动
-	# MOBA 习惯中，A+左键才是攻击移动，右键是重置状态的强制位移
-	
-	# 触发移动视觉 (16.ico)
+	# 触发移动视觉反馈
 	_spawn_click_vfx(pos, move_icon)
 	
 	if target:
@@ -63,15 +80,18 @@ func _process_right_click(pos: Vector2, target: Node) -> void:
 	else:
 		command_receiver.current_command = PlayerCommand.move_to(pos)
 	
-	# 右键始终重置 A 处理状态
+	# 右键始终重置 A 修饰键状态
 	if is_attack_modifier_active:
 		is_attack_modifier_active = false
 		_update_cursor()
 
+
+## 处理左键点击
+## [br]A 修饰键激活时触发攻击移动
+## [br]无修饰键时，点击敌人显示目标信息
 func _process_left_click(pos: Vector2, target: Node) -> void:
 	if is_attack_modifier_active:
 		# A + 左键逻辑
-		# 创建点击反馈特效 (攻击样样式 - 15.ico)
 		_spawn_click_vfx(pos, attack_move_icon)
 
 		if target:
@@ -81,37 +101,51 @@ func _process_left_click(pos: Vector2, target: Node) -> void:
 		
 		is_attack_modifier_active = false
 	else:
-		# 这里可以做普通点击选择逻辑
-		pass
+		# 普通左键点击：选中目标查看信息
+		if target and target.is_in_group("enemy"):
+			EventBus.entity_selected.emit(target)
+		else:
+			# 点击空白处取消选中
+			EventBus.entity_deselected.emit()
 	
 	_update_cursor()
 
+
+## 生成点击反馈特效
 func _spawn_click_vfx(pos: Vector2, texture: Texture2D) -> void:
-	var vfx = click_vfx_scene.instantiate()
+	var vfx: Node = click_vfx_scene.instantiate()
 	get_tree().root.add_child(vfx)
 	vfx.global_position = pos
 	if vfx.has_method("set_icon"):
 		vfx.set_icon(texture)
 
+
+## 更新鼠标光标样式
 func _update_cursor() -> void:
-	if not get_tree().root.has_node("CursorManager"): return
-	var cm = CursorManager
+	if not get_tree().root.has_node("CursorManager"):
+		return
+	var cm: Node = CursorManager
 	
 	if is_attack_modifier_active:
 		cm.set_system_cursor(2) # CursorType.SELECT
 	else:
 		cm.set_system_cursor(0) # CursorType.DEFAULT
 
+
+## 在指定位置查找可交互实体
+## [br][br]
+## @param pos 世界坐标位置
+## @return 找到的实体，没有则返回 null
 func _find_entity_at_position(pos: Vector2) -> Entity:
-	var space_state = player.get_world_2d().direct_space_state
-	var query = PhysicsPointQueryParameters2D.new()
+	var space_state: PhysicsDirectSpaceState2D = player.get_world_2d().direct_space_state
+	var query := PhysicsPointQueryParameters2D.new()
 	query.position = pos
 	query.collision_mask = target_mask
 	query.collide_with_areas = true # InteractableComponent 通常是 Area
 	
-	var results = space_state.intersect_point(query)
-	for res in results:
-		var collider = res.collider
+	var results: Array[Dictionary] = space_state.intersect_point(query)
+	for res: Dictionary in results:
+		var collider: Object = res.collider
 		# 寻找实体根节点
 		var target: Node = null
 		if collider is InteractableComponent:

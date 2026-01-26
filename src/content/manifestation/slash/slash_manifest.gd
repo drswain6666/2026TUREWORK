@@ -1,12 +1,25 @@
+## 斩击表现 (Slash Manifest)
+##
+## 近战斩击技能的视觉表现，继承自 [AbilityManifest]。
+## [br]包含动画播放、Hitbox 生成和帧同步判定。
+## [br][br]
+## [b]特性：[/b]
+## [br]• 支持帧同步判定（根据动画帧开关 Hitbox）
+## [br]• 支持手动控制（通过 Ability 的 hitbox_toggle）
+## [br]• 自动朝向目标或施法者朝向
 class_name SlashManifest
 extends AbilityManifest
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var hitbox_spawner: HitboxSpawner = $HitboxSpawner
+
+## 旋转偏移角度（弧度）
 @export var rotation_offset: float = 0.0
 
-## 帧同步配置：在那一帧开启碰撞盒，在那一帧关闭
+## 帧同步配置：在哪一帧开启碰撞盒
 @export var active_frame_start: int = 1
+
+## 帧同步配置：在哪一帧关闭碰撞盒
 @export var active_frame_end: int = 4
 
 ## 手动控制配置：是否使用 Ability 的 hitbox_toggle 来控制
@@ -91,6 +104,8 @@ func _on_hitbox_hit(hurtbox: Hurtbox) -> void:
 	if hurtbox.entity and _ability_ref and context:
 		_ability_ref.ability_hit.emit(hurtbox.entity, context)
 
+## 停用斩击表现
+## [br]断开信号连接并销毁节点。
 func deactivate() -> void:
 	if _ability_ref and _ability_ref.hitbox_toggle_changed.is_connected(_on_hitbox_toggle_changed):
 		_ability_ref.hitbox_toggle_changed.disconnect(_on_hitbox_toggle_changed)

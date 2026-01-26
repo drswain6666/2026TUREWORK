@@ -4,6 +4,10 @@
 ## [br]从 AbilityController 读取槽位配置，自动生成技能按钮。
 extends PanelContainer
 
+## 被动技能按钮（单独显示在左侧）
+@export var passive_button: Control
+
+## 主动技能容器
 @onready var container: HBoxContainer = $MarginContainer/HBoxContainer
 
 var _last_player: Entity = null
@@ -46,6 +50,12 @@ func _on_player_ready(player: Entity) -> void:
 	for data in slot_data:
 		var ability: Ability = data["ability"]
 		var key: String = data["key"]
+		var slot: int = data["slot"]
+		
+		# 被动技能单独处理
+		if slot == AbilityController.Slot.PASSIVE:
+			_setup_passive_button(ability)
+			continue
 		
 		var btn = ability_button_scene.instantiate()
 		container.add_child(btn)
@@ -54,6 +64,21 @@ func _on_player_ready(player: Entity) -> void:
 		if btn.has_method("set_ability"):
 			btn.set_ability(ability)
 		
-		# 绑定槽位指定的键位（被动技能无键位）
+		# 绑定槽位指定的键位
 		if key != "" and "binded_key" in btn:
 			btn.binded_key = key
+
+
+## 设置被动技能按钮
+func _setup_passive_button(ability: Ability) -> void:
+	if not passive_button:
+		return
+	
+	passive_button.visible = true
+	
+	if passive_button.has_method("set_ability"):
+		passive_button.set_ability(ability)
+	
+	# 被动技能不需要快捷键
+	if "binded_key" in passive_button:
+		passive_button.binded_key = ""

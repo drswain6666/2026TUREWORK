@@ -7,10 +7,16 @@ extends TextureButton
 ## 关联的 Buff 实例
 var buff_instance: BuffInstance
 
-## UI 节点引用（通过 node_paths 导出）
+## Buff 图标纹理显示节点
 @export var icon: TextureRect
+
+## 冷却进度条（用于显示剩余时间遮罩）
 @export var progress_bar: TextureProgressBar
+
+## 剩余时间文本标签
 @export var time_label: Label
+
+## 堆叠层数文本标签
 @export var stack_label: Label
 
 

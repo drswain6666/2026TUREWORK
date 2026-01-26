@@ -1,21 +1,38 @@
+## 音频控制器 (Audio Controller)
+##
+## 全局单例，管理音频播放器池并播放音效。
+## [br]使用对象池模式避免频繁创建/销毁播放器。
+## [br][br]
+## [b]使用示例：[/b]
+## [codeblock]
+## AudioController.play(my_audio_config, global_position)
+## [/codeblock]
 extends Node
 
-var buffer_size = 5
+## 初始播放器池大小
+var buffer_size: int = 5
+
+## 可用的音频播放器列表
 var available_players: Array[AudioStreamPlayer2D] = []
 
-func _ready() -> void:
-	_set_audio_players()
 
-func _set_audio_players() -> void:
+func _ready() -> void:
+	_setup_audio_players()
+
+
+## 初始化音频播放器池
+func _setup_audio_players() -> void:
 	for i in range(buffer_size):
-		var audio_player = AudioStreamPlayer2D.new()
+		var audio_player := AudioStreamPlayer2D.new()
 		available_players.push_back(audio_player)
 		add_child(audio_player)
 
-func _get_avaiable_player():
-	# Godot 引擎 GDScript 中「数组的 find_custom 方法」，作用是按 “自定义条件” 在数组里查找元素
-	# 返回第一个满足条件的元素的索引，如果没有找到则返回 -1。这里的条件是找到没有播放的播放器，not player.playing
-	var player_idx = available_players.find_custom(func(player: AudioStreamPlayer2D):
+
+## 获取一个可用的播放器
+## @return 可用的播放器，如果都在播放则返回 null
+func _get_available_player() -> AudioStreamPlayer2D:
+	# 使用 find_custom 查找第一个没有播放的播放器
+	var player_idx: int = available_players.find_custom(func(player: AudioStreamPlayer2D) -> bool:
 		return not player.playing
 	)
 
@@ -24,19 +41,28 @@ func _get_avaiable_player():
 	else:
 		return null
 
-func play(clip_config: AudioConfig,global_position = Vector2.INF):
-	if clip_config == null: return
-	var audio_streams = clip_config.audio_streams
-	if audio_streams.is_empty(): return
 
-	var audio_player = _get_avaiable_player()
+## 播放音效
+## [br][br]
+## @param clip_config 音频配置资源
+## @param global_position 播放位置（可选，用于空间音效）
+## @return 使用的音频播放器
+func play(clip_config: AudioConfig, global_position: Vector2 = Vector2.INF) -> AudioStreamPlayer2D:
+	if clip_config == null:
+		return null
+	
+	var audio_streams: Array = clip_config.audio_streams
+	if audio_streams.is_empty():
+		return null
+
+	var audio_player: AudioStreamPlayer2D = _get_available_player()
 
 	if audio_player == null:
 		# 如果所有的音频播放器都被占用了，则再创建新的音频播放器
-		_set_audio_players()
-		audio_player = _get_avaiable_player()
+		_setup_audio_players()
+		audio_player = _get_available_player()
 
-	var random_idx = randi() % clip_config.audio_streams.size()
+	var random_idx: int = randi() % clip_config.audio_streams.size()
 
 	audio_player.stop()
 

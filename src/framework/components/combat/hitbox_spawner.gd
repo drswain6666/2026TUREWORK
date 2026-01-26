@@ -45,8 +45,12 @@ enum TargetMode {
 
 # --- 尺寸参数 ---
 @export_group("Dimensions")
-@export var damage_fallback: float = 10.0 # 当没有 DamageComponent 时使用的备用伤害
-@export var knockback_fallback: float = 0.0 # 备用击退力
+
+## 备用伤害（当没有 DamageComponent 时使用）
+@export var damage_fallback: float = 10.0
+
+## 备用击退力
+@export var knockback_fallback: float = 0.0
 ## 半径 (用于扇形和圆形)
 @export var radius: float = 40.0:
 	set(value):

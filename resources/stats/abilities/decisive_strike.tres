@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AbilityStats" load_steps=2 format=3 uid="uid://decisive_strike_stats"]
+[gd_resource type="Resource" script_class="AbilityStats" load_steps=2 format=3 uid="uid://y05dk286udgu"]
 
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
 

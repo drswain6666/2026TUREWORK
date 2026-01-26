@@ -1,14 +1,11 @@
-[gd_resource type="Resource" script_class="BuffData" load_steps=5 format=3 uid="uid://perseverance_buff"]
+[gd_resource type="Resource" script_class="BuffData" load_steps=5 format=3 uid="uid://cpv21qmllv0ap"]
 
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_effect_base"]
-[ext_resource type="Script" path="res://src/framework/buffs/effects/heal_over_time_effect.gd" id="3_hot_effect"]
+[ext_resource type="Script" uid="uid://bb6wyx33gwukq" path="res://src/framework/buffs/effects/heal_over_time_effect.gd" id="3_hot_effect"]
 
 [sub_resource type="Resource" id="hot_effect"]
 script = ExtResource("3_hot_effect")
-heal_per_tick = 5.0
-tick_interval = 2.0
-scale_with_stacks = false
 
 [resource]
 script = ExtResource("1_buff_data")

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuffData" load_steps=6 format=3 uid="uid://courage_buff"]
+[gd_resource type="Resource" script_class="BuffData" load_steps=7 format=3 uid="uid://dn3gg7h8si3n1"]
 
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_effect_base"]
@@ -8,7 +8,6 @@
 [sub_resource type="Resource" id="mod_defense"]
 script = ExtResource("4_modifier")
 stat_type = 5
-layer = 0
 value = 50.0
 
 [sub_resource type="Resource" id="effect_stats"]
@@ -20,6 +19,5 @@ script = ExtResource("1_buff_data")
 buff_id = &"buff_courage"
 buff_name = "勇气"
 description = "防御力+50"
-buff_type = 0
 duration = 2.0
 effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats")])

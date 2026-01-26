@@ -1,3 +1,11 @@
+## 实体属性资源 (Entity Stats)
+##
+## 定义游戏实体的基础数值属性。
+## [br]作为 [Entity] 的数据资源，通过 .tres 文件配置。
+## [br][br]
+## [b]继承关系：[/b]
+## [br]• [PlayerStats] - 玩家专用属性
+## [br]• [EnemyStats] - 敌人专用属性
 class_name EntityStats
 extends Resource
 

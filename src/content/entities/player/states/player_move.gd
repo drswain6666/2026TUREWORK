@@ -1,3 +1,11 @@
+## 玩家移动状态 (Player Move State)
+##
+## 玩家向目标位置移动的状态。
+## [br]使用寻路组件导航到目标点，到达后切换到待机状态。
+## [br][br]
+## [b]状态转换：[/b]
+## [br]• → idle: 到达目标或无命令
+## [br]• → chase: 攻击移动模式下发现敌人
 class_name PlayerMoveState
 extends State
 

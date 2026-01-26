@@ -1,21 +1,32 @@
+## 鼠标光标管理器 (Cursor Manager)
+##
+## 负责根据游戏逻辑切换硬件鼠标样式。
+## [br]支持系统级和悬停级两层光标样式。
 extends Node
 
-## 鼠标光标管理器 (Cursor Manager)
-## 负责根据游戏逻辑切换硬件鼠标样式
-
+## 光标类型枚举
 enum CursorType {
-	DEFAULT,
-	ATTACK,
-	SELECT
+	DEFAULT,  ## 默认箭头
+	ATTACK,   ## 攻击样式
+	SELECT    ## 选择样式
 }
 
-## 可以在此处配置纹理路径，或通过 Inspector 在编辑器中设置
+## 默认光标纹理
 @export var default_cursor: Texture2D = preload("res://assets/ui/cursor/StoneCursorWenrexa/PNG/01.png")
+
+## 攻击光标纹理
 @export var attack_cursor: Texture2D = preload("res://assets/ui/cursor/StoneCursorWenrexa/PNG/05.png")
+
+## 选择光标纹理
 @export var select_cursor: Texture2D = preload("res://assets/ui/cursor/StoneCursorWenrexa/PNG/15.png")
 
+## 当前显示的光标类型
 var current_type: int = -1
+
+## 系统级光标类型（如 A-move 模式）
 var system_type: int = CursorType.DEFAULT
+
+## 悬停级光标类型（临时覆盖）
 var hover_type: int = -1
 
 func _ready() -> void:

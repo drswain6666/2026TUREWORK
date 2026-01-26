@@ -104,6 +104,31 @@ enum StackBehavior {
 ## 移除时音效。
 @export var sfx_remove: AudioStream
 
+## 是否显示飘字效果
+@export var show_float_text: bool = false
+
+## 飘字显示文本（留空使用 buff_name）
+@export var float_text_content: String = ""
+
+## 飘字动画名称（留空使用默认动画）
+## [br]可选值: float_up_fade, bounce_up, scale_pop, shake_fade
+@export var float_text_animation: String = ""
+
+## 自定义飘字颜色（留空使用默认颜色）
+@export var float_text_color: Color = Color(-1, -1, -1, -1)
+
+
+## 获取飘字显示文本
+func get_float_text() -> String:
+	if float_text_content.is_empty():
+		return buff_name
+	return float_text_content
+
+
+## 是否有自定义飘字颜色
+func has_custom_float_text_color() -> bool:
+	return float_text_color.r >= 0
+
 
 ## 是否为永久 Buff
 func is_permanent() -> bool:

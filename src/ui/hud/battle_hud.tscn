@@ -1,0 +1,119 @@
+[gd_scene load_steps=7 format=3 uid="uid://dervl6rpudb5q"]
+
+[ext_resource type="Script" uid="uid://dk3vusw0rpthu" path="res://src/ui/hud/battle_hud.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://bph31pkoyxsli" path="res://src/ui/hud/player_health_bar.tscn" id="2_health_bar"]
+[ext_resource type="PackedScene" uid="uid://dev0fkyn4mtjh" path="res://src/ui/hud/debug_stat_panel.tscn" id="3_debug_panel"]
+[ext_resource type="PackedScene" uid="uid://d125bdculmnui" path="res://src/ui/hud/target_info_panel.tscn" id="4_target_panel"]
+[ext_resource type="PackedScene" path="res://src/ui/hud/spell_bar/spell_bar.tscn" id="5_spell_bar"]
+[ext_resource type="PackedScene" uid="uid://orl8u3sphcw4" path="res://src/ui/hud/buff_bar/buff_bar.tscn" id="6_buff_bar"]
+
+[node name="BattleHUD" type="CanvasLayer" node_paths=PackedStringArray("fps_label", "spell_bar", "screen_transition")]
+script = ExtResource("1_script")
+fps_label = NodePath("Control/FPSLabel")
+spell_bar = NodePath("Control/SpellBar")
+screen_transition = NodePath("Control/ScreenTransition")
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FPSLabel" type="Label" parent="Control"]
+layout_mode = 0
+offset_left = 31.0
+offset_top = 380.0
+offset_right = 171.0
+offset_bottom = 422.0
+theme_override_colors/font_color = Color(1, 1, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 30
+text = "FPS: 60"
+
+[node name="PlayerHealthBar" parent="Control" instance=ExtResource("2_health_bar")]
+visible = false
+layout_mode = 0
+offset_left = 10.0
+offset_top = 50.0
+offset_right = 560.0
+offset_bottom = 64.0
+
+[node name="DebugStatPanel" parent="Control" instance=ExtResource("3_debug_panel")]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -1957.0
+offset_top = 15.0
+offset_right = -1617.0
+offset_bottom = 365.0
+grow_horizontal = 0
+
+[node name="TargetInfoPanel" parent="Control" instance=ExtResource("4_target_panel")]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 1555.9999
+offset_top = -1065.0
+offset_right = 1955.9999
+offset_bottom = -838.99994
+grow_vertical = 0
+
+[node name="SpellBar" parent="Control" instance=ExtResource("5_spell_bar")]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -310.0
+offset_top = -160.0
+offset_right = 310.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="BuffBar" parent="Control" instance=ExtResource("6_buff_bar")]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -345.0
+offset_top = -229.0
+offset_right = -145.0
+offset_bottom = -173.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="PauseBtn" type="Button" parent="Control"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -150.0
+offset_top = 370.0
+offset_right = -10.0
+offset_bottom = 420.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 24
+text = "Pause"
+
+[node name="ScreenTransition" type="ColorRect" parent="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[connection signal="pressed" from="Control/PauseBtn" to="." method="_on_pause_btn_pressed"]

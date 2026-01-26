@@ -1,8 +1,26 @@
+## 技能基类 (Ability Base)
+##
+## 所有技能的基类，管理技能的冷却、组件和激活逻辑。
+## [br]技能通过挂载 [AbilityComponent] 子节点来定义具体行为。
+## [br][br]
+## [b]核心职责：[/b]
+## [br]• 管理技能冷却时间
+## [br]• 提供 manifest_toggle 和 hitbox_toggle 供动画控制
+## [br]• 激活所有子 [AbilityComponent] 组件
+## [br][br]
+## [b]使用方式：[/b]
+## [br]1. 创建技能场景，根节点挂载此脚本
+## [br]2. 添加 [AbilityStats] 资源配置数值
+## [br]3. 添加所需的 [AbilityComponent] 子节点
+## [br]4. 通过 [AbilityController] 管理和触发
 class_name Ability
 extends Node
 
+## 技能图标（备用，优先使用 stats.icon）
 @export var icon_texture: Texture2D
-@export var stats: AbilityStats # 新增：引用外部数据资源
+
+## 技能数值配置资源
+@export var stats: AbilityStats
 
 ## 表现控制开关：用于 AnimationPlayer 精确控制 Manifest 的生成与销毁
 @export var manifest_toggle: bool = false:
@@ -46,10 +64,13 @@ func get_target_searcher() -> AbilityTargetSearcher:
 			return child
 	return null
 
-func activate(entity: Node):
-
+## 激活技能
+## [br]创建 [AbilityContext] 并触发所有子组件的 [method AbilityComponent.activate]。
+## [br][br]
+## @param entity 释放技能的实体
+func activate(entity: Node) -> void:
 	# .new会自动调用_init函数
-	var context	= AbilityContext.new(entity, self)
+	var context = AbilityContext.new(entity, self)
 
 	# print("Ability %s activated!" % self.name)
 	_activate_components(context)

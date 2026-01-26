@@ -1,6 +1,15 @@
+## 玩家基类 (Player Base)
+##
+## 通用玩家实体，继承自 [Entity]。
+## [br]提供玩家共有的功能：输入处理、技能触发、生命值同步。
+## [br][br]
+## [b]子类：[/b]
+## [br]• [Garen] - 盖伦
+## [br]• [Vayne] - 薇恩
 class_name Player
 extends Entity
 
+## 脚步声音效配置
 @export var footstep_clip: AudioConfig
 
 var player_stats: PlayerStats:

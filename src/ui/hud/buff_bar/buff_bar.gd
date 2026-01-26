@@ -7,6 +7,9 @@ extends HBoxContainer
 ## BuffIcon 场景预制体
 @export var buff_icon_scene: PackedScene
 
+## 是否在运行时清除预设图标
+@export var clear_preview_on_play: bool = true
+
 ## 玩家引用
 var _player: Node
 
@@ -15,6 +18,10 @@ var _buff_icons: Dictionary = {}  # { buff_id: BuffIcon }
 
 
 func _ready() -> void:
+	# 清除预设的预览图标
+	if clear_preview_on_play and not Engine.is_editor_hint():
+		_clear_preview_icons()
+	
 	# 监听玩家准备就绪信号
 	EventBus.player_ready.connect(_on_player_ready)
 	
@@ -22,6 +29,13 @@ func _ready() -> void:
 	var player = get_tree().get_first_node_in_group("player")
 	if player:
 		_on_player_ready(player)
+
+
+## 清除预设的预览图标
+func _clear_preview_icons() -> void:
+	for child in get_children():
+		if child is BuffIcon:
+			child.queue_free()
 
 
 func _on_player_ready(player: Node) -> void:

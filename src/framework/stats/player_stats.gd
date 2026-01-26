@@ -1,3 +1,7 @@
+## 玩家属性资源 (Player Stats)
+##
+## 继承自 [EntityStats]，定义玩家专用的属性配置。
+## [br]用于 [Player] 及其子类（如 [Garen]、[Vayne]）。
 class_name PlayerStats
 extends EntityStats
 

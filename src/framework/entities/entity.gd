@@ -27,17 +27,42 @@
 class_name Entity
 extends CharacterBody2D
 
-@export var stats: EntityStats # 数据资源
-@export var should_cleanup_on_death: bool = true # 死亡后是否自动删除（怪物为true，英雄通常为false）
+# ========== 常量 ==========
+
+## 默认传感器半径（会被 AbilityController 同步覆盖）
+const DEFAULT_SENSOR_RADIUS: float = 100.0
+
+## 默认击退阻力（决定推力衰减速度）
+const DEFAULT_KNOCKBACK_DRAG: float = 12.0
+
+## 尸体清理延迟时间（秒）
+const CORPSE_CLEANUP_DELAY: float = 3.0
+
+## 尸体淡出持续时间（秒）
+const CORPSE_FADE_DURATION: float = 1.0
+
+# ========== 导出属性 ==========
+
+## 实体数值配置资源
+@export var stats: EntityStats
+
+## 死亡后是否自动删除（怪物为 true，英雄通常为 false）
+@export var should_cleanup_on_death: bool = true
+
+# ========== 状态变量 ==========
 
 var is_dead: bool = false
 var is_acting: bool = false
-var facing_direction: Vector2 = Vector2.RIGHT # 逻辑上的朝向
+var facing_direction: Vector2 = Vector2.RIGHT ## 逻辑上的朝向
 
-# 受击推力相关
+## 受击推力速度
 var knockback_velocity: Vector2 = Vector2.ZERO
-var knockback_drag: float = 12.0 # 阻力，决定推力衰减速度
-var stun_timer: float = 0.0      # 僵直计时器
+
+## 击退阻力系数
+var knockback_drag: float = DEFAULT_KNOCKBACK_DRAG
+
+## 僵直计时器
+var stun_timer: float = 0.0
 
 ## 通用组件获取方法
 func get_component(type) -> Node:
@@ -110,7 +135,7 @@ func create_sensor() -> SensorComponent:
 	var col_shape = CollisionShape2D.new()
 	col_shape.name = "CollisionShape2D"
 	var shape2d = CircleShape2D.new()
-	shape2d.radius = 100.0 # 默认 100，会被 AbilityController 同步
+	shape2d.radius = DEFAULT_SENSOR_RADIUS
 	col_shape.shape = shape2d
 	sensor.add_child(col_shape)
 	
@@ -392,13 +417,13 @@ func _enable_nodes_recursive(node: Node) -> void:
 		_enable_nodes_recursive(child)
 
 func _cleanup_corpse() -> void:
-	# 延时 2-3 秒后消失，给死亡动画留出时间
-	var timer = get_tree().create_timer(3.0)
+	# 延时后消失，给死亡动画留出时间
+	var timer = get_tree().create_timer(CORPSE_CLEANUP_DELAY)
 	await timer.timeout
 	
 	# 渐变消失特效
 	var tween = create_tween()
-	tween.tween_property(self, "modulate:a", 0.0, 1.0)
+	tween.tween_property(self, "modulate:a", 0.0, CORPSE_FADE_DURATION)
 	tween.tween_callback(queue_free)
 
 func play_anim(anim_name: String, is_high_priority: bool = false) -> void:

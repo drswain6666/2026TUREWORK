@@ -1,10 +1,8 @@
-[gd_scene load_steps=36 format=4 uid="uid://b0itg3kq1ytwa"]
+[gd_scene load_steps=24 format=4 uid="uid://b0itg3kq1ytwa"]
 
 [ext_resource type="Script" uid="uid://cy1benq6nlsnd" path="res://src/content/scenes/play_scene/play_scene.gd" id="1_d3f3g"]
 [ext_resource type="Script" uid="uid://j0hdd2opi1f8" path="res://src/framework/components/follow_camera.gd" id="2_iwtdr"]
-[ext_resource type="PackedScene" path="res://src/content/entities/garen/garen.tscn" id="3_xg1r3"]
-[ext_resource type="PackedScene" path="res://src/ui/hero_select/hero_select.tscn" id="18_hero_select"]
-[ext_resource type="PackedScene" path="res://src/content/entities/vayne/vayne.tscn" id="19_vayne"]
+[ext_resource type="PackedScene" uid="uid://658v4co7jd07" path="res://src/content/entities/garen/garen.tscn" id="3_xg1r3"]
 [ext_resource type="PackedScene" uid="uid://cgq8wr81n0i2q" path="res://src/content/entities/enemies/skeleton/skeleton.tscn" id="4_fid5c"]
 [ext_resource type="PackedScene" uid="uid://fyxlj564g3m8" path="res://src/content/entities/enemies/demon/demon.tscn" id="5_ksm61"]
 [ext_resource type="Texture2D" uid="uid://b44bnxj1e4lb0" path="res://assets/textures/Cute_Fantasy_Free/Tiles/Cliff_Tile.png" id="6_tgq2e"]
@@ -12,13 +10,9 @@
 [ext_resource type="Texture2D" uid="uid://bqkv13q5ao5s6" path="res://assets/textures/Cute_Fantasy_Free/Outdoor decoration/Outdoor_Decor_Free.png" id="8_123xj"]
 [ext_resource type="Texture2D" uid="uid://diy5ecfns7yym" path="res://assets/textures/Cute_Fantasy_Free/Outdoor decoration/Bridge_Wood.png" id="9_6t2ow"]
 [ext_resource type="Texture2D" uid="uid://tda5kdl7pqbp" path="res://assets/textures/Cute_Fantasy_Free/Outdoor decoration/Oak_Tree_Small.png" id="10_cjgbj"]
-[ext_resource type="Script" uid="uid://ct1xg3ebyhh8c" path="res://src/ui/hud/spell_bar.gd" id="11_vqpvm"]
-[ext_resource type="PackedScene" uid="uid://df8ks0sgvfok0" path="res://src/ui/hud/spell_button/spell_button.tscn" id="12_rr87l"]
-[ext_resource type="Texture2D" uid="uid://bdfj577y36v26" path="res://assets/ui/Hearts/PNG/basic/background.png" id="13_auvxj"]
-[ext_resource type="Texture2D" uid="uid://u5djxpg3mgww" path="res://assets/ui/Hearts/PNG/basic/border.png" id="14_s17jo"]
-[ext_resource type="Texture2D" uid="uid://bum08j1bgxo0k" path="res://assets/ui/Hearts/PNG/basic/heart.png" id="15_ya21g"]
-[ext_resource type="Script" uid="uid://5txqjo7w8kog" path="res://src/ui/hud/player_health_bar.gd" id="16_g8oml"]
-[ext_resource type="PackedScene" path="res://src/ui/hud/buff_bar/buff_bar.tscn" id="17_buff_bar"]
+[ext_resource type="PackedScene" path="res://src/ui/hero_select/hero_select.tscn" id="18_hero_select"]
+[ext_resource type="PackedScene" uid="uid://cxatvbp4snomm" path="res://src/content/entities/vayne/vayne.tscn" id="19_vayne"]
+[ext_resource type="PackedScene" uid="uid://dervl6rpudb5q" path="res://src/ui/hud/battle_hud.tscn" id="20_battle_hud"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_y6jde"]
 vertices = PackedVector2Array(8, 8, -8, 8, -8, -8, 8, -8)
@@ -253,49 +247,16 @@ sources/0 = SubResource("TileSetAtlasSource_os6ff")
 sources/1 = SubResource("TileSetAtlasSource_22d1p")
 sources/2 = SubResource("TileSetAtlasSource_2oann")
 
-[sub_resource type="InputEventKey" id="InputEventKey_b6oq2"]
-device = -1
-keycode = 49
-unicode = 49
-
-[sub_resource type="Shortcut" id="Shortcut_6635m"]
-events = [SubResource("InputEventKey_b6oq2")]
-
-[sub_resource type="InputEventKey" id="InputEventKey_fe3mt"]
-device = -1
-keycode = 50
-unicode = 50
-
-[sub_resource type="Shortcut" id="Shortcut_l2qwg"]
-events = [SubResource("InputEventKey_fe3mt")]
-
-[sub_resource type="InputEventKey" id="InputEventKey_6635m"]
-device = -1
-keycode = 51
-unicode = 51
-
-[sub_resource type="Shortcut" id="Shortcut_fe3mt"]
-events = [SubResource("InputEventKey_6635m")]
-
-[sub_resource type="InputEventKey" id="InputEventKey_l2qwg"]
-device = -1
-keycode = 52
-unicode = 52
-
-[sub_resource type="Shortcut" id="Shortcut_o21h6"]
-events = [SubResource("InputEventKey_l2qwg")]
-
-[node name="PlayScene" type="Node2D" node_paths=PackedStringArray("screen_transition")]
+[node name="PlayScene" type="Node2D"]
 script = ExtResource("1_d3f3g")
-screen_transition = NodePath("CanvasLayer/ColorRect")
 hero_select_scene = ExtResource("18_hero_select")
 garen_scene = ExtResource("3_xg1r3")
 vayne_scene = ExtResource("19_vayne")
-player_spawn_position = Vector2(0, 0)
 
 [node name="Camera2D" type="Camera2D" parent="."]
 zoom = Vector2(5, 5)
 script = ExtResource("2_iwtdr")
+smooth_speed = 100.0
 
 [node name="Skeleton" parent="." instance=ExtResource("4_fid5c")]
 position = Vector2(-213, 5)
@@ -338,101 +299,4 @@ texture_filter = 1
 tile_map_data = PackedByteArray("AACC//j/AAABAAgAAACD/7D/AAAEAAEAAACD/wAAAAABAAgAAACF/1AAAAABAAgAAACG/0oAAAABAAEAAACG/1kAAAACAAcAAACH/y0AAAACAAcAAACK/7L/AAABAAEAAACM/97/AAACAAcAAACO/wsAAAABAAEAAACO/ycAAAAAAAQAAACP/yYAAAABAAgAAACT/7D/AAACAAcAAACT/8b/AAAAAAQAAACU/8//AAABAAgAAACU/yoAAAABAAEAAACV/63/AAAEAAEAAACV/8r/AAABAAEAAACW/8D/AAABAAgAAACX/63/AAABAAgAAACX/yoAAAAAAAQAAACb/8n/AAAEAAEAAACc/6j/AAACAAcAAACd/6P/AAABAAEAAACd/9T/AAACAAcAAACf/8n/AAABAAEAAACi/7H/AAACAAcAAACi/+j/AAAAAAQAAACj/7b/AAABAAEAAACj/8H/AAAAAAQAAACj/xYAAAACAAcAAACk/8H/AAABAAgAAACk/+3/AAACAAcAAACn/8D/AAABAAgAAACn/9j/AAAAAAQAAACn/zwAAAAAAAQAAACp//f/AAAAAAQAAACp/zoAAAAEAAEAAACq/9r/AAAAAAQAAACq/ywAAAACAAcAAACq/1kAAAABAAEAAACr/x8AAAAEAAEAAACs/7//AAACAAcAAACt/wkAAAABAAgAAACv/93/AAAEAAEAAACv/+D/AAAAAAQAAACx/9D/AAABAAEAAAC1/77/AAABAAEAAAC1/wQAAAABAAgAAAC2/wkAAAACAAcAAAC3/9//AAAEAAEAAAC4/9n/AAACAAcAAAC6/xwAAAABAAEAAAC//9n/AAACAAcAAADA/9n/AAABAAEAAADB/0wAAAAAAAQAAADE/wQAAAAAAAQAAADE/w4AAAAEAAEAAADE/1QAAAABAAgAAADF/w8AAAABAAEAAADH/8T/AAAEAAEAAADI/+X/AAABAAgAAADM/8b/AAABAAgAAADN/+3/AAAEAAEAAADO/zAAAAAEAAEAAADP/73/AAABAAEAAADP/9n/AAAAAAQAAADQ//j/AAAEAAEAAADS/6P/AAAAAAQAAADT/7b/AAAAAAQAAADT//f/AAAEAAEAAADU//z/AAABAAEAAADY/83/AAAEAAEAAADZ/yEAAAAAAAQAAADd/wAAAAAAAAQAAADi/zYAAAABAAEAAADj/ykAAAABAAgAAADl/6z/AAACAAcAAADl/7P/AAAAAAQAAADl/zAAAAAEAAEAAADl/z4AAAABAAEAAADl/1kAAAAEAAEAAADm/y8AAAAAAAQAAADo/zEAAAABAAgAAADw//H/AAACAAcAAADx/zUAAAABAAgAAADx/z0AAAAAAAQAAADy/+H/AAAAAAQAAADz/xcAAAABAAgAAAD0/83/AAABAAgAAAD2/yAAAAAEAAEAAAD3//j/AAABAAEAAAD4/7r/AAACAAcAAAD5/yMAAAABAAEAAAD7/63/AAABAAEAAAD7/wsAAAAAAAQAAAD8/8b/AAAEAAEAAAD//9L/AAABAAgAAAAAACwAAAABAAEAAAABANb/AAABAAEAAAACABUAAAAEAAEAAAADANH/AAAAAAQAAAAEAEsAAAABAAEAAAAGAEgAAAAEAAEAAAAHACoAAAACAAcAAAALAKj/AAAEAAEAAAALAFcAAAAAAAQAAAAMAMb/AAABAAgAAAANAC8AAAABAAEAAAAPAP3/AAAAAAQAAAAQACEAAAAAAAQAAAASANH/AAAAAAQAAAAWAAgAAAABAAEAAAAXAKv/AAAEAAEAAAAXANb/AAAEAAEAAAAbAOP/AAACAAcAAAAbAAYAAAAEAAEAAAAcAC8AAAAEAAEAAAAeALP/AAABAAgAAAAeAMP/AAABAAEAAAAeABAAAAABAAEAAAAeABsAAAAEAAEAAAAeACoAAAABAAEAAAAhABIAAAACAAcAAAAiACMAAAABAAgAAAAkAPb/AAABAAEAAAAlAOH/AAAAAAQAAAAlABwAAAACAAcAAAAnABMAAAABAAgAAAAoAPv/AAABAAgAAAAqALb/AAACAAcAAAAqABUAAAAAAAQAAAAsALz/AAACAAcAAAAsABcAAAAAAAQAAAAtAFoAAAAAAAQAAAAuANH/AAABAAgAAAAvAC0AAAABAAEAAAAvAFkAAAABAAEAAAAxAEYAAAACAAcAAAA1AOr/AAAEAAEAAAA1AC4AAAACAAcAAAA2AL3/AAACAAcAAAA2AP3/AAAAAAQAAAA4AOX/AAAAAAQAAAA8AEUAAAACAAcAAAA9AEwAAAACAAcAAABEAOD/AAAAAAQAAABEAO7/AAABAAgAAABGAAMAAAAAAAQAAABIAMT/AAABAAEAAABIAM7/AAAEAAEAAABIAN//AAABAAgAAABJAL7/AAABAAEAAABJANv/AAABAAgAAABJANz/AAABAAgAAABQACoAAAACAAcAAABRACIAAAACAAcAAABTABMAAAAEAAEAAABTAE4AAAABAAEAAABUAEsAAAAEAAEAAABVABoAAAAEAAEAAABWAOj/AAABAAgAAABZAMX/AAABAAEAAABZADMAAAABAAgAAABcACEAAAABAAgAAABdAB8AAAABAAgAAABfALH/AAABAAEAAABgANj/AAACAAcAAABhAMf/AAAEAAEAAABkANj/AAABAAEAAABlAOL/AAAAAAQAAABmAMT/AAABAAEAAABoAEwAAAABAAgAAABpAK3/AAAEAAEAAABqAKX/AAACAAcAAABrAM7/AAAAAAQAAABsAMr/AAAEAAEAAABtAK7/AAAEAAEAAABtAAQAAAAAAAQAAABuAKz/AAABAAgAAABuAMf/AAAAAAQAAABuABkAAAACAAcAAABvAP7/AAABAAEAAABzAKX/AAABAAEAAABzAPX/AAABAAEAAABzAE0AAAABAAEAAAB1ACUAAAABAAEAAAB3AFYAAAAAAAQAAAB4AMP/AAAAAAQAAAB4AMT/AAABAAgAAAB4APL/AAAEAAEAAAB4APn/AAABAAgAAAB4ADUAAAACAAcAAAB5APj/AAABAAgAAAB6ALv/AAAEAAEAAAB6AOz/AAABAAgAAAB6AEgAAAABAAEAAACBAPn/AAAEAAEAAACCAL//AAABAAEAAACCAB4AAAABAAEAAACDADYAAAAAAAQAAACEAOv/AAABAAgAAACEAPv/AAACAAcAAACGACQAAAAEAAEAAACHALj/AAABAAgAAACJAPH/AAACAAcAAACKAOf/AAABAAgAAACKAAoAAAAAAAQAAACKABgAAAAAAAQAAAA=")
 tile_set = SubResource("TileSet_3jkjf")
 
-[node name="CanvasLayer" type="CanvasLayer" parent="."]
-
-[node name="ColorRect" type="ColorRect" parent="CanvasLayer"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -4.0
-offset_bottom = -4.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0, 0, 0, 0)
-
-[node name="Control" type="Control" parent="CanvasLayer"]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
-
-[node name="SpellBar" type="PanelContainer" parent="CanvasLayer/Control"]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = 685.0
-offset_top = 880.0
-offset_right = 1235.0
-offset_bottom = 1028.0
-grow_horizontal = 2
-grow_vertical = 0
-pivot_offset = Vector2(275, 130)
-script = ExtResource("11_vqpvm")
-
-[node name="MarginContainer" type="MarginContainer" parent="CanvasLayer/Control/SpellBar"]
-layout_mode = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 10
-
-[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/Control/SpellBar/MarginContainer"]
-layout_mode = 2
-
-[node name="SpellButton" parent="CanvasLayer/Control/SpellBar/MarginContainer/HBoxContainer" instance=ExtResource("12_rr87l")]
-layout_mode = 2
-shortcut = SubResource("Shortcut_6635m")
-
-[node name="SpellButton2" parent="CanvasLayer/Control/SpellBar/MarginContainer/HBoxContainer" instance=ExtResource("12_rr87l")]
-layout_mode = 2
-shortcut = SubResource("Shortcut_l2qwg")
-
-[node name="SpellButton3" parent="CanvasLayer/Control/SpellBar/MarginContainer/HBoxContainer" instance=ExtResource("12_rr87l")]
-layout_mode = 2
-shortcut = SubResource("Shortcut_fe3mt")
-
-[node name="SpellButton4" parent="CanvasLayer/Control/SpellBar/MarginContainer/HBoxContainer" instance=ExtResource("12_rr87l")]
-layout_mode = 2
-shortcut = SubResource("Shortcut_o21h6")
-
-[node name="PlayerHealthBar" type="TextureProgressBar" parent="CanvasLayer/Control"]
-texture_filter = 1
-layout_mode = 0
-offset_left = 40.0
-offset_top = 46.0
-offset_right = 168.0
-offset_bottom = 174.0
-min_value = -30.0
-max_value = 113.0
-value = 50.0
-fill_mode = 3
-nine_patch_stretch = true
-texture_under = ExtResource("13_auvxj")
-texture_over = ExtResource("14_s17jo")
-texture_progress = ExtResource("15_ya21g")
-script = ExtResource("16_g8oml")
-
-[node name="BuffBar" parent="CanvasLayer/Control" instance=ExtResource("17_buff_bar")]
-layout_mode = 0
-offset_left = 861.0
-offset_top = 863.0
-offset_right = 1061.0
-offset_bottom = 895.0
-
-[node name="PauseBtn" type="Button" parent="CanvasLayer/Control"]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = 1616.0
-offset_top = 17.0
-offset_right = 1916.0
-offset_bottom = 97.0
-grow_horizontal = 0
-theme_override_font_sizes/font_size = 40
-text = "Pause"
-
-[connection signal="pressed" from="CanvasLayer/Control/PauseBtn" to="." method="_on_pause_btn_pressed"]
+[node name="BattleHUD" parent="." instance=ExtResource("20_battle_hud")]

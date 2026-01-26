@@ -42,13 +42,24 @@ enum TargetType {
 ## 缓存的上下文
 var _cached_context: AbilityContext = null
 
+## 缓存的父级 Ability 引用
+var _parent_ability: Ability = null
+
 
 func _ready() -> void:
 	# 查找父级 Ability 并连接命中信号
-	var ability := _find_parent_ability()
-	if ability:
-		if not ability.ability_hit.is_connected(_on_ability_hit):
-			ability.ability_hit.connect(_on_ability_hit)
+	_parent_ability = _find_parent_ability()
+	if _parent_ability:
+		if not _parent_ability.ability_hit.is_connected(_on_ability_hit):
+			_parent_ability.ability_hit.connect(_on_ability_hit)
+
+
+func _exit_tree() -> void:
+	# 断开信号连接，防止潜在的内存泄漏
+	if _parent_ability and is_instance_valid(_parent_ability):
+		if _parent_ability.ability_hit.is_connected(_on_ability_hit):
+			_parent_ability.ability_hit.disconnect(_on_ability_hit)
+	_parent_ability = null
 
 
 ## 查找父级 Ability 节点

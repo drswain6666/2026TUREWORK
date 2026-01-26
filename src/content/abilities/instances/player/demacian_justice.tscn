@@ -1,10 +1,9 @@
-[gd_scene load_steps=6 format=3 uid="uid://demacian_justice_ability"]
+[gd_scene load_steps=5 format=3 uid="uid://demacian_justice_ability"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
 [ext_resource type="Texture2D" uid="uid://pctgj502ey86" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc725.png" id="2_icon"]
 [ext_resource type="Resource" uid="uid://demacian_justice_stats" path="res://resources/stats/abilities/demacian_justice.tres" id="3_stats"]
 [ext_resource type="Script" path="res://src/framework/abilities/components/ability_execute_damage.gd" id="4_execute"]
-[ext_resource type="Script" path="res://src/framework/abilities/components/ability_screen_shake.gd" id="5_shake"]
 
 [node name="DemacianJustice" type="Node"]
 script = ExtResource("1_ability")
@@ -18,8 +17,3 @@ base_damage = 150.0
 missing_health_percent = 0.25
 knockback_force = 100.0
 auto_target_nearest = true
-
-[node name="ScreenShakeComponent" type="Node" parent="."]
-script = ExtResource("5_shake")
-strength = 8.0
-duration = 0.3

@@ -1,5 +1,12 @@
 ## 修饰器栈 (Modifier Stack)
+##
 ## 管理单个属性上的所有修饰器集合，提供增删查和时效处理功能。
+## [br]被 [StatContainer] 用于管理每个属性类型的修饰器。
+## [br][br]
+## [b]核心功能：[/b]
+## [br]• 添加/移除修饰器
+## [br]• 支持堆叠和持续时间管理
+## [br]• 按层级获取修饰器（供计算器使用）
 class_name ModifierStack
 extends RefCounted
 

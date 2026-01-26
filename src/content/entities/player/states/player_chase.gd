@@ -1,3 +1,12 @@
+## 玩家追击状态 (Player Chase State)
+##
+## 玩家追击目标敌人的状态。
+## [br]使用寻路组件追踪目标，到达攻击范围后切换到攻击状态。
+## [br][br]
+## [b]状态转换：[/b]
+## [br]• → idle: 无命令或目标无效
+## [br]• → move: 命令变为移动
+## [br]• → attack: 进入攻击范围
 class_name PlayerChaseState
 extends State
 

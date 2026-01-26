@@ -1,6 +1,18 @@
+## 薇恩 (Vayne)
+##
+## 暗夜猎手，远程射手英雄。
+## [br]继承自 [Entity]，实现薇恩专属的技能和表现。
+## [br][br]
+## [b]技能：[/b]
+## [br]• 被动 - 暗夜猎手：追击敌人时加速
+## [br]• Q - 翻滚突袭：短距离翻滚并强化下次攻击
+## [br]• W - 圣银弩箭：三环真实伤害
+## [br]• E - 恶魔审判：击退并可能眩晕
+## [br]• R - 终极时刻：强化所有技能
 class_name Vayne
 extends Entity
 
+## 脚步声音效配置
 @export var footstep_clip: AudioConfig
 
 var vayne_stats: PlayerStats:

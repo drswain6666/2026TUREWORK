@@ -1,6 +1,18 @@
+## 盖伦 (Garen)
+##
+## 德玛西亚之力，近战战士英雄。
+## [br]继承自 [Entity]，实现盖伦专属的技能和表现。
+## [br][br]
+## [b]技能：[/b]
+## [br]• 被动 - 坚韧：脱战后回复生命值
+## [br]• Q - 致命打击：加速并强化下次攻击
+## [br]• W - 勇气：短暂护盾
+## [br]• E - 审判：旋转斩击
+## [br]• R - 德玛西亚正义：处决伤害
 class_name Garen
 extends Entity
 
+## 脚步声音效配置
 @export var footstep_clip: AudioConfig
 
 var garen_stats: PlayerStats:
