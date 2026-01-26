@@ -10,6 +10,8 @@ extends Resource
 @export var icon: Texture2D
 ## 技能描述：对技能效果的文字说明，支持多行文本。
 @export_multiline var description: String = ""
+## 是否为被动技能：被动技能不可主动释放，在UI上有特殊表现（图标变暗+显示"被动"标签）
+@export var is_passive: bool = false
 
 @export_group("Common Parameters")
 ## 冷却时间：技能释放后的基础冷却时间（秒）。

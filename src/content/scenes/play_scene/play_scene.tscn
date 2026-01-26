@@ -2,7 +2,9 @@
 
 [ext_resource type="Script" uid="uid://cy1benq6nlsnd" path="res://src/content/scenes/play_scene/play_scene.gd" id="1_d3f3g"]
 [ext_resource type="Script" uid="uid://j0hdd2opi1f8" path="res://src/framework/components/follow_camera.gd" id="2_iwtdr"]
-[ext_resource type="PackedScene" uid="uid://658v4co7jd07" path="res://src/content/entities/player/player.tscn" id="3_xg1r3"]
+[ext_resource type="PackedScene" path="res://src/content/entities/garen/garen.tscn" id="3_xg1r3"]
+[ext_resource type="PackedScene" path="res://src/ui/hero_select/hero_select.tscn" id="18_hero_select"]
+[ext_resource type="PackedScene" path="res://src/content/entities/vayne/vayne.tscn" id="19_vayne"]
 [ext_resource type="PackedScene" uid="uid://cgq8wr81n0i2q" path="res://src/content/entities/enemies/skeleton/skeleton.tscn" id="4_fid5c"]
 [ext_resource type="PackedScene" uid="uid://fyxlj564g3m8" path="res://src/content/entities/enemies/demon/demon.tscn" id="5_ksm61"]
 [ext_resource type="Texture2D" uid="uid://b44bnxj1e4lb0" path="res://assets/textures/Cute_Fantasy_Free/Tiles/Cliff_Tile.png" id="6_tgq2e"]
@@ -286,15 +288,14 @@ events = [SubResource("InputEventKey_l2qwg")]
 [node name="PlayScene" type="Node2D" node_paths=PackedStringArray("screen_transition")]
 script = ExtResource("1_d3f3g")
 screen_transition = NodePath("CanvasLayer/ColorRect")
+hero_select_scene = ExtResource("18_hero_select")
+garen_scene = ExtResource("3_xg1r3")
+vayne_scene = ExtResource("19_vayne")
+player_spawn_position = Vector2(0, 0)
 
-[node name="Camera2D" type="Camera2D" parent="." node_paths=PackedStringArray("follow_target")]
+[node name="Camera2D" type="Camera2D" parent="."]
 zoom = Vector2(5, 5)
 script = ExtResource("2_iwtdr")
-follow_target = NodePath("../player")
-
-[node name="player" parent="." instance=ExtResource("3_xg1r3")]
-z_index = 100
-position = Vector2(8, 46)
 
 [node name="Skeleton" parent="." instance=ExtResource("4_fid5c")]
 position = Vector2(-213, 5)

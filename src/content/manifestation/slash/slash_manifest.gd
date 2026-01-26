@@ -78,19 +78,25 @@ func _activate(context: AbilityContext):
 		# 执行生成，Spawner 会根据内部的 target_mode 自动处理逻辑
 		generated_hitbox = hitbox_spawner.spawn_hitbox(caster_team)
 		
+		# 连接命中信号以触发 ability_hit
+		if generated_hitbox:
+			generated_hitbox.hit_hurtbox.connect(_on_hitbox_hit)
+		
 		# 初始状态同步（生成后立即应用当前的帧逻辑）
 		_on_frame_changed()
 
-func deactivate():
+
+## Hitbox 命中回调：通知技能
+func _on_hitbox_hit(hurtbox: Hurtbox) -> void:
+	if hurtbox.entity and _ability_ref and context:
+		_ability_ref.ability_hit.emit(hurtbox.entity, context)
+
+func deactivate() -> void:
 	if _ability_ref and _ability_ref.hitbox_toggle_changed.is_connected(_on_hitbox_toggle_changed):
 		_ability_ref.hitbox_toggle_changed.disconnect(_on_hitbox_toggle_changed)
-		
-	# 可以在这里播放收尾动画，或者直接销毁
-	if animated_sprite:
-		# 如果有收尾动画可以播放，否则直接清理
-		queue_free()
-	else:
-		queue_free()
+	
+	# 直接清理（如需收尾动画，可在此处添加逻辑后延迟 queue_free）
+	queue_free()
 
 func _finish_attack():
 	queue_free()

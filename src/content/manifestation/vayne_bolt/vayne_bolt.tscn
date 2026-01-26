@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/framework/abilities/base/homing_projectile_manifest.gd" id="1_homing"]
+[ext_resource type="Texture2D" uid="uid://o011mrvlw5iq" path="res://assets/textures/weapons/Sprites/dagger.png" id="2_texture"]
+[ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="3_hitbox_spawner"]
+[ext_resource type="Resource" path="res://resources/buffs/buffs/vayne/silver_bolts_mark.tres" id="4_silver_bolts"]
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_bolt"]
+diffuse_texture = ExtResource("2_texture")
+
+[node name="VayneBolt" type="Node2D"]
+z_index = 100
+script = ExtResource("1_homing")
+speed = 300.0
+target_group = "enemy"
+max_distance = 500.0
+rotating = false
+hit_buff = ExtResource("4_silver_bolts")
+target_offset = Vector2(0, -20)
+turn_rate = 720.0
+acceleration = 100.0
+max_speed = 800.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+scale = Vector2(0.5, 0.5)
+texture = SubResource("CanvasTexture_bolt")
+
+[node name="HitboxSpawner" type="Node2D" parent="."]
+script = ExtResource("3_hitbox_spawner")
+shape_type = 1
+radius = 8.0

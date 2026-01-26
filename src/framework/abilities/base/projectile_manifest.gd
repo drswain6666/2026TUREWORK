@@ -80,6 +80,8 @@ func _on_hitbox_hit(_hurtbox: Hurtbox) -> void:
 		projectile_hit.emit(_hurtbox.entity)
 		# 应用命中 Buff（如果配置了）
 		_apply_hit_buff(_hurtbox.entity)
+		# 通知技能命中（用于 AbilityOnHitApplyBuff 等组件）
+		_notify_ability_hit(_hurtbox.entity)
 	
 	# 如果有简单音效配置，直接播放
 	if hit_sound != null:
@@ -104,6 +106,12 @@ func _apply_hit_buff(target: Node) -> void:
 		if context:
 			source = context.caster
 		buff_comp.apply_buff(hit_buff, source)
+
+
+## 通知技能命中（触发 Ability.ability_hit 信号）
+func _notify_ability_hit(target: Node) -> void:
+	if context and context.ability:
+		context.ability.ability_hit.emit(target, context)
 
 func _on_area_2d_area_entered(area: Area2D) -> void:
 	var target_entity = NodeUtils.get_first_parent_of_type(area, Entity)

@@ -1,0 +1,25 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
+[ext_resource type="Texture2D" uid="uid://pctgj502ey86" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc725.png" id="2_icon"]
+[ext_resource type="Script" uid="uid://bcw8tr5210k33" path="res://src/framework/abilities/components/ability_push_back.gd" id="3_push_back"]
+[ext_resource type="Script" uid="uid://n48yl3623cr4" path="res://src/framework/abilities/components/ability_apply_buff.gd" id="4_apply_buff"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/vayne/tumble.tres" id="5_stats"]
+[ext_resource type="Resource" path="res://resources/buffs/buffs/vayne/tumble_empower.tres" id="6_buff"]
+
+[node name="Tumble" type="Node"]
+script = ExtResource("1_ability")
+icon_texture = ExtResource("2_icon")
+stats = ExtResource("5_stats")
+
+[node name="AbilityPushBack" type="Node" parent="."]
+script = ExtResource("3_push_back")
+push_back_distance = 80.0
+duration = 0.25
+frequency = -1.0
+revert = true
+
+[node name="AbilityApplyBuff" type="Node" parent="."]
+script = ExtResource("4_apply_buff")
+buff_data = ExtResource("6_buff")
+target_type = 0

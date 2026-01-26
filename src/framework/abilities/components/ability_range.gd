@@ -1,24 +1,45 @@
 ## 技能范围组件 (Ability Range)
-## 定义技能的有效释放距离。
+##
+## 提供技能范围数据的查询接口。
+## [br]本身不参与激活流程，仅作为数据访问组件。
+## [br][br]
+## [b]功能说明：[/b]
+## [br]• 从绑定的 [AbilityStats] 读取范围配置
+## [br]• 提供 [method get_range] 和 [method get_tracking_range] 接口
+## [br][br]
+## [b]范围类型：[/b]
+## [br]• ability_range: 技能有效释放距离
+## [br]• tracking_range: 传感器追踪范围（通常更大）
+## [br][br]
+## [b]使用场景：[/b]
+## [br]• 检查目标是否在攻击范围内
+## [br]• UI 显示技能范围指示器
+## [br]• AI 决策时判断是否可以施法
+## @tutorial(技能系统指南): res://学习报告/系统指南/技能系统指南.md
 class_name AbilityRange
 extends AbilityComponent
 
-## 获取该技能的实际范围（优先从绑定的 Stats 资源中获取）
+
+## 获取技能的有效释放范围。
+## [br]优先从绑定的 [AbilityStats] 资源获取。
+## [br]未配置时返回 0。
 func get_range() -> float:
 	var ability = NodeUtils.get_first_parent_of_type(self, Ability)
 	if ability and ability.stats:
 		return ability.stats.ability_range
 	
-	# 如果未绑定资源，则返回 0，强制引导开发者通过数据驱动配置
 	return 0.0
 
-## 获取该技能的追踪半径（传感器感知的边界）
+
+## 获取技能的追踪范围。
+## [br]用于传感器感知边界，通常大于 ability_range。
 func get_tracking_range() -> float:
 	var ability = NodeUtils.get_first_parent_of_type(self, Ability)
 	if ability and ability.stats:
 		return ability.stats.tracking_range
 	return 0.0
 
-## 该组件不参与 activate 流程，仅作为数据和查询接口
+
+## 该组件不参与 activate 流程
 func _activate(_context: AbilityContext) -> void:
 	pass

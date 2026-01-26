@@ -1,0 +1,26 @@
+[gd_scene load_steps=6 format=3 uid="uid://judgment_ability"]
+
+[ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
+[ext_resource type="Texture2D" uid="uid://pctgj502ey86" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc725.png" id="2_icon"]
+[ext_resource type="Resource" uid="uid://judgment_stats" path="res://resources/stats/abilities/judgment.tres" id="3_stats"]
+[ext_resource type="Script" path="res://src/framework/abilities/components/ability_aoe_damage.gd" id="4_aoe"]
+[ext_resource type="Script" path="res://src/framework/abilities/components/ability_screen_shake.gd" id="5_shake"]
+
+[node name="Judgment" type="Node"]
+script = ExtResource("1_ability")
+icon_texture = ExtResource("2_icon")
+stats = ExtResource("3_stats")
+metadata/_custom_type_script = "uid://mju3ujqfhuf8"
+
+[node name="AbilityAOEDamage" type="Node" parent="."]
+script = ExtResource("4_aoe")
+damage_per_tick = 15.0
+tick_interval = 0.5
+duration = 3.0
+aoe_radius = 60.0
+knockback_force = 0.0
+
+[node name="ScreenShakeComponent" type="Node" parent="."]
+script = ExtResource("5_shake")
+strength = 3.0
+duration = 0.15

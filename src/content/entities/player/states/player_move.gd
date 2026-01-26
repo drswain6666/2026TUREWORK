@@ -4,12 +4,14 @@ extends State
 var command_receiver: CommandReceiverComponent
 var pathfinding: PathfindingComponent
 var sensor: SensorComponent
+var mover: MoverComponent
 
 func enter() -> void:
 	if entity:
 		command_receiver = entity.get_component(CommandReceiverComponent)
 		pathfinding = entity.get_component(PathfindingComponent)
 		sensor = entity.get_component(SensorComponent)
+		mover = entity.get_component(MoverComponent) as MoverComponent
 		
 		entity.is_acting = false 
 		entity.play_anim("run")
@@ -38,22 +40,20 @@ func physics_update(_delta: float) -> void:
 		
 		if pathfinding.is_navigation_finished() or entity.global_position.distance_to(target_pos) < 15.0:
 			command_receiver.clear_command()
-			if entity:
-				entity.velocity = Vector2.ZERO
-				if entity.get_component(MoverComponent):
-					entity.get_component(MoverComponent).stop()
+			entity.velocity = Vector2.ZERO
+			if mover:
+				mover.stop()
 			fsm.change_state("idle")
 			return
 			
 		var next_pos = pathfinding.get_next_path_position()
 		var direction = (next_pos - entity.global_position).normalized()
 		
-		if entity.get_component(MoverComponent):
-			entity.get_component(MoverComponent).move_in_direction(direction)
+		if mover:
+			mover.move_in_direction(direction)
 
 func exit() -> void:
 	if entity:
 		entity.velocity = Vector2.ZERO
-		if entity.get_component(MoverComponent):
-			entity.get_component(MoverComponent).stop()
-			entity.get_component(MoverComponent).stop()
+		if mover:
+			mover.stop()

@@ -1,19 +1,41 @@
-## 技能应用 Buff 组件 (Ability Apply Buff Component)
-## 在技能激活时给目标应用指定的 Buff。
-## 支持对自身、目标或范围内敌人应用。
+## 技能施加 Buff 组件 (Ability Apply Buff)
+##
+## 在技能激活时给指定目标施加 Buff 效果。
+## [br][br]
+## [b]功能说明：[/b]
+## [br]• 支持对自身（SELF）或技能目标（TARGET）施加 Buff
+## [br]• 自动获取目标的 [BuffComponent] 并调用 [method BuffComponent.apply_buff]
+## [br]• Buff 的持续时间、堆叠行为等由 [BuffData] 资源配置
+## [br][br]
+## [b]使用场景：[/b]
+## [br]• 自身增益：移速提升、护盾、攻击力加成
+## [br]• 敌方减益：减速、中毒、沉默
+## [br][br]
+## [b]配置步骤：[/b]
+## [br]1. 将此组件添加为 Ability 的子节点
+## [br]2. 设置 [member buff_data] 指向要施加的 BuffData 资源
+## [br]3. 设置 [member target_type] 选择目标类型
+## [br][br]
+## [b]注意事项：[/b]
+## [br]• 目标必须拥有 [BuffComponent] 组件
+## [br]• 目标实体必须实现 [method Entity.get_component] 方法
+## @tutorial(Buff系统指南): res://学习报告/系统指南/Buff系统指南.md
 class_name AbilityApplyBuff
 extends AbilityComponent
 
-## 应用目标类型
+## 应用目标类型枚举
 enum TargetType {
-	SELF,    ## 对自身应用
-	TARGET,  ## 对技能目标应用
+	SELF,    ## 对施法者自身应用 Buff
+	TARGET,  ## 对技能目标应用 Buff（从 context.targets 获取）
 }
 
-## 要应用的 Buff 数据
+## 要施加的 Buff 数据资源。
+## [br]必须配置，否则组件不会执行任何操作。
 @export var buff_data: BuffData
 
-## 应用目标
+## Buff 应用的目标类型。
+## [br]• [code]SELF[/code]: 给施法者自己加 Buff
+## [br]• [code]TARGET[/code]: 给技能目标加 Buff
 @export var target_type: TargetType = TargetType.TARGET
 
 

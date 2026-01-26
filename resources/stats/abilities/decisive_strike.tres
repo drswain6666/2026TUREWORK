@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="AbilityStats" load_steps=2 format=3 uid="uid://decisive_strike_stats"]
+
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+ability_name = "致命打击"
+description = "移动速度+30%，攻击力+30，持续3秒"
+cooldown = 8.0

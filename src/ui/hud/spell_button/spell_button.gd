@@ -6,6 +6,16 @@ var ability:Ability = null
 @export var progress_bar:TextureProgressBar
 @export var cooldownlabel:Label
 @export var keybind_label:Label
+@export var passive_label:Label  ## 被动技能标签
+
+## 被动技能图标变暗程度
+const PASSIVE_MODULATE: Color = Color(0.6, 0.6, 0.6, 1.0)
+
+## 主动技能默认尺寸
+const ACTIVE_SIZE: Vector2 = Vector2(128, 128)
+
+## 被动技能缩小尺寸
+const PASSIVE_SIZE: Vector2 = Vector2(80, 80)
 
 
 # 在 GDScript 中，普通变量赋值只是简单的数值替换
@@ -38,6 +48,10 @@ func _process(_delta: float):
 	if ability == null:
 		return
 	
+	# 被动技能不处理冷却显示
+	if ability.stats and ability.stats.is_passive:
+		return
+	
 	disabled = ability.current_cooldown > 0.0
 	progress_bar.value = ability.current_cooldown
 	# 3.1f中，f是浮点数类型标识，.1表示保留 1 位小数，3表示字符串最小宽度为 3（不足补空格），让字符串大小保持一致；
@@ -57,9 +71,11 @@ func set_ability(_ability: Ability):
 	# 数据驱动：强制从 stats 获取图标和冷却上限
 	var cd = 1.0
 	var tex = _ability.icon_texture
+	var is_passive = false
 	
 	if _ability.stats:
 		cd = _ability.stats.cooldown
+		is_passive = _ability.stats.is_passive
 		if _ability.stats.icon:
 			tex = _ability.stats.icon
 	else:
@@ -68,11 +84,50 @@ func set_ability(_ability: Ability):
 	icon.texture = tex
 	progress_bar.max_value = cd
 	cooldownlabel.text = ""
+	
+	# 被动技能特殊表现
+	if is_passive:
+		_setup_passive_display()
+	else:
+		_setup_active_display()
+
+
+## 设置被动技能的显示样式
+func _setup_passive_display() -> void:
+	icon.modulate = PASSIVE_MODULATE  # 图标变暗
+	if passive_label:
+		passive_label.visible = true
+		passive_label.text = "被动"
+	# 被动技能隐藏冷却条
+	progress_bar.visible = false
+	# 被动技能缩小显示
+	custom_minimum_size = PASSIVE_SIZE
+	size = PASSIVE_SIZE
+	# 隐藏键位标签（被动不需要按键触发）
+	if keybind_label:
+		keybind_label.visible = false
+
+
+## 设置主动技能的显示样式
+func _setup_active_display() -> void:
+	icon.modulate = Color.WHITE
+	if passive_label:
+		passive_label.visible = false
+	progress_bar.visible = true
+	# 主动技能正常尺寸
+	custom_minimum_size = ACTIVE_SIZE
+	size = ACTIVE_SIZE
+	if keybind_label:
+		keybind_label.visible = true
 
 func _on_pressed() -> void:
 	# print("点击了技能按钮")
 	if ability == null: 
 		# print("技能没有绑定") 
+		return
+	
+	# 被动技能不可点击释放
+	if ability.stats and ability.stats.is_passive:
 		return
 	
 	if disabled:

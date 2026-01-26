@@ -4,12 +4,14 @@ extends State
 var command_receiver: CommandReceiverComponent
 var pathfinding: PathfindingComponent
 var ability_controller: AbilityController
+var mover: MoverComponent
 
 func enter() -> void:
     if entity:
         command_receiver = entity.get_component(CommandReceiverComponent)
         pathfinding = entity.get_component(PathfindingComponent)
         ability_controller = entity.get_component(AbilityController) as AbilityController
+        mover = entity.get_component(MoverComponent) as MoverComponent
         
         entity.play_anim("run")
 
@@ -48,8 +50,8 @@ func physics_update(_delta: float) -> void:
             return
         else:
             entity.play_anim("idle")
-            if entity.get_component(MoverComponent):
-                entity.get_component(MoverComponent).move_in_direction(Vector2.ZERO)
+            if mover:
+                mover.stop()
             return
         
     if pathfinding:
@@ -58,12 +60,11 @@ func physics_update(_delta: float) -> void:
         var next_pos = pathfinding.get_next_path_position()
         var direction = (next_pos - entity.global_position).normalized()
         
-        if entity.get_component(MoverComponent):
-            entity.get_component(MoverComponent).move_in_direction(direction)
+        if mover:
+            mover.move_in_direction(direction)
 
 func exit() -> void:
     if entity:
         entity.velocity = Vector2.ZERO
-        if entity.get_component(MoverComponent):
-            entity.get_component(MoverComponent).move_in_direction(Vector2.ZERO)
-            entity.get_component(MoverComponent).move_in_direction(Vector2.ZERO)
+        if mover:
+            mover.stop()

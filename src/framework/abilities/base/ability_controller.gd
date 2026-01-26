@@ -1,20 +1,75 @@
+## 技能控制器 (Ability Controller)
+##
+## 管理实体的所有技能，包括槽位配置、冷却计算和技能触发。
+## [br][br]
+## [b]槽位系统：[/b]
+## [br]• 被动技能槽（自动激活）
+## [br]• 4个主动技能槽（slot_1 ~ slot_4）
+## [br]• 普攻槽（鼠标右键）
+## [br][br]
+## [b]键位配置：[/b]
+## [br]通过 key_1 ~ key_4 配置每个槽位的快捷键，默认为 Q/W/E/R
 class_name AbilityController
 extends Node
+
+## 技能槽位枚举（中性编号，与键位解耦）
+enum Slot {
+	PASSIVE,  ## 被动技能槽
+	SLOT_1,   ## 技能槽1
+	SLOT_2,   ## 技能槽2
+	SLOT_3,   ## 技能槽3
+	SLOT_4,   ## 技能槽4（大招）
+}
 
 var abilities: Array[Ability] = []
 var cooldowns: Dictionary = {}
 var entity: Node = null
 
-## 当前实体的普攻 (Basic Attack)
+@export_group("键位配置")
+
+## 技能槽1的快捷键
+@export var key_1: String = "Q"
+
+## 技能槽2的快捷键
+@export var key_2: String = "W"
+
+## 技能槽3的快捷键
+@export var key_3: String = "E"
+
+## 技能槽4的快捷键
+@export var key_4: String = "R"
+
+@export_group("技能槽位配置")
+
+## 普攻技能（鼠标右键触发）
 @export var basic_attack: Ability
 
-# Called when the node enters the scene tree for the first time.
+## 被动技能（自动激活，不消耗不冷却）
+@export var passive_ability: Ability
+
+## 技能槽1
+@export var slot_1: Ability
+
+## 技能槽2
+@export var slot_2: Ability
+
+## 技能槽3
+@export var slot_3: Ability
+
+## 技能槽4（大招）
+@export var slot_4: Ability
+
+
 func _ready() -> void:
 	entity = NodeUtils.get_first_parent_of_type(self, CharacterBody2D)
 
+	# 收集所有技能子节点（向后兼容）
 	for child in get_children():
 		if child is Ability:
 			abilities.push_back(child)
+	
+	# 自动填充槽位（如果未手动配置）
+	_auto_fill_slots()
 	
 	# 如果没有在 Inspector 中指定普攻，默认使用第一个技能
 	if basic_attack == null and abilities.size() > 0:
@@ -22,6 +77,110 @@ func _ready() -> void:
 	
 	# MOBA 核心机制：同步感知范围与普攻范围
 	_sync_sensor_range()
+	
+	# 自动激活被动技能
+	activate_passive()
+
+
+## 自动填充槽位（从子节点顺序推断，向后兼容）
+func _auto_fill_slots() -> void:
+	var available: Array[Ability] = []
+	for a in abilities:
+		if a != basic_attack and a != passive_ability:
+			available.append(a)
+	
+	# 按顺序填充未配置的槽位
+	var idx := 0
+	if not slot_1 and idx < available.size():
+		slot_1 = available[idx]
+		idx += 1
+	if not slot_2 and idx < available.size():
+		slot_2 = available[idx]
+		idx += 1
+	if not slot_3 and idx < available.size():
+		slot_3 = available[idx]
+		idx += 1
+	if not slot_4 and idx < available.size():
+		slot_4 = available[idx]
+
+
+## 激活被动技能
+## 在 _ready() 和 revive() 时调用
+func activate_passive() -> void:
+	if not passive_ability:
+		return
+	
+	if not entity:
+		return
+	
+	# 创建上下文并激活被动
+	passive_ability.activate(entity)
+
+
+## 获取指定槽位的技能
+func get_ability_by_slot(slot: Slot) -> Ability:
+	match slot:
+		Slot.PASSIVE: return passive_ability
+		Slot.SLOT_1: return slot_1
+		Slot.SLOT_2: return slot_2
+		Slot.SLOT_3: return slot_3
+		Slot.SLOT_4: return slot_4
+		_: return null
+
+
+## 获取指定槽位的键位
+func get_key_for_slot(slot: Slot) -> String:
+	match slot:
+		Slot.SLOT_1: return key_1
+		Slot.SLOT_2: return key_2
+		Slot.SLOT_3: return key_3
+		Slot.SLOT_4: return key_4
+		_: return ""
+
+
+## 获取 UI 显示用的槽位数据
+## 返回数组：[{slot: Slot, ability: Ability, key: String}, ...]
+func get_ui_slot_data() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	
+	# 被动技能槽（无键位）
+	if passive_ability:
+		result.append({
+			"slot": Slot.PASSIVE,
+			"ability": passive_ability,
+			"key": ""
+		})
+	
+	# 4个主动技能槽位
+	var slots := [
+		[Slot.SLOT_1, slot_1],
+		[Slot.SLOT_2, slot_2],
+		[Slot.SLOT_3, slot_3],
+		[Slot.SLOT_4, slot_4],
+	]
+	
+	for item in slots:
+		var slot: Slot = item[0]
+		var ability: Ability = item[1]
+		if ability:
+			result.append({
+				"slot": slot,
+				"ability": ability,
+				"key": get_key_for_slot(slot)
+			})
+	
+	return result
+
+
+## 获取用于在 UI（技能栏）中显示的技能列表（向后兼容）
+## 排除标记为普攻的技能，因为它们通常绑定在鼠标按键上
+func get_ui_abilities() -> Array[Ability]:
+	var list: Array[Ability] = []
+	for a in abilities:
+		if a != basic_attack:
+			list.append(a)
+	return list
+
 
 func _sync_sensor_range() -> void:
 	if not entity: return
@@ -36,13 +195,16 @@ func _sync_sensor_range() -> void:
 		var range_val = get_basic_attack_tracking_range()
 		sensor.set_radius(range_val)
 
+
 func get_basic_attack_range() -> float:
 	return get_ability_range(basic_attack)
+
 
 func get_basic_attack_tracking_range() -> float:
 	if basic_attack and basic_attack.stats:
 		return basic_attack.stats.tracking_range
 	return 300.0
+
 
 ## 获取普攻当前的首选目标
 func get_basic_attack_target() -> Node:
@@ -51,14 +213,6 @@ func get_basic_attack_target() -> Node:
 		return targets[0] as Node
 	return null
 
-## 获取用于在 UI（技能栏）中显示的技能列表
-## 排除标记为普攻的技能，因为它们通常绑定在鼠标按键上
-func get_ui_abilities() -> Array[Ability]:
-	var list: Array[Ability] = []
-	for a in abilities:
-		if a != basic_attack:
-			list.append(a)
-	return list
 
 ## 获取指定技能的范围
 func get_ability_range(ability: Ability) -> float:
@@ -75,6 +229,7 @@ func get_ability_range(ability: Ability) -> float:
 		
 	return 100.0
 
+
 ## 获取指定技能当前可用的目标（由技能自己的搜索组件决定）
 func get_ability_targets(ability: Ability) -> Array:
 	if not ability: return []
@@ -86,13 +241,14 @@ func get_ability_targets(ability: Ability) -> Array:
 		return searcher.search_targets(context)
 	
 	# 如果技能没配搜索器，默认使用实体的通用传感器寻找最近敌人
-	if entity.get_component(SensorComponent):
-		var t = entity.get_component(SensorComponent).get_nearest_enemy()
+	var sensor := entity.get_component(SensorComponent) as SensorComponent
+	if sensor:
+		var t = sensor.get_nearest_enemy()
 		return [t] if t else []
 		
 	return []
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
+
 func _process(delta: float) -> void:
 	for ability in cooldowns.keys():
 		if cooldowns[ability] > 0.0:
@@ -100,17 +256,29 @@ func _process(delta: float) -> void:
 			ability.current_cooldown = cooldowns[ability]
  
 
-func trigger_ability_by_idx(idx: int):
+func trigger_ability_by_idx(idx: int) -> void:
 	if idx < 0 or idx >= abilities.size():
-		print("Ability index %d out of range!" % idx)
+		push_warning("[AbilityController] Ability index %d out of range!" % idx)
 		return
 
 	var ability = abilities[idx]
 	trigger_ability(ability)
 
-func trigger_ability(ability: Ability):
+
+## 通过槽位触发技能
+func trigger_ability_by_slot(slot: Slot) -> void:
+	var ability = get_ability_by_slot(slot)
+	if ability:
+		trigger_ability(ability)
+
+
+func trigger_ability(ability: Ability) -> void:
 	if ability == null:
-		print("Ability is null!")
+		push_warning("[AbilityController] Ability is null!")
+		return
+
+	# 被动技能不能手动触发
+	if ability.stats and ability.stats.is_passive:
 		return
 
 	# 健壮性检查：使用字典 get 方法并提供默认值 0.0，避免空值导致比较报错

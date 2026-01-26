@@ -1,10 +1,52 @@
 ## 属性修改效果 (Stat Modifier Effect)
-## 通过 StatModifier 修改目标的属性值。
-## 支持堆叠时数值叠加。
+##
+## 通过 [StatModifier] 修改目标的属性值（攻击力、移速、防御等）。
+## [br]是最常用的 Buff 效果类型之一。
+## [br][br]
+## [b]功能特性：[/b]
+## [br]• 支持多个属性同时修改
+## [br]• 支持堆叠时数值叠加
+## [br]• Buff 结束时自动移除所有修改
+## [br][br]
+## [b]修改器层级：[/b]
+## [br]属性计算按以下顺序：
+## [codeblock]
+## 最终值 = (基础值 + FLAT_ADD) × (1 + PERCENT_ADD) × PERCENT_MULT + FINAL_ADD
+## [/codeblock]
+## [br]
+## [b]配置步骤：[/b]
+## [br]1. 在 BuffData 的 effects 数组中添加此效果
+## [br]2. 在 [member modifiers] 中添加 [StatModifier] 资源
+## [br]3. 为每个修改器配置 stat_type、layer、value
+## [br][br]
+## [b]示例配置（移速+30%）：[/b]
+## [codeblock]
+## StatModifier:
+##   stat_type: MOVE_SPEED (2)
+##   layer: PERCENT_ADD (1)
+##   value: 0.3
+## [/codeblock]
+## [br]
+## [b]示例配置（攻击力+50）：[/b]
+## [codeblock]
+## StatModifier:
+##   stat_type: ATTACK_POWER (4)
+##   layer: FLAT_ADD (0)
+##   value: 50.0
+## [/codeblock]
+## @tutorial(属性修饰器系统): res://学习报告/系统指南/属性修饰器系统.md
 class_name StatModifierEffect
 extends BuffEffect
 
-## 要应用的属性修饰器列表
+## 要应用的属性修饰器列表。
+## [br]每个修饰器定义一个属性修改：类型、层级、数值。
+## [br][br]
+## [b]可用属性类型：[/b]
+## [br]• MAX_HEALTH (0) - 最大生命值
+## [br]• ATTACK_SPEED (1) - 攻击速度
+## [br]• MOVE_SPEED (2) - 移动速度
+## [br]• DEFENSE (3) - 防御力
+## [br]• ATTACK_POWER (4) - 攻击力
 @export var modifiers: Array[StatModifier] = []
 
 

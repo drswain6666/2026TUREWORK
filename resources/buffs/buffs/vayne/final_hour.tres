@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BuffData" load_steps=5 format=3]
+
+[ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
+[ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_effect_base"]
+[ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3_stat_effect"]
+[ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/stat_modifier.gd" id="4_modifier"]
+
+[sub_resource type="Resource" id="mod_attack"]
+script = ExtResource("4_modifier")
+stat_type = 4
+layer = 0
+value = 40.0
+
+[sub_resource type="Resource" id="effect_stats"]
+script = ExtResource("3_stat_effect")
+modifiers = Array[ExtResource("4_modifier")]([SubResource("mod_attack")])
+
+[resource]
+script = ExtResource("1_buff_data")
+buff_id = &"buff_final_hour"
+buff_name = "终极时刻"
+description = "攻击力+40"
+buff_type = 0
+duration = 8.0
+effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats")])

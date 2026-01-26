@@ -70,7 +70,24 @@ func _on_area_entered(area: Area2D) -> void:
 			source_pos = owner.global_position
 		damage_data.direction = (hurtbox.global_position - source_pos).normalized()
 		
-		# 3. “握手”：把数据交给受击盒
+		# 3. "握手"：把数据交给受击盒
 		hurtbox.handle_hit(damage_data)
 		
 		hit_hurtbox.emit(hurtbox)
+		
+		# 4. 通知施法者攻击命中（用于消耗型Buff等机制）
+		_notify_attack_landed(hurtbox.entity)
+
+
+## 通知施法者攻击命中
+func _notify_attack_landed(target: Node) -> void:
+	# 寻找拥有此 Hitbox 的 Entity（施法者）
+	var caster: Node = owner
+	
+	# 向上查找直到找到 Entity
+	while caster and not (caster is Entity):
+		caster = caster.get_parent()
+	
+	# 如果找到施法者且有 attack_landed 信号，触发它
+	if caster and caster.has_signal("attack_landed"):
+		caster.attack_landed.emit(target)

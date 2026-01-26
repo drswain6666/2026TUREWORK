@@ -1,0 +1,25 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
+[ext_resource type="Texture2D" uid="uid://pctgj502ey86" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc725.png" id="2_icon"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/vayne/vayne_attack.tres" id="3_stats"]
+[ext_resource type="Script" uid="uid://fmcldq7g6ogg" path="res://src/framework/abilities/components/ability_target_cursor.gd" id="4_target_cursor"]
+[ext_resource type="Script" uid="uid://ci7f4rcjapq7t" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="5_spawn_manifest"]
+[ext_resource type="PackedScene" path="res://src/content/manifestation/vayne_bolt/vayne_bolt.tscn" id="6_bolt_manifest"]
+[ext_resource type="Script" uid="uid://cppakcxh3wgof" path="res://src/framework/components/combat/damage_component.gd" id="7_damage"]
+
+[node name="VayneAttack" type="Node"]
+script = ExtResource("1_ability")
+icon_texture = ExtResource("2_icon")
+stats = ExtResource("3_stats")
+
+[node name="AbilityTargetCursor" type="Node" parent="."]
+script = ExtResource("4_target_cursor")
+
+[node name="AbilitySpawnManifest" type="Node" parent="."]
+script = ExtResource("5_spawn_manifest")
+manifest_scene = ExtResource("6_bolt_manifest")
+
+[node name="DamageComponent" type="Node" parent="."]
+script = ExtResource("7_damage")
+damage_amount = 15.0

@@ -1,5 +1,29 @@
 ## 实体基类 (Entity Base)
-## 游戏中所有活动对象（英雄、怪物、NPC）的父类，处理核心数据、状态管理及通用生命周期。
+##
+## 游戏中所有活动对象（英雄、怪物、NPC）的父类。
+## [br]处理核心数据、状态管理及通用生命周期。
+## [br][br]
+## [b]核心职责：[/b]
+## [br]• 管理生命值、死亡、复活
+## [br]• 处理物理移动和碰撞
+## [br]• 自动创建必要组件（Health、Mover、Stat、Buff）
+## [br]• 转发组件信号供 Visual 层使用
+## [br][br]
+## [b]组件访问：[/b]
+## [br]使用 [method get_component] 获取组件：
+## [codeblock]
+## var health = entity.get_component(HealthComponent)
+## var mover = entity.get_component(MoverComponent)
+## [/codeblock]
+## [br]
+## [b]信号列表：[/b]
+## [br]• [signal health_changed] - 生命值变化
+## [br]• [signal damaged] - 受到伤害
+## [br]• [signal died] - 死亡
+## [br]• [signal attack_landed] - 攻击命中（消耗型Buff用）
+## [br]• [signal animation_requested] - 动画请求
+## [br]• [signal fsm_state_changed] - 状态机变化
+## @tutorial(实体系统架构): res://学习报告/架构设计/实体系统架构.md
 class_name Entity
 extends CharacterBody2D
 
@@ -36,6 +60,7 @@ signal died(entity: Node)
 signal animation_requested(anim_name: String, is_high_priority: bool) # 旧的动画请求，建议逐渐弃用
 signal fsm_state_changed(new_state: String, old_state: String) # 转发 FSM 信号，供 Visual 层使用
 signal visual_event(event_name: String) # 表现同步信号：由表现层触发，逻辑层监听（如同步攻击判定点）
+signal attack_landed(target: Node) # 攻击命中信号：用于消耗型Buff等机制监听攻击完成事件
 
 func _ready() -> void:
 	# MOBA 2D 设置：启用 Top-Down 模式（不考虑重力）
@@ -277,10 +302,10 @@ func die(entity_ref: Node = self) -> void:
 	died.emit(self)
 	play_anim("die", true)
 	
-	# 清除所有 Buff（死亡驱散）
+	# 清除所有可驱散的 Buff
 	var buff_comp = get_component(BuffComponent)
 	if buff_comp:
-		buff_comp.dispel(-1, BuffData.DispelLevel.DEATH)
+		buff_comp.dispel(-1)
 	
 	# MOBA 核心机制：死亡瞬间立即剥离物理/交互层，防止尸体挡路
 	_disable_all_collisions()
@@ -310,6 +335,11 @@ func revive() -> void:
 	var fsm_comp = get_component(FiniteStateMachine)
 	if fsm_comp:
 		fsm_comp.change_state("idle")
+	
+	# 重新激活被动技能
+	var ac = get_component(AbilityController)
+	if ac:
+		ac.activate_passive()
 	
 	# 播放初始动画
 	play_anim("idle")

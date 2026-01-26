@@ -20,6 +20,7 @@ extends Node
 
 signal manifest_toggle_changed(state: bool)
 signal hitbox_toggle_changed(state: bool)
+signal ability_hit(target: Node, context: AbilityContext) # 技能命中信号：用于命中时施加Buff等机制
 
 var current_cooldown: float
 

@@ -47,6 +47,8 @@ func _setup_collision_identity() -> void:
 	if not health_changed.is_connected(_on_health_changed_bus_sync):
 		health_changed.connect(_on_health_changed_bus_sync)
 	
+	# 被动技能现在由 AbilityController 管理
+	
 	# 通知 UI 玩家已就绪
 	EventBus.player_ready.emit(self)
 

@@ -1,75 +1,107 @@
 ## Buff 配置资源 (Buff Data Resource)
+##
 ## 定义 Buff 的静态属性和效果列表。
-## 这是"数据模具"，具体数值在 .tres 文件中配置。
+## [br]这是"数据模具"，具体数值在 .tres 文件中配置。
+## [br][br]
+## [b]核心职责：[/b]
+## [br]• 定义 Buff 的基本信息（ID、名称、图标）
+## [br]• 配置生命周期参数（持续时间、堆叠行为）
+## [br]• 组合多个 [BuffEffect] 实现复杂效果
+## [br][br]
+## [b]堆叠行为说明：[/b]
+## [br]• REFRESH - 刷新持续时间，不增加层数
+## [br]• EXTEND - 延长持续时间（累加）
+## [br]• STACK - 增加层数并刷新时间
+## [br]• INDEPENDENT - 多个实例独立计时
+## [br]• DENY - 拒绝重复应用
+## [br][br]
+## [b]配置示例（盖伦被动）：[/b]
+## [codeblock]
+## buff_id: "perseverance"
+## buff_name: "坚韧"
+## buff_type: BUFF
+## duration: -1.0          # 永久
+## max_stacks: 1
+## effects: [HealOverTimeEffect]
+## [/codeblock]
+## @tutorial(Buff系统指南): res://学习报告/系统指南/Buff系统指南.md
 class_name BuffData
 extends Resource
 
 ## Buff 类型枚举
 enum BuffType {
-	BUFF,      ## 增益效果
-	DEBUFF,    ## 减益效果
+	BUFF,      ## 增益效果（绿色边框）
+	DEBUFF,    ## 减益效果（红色边框）
 	HIDDEN,    ## 隐藏效果（不在 UI 显示）
 }
 
 ## 堆叠行为枚举
 enum StackBehavior {
 	REFRESH,     ## 刷新持续时间，不增加层数
-	EXTEND,      ## 延长持续时间
+	EXTEND,      ## 延长持续时间（累加）
 	STACK,       ## 增加层数，刷新持续时间
 	INDEPENDENT, ## 独立计时（多个实例并存）
 	DENY,        ## 拒绝重复应用
 }
 
-## 驱散等级枚举
-enum DispelLevel {
-	BASIC,   ## 基础驱散（普通净化）
-	STRONG,  ## 强力驱散（终极技能）
-	DEATH,   ## 死亡驱散（只有死亡能移除）
-}
-
-
 # ========== 基础信息 ==========
 @export_group("Basic Info")
-## 唯一标识符（用于查询、去重、来源追踪）
+
+## 唯一标识符。
+## [br]用于查询、去重、来源追踪。必须唯一。
 @export var buff_id: StringName = &""
-## 显示名称
+
+## 显示名称（UI显示）。
 @export var buff_name: String = ""
-## 描述文本
+
+## 描述文本（Tooltip）。
 @export var description: String = ""
-## UI 图标
+
+## UI 图标。
 @export var icon: Texture2D
-## Buff 类型
+
+## Buff 类型。
+## [br]影响 UI 显示颜色和驱散逻辑。
 @export var buff_type: BuffType = BuffType.BUFF
 
 
 # ========== 生命周期 ==========
 @export_group("Lifecycle")
-## 持续时间（秒），-1 为永久
+
+## 持续时间（秒）。
+## [br]-1 表示永久 Buff。
 @export var duration: float = 5.0
-## 最大堆叠层数
+
+## 最大堆叠层数。
 @export var max_stacks: int = 1
-## 堆叠行为
+
+## 堆叠行为。
+## [br]决定重复应用时如何处理。
 @export var stack_behavior: StackBehavior = StackBehavior.REFRESH
-## 是否可被驱散
+
+## 是否可被驱散。
 @export var is_dispellable: bool = true
-## 驱散等级（需要多强的驱散才能移除）
-@export var dispel_level: DispelLevel = DispelLevel.BASIC
 
 
 # ========== 效果列表 ==========
 @export_group("Effects")
-## 效果列表（核心扩展点）
-## 每个 BuffEffect 子类实现具体的效果逻辑
+
+## 效果列表（核心扩展点）。
+## [br]每个 [BuffEffect] 子类实现具体的效果逻辑。
+## [br]一个 Buff 可以组合多个效果。
 @export var effects: Array[BuffEffect] = []
 
 
 # ========== 表现层 ==========
 @export_group("Visuals")
-## 特效场景（应用时生成）
+
+## 特效场景（应用时生成）。
 @export var vfx_scene: PackedScene
-## 应用时音效
+
+## 应用时音效。
 @export var sfx_apply: AudioStream
-## 移除时音效
+
+## 移除时音效。
 @export var sfx_remove: AudioStream
 
 
