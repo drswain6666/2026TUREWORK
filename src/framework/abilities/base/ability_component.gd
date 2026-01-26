@@ -13,4 +13,4 @@ func activate(context: AbilityContext):
 	_activate(context)
 
 func _activate(_context: AbilityContext):
-	print("AbilityComponent %s" % self.name)
+	pass

@@ -1,0 +1,100 @@
+## Buff 栏 (Buff Bar)
+## 显示玩家当前所有活跃的 Buff 图标
+## 动态添加和移除 Buff 图标
+class_name BuffBar
+extends HBoxContainer
+
+## BuffIcon 场景预制体
+@export var buff_icon_scene: PackedScene
+
+## 玩家引用
+var _player: Node
+
+## Buff ID 到图标的映射
+var _buff_icons: Dictionary = {}  # { buff_id: BuffIcon }
+
+
+func _ready() -> void:
+	# 监听玩家准备就绪信号
+	EventBus.player_ready.connect(_on_player_ready)
+	
+	# 如果玩家已经存在，手动初始化
+	var player = get_tree().get_first_node_in_group("player")
+	if player:
+		_on_player_ready(player)
+
+
+func _on_player_ready(player: Node) -> void:
+	_player = player
+	
+	# 获取玩家的 BuffComponent
+	var buff_comp = _player.get_component(BuffComponent) if _player.has_method("get_component") else null
+	if not buff_comp:
+		push_warning("[BuffBar] 玩家没有 BuffComponent")
+		return
+	
+	# 连接信号
+	if not buff_comp.buff_applied.is_connected(_on_buff_applied):
+		buff_comp.buff_applied.connect(_on_buff_applied)
+	if not buff_comp.buff_removed.is_connected(_on_buff_removed):
+		buff_comp.buff_removed.connect(_on_buff_removed)
+	if not buff_comp.buff_stacks_changed.is_connected(_on_buff_stacks_changed):
+		buff_comp.buff_stacks_changed.connect(_on_buff_stacks_changed)
+	
+	# 同步已存在的 Buff（处理场景加载顺序问题）
+	for buff_instance in buff_comp.get_all_buffs():
+		_on_buff_applied(buff_instance.get_buff_id(), buff_instance)
+
+
+## Buff 应用时创建图标
+func _on_buff_applied(buff_id: StringName, instance: BuffInstance) -> void:
+	# 隐藏类型的 Buff 不显示
+	if instance.buff_data.buff_type == BuffData.BuffType.HIDDEN:
+		return
+	
+	# 如果已存在则跳过
+	if _buff_icons.has(buff_id):
+		return
+	
+	# 创建图标
+	var icon: BuffIcon
+	if buff_icon_scene:
+		icon = buff_icon_scene.instantiate() as BuffIcon
+	else:
+		# 如果没有配置场景，尝试加载默认场景
+		var default_scene = load("res://src/ui/hud/buff_bar/buff_icon.tscn")
+		if default_scene:
+			icon = default_scene.instantiate() as BuffIcon
+		else:
+			push_warning("[BuffBar] 无法创建 BuffIcon")
+			return
+	
+	if not icon:
+		return
+	
+	add_child(icon)
+	icon.setup(instance)
+	_buff_icons[buff_id] = icon
+
+
+## Buff 移除时销毁图标
+func _on_buff_removed(buff_id: StringName) -> void:
+	if _buff_icons.has(buff_id):
+		var icon = _buff_icons[buff_id]
+		if is_instance_valid(icon):
+			icon.queue_free()
+		_buff_icons.erase(buff_id)
+
+
+## Buff 堆叠变化时更新图标
+func _on_buff_stacks_changed(buff_id: StringName, _stacks: int) -> void:
+	# 堆叠更新由 BuffIcon 自己处理（通过信号）
+	pass
+
+
+## 清空所有图标
+func clear_all() -> void:
+	for icon in _buff_icons.values():
+		if is_instance_valid(icon):
+			icon.queue_free()
+	_buff_icons.clear()

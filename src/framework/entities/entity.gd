@@ -44,10 +44,12 @@ func _ready() -> void:
 	# 显式禁用实体的鼠标拾取，确保子节点 InteractableComponent 能接收到信号
 	input_pickable = false
 	
+	_setup_stat_container()
 	_setup_health_component()
 	_setup_mover_component()
 	_setup_fsm()
 	_setup_combat_components()
+	_setup_buff_component()
 	
 	# 自动化配置：同步所有碰撞形状，减少手动维护开销
 	_sync_collision_shapes()
@@ -95,6 +97,19 @@ func create_sensor() -> SensorComponent:
 	# print("[%s] 动态创建了 SensorComponent" % name)
 	return sensor
 
+func _setup_stat_container() -> void:
+	# 优先寻找预定义的子节点，没有则动态创建一个
+	var comp = get_component(StatContainer)
+	if not comp:
+		comp = StatContainer.new()
+		comp.name = "StatContainer"
+		add_child(comp)
+	
+	# 使用 stats 资源初始化属性
+	if stats:
+		comp.initialize(stats)
+
+
 func _setup_health_component() -> void:
 	# 优先寻找预定义的子节点，没有则动态创建一个
 	var comp = get_component(HealthComponent)
@@ -133,6 +148,15 @@ func _setup_combat_components() -> void:
 	if not comp:
 		# 尝试在子节点中递归寻找 - 已通过 find_child 覆盖
 		pass
+
+
+func _setup_buff_component() -> void:
+	# 优先寻找预定义的子节点，没有则动态创建一个
+	var comp = get_component(BuffComponent)
+	if not comp:
+		comp = BuffComponent.new()
+		comp.name = "BuffComponent"
+		add_child(comp)
 
 func _physics_process(delta: float) -> void:
 	if is_dead: 
@@ -252,6 +276,11 @@ func die(entity_ref: Node = self) -> void:
 	is_dead = true
 	died.emit(self)
 	play_anim("die", true)
+	
+	# 清除所有 Buff（死亡驱散）
+	var buff_comp = get_component(BuffComponent)
+	if buff_comp:
+		buff_comp.dispel(-1, BuffData.DispelLevel.DEATH)
 	
 	# MOBA 核心机制：死亡瞬间立即剥离物理/交互层，防止尸体挡路
 	_disable_all_collisions()

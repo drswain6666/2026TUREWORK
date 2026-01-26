@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuffData" load_steps=5 format=3 uid="uid://11b1ujvlsaya"]
+
+[ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
+[ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_base_effect"]
+[ext_resource type="Script" uid="uid://bwti6folwghnm" path="res://src/framework/buffs/effects/damage_over_time_effect.gd" id="3_dot_effect"]
+
+[sub_resource type="Resource" id="effect_poison"]
+script = ExtResource("3_dot_effect")
+
+[resource]
+script = ExtResource("1_buff_data")
+buff_id = &"debuff_poison"
+buff_name = "中毒"
+description = "每秒受到5点伤害"
+buff_type = 1
+duration = 3.0
+effects = Array[ExtResource("2_base_effect")]([SubResource("effect_poison")])

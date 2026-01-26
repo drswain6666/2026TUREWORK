@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=4 uid="uid://b0itg3kq1ytwa"]
+[gd_scene load_steps=36 format=4 uid="uid://b0itg3kq1ytwa"]
 
 [ext_resource type="Script" uid="uid://cy1benq6nlsnd" path="res://src/content/scenes/play_scene/play_scene.gd" id="1_d3f3g"]
 [ext_resource type="Script" uid="uid://j0hdd2opi1f8" path="res://src/framework/components/follow_camera.gd" id="2_iwtdr"]
@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://u5djxpg3mgww" path="res://assets/ui/Hearts/PNG/basic/border.png" id="14_s17jo"]
 [ext_resource type="Texture2D" uid="uid://bum08j1bgxo0k" path="res://assets/ui/Hearts/PNG/basic/heart.png" id="15_ya21g"]
 [ext_resource type="Script" uid="uid://5txqjo7w8kog" path="res://src/ui/hud/player_health_bar.gd" id="16_g8oml"]
+[ext_resource type="PackedScene" path="res://src/ui/hud/buff_bar/buff_bar.tscn" id="17_buff_bar"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_y6jde"]
 vertices = PackedVector2Array(8, 8, -8, 8, -8, -8, 8, -8)
@@ -412,6 +413,13 @@ texture_under = ExtResource("13_auvxj")
 texture_over = ExtResource("14_s17jo")
 texture_progress = ExtResource("15_ya21g")
 script = ExtResource("16_g8oml")
+
+[node name="BuffBar" parent="CanvasLayer/Control" instance=ExtResource("17_buff_bar")]
+layout_mode = 0
+offset_left = 861.0
+offset_top = 863.0
+offset_right = 1061.0
+offset_bottom = 895.0
 
 [node name="PauseBtn" type="Button" parent="CanvasLayer/Control"]
 layout_mode = 1

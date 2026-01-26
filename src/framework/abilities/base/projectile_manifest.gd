@@ -8,6 +8,8 @@ extends AbilityManifest
 @export var rotating: bool = false
 @export var rotation_speed: float = 180.0 # 每秒旋转角度，单位度
 @export var hit_sound: AudioConfig
+## 命中时应用的 Buff（可选）
+@export var hit_buff: BuffData
 
 var current_dir: Vector2 = Vector2.ZERO
 var current_distance: float = 0.0
@@ -15,22 +17,24 @@ var current_distance: float = 0.0
 signal projectile_hit(target: Node)
 signal projectile_fired()
 
-func activate(context: AbilityContext):
+func activate(p_context: AbilityContext):
+	# 保存上下文到成员变量（基类定义）
+	context = p_context
 	projectile_fired.emit()
 	
 	# 从 Stats 读取最新属性覆盖默认值
-	if context.ability.stats:
-		damage = context.ability.stats.parameters.get("damage", damage)
-		speed = context.ability.stats.parameters.get("speed", speed)
+	if p_context.ability.stats:
+		damage = p_context.ability.stats.parameters.get("damage", damage)
+		speed = p_context.ability.stats.parameters.get("speed", speed)
 	
 	# 获取施法者阵营
 	var caster_team = "Neutral"
-	var hurtbox = context.caster.get_component(Hurtbox)
+	var hurtbox = p_context.caster.get_component(Hurtbox)
 	if hurtbox:
 		caster_team = hurtbox.team
-	elif context.caster.is_in_group("player"):
+	elif p_context.caster.is_in_group("player"):
 		caster_team = "Player"
-	elif context.caster.is_in_group("enemy"):
+	elif p_context.caster.is_in_group("enemy"):
 		caster_team = "Enemy"
 	
 	# 新逻辑：优先寻找 HitboxSpawner
@@ -52,8 +56,8 @@ func activate(context: AbilityContext):
 	if active_hitbox:
 		active_hitbox.hit_hurtbox.connect(_on_hitbox_hit)
 
-	if context.targets.size()>0:
-		var target_pos = context.get_target_position(0)
+	if p_context.targets.size() > 0:
+		var target_pos = p_context.get_target_position(0)
 		current_dir = (target_pos - global_position).normalized()
 		look_at(target_pos)
 
@@ -74,6 +78,8 @@ func _on_hitbox_hit(_hurtbox: Hurtbox) -> void:
 	# 注意：这里的 target 我们可以从 hurtbox.entity 获取
 	if _hurtbox.entity:
 		projectile_hit.emit(_hurtbox.entity)
+		# 应用命中 Buff（如果配置了）
+		_apply_hit_buff(_hurtbox.entity)
 	
 	# 如果有简单音效配置，直接播放
 	if hit_sound != null:
@@ -81,6 +87,23 @@ func _on_hitbox_hit(_hurtbox: Hurtbox) -> void:
 	
 	# 销毁
 	queue_free()
+
+
+## 对目标应用命中 Buff
+func _apply_hit_buff(target: Node) -> void:
+	if not hit_buff:
+		return
+	
+	if not target.has_method("get_component"):
+		return
+	
+	var buff_comp = target.get_component(BuffComponent)
+	if buff_comp:
+		# 使用投射物的 context.caster 作为来源
+		var source: Node = null
+		if context:
+			source = context.caster
+		buff_comp.apply_buff(hit_buff, source)
 
 func _on_area_2d_area_entered(area: Area2D) -> void:
 	var target_entity = NodeUtils.get_first_parent_of_type(area, Entity)

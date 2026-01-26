@@ -56,7 +56,4 @@ func activate(entity: Node):
 func _activate_components(context: AbilityContext):
 	for child in get_children():
 		if child is AbilityComponent:
-			# print("Activating component: %s" % child.name)
 			child.activate(context)
-		else:
-			print("Child %s is not an AbilityComponent." % child.name)

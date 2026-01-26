@@ -13,13 +13,36 @@ var input_direction: Vector2 = Vector2.ZERO
 var max_speed: float = 200.0
 var _external_velocity_set: bool = false # 标记是否由外部设置了速度
 
+## 移速属性类型常量（对应 StatContainer 中的定义）
+const STAT_MOVE_SPEED: int = 2
+
 func _ready() -> void:
 	if not entity:
 		push_error("MoverComponent 必须作为 Entity 的子节点！")
 		return
 	
-	if entity.stats:
+	# 延迟初始化，确保 StatContainer 已经创建
+	call_deferred("_init_speed")
+
+
+## 初始化移速并连接属性变化信号
+func _init_speed() -> void:
+	var stat_container = entity.get_component(StatContainer) if entity.has_method("get_component") else null
+	if stat_container:
+		# 从 StatContainer 获取初始移速
+		max_speed = stat_container.get_stat(STAT_MOVE_SPEED)
+		# 监听属性变化信号
+		if not stat_container.stat_changed.is_connected(_on_stat_changed):
+			stat_container.stat_changed.connect(_on_stat_changed)
+	elif entity.stats:
+		# 兼容：如果没有 StatContainer，使用 stats 的原始值
 		max_speed = entity.stats.speed
+
+
+## 属性变化回调
+func _on_stat_changed(stat_type: int, _old_value: float, new_value: float) -> void:
+	if stat_type == STAT_MOVE_SPEED:
+		max_speed = new_value
 
 ## 外部指令：移动到特定方向
 func move_in_direction(direction: Vector2) -> void:

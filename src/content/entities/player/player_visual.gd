@@ -79,7 +79,8 @@ func _handle_footstep_visuals(delta: float) -> void:
 			
 		if _footstep_timer >= interval:
 			if "footstep_clip" in entity:
-				AudioController.play(entity.footstep_clip, global_position)
+				# AudioController.play(entity.footstep_clip, global_position)
+				pass
 			if footstep_effect:
 				footstep_effect.play()
 			_footstep_timer = 0.0

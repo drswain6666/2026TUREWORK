@@ -1,10 +1,12 @@
-[gd_scene load_steps=4 format=3 uid="uid://bxh4m30iibcn5"]
+[gd_scene load_steps=8 format=3 uid="uid://bxh4m30iibcn5"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_12vgi"]
 [ext_resource type="Texture2D" uid="uid://pctgj502ey86" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc725.png" id="2_uqs5r"]
 [ext_resource type="Script" uid="uid://bcw8tr5210k33" path="res://src/framework/abilities/components/ability_push_back.gd" id="3_imm31"]
 [ext_resource type="Script" uid="uid://wbwuat2hfaqa" path="res://src/framework/abilities/components/ability_trail.gd" id="4_trail"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/dash.tres" id="5_stats_res"]
+[ext_resource type="Script" uid="uid://n48yl3623cr4" path="res://src/framework/abilities/components/ability_apply_buff.gd" id="6_apply_buff"]
+[ext_resource type="Resource" path="res://resources/buffs/buffs/speed_boost.tres" id="7_speed_buff"]
 
 [node name="DashAbility" type="Node"]
 script = ExtResource("1_12vgi")
@@ -22,4 +24,8 @@ metadata/_custom_type_script = "uid://bcw8tr5210k33"
 
 [node name="AbilityTrail" type="Node" parent="."]
 script = ExtResource("4_trail")
-duration = 0.25
+
+[node name="AbilityApplyBuff" type="Node" parent="."]
+script = ExtResource("6_apply_buff")
+buff_data = ExtResource("7_speed_buff")
+target_type = 0
