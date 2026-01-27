@@ -17,6 +17,16 @@ extends Resource
 ## 质量：影响受到的推力强度。1.0 为标准，值越大越难被推动。
 @export var mass: float = 1.0
 
+@export_group("Combat Stats")
+## 攻击力：影响技能和普攻伤害输出。
+@export var attack_power: float = 10.0
+## 防御力：减少受到的伤害。
+@export var defense: float = 0.0
+## 暴击率：0-1 之间的概率值（0.1 = 10%）。
+@export var crit_rate: float = 0.0
+## 暴击伤害倍率：默认 1.5 = 150%。
+@export var crit_damage: float = 1.5
+
 @export_group("Visuals")
 ## 伤害数字颜色：当该实体受到伤害时，跳出的伤害数字颜色。
 @export var damage_text_color: Color = Color.FIREBRICK
