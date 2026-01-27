@@ -1,18 +1,7 @@
 ## 飘字实例 (Float Text Instance)
 ##
 ## 单个飘字效果的运行时实例。
-## [br]通过 AnimationPlayer 播放动画，动画结束后自动销毁。
-## [br][br]
-## [b]使用方式：[/b]
-## [br]1. 实例化此场景
-## [br]2. 调用 [method setup] 配置文本和颜色
-## [br]3. 调用 [method play] 播放指定动画
-## [br][br]
-## [b]预设动画：[/b]
-## [br]• float_up_fade - 上飘渐隐（经典）
-## [br]• bounce_up - 弹跳上飘
-## [br]• scale_pop - 弹出缩放消失
-## [br]• shake_fade - 左右抖动消失
+## [br]使用 AnimationPlayer 播放动画效果，动画结束后自动销毁。
 class_name FloatTextInstance
 extends Node2D
 
@@ -20,19 +9,18 @@ extends Node2D
 signal finished
 
 ## Label 节点引用
-@onready var label: Label = $Label
+@onready var label: Label = $AnimOffset/Label
 
 ## AnimationPlayer 节点引用
-@onready var anim_player: AnimationPlayer = $AnimationPlayer
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
 
 ## 默认动画名称
-const DEFAULT_ANIMATION := "float_up_fade"
+const DEFAULT_ANIMATION := "bounce_up"
 
 
 func _ready() -> void:
-	# 连接动画完成信号
-	if anim_player:
-		anim_player.animation_finished.connect(_on_animation_finished)
+	if animation_player:
+		animation_player.animation_finished.connect(_on_animation_finished)
 
 
 ## 配置飘字内容
@@ -45,49 +33,53 @@ func setup(text: String, color: Color = Color.WHITE, font_size: int = 0) -> void
 		await ready
 	
 	label.text = text
+	label.modulate = color
 	
-	# 确保有 LabelSettings
-	if not label.label_settings:
-		label.label_settings = LabelSettings.new()
-	
-	label.label_settings.font_color = color
-	
-	if font_size > 0:
+	if font_size > 0 and label.label_settings:
+		label.label_settings = label.label_settings.duplicate()
 		label.label_settings.font_size = font_size
-	
-	# 设置字体（如果有全局配置）
-	if ResourceLocator.manifest and ResourceLocator.manifest.damage_font:
-		label.label_settings.font = ResourceLocator.manifest.damage_font
-	
-	# 居中偏移
-	label.pivot_offset = label.size / 2
 
 
-## 播放指定动画
+## 播放飘字动画
 ## [br][br]
-## @param anim_name 动画名称，留空使用默认动画
+## @param anim_name 动画名称（留空使用默认动画）
 func play(anim_name: String = "") -> void:
-	if not anim_player:
+	if not animation_player:
 		await ready
 	
-	var animation := anim_name if not anim_name.is_empty() else DEFAULT_ANIMATION
+	# 让 Label 居中于父节点原点（在动画播放前）
+	_center_label()
 	
-	if anim_player.has_animation(animation):
-		anim_player.play(animation)
+	var animation := anim_name if anim_name != "" else DEFAULT_ANIMATION
+	
+	if animation_player.has_animation(animation):
+		animation_player.play(animation)
 	else:
-		push_warning("[FloatTextInstance] 动画不存在: %s，使用默认动画" % animation)
-		if anim_player.has_animation(DEFAULT_ANIMATION):
-			anim_player.play(DEFAULT_ANIMATION)
+		# 如果指定动画不存在，使用默认动画
+		if animation_player.has_animation(DEFAULT_ANIMATION):
+			animation_player.play(DEFAULT_ANIMATION)
 		else:
-			# 如果连默认动画都没有，直接销毁
-			queue_free()
+			# 都没有则使用 Tween 作为后备
+			_play_fallback_animation()
 
 
-## 获取所有可用的动画名称
-func get_available_animations() -> PackedStringArray:
-	if anim_player:
-		return anim_player.get_animation_list()
-	return PackedStringArray()
+## 将 Label 居中于父节点原点
+func _center_label() -> void:
+	if not label:
+		return
+	# 设置 Label 位置使其中心在 (0, 0)
+	label.position = -label.size / 2.0
+	# 设置 pivot_offset 使缩放从中心进行
+	label.pivot_offset = label.size / 2.0
+
+
+## 后备动画（当 AnimationPlayer 不可用时）
+func _play_fallback_animation() -> void:
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(self, "position:y", position.y - 30.0, 0.8).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "modulate:a", 0.0, 0.4).set_delay(0.4)
+	tween.chain().tween_callback(_on_animation_finished.bind(""))
 
 
 func _on_animation_finished(_anim_name: String) -> void:
