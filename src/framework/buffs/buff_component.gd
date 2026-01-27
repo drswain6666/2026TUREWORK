@@ -285,6 +285,7 @@ func _show_buff_float_text(buff_data: BuffData) -> void:
 	
 	var spawn_pos: Vector2
 	if _owner is Node2D:
+		# 飘字位置：实体中心
 		spawn_pos = (_owner as Node2D).global_position
 	else:
 		push_warning("[BuffComponent] Owner 不是 Node2D，无法获取位置")

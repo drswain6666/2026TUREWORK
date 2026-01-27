@@ -76,7 +76,4 @@ func _activate(context: AbilityContext) -> void:
 		return
 	
 	# 应用 Buff
-	var instance = buff_comp.apply_buff(buff_data, source)
-	if instance:
-		# print("[AbilityApplyBuff] 成功应用 Buff: %s" % buff_data.buff_id)
-		pass
+	buff_comp.apply_buff(buff_data, source)

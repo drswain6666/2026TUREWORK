@@ -105,7 +105,7 @@ enum StackBehavior {
 @export var sfx_remove: AudioStream
 
 ## 是否显示飘字效果
-@export var show_float_text: bool = false
+@export var show_float_text: bool = true
 
 ## 飘字显示文本（留空使用 buff_name）
 @export var float_text_content: String = ""
