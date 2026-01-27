@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://src/framework/abilities/base/homing_projectile_manifest.gd" id="1_homing"]
 [ext_resource type="Texture2D" uid="uid://o011mrvlw5iq" path="res://assets/textures/weapons/Sprites/dagger.png" id="2_texture"]
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="3_hitbox_spawner"]
-[ext_resource type="Resource" path="res://resources/buffs/buffs/vayne/silver_bolts_mark.tres" id="4_silver_bolts"]
+[ext_resource type="Resource" path="res://resources/buffs/vayne/silver_bolts_mark.tres" id="4_silver_bolts"]
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_bolt"]
 diffuse_texture = ExtResource("2_texture")

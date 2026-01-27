@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://bcw8tr5210k33" path="res://src/framework/abilities/components/ability_push_back.gd" id="3_push_back"]
 [ext_resource type="Script" uid="uid://n48yl3623cr4" path="res://src/framework/abilities/components/ability_apply_buff.gd" id="4_apply_buff"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/vayne/tumble.tres" id="5_stats"]
-[ext_resource type="Resource" path="res://resources/buffs/buffs/vayne/tumble_empower.tres" id="6_buff"]
+[ext_resource type="Resource" path="res://resources/buffs/vayne/tumble_empower.tres" id="6_buff"]
 
 [node name="Tumble" type="Node"]
 script = ExtResource("1_ability")

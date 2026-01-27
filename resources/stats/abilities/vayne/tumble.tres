@@ -1,15 +1,15 @@
-[gd_resource type="Resource" script_class="AbilityStats" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="AbilityStats" load_steps=3 format=3 uid="uid://erjvcl82vlxe"]
 
+[ext_resource type="Texture2D" uid="uid://cmg54ddxgjkf4" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1234.png" id="1_qxpgc"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
 
 [resource]
 script = ExtResource("1_stats")
 ability_name = "翻滚突袭"
+icon = ExtResource("1_qxpgc")
 description = "向鼠标方向翻滚，强化下次攻击"
 cooldown = 6.0
-tracking_range = 300.0
-ability_range = 100.0
 parameters = {
-"push_back_distance": 80.0,
-"duration": 0.25
+"duration": 0.25,
+"push_back_distance": 80.0
 }

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AbilityStats" load_steps=3 format=3 uid="uid://lkeuoxifqaai"]
+
+[ext_resource type="Texture2D" uid="uid://bm7wm7nrxuraq" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1264.png" id="1_p8j3b"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+ability_name = "坚韧"
+icon = ExtResource("1_p8j3b")
+description = "被动：每2秒回复5点生命"
+is_passive = true
+cooldown = 0.0
