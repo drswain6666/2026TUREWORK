@@ -13,9 +13,6 @@ var _is_high_priority_playing: bool = false
 ## 例如: { "slash": { 3: "impact" } }
 var frame_event_map: Dictionary = {}
 
-## Buff 标签显示相关
-var _buff_labels_container: VBoxContainer
-var _buff_labels: Dictionary = {}  # { buff_id: Label }
 
 func _ready() -> void:
 	if not entity:
@@ -48,14 +45,6 @@ func _ready() -> void:
 			weapon_animation.animation_finished.connect(_on_weapon_animation_finished)
 	
 	_setup_visual()
-	# 延迟执行，确保父节点 Entity._ready 已完成（BuffComponent 已创建）
-	call_deferred("_setup_buff_labels")
-
-
-func _process(_delta: float) -> void:
-	# 更新 buff 标签位置（因为 top_level = true，需要手动跟随实体）
-	if _buff_labels_container and entity:
-		_buff_labels_container.global_position = entity.global_position + Vector2(-20, -40)
 
 
 ## 设置高光显示
@@ -146,7 +135,9 @@ func _on_damaged(amount: float, damage_data: DamageData = null) -> void:
 	# 表现层决定飘字位置：在实体中心点上方浮动
 	var spawn_pos = global_position + Vector2(0, -20)
 	var color = entity.stats.damage_text_color if entity.stats else Color.WHITE
+	
 	FloatText.show_damage_text(str(amount), spawn_pos, color)
+
 
 func _on_died(_entity: Node) -> void:
 	_on_animation_requested("die", true)
@@ -214,80 +205,3 @@ func set_weapon_visible(p_visible: bool) -> void:
 		weapon.visible = p_visible
 
 
-# ========== Buff 标签显示 ==========
-
-## 初始化 Buff 标签容器并连接信号
-func _setup_buff_labels() -> void:
-	if not entity:
-		return
-	
-	# 创建标签容器（位于实体头顶）
-	_buff_labels_container = VBoxContainer.new()
-	_buff_labels_container.name = "BuffLabels"
-	# 设置容器位置（头顶上方）
-	_buff_labels_container.position = Vector2(-50, -60)
-	_buff_labels_container.size = Vector2(100, 0)
-	# 设置对齐方式
-	_buff_labels_container.alignment = BoxContainer.ALIGNMENT_CENTER
-	add_child(_buff_labels_container)
-	
-	# 连接 BuffComponent 信号
-	var buff_comp = entity.get_component(BuffComponent) if entity.has_method("get_component") else null
-	if buff_comp:
-		if not buff_comp.buff_applied.is_connected(_on_buff_applied_visual):
-			buff_comp.buff_applied.connect(_on_buff_applied_visual)
-		if not buff_comp.buff_removed.is_connected(_on_buff_removed_visual):
-			buff_comp.buff_removed.connect(_on_buff_removed_visual)
-
-
-## Buff 应用时创建标签
-func _on_buff_applied_visual(buff_id: StringName, instance: BuffInstance) -> void:
-	if not _buff_labels_container:
-		return
-	
-	# 隐藏类型的 Buff 不显示
-	if instance.buff_data.buff_type == BuffData.BuffType.HIDDEN:
-		return
-	
-	# 如果已存在则跳过（堆叠情况）
-	if _buff_labels.has(buff_id):
-		return
-	
-	# 创建标签（完全复制 FloatText.show_damage_text 的写法）
-	var label := Label.new()
-	label.name = str(buff_id)
-	label.text = instance.buff_data.buff_name
-	label.z_index = 1000
-	
-	label.label_settings = LabelSettings.new()
-	
-	var damage_font = null
-	if ResourceLocator.manifest:
-		damage_font = ResourceLocator.manifest.damage_font
-	
-	# 用大字体渲染，再缩小显示，保持清晰
-	# font_size=100, scale=0.10 → 最终约10像素大小
-	label.label_settings.font_size = 100
-	label.scale = Vector2(0.10, 0.10)
-	label.label_settings.outline_size = 8
-	label.label_settings.outline_color = Color.BLACK
-	label.label_settings.font = damage_font
-	label.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	
-	# 根据 Buff 类型设置颜色
-	if instance.buff_data.buff_type == BuffData.BuffType.DEBUFF:
-		label.label_settings.font_color = Color.INDIAN_RED
-	else:
-		label.label_settings.font_color = Color.LIME_GREEN
-	
-	_buff_labels_container.add_child(label)
-	_buff_labels[buff_id] = label
-
-
-## Buff 移除时销毁标签
-func _on_buff_removed_visual(buff_id: StringName) -> void:
-	if _buff_labels.has(buff_id):
-		var label = _buff_labels[buff_id]
-		if is_instance_valid(label):
-			label.queue_free()
-		_buff_labels.erase(buff_id)

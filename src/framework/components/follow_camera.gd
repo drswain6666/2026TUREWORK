@@ -1,11 +1,10 @@
 ## 跟随摄像机 (Follow Camera)
 ##
 ## 平滑跟随目标节点（如玩家）的摄像机。
-## [br]支持死区、软边界、多种屏幕震动模式。
+## [br]支持多种屏幕震动模式。
 ## [br][br]
 ## [b]特性：[/b]
-## [br]• 死区（Dead Zone）- 目标在中心区域移动时相机不跟随
-## [br]• 软边界（Soft Boundary）- 接近边界时平滑跟随
+## [br]• 平滑跟随 - 可调节跟随速度
 ## [br]• 多种震动模式 - 随机、水平、垂直
 ## [br]• 全局震屏接口 - 通过 EventBus.screen_shake 信号触发
 class_name FollowCamera
@@ -30,17 +29,6 @@ enum ShakeMode {
 
 ## 是否启用平滑跟随
 @export var use_smoothing: bool = true
-
-@export_group("死区设置")
-
-## 是否启用死区
-@export var use_dead_zone: bool = true
-
-## 死区半径（目标在此范围内移动时相机不跟随）
-@export var dead_zone_radius: float = 30.0
-
-## 软边界半径（死区外到此半径内平滑过渡）
-@export var soft_boundary_radius: float = 80.0
 
 @export_group("震屏设置")
 
@@ -114,47 +102,17 @@ func _physics_process(delta: float) -> void:
 	
 	var target_pos: Vector2 = follow_target.global_position
 	
-	# 计算目标位置（考虑死区和软边界）
-	var desired_pos: Vector2 = _calculate_desired_position(target_pos)
-	
 	# 平滑移动到目标位置
 	if use_smoothing:
-		_logical_position = _logical_position.lerp(desired_pos, smooth_speed * delta)
+		_logical_position = _logical_position.lerp(target_pos, smooth_speed * delta)
 	else:
-		_logical_position = desired_pos
+		_logical_position = target_pos
 	
 	# 计算震动偏移
 	var shake_offset: Vector2 = _calculate_shake_offset(delta)
 	
 	# 应用最终位置
 	global_position = _logical_position + shake_offset
-
-
-## 计算目标位置（考虑死区和软边界）
-func _calculate_desired_position(target_pos: Vector2) -> Vector2:
-	if not use_dead_zone:
-		return target_pos
-	
-	# 计算目标相对于当前逻辑位置的偏移
-	var offset: Vector2 = target_pos - _logical_position
-	var distance: float = offset.length()
-	
-	# 在死区内：不移动
-	if distance <= dead_zone_radius:
-		return _logical_position
-	
-	# 在软边界内：平滑过渡
-	if distance <= soft_boundary_radius:
-		# 计算过渡因子（0 = 死区边缘，1 = 软边界边缘）
-		var t: float = (distance - dead_zone_radius) / (soft_boundary_radius - dead_zone_radius)
-		# 使用平滑曲线
-		t = t * t * (3.0 - 2.0 * t)  # smoothstep
-		# 只移动超出死区的部分
-		var move_amount: float = (distance - dead_zone_radius) * t
-		return _logical_position + offset.normalized() * move_amount
-	
-	# 超出软边界：完全跟随（但保持死区距离）
-	return target_pos - offset.normalized() * dead_zone_radius
 
 
 ## 计算震动偏移
