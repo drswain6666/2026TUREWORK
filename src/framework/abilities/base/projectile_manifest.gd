@@ -73,8 +73,8 @@ func activate(p_context: AbilityContext) -> void:
 	var active_hitbox: Hitbox = null
 	
 	if spawner and spawner is HitboxSpawner:
-		# 生成 Hitbox (HitboxSpawner 会自动向上通过 context 寻找 DamageComponent 等数据)
-		active_hitbox = spawner.spawn_hitbox(caster_team)
+		# 生成 Hitbox，直接传递 ability 引用确保能正确获取 damage_strategy
+		active_hitbox = spawner.spawn_hitbox(caster_team, context.ability if context else null)
 	else:
 		# 兼容旧逻辑：寻找现成的 Hitbox 节点
 		var hitbox: Hitbox = get_node_or_null("Hitbox")

@@ -72,13 +72,3 @@ func handle_hit(damage_data: DamageData) -> void:
 		health_component.apply_damage(damage_data.amount)
 	else:
 		push_warning("[Hurtbox] 在实体上未找到生命组件: %s" % [entity.name if entity else "未知"])
-	
-	# 2. 处理物理反馈（如击退）
-	if entity and damage_data.knockback_force > 0:
-		_apply_knockback(damage_data)
-
-func _apply_knockback(damage_data: DamageData) -> void:
-	# 击退逻辑通常直接影响实体的速度
-	if entity:
-		entity.velocity += damage_data.direction * damage_data.knockback_force
-		# 注意：如果在状态机中，可能需要通知移动状态处理这种异常速度

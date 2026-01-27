@@ -115,6 +115,8 @@ func handle_reapply() -> bool:
 	match buff_data.stack_behavior:
 		BuffData.StackBehavior.REFRESH:
 			refresh()
+			# 刷新时重新应用效果（重置 ConsumeOnHitEffect 等）
+			_apply_effects()
 			return true
 		BuffData.StackBehavior.EXTEND:
 			extend(buff_data.duration)

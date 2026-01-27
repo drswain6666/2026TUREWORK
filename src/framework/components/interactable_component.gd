@@ -6,7 +6,7 @@ extends Area2D
 signal hovered_started
 signal hovered_ended
 
-@export_group("Settings")
+@export_group("设置")
 ## 此单位被悬停时，鼠标应显示的样式
 @export var cursor_type: int = 1 # 对应 CursorManager.CursorType.ATTACK
 

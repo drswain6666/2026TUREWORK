@@ -5,6 +5,6 @@
 class_name EnemyStats
 extends EntityStats
 
-@export_group("Reward")
+@export_group("奖励")
 ## 击杀奖励金币（暂存，预留给商店系统）
 @export var gold_reward: int = 5

@@ -10,3 +10,4 @@ icon = ExtResource("1_42ytx")
 description = "被动：第三次攻击触发额外伤害"
 is_passive = true
 cooldown = 0.0
+parameters = {}

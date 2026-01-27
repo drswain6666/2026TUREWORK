@@ -1,18 +1,20 @@
-; ============================================
-; 火球术技能配置 (Fireball Ability Stats)
-; ============================================
-; ability_name   - 技能名称
-; description    - 技能描述
-; cooldown       - 冷却时间（秒）
-; tracking_range - 追踪范围（AI用）
-; ability_range  - 技能释放范围
-; parameters:
-;   damage       - 技能固定伤害
-; ============================================
+[gd_resource type="Resource" script_class="AbilityStats" load_steps=7 format=3 uid="uid://dh5ato4nrvgk5"]
 
-[gd_resource type="Resource" script_class="AbilityStats" load_steps=2 format=3]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
+[ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage_scaling.gd" id="2_scaling"]
+[ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage_calculation_strategy.gd" id="3_strategy"]
 
-[ext_resource type="Script" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
+[sub_resource type="Resource" id="DamageScaling_1"]
+script = ExtResource("2_scaling")
+coefficient = 8.0
+
+[sub_resource type="Resource" id="DamageScaling_2"]
+script = ExtResource("2_scaling")
+source = 1
+
+[sub_resource type="Resource" id="DamageCalculationStrategy_1"]
+script = ExtResource("3_strategy")
+scalings = Array[ExtResource("2_scaling")]([SubResource("DamageScaling_1"), SubResource("DamageScaling_2")])
 
 [resource]
 script = ExtResource("1_stats")
@@ -21,6 +23,5 @@ description = "恶魔发射火球"
 cooldown = 2.0
 tracking_range = 200.0
 ability_range = 150.0
-parameters = {
-"damage": 8.0
-}
+damage_strategy = SubResource("DamageCalculationStrategy_1")
+parameters = {}

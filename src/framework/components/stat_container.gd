@@ -41,39 +41,38 @@ func initialize(stats) -> void:
 	_cached_values.clear()
 	_dirty_flags.clear()
 	
-	# 使用整数常量避免加载顺序问题
-	# 0=MAX_HEALTH, 1=CURRENT_HEALTH, 2=MOVE_SPEED, 3=MASS
-	# 4=ATTACK_POWER, 5=DEFENSE, 6=CRIT_RATE, 7=CRIT_DAMAGE
-	# 8=ABILITY_RANGE_BONUS
+	# 使用 StatType.Type 枚举值确保一致性
+	# 0=MAX_HEALTH, 1=CURRENT_HEALTH, 2=MOVE_SPEED
+	# 3=ATTACK_POWER, 4=DEFENSE, 5=CRIT_RATE, 6=CRIT_DAMAGE
+	# 7=ABILITY_RANGE_BONUS
 	
 	# 映射 EntityStats 的属性
-	_base_stats[0] = stats.max_health      # MAX_HEALTH
-	_base_stats[2] = stats.speed           # MOVE_SPEED
-	_base_stats[3] = stats.mass            # MASS
+	_base_stats[StatType.Type.MAX_HEALTH] = stats.max_health
+	_base_stats[StatType.Type.MOVE_SPEED] = stats.speed
 	
 	# 战斗属性（如果 EntityStats 已扩展）
 	if "attack_power" in stats:
-		_base_stats[4] = stats.attack_power  # ATTACK_POWER
+		_base_stats[StatType.Type.ATTACK_POWER] = stats.attack_power
 	else:
-		_base_stats[4] = 10.0  # 默认值
+		_base_stats[StatType.Type.ATTACK_POWER] = 10.0  # 默认值
 	
 	if "defense" in stats:
-		_base_stats[5] = stats.defense  # DEFENSE
+		_base_stats[StatType.Type.DEFENSE] = stats.defense
 	else:
-		_base_stats[5] = 0.0
+		_base_stats[StatType.Type.DEFENSE] = 0.0
 	
 	if "crit_rate" in stats:
-		_base_stats[6] = stats.crit_rate  # CRIT_RATE
+		_base_stats[StatType.Type.CRIT_RATE] = stats.crit_rate
 	else:
-		_base_stats[6] = 0.0
+		_base_stats[StatType.Type.CRIT_RATE] = 0.0
 	
 	if "crit_damage" in stats:
-		_base_stats[7] = stats.crit_damage  # CRIT_DAMAGE
+		_base_stats[StatType.Type.CRIT_DAMAGE] = stats.crit_damage
 	else:
-		_base_stats[7] = 1.5
+		_base_stats[StatType.Type.CRIT_DAMAGE] = 1.5
 	
 	# 技能属性默认值
-	_base_stats[8] = 0.0  # ABILITY_RANGE_BONUS
+	_base_stats[StatType.Type.ABILITY_RANGE_BONUS] = 0.0
 	
 	# 初始化所有属性的脏标记
 	for stat_type in _base_stats.keys():
@@ -169,8 +168,17 @@ func debug_print_stat(stat_type: int) -> String:
 	var base := _get_base_stat(stat_type)
 	var stack = _modifier_stacks.get(stat_type)
 	
-	var stat_names: Array = ["MAX_HEALTH", "CURRENT_HEALTH", "MOVE_SPEED", "MASS", "ATTACK_POWER", "DEFENSE", "CRIT_RATE", "CRIT_DAMAGE", "ABILITY_RANGE_BONUS"]
-	var stat_name: String = stat_names[stat_type] if stat_type < stat_names.size() else "UNKNOWN"
+	var stat_names: Dictionary = {
+		StatType.Type.MAX_HEALTH: "MAX_HEALTH",
+		StatType.Type.CURRENT_HEALTH: "CURRENT_HEALTH",
+		StatType.Type.MOVE_SPEED: "MOVE_SPEED",
+		StatType.Type.ATTACK_POWER: "ATTACK_POWER",
+		StatType.Type.DEFENSE: "DEFENSE",
+		StatType.Type.CRIT_RATE: "CRIT_RATE",
+		StatType.Type.CRIT_DAMAGE: "CRIT_DAMAGE",
+		StatType.Type.ABILITY_RANGE_BONUS: "ABILITY_RANGE_BONUS",
+	}
+	var stat_name: String = stat_names.get(stat_type, "UNKNOWN")
 	var output := "=== %s ===\n" % stat_name
 	output += StatCalculator.format_calculation(base, stack)
 	

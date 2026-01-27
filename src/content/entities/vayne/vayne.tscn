@@ -381,19 +381,14 @@ slot_4 = NodePath("FinalHour")
 [node name="VayneAttack" parent="Components/AbilityController" instance=ExtResource("31_basic_attack")]
 
 [node name="PassiveNightHunter" parent="Components/AbilityController" instance=ExtResource("30_passive_ability")]
-icon_texture = ExtResource("15_g5d38")
 
 [node name="Tumble" parent="Components/AbilityController" instance=ExtResource("32_q_skill")]
-icon_texture = ExtResource("17_d7e6n")
 
 [node name="SilverBolts" parent="Components/AbilityController" instance=ExtResource("33_w_skill")]
-icon_texture = ExtResource("19_ypgbk")
 
 [node name="Condemn" parent="Components/AbilityController" instance=ExtResource("34_e_skill")]
-icon_texture = ExtResource("21_dhedy")
 
 [node name="FinalHour" parent="Components/AbilityController" instance=ExtResource("35_r_skill")]
-icon_texture = ExtResource("23_rvpuc")
 
 [node name="Hurtbox" type="Area2D" parent="Components"]
 collision_layer = 2

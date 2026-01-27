@@ -8,7 +8,6 @@
 
 [node name="Courage" type="Node"]
 script = ExtResource("1_ability")
-icon_texture = ExtResource("2_icon")
 stats = ExtResource("3_stats")
 metadata/_custom_type_script = "uid://mju3ujqfhuf8"
 

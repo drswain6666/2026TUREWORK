@@ -10,7 +10,6 @@
 
 [node name="DashAbility" type="Node"]
 script = ExtResource("1_12vgi")
-icon_texture = ExtResource("2_uqs5r")
 stats = ExtResource("5_stats_res")
 metadata/_custom_type_script = "uid://mju3ujqfhuf8"
 

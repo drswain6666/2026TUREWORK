@@ -80,13 +80,15 @@ static func _get_stat_from_node(node: Node, stat_type: int) -> float:
 	return 0.0
 
 
-# ========== 预留接口（当前未启用） ==========
+# ========== 防御减免计算 ==========
 
-## 计算防御减免系数（预留）
+## 计算防御减免系数
 ## @param defense: 防御值
 ## @return: 伤害保留比例（0-1）
-# static func calculate_defense_multiplier(defense: float) -> float:
-# 	return 100.0 / (100.0 + max(0.0, defense))
+## 公式：伤害保留比例 = 100 / (100 + 防御值)
+## 例如：防御50 → 100/(100+50) = 0.667，即受到66.7%伤害，减免33.3%
+static func calculate_defense_multiplier(defense: float) -> float:
+	return 100.0 / (100.0 + max(0.0, defense))
 
 ## 暴击判定（预留）
 # static func roll_critical(crit_rate: float, crit_damage: float) -> Dictionary:

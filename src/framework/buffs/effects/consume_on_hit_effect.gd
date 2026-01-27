@@ -34,6 +34,12 @@ var _context: BuffContext = null
 
 
 func apply(context: BuffContext) -> void:
+	# 先清理之前的连接（如果存在）
+	if _context and _context.source:
+		var old_source = _context.source
+		if old_source.has_signal("attack_landed") and old_source.attack_landed.is_connected(_on_attack_landed):
+			old_source.attack_landed.disconnect(_on_attack_landed)
+	
 	_consumed = false
 	_context = context
 	
@@ -43,8 +49,10 @@ func apply(context: BuffContext) -> void:
 		return
 	
 	if source.has_signal("attack_landed"):
-		if not source.attack_landed.is_connected(_on_attack_landed):
-			source.attack_landed.connect(_on_attack_landed, CONNECT_ONE_SHOT)
+		# 确保没有重复连接
+		if source.attack_landed.is_connected(_on_attack_landed):
+			source.attack_landed.disconnect(_on_attack_landed)
+		source.attack_landed.connect(_on_attack_landed, CONNECT_ONE_SHOT)
 	else:
 		push_warning("[ConsumeOnHitEffect] 来源没有 attack_landed 信号")
 

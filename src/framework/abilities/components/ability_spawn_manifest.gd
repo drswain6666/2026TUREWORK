@@ -11,7 +11,7 @@
 ## [br][br]
 ## [b]生成模式：[/b]
 ## [br]• 默认模式：激活时立即生成
-## [br]• 开关模式：由 [member Ability.manifest_toggle] 控制生成/销毁
+## [br]• 持续时间模式：自动管理生命周期，根据持续时间自动生成和销毁
 ## [br][br]
 ## [b]配置示例（投射物技能）：[/b]
 ## [codeblock]
@@ -48,9 +48,17 @@ extends AbilityComponent
 @export var wait_for_visual_event: String = ""
 
 ## 是否使用开关控制模式。
-## [br]开启后由 [member Ability.manifest_toggle] 驱动生成和销毁。
+## [br]开启后自动管理表现层的生命周期，根据持续时间自动生成和销毁。
 ## [br]适用于持续性技能（如盖伦E旋转）。
+## [br]持续时间会自动从技能配置或其他组件获取。
 @export var use_toggle_control: bool = false
+
+## 表现层持续时间（秒）。
+## [br]仅在 use_toggle_control = true 时生效。
+## [br]如果技能配置中有 duration 参数，会优先使用配置值。
+## [br]如果同技能下有 AbilityHitboxToggle（周期性模式），会使用其 total_duration。
+## [br]此值仅作为备用。
+@export var duration: float = 3.0
 
 var _current_manifest: AbilityManifest = null
 var _last_context: AbilityContext = null
@@ -60,10 +68,8 @@ func _activate(context: AbilityContext) -> void:
 	_last_context = context
 	
 	if use_toggle_control:
-		# 监听开关信号
-		var ability = NodeUtils.get_first_parent_of_type(self, Ability)
-		if ability and not ability.manifest_toggle_changed.is_connected(_on_toggle_changed):
-			ability.manifest_toggle_changed.connect(_on_toggle_changed)
+		# 自动管理生命周期
+		_activate_with_duration(context)
 		return
 
 	if manifest_scene == null:
@@ -76,6 +82,72 @@ func _activate(context: AbilityContext) -> void:
 	_do_spawn(context)
 
 
+## 使用持续时间模式：自动生成和销毁
+func _activate_with_duration(context: AbilityContext) -> void:
+	if manifest_scene == null:
+		push_warning("[AbilitySpawnManifest] No manifest_scene assigned")
+		return
+	
+	# 获取实际持续时间
+	var actual_duration = _get_duration(context)
+	
+	# 立即生成表现层
+	_current_manifest = _do_spawn(context)
+	
+	# 等待持续时间后销毁
+	if actual_duration > 0:
+		# 有明确持续时间，等待时间结束
+		await get_tree().create_timer(actual_duration, false).timeout
+		
+		# 销毁表现层（如果还存在）
+		if _current_manifest != null and is_instance_valid(_current_manifest):
+			if _current_manifest.has_method("deactivate"):
+				_current_manifest.deactivate()
+			else:
+				_current_manifest.queue_free()
+			_current_manifest = null
+	else:
+		# 没有明确持续时间，等待 Manifest 自行销毁（如 SlashManifest 会在动画结束时销毁）
+		# 定期检查 Manifest 是否还存在
+		while _current_manifest != null and is_instance_valid(_current_manifest):
+			await get_tree().process_frame
+		_current_manifest = null
+	
+	# 通知技能结束（用于延迟冷却时间）
+	if context.ability:
+		context.ability.finish()
+
+
+## 获取持续时间（优先级：配置参数 > 其他组件 > 默认值）
+func _get_duration(context: AbilityContext) -> float:
+	# 1. 优先从 AbilityStats.parameters 读取
+	if context.ability and context.ability.stats:
+		var params = context.ability.stats.parameters
+		if params.has("duration"):
+			return params["duration"]
+	
+	# 2. 尝试从同技能下的 AbilityHitboxToggle 获取（如果是周期性模式）
+	var ability = context.ability
+	if ability:
+		for child in ability.get_children():
+			if child is AbilityHitboxToggle:
+				var hitbox_toggle = child as AbilityHitboxToggle
+				if hitbox_toggle.periodic_mode:
+					return hitbox_toggle.total_duration
+	
+	# 3. 检查 Manifest 场景路径：如果是即时技能（如 SlashManifest），不等待 duration
+	# 这些技能会在动画结束时自行销毁，不需要等待固定的 duration
+	if manifest_scene:
+		var scene_path = manifest_scene.resource_path
+		# 检查是否是即时技能类型（会在动画结束时自行销毁）
+		if "slash" in scene_path.to_lower() or "projectile" in scene_path.to_lower():
+			return 0.0  # 不等待 duration，让 Manifest 自行销毁
+	
+	# 4. 使用默认值
+	return duration
+
+
+## 已废弃：开关控制模式（保留以兼容旧代码）
 func _on_toggle_changed(state: bool) -> void:
 	if state:
 		if _current_manifest == null:

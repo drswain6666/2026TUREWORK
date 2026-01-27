@@ -62,14 +62,34 @@ func _process(_delta: float):
 	if ability.stats and ability.stats.is_passive:
 		return
 	
-	disabled = ability.current_cooldown > 0.0
+	# 检查冷却和施放状态
+	var is_on_cooldown = ability.current_cooldown > 0.0
+	var is_casting = ability.is_casting
+	
+	disabled = is_on_cooldown or is_casting
 	progress_bar.value = ability.current_cooldown
 	# 3.1f中，f是浮点数类型标识，.1表示保留 1 位小数，3表示字符串最小宽度为 3（不足补空格），让字符串大小保持一致；
 
 	if disabled:
-		cooldownlabel.text = "%3.1f" % ability.current_cooldown
+		if is_casting:
+			# 施放中：显示"施放中"文本，不显示冷却时间
+			cooldownlabel.text = "施放中"
+		else:
+			# 冷却中：显示冷却时间
+			cooldownlabel.text = "%3.1f" % ability.current_cooldown
 	else:
 		cooldownlabel.text = ""
+	
+	# 根据施放状态修改按钮颜色
+	if is_casting:
+		# 施放中：使用黄色/橙色调（表示正在使用）
+		modulate = Color(1.2, 1.0, 0.8, 1.0)  # 偏黄橙色
+	elif is_on_cooldown:
+		# 冷却中：使用灰色调（表示不可用）
+		modulate = Color(0.5, 0.5, 0.5, 1.0)  # 灰色
+	else:
+		# 可用：恢复正常颜色
+		modulate = Color.WHITE
 
 ## 绑定技能到按钮
 ## [br][br]
@@ -81,18 +101,20 @@ func set_ability(_ability: Ability) -> void:
 	disabled = false
 	ability = _ability
 	
-	# 数据驱动：强制从 stats 获取图标和冷却上限
+	# 数据驱动：从 stats 获取图标和冷却上限
 	var cd = 1.0
-	var tex = _ability.icon_texture
+	var tex: Texture2D = null
 	var is_passive = false
 	
 	if _ability.stats:
 		cd = _ability.stats.cooldown
 		is_passive = _ability.stats.is_passive
-		if _ability.stats.icon:
-			tex = _ability.stats.icon
+		tex = _ability.stats.icon
 	else:
 		push_error("Ability %s is missing its stats resource!" % _ability.name)
+	
+	if not tex:
+		push_warning("Ability %s has no icon configured in stats!" % _ability.name)
 			
 	icon.texture = tex
 	progress_bar.max_value = cd

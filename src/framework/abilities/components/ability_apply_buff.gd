@@ -38,6 +38,14 @@ enum TargetType {
 ## [br]• [code]TARGET[/code]: 给技能目标加 Buff
 @export var target_type: TargetType = TargetType.TARGET
 
+## 是否在Buff移除时通知技能结束（用于延迟冷却时间）
+## [br]如果为 true，当Buff被移除（时间到期或被消耗）时，会调用 ability.finish()
+@export var notify_ability_finish_on_buff_removed: bool = true
+
+var _buff_comp: BuffComponent = null
+var _buff_id: StringName = ""
+var _ability: Ability = null
+
 
 func _activate(context: AbilityContext) -> void:
 	if not buff_data:
@@ -76,4 +84,35 @@ func _activate(context: AbilityContext) -> void:
 		return
 	
 	# 应用 Buff
-	buff_comp.apply_buff(buff_data, source)
+	var buff_instance = buff_comp.apply_buff(buff_data, source)
+	
+	# 如果需要通知技能结束，监听Buff移除
+	if notify_ability_finish_on_buff_removed and buff_instance:
+		_ability = context.ability
+		_buff_comp = buff_comp
+		_buff_id = buff_data.buff_id
+		
+		# 连接Buff移除信号（注意：buff_removed 会在任何Buff移除时触发，需要在回调中检查buff_id）
+		if not buff_comp.buff_removed.is_connected(_on_buff_removed):
+			buff_comp.buff_removed.connect(_on_buff_removed)
+
+
+func _exit_tree() -> void:
+	# 断开信号连接，防止内存泄漏
+	if _buff_comp and _buff_comp.buff_removed.is_connected(_on_buff_removed):
+		_buff_comp.buff_removed.disconnect(_on_buff_removed)
+	_buff_comp = null
+	_buff_id = ""
+	_ability = null
+
+
+func _on_buff_removed(buff_id: StringName) -> void:
+	if buff_id == _buff_id and _ability:
+		_ability.finish()
+		# 断开信号连接（只监听一次）
+		if _buff_comp and _buff_comp.buff_removed.is_connected(_on_buff_removed):
+			_buff_comp.buff_removed.disconnect(_on_buff_removed)
+		# 清理引用
+		_buff_comp = null
+		_buff_id = ""
+		_ability = null

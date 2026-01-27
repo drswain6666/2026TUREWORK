@@ -112,10 +112,19 @@ func size() -> int:
 
 ## 调试用：打印栈内所有修饰器信息
 func debug_print() -> String:
-	var stat_names: Array = ["MAX_HEALTH", "CURRENT_HEALTH", "MOVE_SPEED", "MASS", "ATTACK_POWER", "DEFENSE", "CRIT_RATE", "CRIT_DAMAGE", "ABILITY_RANGE_BONUS"]
+	var stat_names: Dictionary = {
+		StatType.Type.MAX_HEALTH: "MAX_HEALTH",
+		StatType.Type.CURRENT_HEALTH: "CURRENT_HEALTH",
+		StatType.Type.MOVE_SPEED: "MOVE_SPEED",
+		StatType.Type.ATTACK_POWER: "ATTACK_POWER",
+		StatType.Type.DEFENSE: "DEFENSE",
+		StatType.Type.CRIT_RATE: "CRIT_RATE",
+		StatType.Type.CRIT_DAMAGE: "CRIT_DAMAGE",
+		StatType.Type.ABILITY_RANGE_BONUS: "ABILITY_RANGE_BONUS",
+	}
 	var output: String = "ModifierStack (%d modifiers):\n" % _modifiers.size()
 	for mod in _modifiers:
-		var stat_name: String = stat_names[mod.stat_type] if mod.stat_type < stat_names.size() else "UNKNOWN"
+		var stat_name: String = stat_names.get(mod.stat_type, "UNKNOWN")
 		output += "  - [%s] %s: %.2f (layer=%d, stacks=%d/%d, duration=%.1f)\n" % [
 			mod.source_id if mod.source_id != "" else "anonymous",
 			stat_name,

@@ -1,4 +1,4 @@
-[gd_scene load_steps=74 format=3 uid="uid://658v4co7jd07"]
+[gd_scene load_steps=69 format=3 uid="uid://658v4co7jd07"]
 
 [ext_resource type="Texture2D" uid="uid://1mot2lsduok2" path="res://assets/textures/player/AnimationSheet_Character.png" id="1_7j80i"]
 [ext_resource type="Script" uid="uid://bilqk6gyqjpt8" path="res://src/content/entities/garen/garen.gd" id="1_7omxl"]
@@ -13,19 +13,14 @@
 [ext_resource type="Texture2D" uid="uid://uy6223ctvcdh" path="res://assets/textures/weapons/Sprites/lightsaber_blue.png" id="6_oh5ij"]
 [ext_resource type="Script" uid="uid://bpuvnxlh6vwu6" path="res://src/content/vfx/footstep_effect.gd" id="12_dk1vr"]
 [ext_resource type="Resource" uid="uid://c6egwairansv4" path="res://resources/stats/players/garen.tres" id="14_stats_res"]
-[ext_resource type="Texture2D" uid="uid://b26t5qpbba5hu" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1132.png" id="15_4ax7h"]
 [ext_resource type="Script" uid="uid://qwhp10hubtcj" path="res://src/framework/components/health_component.gd" id="15_health"]
 [ext_resource type="Script" uid="uid://cppidkpmix460" path="res://src/framework/components/mover_component.gd" id="16_mover"]
-[ext_resource type="Texture2D" uid="uid://creghyng8l2kh" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1123.png" id="17_c3lnq"]
 [ext_resource type="Script" uid="uid://cv55q2fa1c8lp" path="res://src/framework/components/state_machine/fsm.gd" id="17_fsm"]
 [ext_resource type="Script" uid="uid://b5kek8g0nt3ev" path="res://src/content/entities/player/states/player_idle.gd" id="18_idle"]
-[ext_resource type="Texture2D" uid="uid://bwpf1ssu1wlc5" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1124.png" id="19_7up3a"]
 [ext_resource type="Script" uid="uid://bm0jh5nhdnsl5" path="res://src/content/entities/player/states/player_move.gd" id="19_move"]
 [ext_resource type="Script" uid="uid://bgq0ja7443jo" path="res://src/framework/components/combat/hurtbox.gd" id="20_hurtbox"]
-[ext_resource type="Texture2D" uid="uid://c2f43wt754jit" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1145.png" id="21_bhcon"]
 [ext_resource type="Script" uid="uid://cdhqjdfjtmb35" path="res://src/framework/components/command_receiver_component.gd" id="21_cmd"]
 [ext_resource type="Script" uid="uid://crjqjj220prin" path="res://src/content/entities/player/components/player_input_controller.gd" id="22_input"]
-[ext_resource type="Texture2D" uid="uid://sgj54i1s2gsm" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1170.png" id="23_kelsj"]
 [ext_resource type="Script" uid="uid://bppfhqvf6ygrx" path="res://src/content/entities/player/states/player_chase.gd" id="24_chase"]
 [ext_resource type="Script" uid="uid://tl1hclrqfchk" path="res://src/content/entities/player/states/player_attack.gd" id="25_attack"]
 [ext_resource type="Script" uid="uid://bvgusx1moecax" path="res://src/framework/components/range_indicator.gd" id="26_range"]
@@ -33,7 +28,7 @@
 [ext_resource type="PackedScene" uid="uid://df7mjlhl8x386" path="res://src/content/vfx/hit_particles.tscn" id="28_hit_vfx"]
 [ext_resource type="Script" uid="uid://dxe6yvkhcqq17" path="res://src/framework/components/shadow_component.gd" id="29_shadow"]
 [ext_resource type="PackedScene" path="res://src/content/abilities/instances/player/passive_perseverance.tscn" id="30_passive_ability"]
-[ext_resource type="PackedScene" path="res://src/content/abilities/instances/player/decisive_strike.tscn" id="31_q_skill"]
+[ext_resource type="PackedScene" uid="uid://6hygu3cr7qjx" path="res://src/content/abilities/instances/player/decisive_strike.tscn" id="31_q_skill"]
 [ext_resource type="PackedScene" path="res://src/content/abilities/instances/player/courage.tscn" id="32_w_skill"]
 [ext_resource type="PackedScene" path="res://src/content/abilities/instances/player/judgment.tscn" id="33_e_skill"]
 [ext_resource type="PackedScene" path="res://src/content/abilities/instances/player/demacian_justice.tscn" id="34_r_skill"]
@@ -418,19 +413,14 @@ slot_4 = NodePath("DemacianJustice")
 [node name="Slash" parent="Components/AbilityController" instance=ExtResource("4_hsluc")]
 
 [node name="PassivePerseverance" parent="Components/AbilityController" instance=ExtResource("30_passive_ability")]
-icon_texture = ExtResource("15_4ax7h")
 
 [node name="DecisiveStrike" parent="Components/AbilityController" instance=ExtResource("31_q_skill")]
-icon_texture = ExtResource("17_c3lnq")
 
 [node name="Courage" parent="Components/AbilityController" instance=ExtResource("32_w_skill")]
-icon_texture = ExtResource("19_7up3a")
 
 [node name="Judgment" parent="Components/AbilityController" instance=ExtResource("33_e_skill")]
-icon_texture = ExtResource("21_bhcon")
 
 [node name="DemacianJustice" parent="Components/AbilityController" instance=ExtResource("34_r_skill")]
-icon_texture = ExtResource("23_kelsj")
 
 [node name="Hurtbox" type="Area2D" parent="Components"]
 collision_layer = 2

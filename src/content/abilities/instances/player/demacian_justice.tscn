@@ -1,19 +1,15 @@
-[gd_scene load_steps=5 format=3 uid="uid://demacian_justice_ability"]
+[gd_scene load_steps=4 format=3 uid="uid://demacian_justice_ability"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
 [ext_resource type="Texture2D" uid="uid://pctgj502ey86" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc725.png" id="2_icon"]
 [ext_resource type="Resource" uid="uid://bxn0p24lctjc0" path="res://resources/stats/abilities/garen/demacian_justice.tres" id="3_stats"]
-[ext_resource type="Script" path="res://src/framework/abilities/components/ability_execute_damage.gd" id="4_execute"]
+[ext_resource type="Script" path="res://src/framework/abilities/components/ability_apply_damage.gd" id="4_apply_damage"]
 
 [node name="DemacianJustice" type="Node"]
 script = ExtResource("1_ability")
-icon_texture = ExtResource("2_icon")
 stats = ExtResource("3_stats")
 metadata/_custom_type_script = "uid://mju3ujqfhuf8"
 
-[node name="AbilityExecuteDamage" type="Node" parent="."]
-script = ExtResource("4_execute")
-base_damage = 150.0
-missing_health_percent = 0.25
-knockback_force = 100.0
+[node name="AbilityApplyDamage" type="Node" parent="."]
+script = ExtResource("4_apply_damage")
 auto_target_nearest = true

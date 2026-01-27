@@ -69,6 +69,31 @@ func get_component(type) -> Node:
 	return NodeUtils.get_child_of_type(self, type, true)
 
 
+## 获取属性值（通过 StatContainer）
+## @param stat_type: 属性类型（使用 StatType 枚举值）
+## @return: 计算后的最终属性值（包含所有修饰器）
+func get_stat(stat_type: int) -> float:
+	var stat_container = get_component(StatContainer)
+	if stat_container:
+		return stat_container.get_stat(stat_type)
+	# 回退方案：直接读取 stats 资源
+	if stats:
+		match stat_type:
+			StatType.Type.MAX_HEALTH:
+				return stats.max_health if "max_health" in stats else 0.0
+			StatType.Type.MOVE_SPEED:
+				return stats.speed if "speed" in stats else 0.0
+			StatType.Type.ATTACK_POWER:
+				return stats.attack_power if "attack_power" in stats else 10.0
+			StatType.Type.DEFENSE:
+				return stats.defense if "defense" in stats else 0.0
+			StatType.Type.CRIT_RATE:
+				return stats.crit_rate if "crit_rate" in stats else 0.0
+			StatType.Type.CRIT_DAMAGE:
+				return stats.crit_damage if "crit_damage" in stats else 1.5
+	return 0.0
+
+
 # 向后兼容的存取器
 var current_health: float:
 	get: 
@@ -289,29 +314,29 @@ func apply_damage(damage: float, damage_data: DamageData = null) -> void:
 	if is_dead or not hp_comp: 
 		return
 
-	# 处理物理推力 (Knockback)
-	if damage_data and damage_data.direction.length() > 0.01:
-		var base_force = damage_data.knockback_force
-		# 如果带有高级打击配置，优先使用配置里的推力
-		if damage_data.hit_effect:
-			base_force = damage_data.hit_effect.knockback_force
-			
-		# 计算最终推力：受质量 (mass) 影响
-		# 质量越大，加速度越小。公式：F = m * a => a = F / m
-		var mass = stats.mass if stats else 1.0
-		var final_knockback = (damage_data.direction.normalized() * base_force) / max(0.1, mass)
-		
-		# 叠加推力速度（或者直接覆盖，取决于你想不想让力叠加）
-		knockback_velocity += final_knockback
-		
-		# 处理僵直时间
-		if damage_data.hit_effect:
-			stun_timer = max(stun_timer, damage_data.hit_effect.stun_duration)
-		else:
-			stun_timer = max(stun_timer, 0.1) # 默认轻微僵直
+	# 处理僵直时间（移除击退效果，只保留僵直）
+	if damage_data and damage_data.hit_effect:
+		stun_timer = max(stun_timer, damage_data.hit_effect.stun_duration)
+	elif damage_data:
+		stun_timer = max(stun_timer, 0.1) # 默认轻微僵直
 
-	hp_comp.apply_damage(damage)
-	damaged.emit(damage, damage_data)
+	# 应用防御力减免（根据伤害类型）
+	var final_damage: float = damage
+	
+	# 检查伤害类型：真实伤害跳过防御减免
+	var damage_type: int = DamageType.Type.PHYSICAL
+	if damage_data:
+		damage_type = damage_data.damage_type
+	
+	if damage_type == DamageType.Type.PHYSICAL:
+		# 物理伤害：应用防御力减免（DEFENSE = 4，因为移除了MASS后索引前移）
+		var defense: float = get_stat(StatType.Type.DEFENSE)
+		var defense_multiplier: float = DamageCalculator.calculate_defense_multiplier(defense)
+		final_damage = damage * defense_multiplier
+	# 真实伤害（TRUE）：跳过防御减免，直接使用原始伤害值
+
+	hp_comp.apply_damage(final_damage)
+	damaged.emit(final_damage, damage_data)
 
 func heal(amount: float) -> void:
 	var comp = get_component(HealthComponent)

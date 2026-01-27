@@ -16,9 +16,6 @@
 class_name Ability
 extends Node
 
-## 技能图标（备用，优先使用 stats.icon）
-@export var icon_texture: Texture2D
-
 ## 技能数值配置资源
 @export var stats: AbilityStats
 
@@ -39,8 +36,11 @@ extends Node
 signal manifest_toggle_changed(state: bool)
 signal hitbox_toggle_changed(state: bool)
 signal ability_hit(target: Node, context: AbilityContext) # 技能命中信号：用于命中时施加Buff等机制
+signal ability_finished() # 技能结束信号：当技能持续时间结束时发出，用于延迟冷却时间
 
 var current_cooldown: float
+var _is_finished: bool = false # 标记技能是否已结束
+var is_casting: bool = false # 标记技能是否正在施放中
 
 ## 获取该技能定义的范围组件
 func get_range_component() -> AbilityRange:
@@ -48,14 +48,6 @@ func get_range_component() -> AbilityRange:
 		if child is AbilityRange:
 			return child
 	return null
-
-## 核心架构接口：让当前技能的所有战斗逻辑组件注入数据
-func populate_combat_data(data: DamageData) -> void:
-	# 遍历所有子节点，寻找具备 apply_to_damage_data 接口的组件
-	# 这种方式允许用户通过简单挂载 KnockbackComponent 等节点来“插槽式”添加逻辑
-	for child in get_children():
-		if child.has_method("apply_to_damage_data"):
-			child.apply_to_damage_data(data)
 
 ## 获取该技能定义的目标搜索组件
 func get_target_searcher() -> AbilityTargetSearcher:
@@ -72,10 +64,23 @@ func activate(entity: Node) -> void:
 	# .new会自动调用_init函数
 	var context = AbilityContext.new(entity, self)
 
-	# print("Ability %s activated!" % self.name)
 	_activate_components(context)
 
 func _activate_components(context: AbilityContext):
+	# 重置结束标志
+	_is_finished = false
+	# 标记为正在施放
+	is_casting = true
+	
 	for child in get_children():
 		if child is AbilityComponent:
 			child.activate(context)
+
+## 通知技能结束（由组件调用）
+## [br]当技能的持续时间结束时，组件应调用此方法通知技能结束。
+## [br]技能结束后会发出 [signal ability_finished] 信号，用于延迟冷却时间。
+func finish() -> void:
+	if not _is_finished:
+		_is_finished = true
+		is_casting = false # 清除施放状态
+		ability_finished.emit()

@@ -45,7 +45,7 @@ enum StackBehavior {
 }
 
 # ========== 基础信息 ==========
-@export_group("Basic Info")
+@export_group("基础信息")
 
 ## 唯一标识符。
 ## [br]用于查询、去重、来源追踪。必须唯一。
@@ -66,7 +66,7 @@ enum StackBehavior {
 
 
 # ========== 生命周期 ==========
-@export_group("Lifecycle")
+@export_group("生命周期")
 
 ## 持续时间（秒）。
 ## [br]-1 表示永久 Buff。
@@ -84,7 +84,7 @@ enum StackBehavior {
 
 
 # ========== 效果列表 ==========
-@export_group("Effects")
+@export_group("效果列表")
 
 ## 效果列表（核心扩展点）。
 ## [br]每个 [BuffEffect] 子类实现具体的效果逻辑。
@@ -93,7 +93,7 @@ enum StackBehavior {
 
 
 # ========== 表现层 ==========
-@export_group("Visuals")
+@export_group("表现层")
 
 ## 特效场景（应用时生成）。
 @export var vfx_scene: PackedScene

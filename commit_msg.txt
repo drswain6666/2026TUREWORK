@@ -1,0 +1,81 @@
+feat: 技能系统重构与战斗机制优化 + Bug修复
+
+## 核心功能
+
+### 1. 技能冷却时间修复
+- Ability 添加 ability_finished 信号和 is_casting 状态管理
+- AbilityController 实现延迟冷却机制：技能在持续时间结束后才进入CD
+- AbilityApplyBuff 和 AbilitySpawnManifest 在Buff/Manifest结束时通知技能完成
+- 修复Q/E技能在施放结束后才进入CD的问题
+
+### 2. 技能施放状态管理
+- Ability 添加 is_casting 状态，防止技能施放中重复触发
+- AbilityController 在触发前检查 is_casting 状态
+- SpellButton UI 添加施放状态显示：施放中显示黄色/橙色，冷却中显示灰色
+- 技能栏显示"施放中"文本提示
+
+### 3. 攻击间隔优化
+- PlayerAttackState 移除硬编码的0.5秒后摇时间
+- 改为等待技能和动画真正结束（检查 is_casting 和 is_acting）
+- AbilitySpawnManifest 优化即时技能（如普通攻击）的持续时间检测
+- 自动识别即时技能（slash/projectile）并等待 Manifest 自行销毁
+- 攻击速度现在完全由技能冷却时间控制
+
+### 4. 伤害系统重构
+- 删除旧的 AbilityAOEDamage、AbilityExecuteDamage、DamageComponent
+- 新增伤害计算策略系统（DamageCalculationStrategy、DamageScaling、DamageType）
+- 所有技能资源文件迁移到新的伤害计算系统
+- HitboxSpawner 优化施法者识别：优先从 AbilityManifest.context 获取
+- 修复E技能（Judgment）伤害识别错误的问题
+- 启用防御减免计算（DamageCalculator.calculate_defense_multiplier）
+
+### 5. 资源文件重组
+- 修复 resources/buffs/ 目录的重复层级结构
+- 创建 garen/ 和 vayne/ 子目录，按英雄组织专属资源
+- 移动盖伦相关资源到 resources/stats/abilities/garen/ 和 resources/buffs/garen/
+- 移动薇恩相关资源到 resources/stats/abilities/vayne/ 和 resources/buffs/vayne/
+- 更新所有代码文件中的资源路径引用
+
+### 6. Bug修复
+
+#### Bug 1: StatType 索引错误
+- 移除 MASS 枚举后，所有后续枚举索引前移，但硬编码的数字索引未更新
+- 修复 entity.gd: 将 get_stat(5) 改为 get_stat(StatType.Type.DEFENSE)
+- 修复 debug_stat_panel.gd 和 target_info_panel.gd: 所有硬编码索引改为枚举常量
+- 修复 Buff 资源文件中的 stat_type 索引：
+  - courage.tres: stat_type 5 → 4 (DEFENSE)
+  - final_hour.tres: stat_type 4 → 3 (ATTACK_POWER)
+  - tumble_empower.tres: stat_type 4 → 3 (ATTACK_POWER)
+  - decisive_strike.tres: stat_type 4 → 3 (ATTACK_POWER)
+- 修复 modifier_stack.gd: 使用字典映射替代数组索引
+
+#### Bug 2: mass 属性残留
+- EntityStats 类中已移除 mass 属性，但 .tres 资源文件仍包含
+- 从以下文件移除 mass 属性：
+  - resources/stats/players/player_basic.tres
+  - resources/stats/players/vayne.tres
+  - resources/stats/enemies/skeleton_basic.tres
+
+#### Bug 3: 空引用检查顺序错误
+- hitbox_spawner.gd:219 在检查 ability 是否为 null 之前就访问了 ability.stats
+- 重构代码逻辑，先检查 ability 是否为 null，再访问其属性
+
+### 7. 其他优化
+- FloatText 添加治疗文本显示支持（绿色飘字）
+- HealthComponent 优化治疗逻辑：记录实际恢复量，满血时不处理
+- BuffInstance 刷新时重新应用效果（重置 ConsumeOnHitEffect 等）
+- ConsumeOnHitEffect 优化信号连接：先清理旧连接，避免重复连接
+- 更新所有技能资源文件（.tres）使用新的伤害系统配置
+- 更新技能场景文件（.tscn）移除废弃组件和 icon_texture
+- 更新盖伦实现指南文档
+- 中文化所有 @export_group 标签
+
+## 技术细节
+
+- 77个文件修改，973行新增，700行删除
+- 技能系统完全数据驱动，支持灵活的伤害计算策略
+- 状态管理更加健壮，防止技能状态异常
+- UI反馈更加直观，玩家可以清楚看到技能状态
+- 防御减免计算现在能正确读取防御力
+- Buff 会修改正确的属性类型
+- 避免空引用运行时错误

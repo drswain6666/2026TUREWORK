@@ -22,7 +22,7 @@
 ## │   └── AbilityTrail
 ## └── AbilityComponentGroup (伤害逻辑组)
 ##     ├── AbilityTargetNearest
-##     └── AbilityExecuteDamage
+##     └── AbilityApplyDamage
 ## [/codeblock]
 ## @tutorial(技能系统指南): res://学习报告/系统指南/技能系统指南.md
 class_name AbilityComponentGroup

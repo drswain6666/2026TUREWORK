@@ -17,7 +17,7 @@ enum ModifyLayer {
 	FINAL_ADD,
 }
 
-@export_group("Modifier Settings")
+@export_group("修饰器设置")
 ## 目标属性类型（使用 StatType.Type 枚举值）
 @export var stat_type: int = 0  # StatType.Type.MAX_HEALTH
 ## 修饰层级
@@ -25,13 +25,13 @@ enum ModifyLayer {
 ## 修饰数值（百分比类型使用小数，如 0.1 表示 10%）
 @export var value: float = 0.0
 
-@export_group("Lifecycle")
+@export_group("生命周期")
 ## 来源标识符：用于按来源批量移除修饰器（如 buff_id、equipment_id）
 @export var source_id: String = ""
 ## 持续时间（秒），-1 表示永久生效
 @export var duration: float = -1.0
 
-@export_group("Stacking")
+@export_group("堆叠")
 ## 当前堆叠层数
 @export var stack_count: int = 1
 ## 最大堆叠层数

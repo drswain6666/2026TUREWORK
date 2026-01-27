@@ -6,11 +6,8 @@
 [ext_resource type="Script" uid="uid://fmcldq7g6ogg" path="res://src/framework/abilities/components/ability_target_cursor.gd" id="4_target_cursor"]
 [ext_resource type="Script" uid="uid://ci7f4rcjapq7t" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="5_spawn_manifest"]
 [ext_resource type="PackedScene" path="res://src/content/manifestation/vayne_bolt/vayne_bolt.tscn" id="6_bolt_manifest"]
-[ext_resource type="Script" uid="uid://687qwxwi2fdq" path="res://src/framework/components/combat/damage_component.gd" id="7_damage"]
-
 [node name="VayneAttack" type="Node"]
 script = ExtResource("1_ability")
-icon_texture = ExtResource("2_icon")
 stats = ExtResource("3_stats")
 
 [node name="AbilityTargetCursor" type="Node" parent="."]
@@ -19,7 +16,3 @@ script = ExtResource("4_target_cursor")
 [node name="AbilitySpawnManifest" type="Node" parent="."]
 script = ExtResource("5_spawn_manifest")
 manifest_scene = ExtResource("6_bolt_manifest")
-
-[node name="DamageComponent" type="Node" parent="."]
-script = ExtResource("7_damage")
-damage_amount = 15.0

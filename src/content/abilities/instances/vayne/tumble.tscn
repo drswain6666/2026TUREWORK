@@ -9,7 +9,6 @@
 
 [node name="Tumble" type="Node"]
 script = ExtResource("1_ability")
-icon_texture = ExtResource("2_icon")
 stats = ExtResource("5_stats")
 
 [node name="AbilityPushBack" type="Node" parent="."]

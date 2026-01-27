@@ -117,10 +117,10 @@ func _update_stats() -> void:
 		return
 	
 	if attack_label:
-		attack_label.text = "%.0f" % stat_container.get_stat(4)
+		attack_label.text = "%.0f" % stat_container.get_stat(StatType.Type.ATTACK_POWER)
 	
 	if defense_label:
-		defense_label.text = "%.0f" % stat_container.get_stat(5)
+		defense_label.text = "%.0f" % stat_container.get_stat(StatType.Type.DEFENSE)
 	
 	if speed_label:
-		speed_label.text = "%.0f" % stat_container.get_stat(2)
+		speed_label.text = "%.0f" % stat_container.get_stat(StatType.Type.MOVE_SPEED)

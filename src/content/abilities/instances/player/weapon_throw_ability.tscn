@@ -8,14 +8,12 @@
 [ext_resource type="Script" uid="uid://ci7f4rcjapq7t" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="5_13egv"]
 [ext_resource type="PackedScene" uid="uid://cgxmblehw5cah" path="res://src/content/manifestation/projectile/weapon_throw_manifest.tscn" id="6_uncve"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/weapon_throw.tres" id="7_stats_res"]
-[ext_resource type="Script" uid="uid://687qwxwi2fdq" path="res://src/framework/components/combat/damage_component.gd" id="8_damage"]
 [ext_resource type="Script" uid="uid://nai6qwc2rg1s" path="res://src/framework/components/combat/knockback_component.gd" id="9_knockback"]
 [ext_resource type="Script" uid="uid://y0q2kn21cvmv" path="res://src/framework/components/combat/hit_effect_component.gd" id="10_effect"]
 [ext_resource type="Resource" path="res://resources/system/hit_effects/heavy_hit.tres" id="11_heavy_hit"]
 
 [node name="WeaponThrowAbility" type="Node"]
 script = ExtResource("1_dmgyh")
-icon_texture = ExtResource("2_353ni")
 stats = ExtResource("7_stats_res")
 
 [node name="AbilityAnimationRunner" type="Node" parent="."]
@@ -35,10 +33,6 @@ metadata/_custom_type_script = "uid://fmcldq7g6ogg"
 [node name="SpawnManifest" type="Node" parent="DelayedSpawn"]
 script = ExtResource("5_13egv")
 manifest_scene = ExtResource("6_uncve")
-
-[node name="DamageComponent" type="Node" parent="."]
-script = ExtResource("8_damage")
-damage_amount = 25.0
 
 [node name="KnockbackComponent" type="Node" parent="."]
 script = ExtResource("9_knockback")

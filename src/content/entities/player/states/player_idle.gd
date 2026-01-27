@@ -17,8 +17,18 @@ func enter() -> void:
 			entity.get_component(MoverComponent).stop()
 
 func physics_update(_delta: float) -> void:
+	# 防御性检查：确保组件已初始化
+	if not command_receiver:
+		command_receiver = entity.get_component(CommandReceiverComponent) if entity else null
+	if not command_receiver:
+		return
+	
+	# 防御性检查：确保状态机已初始化
+	if not fsm or not fsm.states.has("move"):
+		return
+	
 	# 1. 检查是否有主动指令
-	if command_receiver and command_receiver.has_command():
+	if command_receiver.has_command():
 		var type = command_receiver.get_command_type()
 		match type:
 			PlayerCommand.Type.MOVE_TO_POS, PlayerCommand.Type.ATTACK_MOVE_TO_POS:
@@ -39,7 +49,14 @@ func physics_update(_delta: float) -> void:
 				var attack_range = ac.get_basic_attack_range()
 				var dist = entity.global_position.distance_to(target.global_position)
 				
-				# 只有在普攻范围内才自动进入追击/攻击状态
+				# 如果敌人在攻击范围内，自动开始攻击
 				if dist <= attack_range:
 					command_receiver.current_command = PlayerCommand.attack_target(target)
-					fsm.change_state("chase")
+					# 检查是否可以立即攻击（冷却时间已过）
+					var can_attack = ac.cooldowns.get(ac.basic_attack, 0.0) <= 0.0
+					if can_attack:
+						# 可以直接攻击，切换到攻击状态
+						fsm.change_state("attack")
+					else:
+						# 攻击冷却中，切换到追击状态等待
+						fsm.change_state("chase")

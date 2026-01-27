@@ -5,14 +5,16 @@ extends RefCounted
 
 var amount: float = 0.0          # 伤害数值
 var source_node: Node            # 来源节点（谁打出的伤害）
+var damage_type: int = DamageType.Type.PHYSICAL  # 伤害类型（物理/真实）
 var knockback_force: float = 0.0 # 击退力量
 var direction: Vector2 = Vector2.ZERO # 伤害方向
 var element_type: String = ""    # 属性（火、冰等）
 var hit_effect: HitEffectData    # 打击表现配置
 
-func _init(_amount: float = 0.0, _source: Node = null, _knockback: float = 0.0, _direction: Vector2 = Vector2.ZERO, _hit_effect: HitEffectData = null) -> void:
+func _init(_amount: float = 0.0, _source: Node = null, _damage_type: int = DamageType.Type.PHYSICAL, _knockback: float = 0.0, _direction: Vector2 = Vector2.ZERO, _hit_effect: HitEffectData = null) -> void:
 	self.amount = _amount
 	self.source_node = _source
+	self.damage_type = _damage_type
 	self.knockback_force = _knockback
 	self.direction = _direction
 	self.hit_effect = _hit_effect

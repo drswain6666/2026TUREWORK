@@ -3,7 +3,7 @@
 class_name KnockbackComponent
 extends Node
 
-@export_group("Settings")
+@export_group("设置")
 ## 击退力度
 @export var knockback_force: float = 200.0
 

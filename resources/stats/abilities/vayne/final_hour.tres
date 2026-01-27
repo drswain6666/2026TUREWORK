@@ -9,3 +9,4 @@ ability_name = "终极时刻"
 icon = ExtResource("1_k4xj0")
 description = "获得攻击力加成，持续8秒"
 cooldown = 60.0
+parameters = {}

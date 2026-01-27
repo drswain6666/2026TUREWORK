@@ -78,8 +78,9 @@ func _ready() -> void:
 	# MOBA 核心机制：同步感知范围与普攻范围
 	_sync_sensor_range()
 	
-	# 自动激活被动技能
-	activate_passive()
+	# 延迟激活被动技能，确保 BuffComponent 已初始化
+	# 使用 call_deferred 确保在 Entity._ready() 完成后再激活
+	call_deferred("activate_passive")
 
 
 ## 自动填充槽位（从子节点顺序推断，向后兼容）
@@ -284,8 +285,73 @@ func trigger_ability(ability: Ability) -> void:
 	# 健壮性检查：使用字典 get 方法并提供默认值 0.0，避免空值导致比较报错
 	if cooldowns.get(ability, 0.0) > 0.0:
 		return
+	
+	# 检查技能是否正在施放中
+	if ability.is_casting:
+		return
+
+	# 检查是否是单位目标技能，如果是则检查是否有目标
+	if _is_target_unit_ability(ability):
+		var targets = get_ability_targets(ability)
+		if targets.is_empty():
+			# 没有目标，显示飘字提示，不进入CD
+			_show_no_target_message()
+			return
 
 	ability.activate(entity)
+	
+	# 延迟冷却时间：等待技能结束信号
+	# 如果技能有持续时间（如Buff持续时间、Manifest持续时间），会在持续时间结束后发出 ability_finished 信号
+	# 如果没有持续时间，立即设置冷却时间
+	_set_cooldown_on_finish(ability)
+
+
+## 设置冷却时间（延迟到技能结束）
+## [br]检查技能是否有需要等待的组件，如果有则等待 ability_finished 信号，否则立即设置冷却时间
+func _set_cooldown_on_finish(ability: Ability) -> void:
+	if not ability:
+		return
+	
+	# 检查技能是否有需要等待的组件
+	var has_duration_component = false
+	
+	# 检查是否有 AbilityApplyBuff（Buff持续时间）
+	for child in ability.get_children():
+		if child is AbilityApplyBuff:
+			var apply_buff = child as AbilityApplyBuff
+			if apply_buff.notify_ability_finish_on_buff_removed:
+				has_duration_component = true
+				break
+	
+	# 检查是否有 AbilitySpawnManifest with use_toggle_control（Manifest持续时间）
+	if not has_duration_component:
+		for child in ability.get_children():
+			if child is AbilitySpawnManifest:
+				var spawn_manifest = child as AbilitySpawnManifest
+				if spawn_manifest.use_toggle_control:
+					has_duration_component = true
+					break
+	
+	if has_duration_component:
+		# 有持续时间组件，等待技能结束信号
+		if not ability.ability_finished.is_connected(_on_ability_finished.bind(ability)):
+			ability.ability_finished.connect(_on_ability_finished.bind(ability), CONNECT_ONE_SHOT)
+	else:
+		# 没有持续时间组件，立即设置冷却时间并清除施放状态
+		ability.is_casting = false
+		_apply_cooldown(ability)
+
+
+## 技能结束回调：设置冷却时间
+func _on_ability_finished(ability: Ability) -> void:
+	# is_casting 已在 ability.finish() 中清除
+	_apply_cooldown(ability)
+
+
+## 应用冷却时间
+func _apply_cooldown(ability: Ability) -> void:
+	if not ability:
+		return
 	
 	# 数据驱动：强制从 AbilityStats 获取冷却时间，缺失则报错或使用 fallback
 	var cd: float = 1.0
@@ -293,5 +359,34 @@ func trigger_ability(ability: Ability) -> void:
 		cd = ability.stats.cooldown
 	else:
 		push_error("[%s] Ability %s has no AbilityStats resource!" % [entity.name, ability.name])
-		
+	
 	cooldowns[ability] = cd
+
+
+## 检查技能是否是单位目标技能
+## [br]判断标准：有 AbilityTargetSearcher 组件，或者 AbilityApplyDamage 的 auto_target_nearest = true
+func _is_target_unit_ability(ability: Ability) -> bool:
+	if not ability:
+		return false
+	
+	# 检查是否有目标搜索器组件
+	if ability.get_target_searcher():
+		return true
+	
+	# 检查是否有 AbilityApplyDamage 且启用了自动目标
+	for child in ability.get_children():
+		if child is AbilityApplyDamage:
+			var apply_damage = child as AbilityApplyDamage
+			if apply_damage.auto_target_nearest:
+				return true
+	
+	return false
+
+
+## 显示"周围没有目标"的飘字提示
+func _show_no_target_message() -> void:
+	if not entity or not (entity is Node2D):
+		return
+	
+	var entity_pos = (entity as Node2D).global_position
+	FloatText.show("周围没有目标", entity_pos, Color.YELLOW)

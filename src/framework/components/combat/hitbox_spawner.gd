@@ -19,12 +19,12 @@ enum TargetMode {
 }
 
 # --- 战斗配置 (从 Ability 组件自动获取，不再本地存储) ---
-@export_group("Targeting")
+@export_group("目标选择")
 ## 触发阵营模式 (敌对: 自动指向对方阵营 | 友方: 指向相同阵营 | 全部: 无差别攻击)
 @export var target_team_mode: TargetMode = TargetMode.OPPONENT
 
 # --- 形状配置 ---
-@export_group("Shape Config")
+@export_group("形状配置")
 ## 碰撞盒形状类型
 @export var shape_type: ShapeType = ShapeType.SECTOR:
 	set(value):
@@ -44,9 +44,9 @@ enum TargetMode {
 		queue_redraw()
 
 # --- 尺寸参数 ---
-@export_group("Dimensions")
+@export_group("尺寸参数")
 
-## 备用伤害（当没有 DamageComponent 时使用）
+## 备用伤害（当没有 damage_strategy 时使用，仅用于 fallback）
 @export var damage_fallback: float = 10.0
 
 ## 备用击退力
@@ -120,6 +120,19 @@ func _on_ability_hitbox_toggle(state: bool):
 
 ## 内部方法：递归向上寻找负责施法的实体
 func _get_caster_entity() -> Entity:
+	# 优先从 AbilityManifest.context 获取施法者（最可靠）
+	var manifest: AbilityManifest = null
+	var p = get_parent()
+	while p and not (p is AbilityManifest):
+		p = p.get_parent()
+	manifest = p as AbilityManifest
+	
+	if manifest and manifest.context and manifest.context.caster:
+		var caster = manifest.context.caster
+		if caster is Entity:
+			return caster as Entity
+	
+	# Fallback: 向上查找 Entity（兼容直接挂载在 Ability 下的情况）
 	return NodeUtils.get_first_parent_of_type(self, Entity)
 
 ## 内部方法：从 Ability 重新提取并同步数据到既存的 Hitbox
@@ -127,54 +140,113 @@ func _refresh_hitbox_data(hitbox: Hitbox):
 	var ability = NodeUtils.get_first_parent_of_type(self, Ability)
 	if not ability: return
 	
-	var damage_data = DamageData.new()
-	damage_data.amount = damage_fallback
-	damage_data.knockback_force = knockback_fallback
+	var caster_entity = _get_caster_entity()
+	if not caster_entity:
+		return
+
+	# 使用新的伤害策略系统
+	var strategy = ability.stats.damage_strategy if ability.stats else null
+
+	if strategy:
+		# 静态策略：预计算伤害
+		if not strategy.requires_target():
+			hitbox.damage_amount = strategy.calculate_static_damage(caster_entity)
+			hitbox.damage_strategy = null
+		else:
+			# 动态策略：存储策略引用，命中时计算
+			hitbox.damage_amount = 0.0  # 占位值
+			hitbox.damage_strategy = strategy
+	else:
+		# Fallback：使用旧逻辑（从 parameters 读取或使用 fallback）
+		var damage_val = damage_fallback
+		if ability.stats and ability.stats.parameters.has("damage"):
+			damage_val = ability.stats.parameters["damage"]
+		elif ability.stats and ability.stats.parameters.has("base_damage"):
+			damage_val = ability.stats.parameters["base_damage"]
+		
+		hitbox.damage_amount = damage_val
+		hitbox.damage_strategy = null
 	
-	ability.populate_combat_data(damage_data)
-	
-	hitbox.damage_amount = damage_data.amount
-	hitbox.knockback_force = damage_data.knockback_force
-	hitbox.hit_effect_data = damage_data.hit_effect
+	# 同步其他属性（击退、打击效果等）
+	hitbox.knockback_force = knockback_fallback
+	# hit_effect_data 保持原值，不在这里修改
 
 ## 核心方法：执行生成过程
-func spawn_hitbox(caster_team: String = "Neutral") -> Hitbox:
+## @param caster_team: 施法者阵营
+## @param ability_override: 可选的 Ability 引用（如果提供，直接使用，跳过查找）
+func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = null) -> Hitbox:
 	# 0. 尝试多路径获取 Ability 数据源
 	var ability: Ability = null
 	
-	# 路径 A: 通过 AbilityManifest
-	var manifest = owner as AbilityManifest
-	if not manifest:
+	# 如果提供了 ability_override，直接使用（最高优先级）
+	if ability_override:
+		ability = ability_override
+	else:
+		# 路径 A: 通过 AbilityManifest（优先使用，因为能拿到完整的 context）
+		var manifest: AbilityManifest = null
+		# 优先从父节点查找（HitboxSpawner 通常是 AbilityManifest 的直接子节点）
 		var p = get_parent()
 		while p and not (p is AbilityManifest):
 			p = p.get_parent()
 		manifest = p as AbilityManifest
-	
-	if manifest and manifest.context:
-		ability = manifest.context.ability
-	
-	# 路径 B: 直接向上寻找 Ability (兼容怪物直接挂载方案)
-	if not ability:
-		var p = get_parent()
-		while p and not (p is Ability):
-			p = p.get_parent()
-		ability = p as Ability
+		
+		# 如果父节点查找失败，尝试 owner（场景预设的情况）
+		if not manifest and owner is AbilityManifest:
+			manifest = owner as AbilityManifest
+		
+		if manifest and manifest.context and manifest.context.ability:
+			ability = manifest.context.ability
+		
+		# 路径 B: 直接向上寻找 Ability (兼容怪物直接挂载方案)
+		if not ability:
+			var p2 = get_parent()
+			while p2 and not (p2 is Ability):
+				p2 = p2.get_parent()
+			ability = p2 as Ability
 
-	# 1. 创建载荷模板
-	var damage_data = DamageData.new()
-	damage_data.amount = damage_fallback
-	damage_data.knockback_force = knockback_fallback
-	
-	# 2. 注入数据
-	if ability:
-		ability.populate_combat_data(damage_data)
+	# 1. 获取施法者实体
+	var caster_entity = _get_caster_entity()
+	if not caster_entity:
+		push_warning("[HitboxSpawner] 无法找到施法者实体")
+		return null
 
-	# 3. 创建 Hitbox 节点
+	# 2. 创建 Hitbox 节点
 	var hitbox = Hitbox.new()
-	hitbox.name = "Hitbox" 
-	hitbox.damage_amount = damage_data.amount
-	hitbox.knockback_force = damage_data.knockback_force
-	hitbox.hit_effect_data = damage_data.hit_effect
+	hitbox.name = "Hitbox"
+	hitbox.knockback_force = knockback_fallback
+	
+	# 3. 使用新的伤害策略系统
+	# 防御性检查：先检查 ability 是否为 null，避免空引用错误
+	var strategy = null
+	if not ability:
+		push_warning("[HitboxSpawner] 无法找到 Ability，使用 fallback 伤害值")
+	elif not ability.stats:
+		push_warning("[HitboxSpawner] Ability '%s' 没有配置 stats，使用 fallback 伤害值" % ability.name)
+	else:
+		strategy = ability.stats.damage_strategy
+		if not strategy:
+			push_warning("[HitboxSpawner] Ability '%s' 的 stats 没有配置 damage_strategy，使用 fallback 伤害值" % ability.name)
+
+	if strategy:
+		# 静态策略：预计算伤害
+		if not strategy.requires_target():
+			hitbox.damage_amount = strategy.calculate_static_damage(caster_entity)
+			hitbox.damage_strategy = null
+		else:
+			# 动态策略：存储策略引用，命中时计算
+			hitbox.damage_amount = 0.0  # 占位值
+			hitbox.damage_strategy = strategy
+	else:
+		# Fallback：使用旧逻辑（从 parameters 读取或使用 fallback）
+		var damage_val = damage_fallback
+		if ability and ability.stats:
+			if ability.stats.parameters.has("damage"):
+				damage_val = ability.stats.parameters["damage"]
+			elif ability.stats.parameters.has("base_damage"):
+				damage_val = ability.stats.parameters["base_damage"]
+		
+		hitbox.damage_amount = damage_val
+		hitbox.damage_strategy = null
 	
 	# 阵营逻辑映射
 	match target_team_mode:

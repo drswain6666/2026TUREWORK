@@ -8,3 +8,4 @@ script = ExtResource("1_stats")
 ability_name = "勇气"
 icon = ExtResource("1_7g5rr")
 description = "防御力+50，持续2秒"
+parameters = {}

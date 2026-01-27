@@ -1,16 +1,15 @@
-[gd_scene load_steps=8 format=3 uid="uid://decisive_strike_ability"]
+[gd_scene load_steps=8 format=3 uid="uid://6hygu3cr7qjx"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
-[ext_resource type="Texture2D" uid="uid://pctgj502ey86" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc725.png" id="2_icon"]
 [ext_resource type="Resource" uid="uid://y05dk286udgu" path="res://resources/stats/abilities/garen/decisive_strike.tres" id="3_stats"]
 [ext_resource type="Script" uid="uid://n48yl3623cr4" path="res://src/framework/abilities/components/ability_apply_buff.gd" id="4_apply_buff"]
 [ext_resource type="Resource" uid="uid://csr4lyx8jswmg" path="res://resources/buffs/garen/decisive_strike.tres" id="5_buff"]
-[ext_resource type="Script" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="6_animation"]
-[ext_resource type="Script" path="res://src/framework/abilities/components/ability_trail.gd" id="7_trail"]
+[ext_resource type="Script" uid="uid://conblm46oyvdc" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="6_animation"]
+[ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="7_fp1xy"]
+[ext_resource type="Script" uid="uid://wbwuat2hfaqa" path="res://src/framework/abilities/components/ability_trail.gd" id="7_trail"]
 
 [node name="DecisiveStrike" type="Node"]
 script = ExtResource("1_ability")
-icon_texture = ExtResource("2_icon")
 stats = ExtResource("3_stats")
 metadata/_custom_type_script = "uid://mju3ujqfhuf8"
 
@@ -22,10 +21,13 @@ metadata/_custom_type_script = "uid://n48yl3623cr4"
 
 [node name="AbilityAnimationRunner" type="Node" parent="."]
 script = ExtResource("6_animation")
-animation_name = "attack"
 
 [node name="AbilityTrail" type="Node" parent="."]
 script = ExtResource("7_trail")
 duration = 0.3
 ghost_interval = 0.06
 ghost_lifetime = 0.25
+
+[node name="HitboxSpawner" type="Node2D" parent="."]
+script = ExtResource("7_fp1xy")
+metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"

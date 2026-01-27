@@ -88,8 +88,8 @@ func _activate(context: AbilityContext):
 		elif context.caster.is_in_group("enemy"):
 			caster_team = "Enemy"
 		
-		# 执行生成，Spawner 会根据内部的 target_mode 自动处理逻辑
-		generated_hitbox = hitbox_spawner.spawn_hitbox(caster_team)
+		# 执行生成，直接传递 ability 引用确保能正确获取 damage_strategy
+		generated_hitbox = hitbox_spawner.spawn_hitbox(caster_team, context.ability)
 		
 		# 连接命中信号以触发 ability_hit
 		if generated_hitbox:

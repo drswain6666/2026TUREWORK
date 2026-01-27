@@ -10,8 +10,6 @@ enum Type {
 	CURRENT_HEALTH,
 	## 移动速度
 	MOVE_SPEED,
-	## 质量（影响击退）
-	MASS,
 	
 	# ========== 战斗属性 ==========
 	## 攻击力：影响技能伤害输出

@@ -79,6 +79,35 @@ func heal(amount: float) -> void:
 	if is_dead:
 		return
 	
+	# 记录治疗前的生命值
+	var health_before: float = current_health
+	
+	# 如果已经满血，不处理治疗
+	if health_before >= max_health:
+		return
+	
 	current_health += amount
-	healed.emit(amount)
+	var actual_heal: float = current_health - health_before
+	
+	healed.emit(actual_heal)
 	health_changed.emit(current_health, max_health)
+	
+	# 只有实际恢复了生命值时才显示恢复飘字
+	if actual_heal > 0.0:
+		_show_heal_float_text(actual_heal)
+
+
+## 显示恢复飘字
+func _show_heal_float_text(heal_amount: float) -> void:
+	# 获取所属实体位置
+	var owner_entity = get_parent()
+	if not owner_entity or not (owner_entity is Node2D):
+		return
+	
+	var spawn_pos: Vector2 = (owner_entity as Node2D).global_position
+	
+	# 格式化恢复数值（保留整数，带 + 号）
+	var heal_text: String = "+%.0f" % heal_amount
+	
+	# 显示恢复飘字（使用绿色）
+	FloatText.show_heal_text(heal_text, spawn_pos)

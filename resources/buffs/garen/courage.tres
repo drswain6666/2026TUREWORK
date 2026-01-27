@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="mod_defense"]
 script = ExtResource("4_modifier")
-stat_type = 5
+stat_type = 4
 value = 50.0
 
 [sub_resource type="Resource" id="effect_stats"]

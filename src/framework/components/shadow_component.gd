@@ -5,7 +5,7 @@
 class_name ShadowComponent
 extends Node2D
 
-@export_group("Settings")
+@export_group("设置")
 ## 是否启用阴影
 @export var enabled: bool = true:
 	set(v):

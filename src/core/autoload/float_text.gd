@@ -14,6 +14,7 @@ extends Node
 ## 飘字场景路径
 const FLOAT_TEXT_SCENE_PATH := "res://src/framework/vfx/float_text/float_text_instance.tscn"
 const DAMAGE_TEXT_SCENE_PATH := "res://src/framework/vfx/float_text/damage_text_instance.tscn"
+const HEAL_TEXT_SCENE_PATH := "res://src/framework/vfx/float_text/heal_text_instance.tscn"
 
 ## Buff/Debuff 默认颜色
 const BUFF_COLOR := Color(0.4, 1.0, 0.4, 1.0)      # 绿色
@@ -25,6 +26,7 @@ const X_OFFSET_RANGE: float = 10.0
 ## 缓存的飘字场景
 var _float_text_scene: PackedScene
 var _damage_text_scene: PackedScene
+var _heal_text_scene: PackedScene
 
 ## 飘字显示层（屏幕空间）
 var _canvas_layer: CanvasLayer
@@ -48,6 +50,8 @@ func _load_resources() -> void:
 		_float_text_scene = load(FLOAT_TEXT_SCENE_PATH)
 	if ResourceLoader.exists(DAMAGE_TEXT_SCENE_PATH):
 		_damage_text_scene = load(DAMAGE_TEXT_SCENE_PATH)
+	if ResourceLoader.exists(HEAL_TEXT_SCENE_PATH):
+		_heal_text_scene = load(HEAL_TEXT_SCENE_PATH)
 
 
 # ========== 主要 API ==========
@@ -125,3 +129,16 @@ func show_buff(text: String, spawn_pos: Vector2, buff_type: BuffData.BuffType = 
 ## @param color 文字颜色
 func show_damage_text(damage: String, spawn_pos: Vector2, color: Color) -> void:
 	show(damage, spawn_pos, color, "damage_pop", _damage_text_scene)
+
+
+## 显示恢复飘字
+## [br][br]
+## @param heal 恢复数值文本（通常带 + 号，如 "+50"）
+## @param spawn_pos 生成位置（世界坐标）
+## @param color 文字颜色（可选，默认绿色）
+func show_heal_text(heal: String, spawn_pos: Vector2, color: Color = Color(0.4, 1.0, 0.4, 1.0)) -> void:
+	# 确保文本以 + 开头
+	var heal_text := heal
+	if not heal_text.begins_with("+"):
+		heal_text = "+" + heal_text
+	show(heal_text, spawn_pos, color, "heal_pop", _heal_text_scene)

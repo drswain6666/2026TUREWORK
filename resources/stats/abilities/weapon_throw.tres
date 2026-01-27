@@ -1,14 +1,37 @@
-[gd_resource type="Resource" script_class="AbilityStats" load_steps=2 format=3 uid="uid://cocblaj8ga0v5"]
+[gd_resource type="Resource" script_class="AbilityStats" load_steps=7 format=3 uid="uid://cocblaj8ga0v5"]
 
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
+[ext_resource type="Script" path="res://src/framework/stats/damage_scaling.gd" id="2_scaling"]
+[ext_resource type="Script" path="res://src/framework/stats/damage_calculation_strategy.gd" id="3_strategy"]
+
+[sub_resource type="Resource" id="DamageScaling_1"]
+script = ExtResource("2_scaling")
+resource_local_to_scene = false
+resource_name = ""
+source = 0
+coefficient = 8.0
+
+[sub_resource type="Resource" id="DamageScaling_2"]
+script = ExtResource("2_scaling")
+resource_local_to_scene = false
+resource_name = ""
+source = 1
+coefficient = 1.0
+
+[sub_resource type="Resource" id="DamageCalculationStrategy_1"]
+script = ExtResource("3_strategy")
+resource_local_to_scene = false
+resource_name = ""
+damage_type = 0
+scalings = [SubResource("DamageScaling_1"), SubResource("DamageScaling_2")]
 
 [resource]
 script = ExtResource("1_stats")
 ability_name = "飞剑"
 description = "远程投掷武器"
 cooldown = 1.2
+damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {
-"damage": 8.0,
 "range": 300.0,
 "speed": 400.0
 }

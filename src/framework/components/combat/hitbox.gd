@@ -8,8 +8,13 @@ extends Area2D
 ## 命中受击盒时触发
 signal hit_hurtbox(hurtbox: Hurtbox)
 
-## 伤害数值
+## 伤害数值（静态策略使用）
+## [br]如果 damage_strategy 存在且为动态策略，此值可能为占位值或0
 @export var damage_amount: float = 10.0
+
+## 伤害计算策略（动态策略使用）
+## [br]如果存在且 requires_target() 返回 true，则在命中时动态计算伤害
+var damage_strategy: DamageCalculationStrategy = null
 
 ## 击退力度
 @export var knockback_force: float = 0.0
@@ -51,8 +56,6 @@ func _update_collision_masks() -> void:
 func _on_area_entered(area: Area2D) -> void:
 	if area is Hurtbox:
 		var hurtbox = area as Hurtbox
-		
-		# print("[Hitbox 调试] 击中受击盒，归属: ", hurtbox.entity.name if hurtbox.entity else "未知", " | 对方阵营: ", hurtbox.team, " vs 我方阵营: ", self.team)
 
 		# 1. 简单的阵营检查
 		if hurtbox.team == self.team:
@@ -65,37 +68,62 @@ func _on_area_entered(area: Area2D) -> void:
 			if effect_comp and "hit_effect_data" in effect_comp:
 				effect_data = effect_comp.hit_effect_data
 
-		# 2. 构造战斗载荷数据
+		# 2. 查找施法者实体（用于伤害计算和 source_node）
+		var caster: Entity = null
+		# 优先检查父节点是否是 Entity（HitboxSpawner 直接添加到 Entity 下的情况）
+		if get_parent() is Entity:
+			caster = get_parent() as Entity
+		else:
+			# 否则向上查找 Entity
+			var node = get_parent()
+			while node and not (node is Entity):
+				node = node.get_parent()
+			caster = node as Entity
+		
+		# 3. 计算伤害值
+		var final_damage: float = damage_amount
+		var damage_type: int = DamageType.Type.PHYSICAL
+
+		# 如果存在动态策略，使用动态计算
+		if damage_strategy and damage_strategy.requires_target():
+			var target: Entity = hurtbox.entity as Entity
+			
+			if caster and target:
+				final_damage = damage_strategy.calculate_damage(caster, target)
+				damage_type = damage_strategy.damage_type
+			else:
+				# 如果找不到 caster，使用静态伤害值（fallback）
+				push_warning("[Hitbox] 动态策略需要 caster，但未找到，使用静态伤害值")
+		
+		# 4. 构造战斗载荷数据
 		var damage_data = DamageData.new()
-		damage_data.amount = damage_amount
-		damage_data.source_node = owner # 伤害来源是挂载该场景的根节点
+		damage_data.amount = final_damage
+		damage_data.damage_type = damage_type
+		damage_data.source_node = caster if caster else owner  # 优先使用 caster Entity
 		damage_data.knockback_force = knockback_force
 		damage_data.hit_effect = effect_data # 注入打击反馈数据
 		
 		# 核心优化：方向优先从施法者中心算起，而不是攻击盒中心，防止大型攻击盒导致方向偏移
 		var source_pos = global_position
-		if owner is Node2D:
+		if caster:
+			source_pos = caster.global_position
+		elif owner is Node2D:
 			source_pos = owner.global_position
 		damage_data.direction = (hurtbox.global_position - source_pos).normalized()
 		
-		# 3. "握手"：把数据交给受击盒
+		# 5. "握手"：把数据交给受击盒
 		hurtbox.handle_hit(damage_data)
 		
 		hit_hurtbox.emit(hurtbox)
 		
-		# 4. 通知施法者攻击命中（用于消耗型Buff等机制）
-		_notify_attack_landed(hurtbox.entity)
+		# 6. 通知施法者攻击命中（用于消耗型Buff等机制）
+		if caster:
+			_notify_attack_landed(caster, hurtbox.entity)
 
 
 ## 通知施法者攻击命中
-func _notify_attack_landed(target: Node) -> void:
-	# 寻找拥有此 Hitbox 的 Entity（施法者）
-	var caster: Node = owner
-	
-	# 向上查找直到找到 Entity
-	while caster and not (caster is Entity):
-		caster = caster.get_parent()
-	
-	# 如果找到施法者且有 attack_landed 信号，触发它
-	if caster and caster.has_signal("attack_landed"):
-		caster.attack_landed.emit(target)
+## @param caster_entity: 施法者实体（已在 _on_area_entered 中找到）
+## @param target: 被命中的目标
+func _notify_attack_landed(caster_entity: Entity, target: Node) -> void:
+	if caster_entity and caster_entity.has_signal("attack_landed"):
+		caster_entity.attack_landed.emit(target)

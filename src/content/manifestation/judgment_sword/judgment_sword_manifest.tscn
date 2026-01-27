@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3 uid="uid://cc65ma4vo7n6m"]
+
+[ext_resource type="Script" uid="uid://b766apt0fidq4" path="res://src/content/manifestation/judgment_sword/judgment_sword_manifest.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dmla1ishyk2ch" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1588.png" id="2_nkggr"]
+[ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="3_spawner"]
+
+[node name="JudgmentSwordManifest" type="Node2D"]
+scale = Vector2(0.8, 0.8)
+script = ExtResource("1_script")
+orbit_radius = 30.0
+
+[node name="SwordSprite" type="Sprite2D" parent="."]
+texture_filter = 1
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_nkggr")
+
+[node name="HitboxSpawner" type="Node2D" parent="."]
+script = ExtResource("3_spawner")
+shape_type = 2
+rotation_offset_deg = -45.0
+damage_fallback = 15.0
+rect_size = Vector2(40, 10)
