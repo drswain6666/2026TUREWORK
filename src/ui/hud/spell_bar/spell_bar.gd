@@ -1,14 +1,14 @@
 ## 技能栏 (Spell Bar)
 ##
 ## 显示玩家技能的 UI 容器。
-## [br]从 AbilityController 读取槽位配置，自动生成技能按钮。
+## [br]使用场景中预置的按钮，从 AbilityController 读取槽位配置绑定技能。
 extends PanelContainer
 
 ## 被动技能按钮（单独显示在左侧）
 @export var passive_button: Control
 
-## 主动技能容器
-@onready var container: HBoxContainer = $MarginContainer/HBoxContainer
+## 主动技能按钮数组（Q/W/E/R 对应 0-3）
+@export var spell_buttons: Array[Control] = []
 
 var _last_player: Entity = null
 
@@ -27,25 +27,22 @@ func _on_player_ready(player: Entity) -> void:
 		return
 	_last_player = player
 	
-	# 清理旧按钮（仅清理容器内的按钮）
-	for child in container.get_children():
-		child.queue_free()
-	
 	# 如果玩家没有技能控制器，直接返回
 	var ac = player.get_component(AbilityController)
 	if not ac:
-		return
-	
-	var ability_button_scene = null
-	if ResourceLocator.manifest:
-		ability_button_scene = ResourceLocator.manifest.ability_button
-	
-	if not ability_button_scene:
-		push_error("Ability button scene not found in manifest!")
+		push_warning("[SpellBar] Player has no AbilityController")
 		return
 
-	# 使用槽位数据驱动 UI 生成
+	# 使用槽位数据驱动 UI 绑定
 	var slot_data = ac.get_ui_slot_data()
+	
+	# 槽位到按钮索引的映射
+	var slot_to_index: Dictionary = {
+		AbilityController.Slot.SLOT_1: 0,
+		AbilityController.Slot.SLOT_2: 1,
+		AbilityController.Slot.SLOT_3: 2,
+		AbilityController.Slot.SLOT_4: 3,
+	}
 	
 	for data in slot_data:
 		var ability: Ability = data["ability"]
@@ -57,14 +54,21 @@ func _on_player_ready(player: Entity) -> void:
 			_setup_passive_button(ability)
 			continue
 		
-		var btn = ability_button_scene.instantiate()
-		container.add_child(btn)
+		# 获取对应的预置按钮
+		var btn_index: int = slot_to_index.get(slot, -1)
+		if btn_index < 0 or btn_index >= spell_buttons.size():
+			push_warning("[SpellBar] No button for slot %d" % slot)
+			continue
+		
+		var btn = spell_buttons[btn_index]
+		if not btn:
+			continue
 		
 		# 设置技能内容
 		if btn.has_method("set_ability"):
 			btn.set_ability(ability)
 		
-		# 绑定槽位指定的键位
+		# 绑定槽位指定的键位（覆盖场景中的 shortcut）
 		if key != "" and "binded_key" in btn:
 			btn.binded_key = key
 

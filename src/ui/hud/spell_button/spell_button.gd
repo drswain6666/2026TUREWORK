@@ -1,12 +1,10 @@
 ## 技能按钮 (Spell Button)
 ##
 ## HUD 上的技能图标按钮，显示技能图标、冷却时间和快捷键。
-## [br]支持主动技能和被动技能的不同显示样式。
 ## [br][br]
 ## [b]功能：[/b]
 ## [br]• 显示技能图标和冷却进度
 ## [br]• 支持键盘快捷键绑定
-## [br]• 被动技能自动切换为缩小+变暗样式
 ## [br]• 点击或按键触发技能释放
 class_name SpellButton
 extends TextureButton
@@ -28,15 +26,6 @@ var ability: Ability = null
 
 ## 被动技能标签
 @export var passive_label: Label
-
-## 被动技能图标变暗程度
-const PASSIVE_MODULATE: Color = Color(0.6, 0.6, 0.6, 1.0)
-
-## 主动技能默认尺寸
-const ACTIVE_SIZE: Vector2 = Vector2(128, 128)
-
-## 被动技能缩小尺寸
-const PASSIVE_SIZE: Vector2 = Vector2(80, 80)
 
 
 # 在 GDScript 中，普通变量赋值只是简单的数值替换
@@ -109,45 +98,14 @@ func set_ability(_ability: Ability) -> void:
 	progress_bar.max_value = cd
 	cooldownlabel.text = ""
 	
-	# 被动技能特殊表现
-	if is_passive:
-		_setup_passive_display()
-	else:
-		_setup_active_display()
-
-
-## 设置被动技能的显示样式
-func _setup_passive_display() -> void:
-	icon.modulate = PASSIVE_MODULATE  # 图标变暗
+	# 被动技能显示"被动"标签，隐藏快捷键
 	if passive_label:
-		passive_label.visible = true
-		passive_label.text = "被动"
-	# 被动技能隐藏冷却条
-	progress_bar.visible = false
-	# 被动技能缩小显示
-	custom_minimum_size = PASSIVE_SIZE
-	size = PASSIVE_SIZE
-	# 隐藏键位标签（被动不需要按键触发）
-	if keybind_label:
+		passive_label.visible = is_passive
+	if is_passive and keybind_label:
 		keybind_label.visible = false
 
-
-## 设置主动技能的显示样式
-func _setup_active_display() -> void:
-	icon.modulate = Color.WHITE
-	if passive_label:
-		passive_label.visible = false
-	progress_bar.visible = true
-	# 主动技能正常尺寸
-	custom_minimum_size = ACTIVE_SIZE
-	size = ACTIVE_SIZE
-	if keybind_label:
-		keybind_label.visible = true
-
 func _on_pressed() -> void:
-	# print("点击了技能按钮")
 	if ability == null: 
-		# print("技能没有绑定") 
 		return
 	
 	# 被动技能不可点击释放
@@ -155,7 +113,6 @@ func _on_pressed() -> void:
 		return
 	
 	if disabled:
-		# print("技能冷却中，无法释放")
 		return
 
 	disabled = true
