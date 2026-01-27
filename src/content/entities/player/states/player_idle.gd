@@ -41,6 +41,5 @@ func physics_update(_delta: float) -> void:
 				
 				# 只有在普攻范围内才自动进入追击/攻击状态
 				if dist <= attack_range:
-					print("[State] PlayerIdleState: Auto-targeting ", target.name)
 					command_receiver.current_command = PlayerCommand.attack_target(target)
 					fsm.change_state("chase")

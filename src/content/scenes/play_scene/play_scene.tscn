@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cy1benq6nlsnd" path="res://src/content/scenes/play_scene/play_scene.gd" id="1_d3f3g"]
 [ext_resource type="Script" uid="uid://j0hdd2opi1f8" path="res://src/framework/components/follow_camera.gd" id="2_iwtdr"]
-[ext_resource type="PackedScene" uid="uid://658v4co7jd07" path="res://src/content/entities/garen/garen.tscn" id="3_xg1r3"]
+[ext_resource type="PackedScene" uid="uid://658v4co7jd07" path="res://src/content/entities/player/player.tscn" id="3_xg1r3"]
 [ext_resource type="PackedScene" uid="uid://cgq8wr81n0i2q" path="res://src/content/entities/enemies/skeleton/skeleton.tscn" id="4_fid5c"]
 [ext_resource type="PackedScene" uid="uid://fyxlj564g3m8" path="res://src/content/entities/enemies/demon/demon.tscn" id="5_ksm61"]
 [ext_resource type="Texture2D" uid="uid://b44bnxj1e4lb0" path="res://assets/textures/Cute_Fantasy_Free/Tiles/Cliff_Tile.png" id="6_tgq2e"]
@@ -256,7 +256,7 @@ vayne_scene = ExtResource("19_vayne")
 [node name="Camera2D" type="Camera2D" parent="."]
 zoom = Vector2(5, 5)
 script = ExtResource("2_iwtdr")
-smooth_speed = 100.0
+smooth_speed = 10.0
 
 [node name="Skeleton" parent="." instance=ExtResource("4_fid5c")]
 position = Vector2(-213, 5)

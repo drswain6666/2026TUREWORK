@@ -12,7 +12,7 @@
 [ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/stats/audio_config.gd" id="5_u7b46"]
 [ext_resource type="Texture2D" uid="uid://uy6223ctvcdh" path="res://assets/textures/weapons/Sprites/lightsaber_blue.png" id="6_oh5ij"]
 [ext_resource type="Script" uid="uid://bpuvnxlh6vwu6" path="res://src/content/vfx/footstep_effect.gd" id="12_dk1vr"]
-[ext_resource type="Resource" uid="uid://c6egwairansv4" path="res://resources/stats/players/player_basic.tres" id="14_stats_res"]
+[ext_resource type="Resource" uid="uid://c6egwairansv4" path="res://resources/stats/players/garen.tres" id="14_stats_res"]
 [ext_resource type="Texture2D" uid="uid://b26t5qpbba5hu" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1132.png" id="15_4ax7h"]
 [ext_resource type="Script" uid="uid://qwhp10hubtcj" path="res://src/framework/components/health_component.gd" id="15_health"]
 [ext_resource type="Script" uid="uid://cppidkpmix460" path="res://src/framework/components/mover_component.gd" id="16_mover"]
