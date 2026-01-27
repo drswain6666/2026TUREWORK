@@ -83,8 +83,8 @@ func _activate(context: AbilityContext):
 		var hurtbox = context.caster.get_component(Hurtbox)
 		if hurtbox:
 			caster_team = hurtbox.team
-		elif context.caster.is_in_group("player"):
-			caster_team = "Player"
+		elif context.caster.is_in_group("character"):
+			caster_team = "Character"
 		elif context.caster.is_in_group("enemy"):
 			caster_team = "Enemy"
 		

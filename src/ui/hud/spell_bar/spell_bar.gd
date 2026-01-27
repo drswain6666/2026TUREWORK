@@ -1,6 +1,6 @@
 ## 技能栏 (Spell Bar)
 ##
-## 显示玩家技能的 UI 容器。
+## 显示角色技能的 UI 容器。
 ## [br]使用场景中预置的按钮，从 AbilityController 读取槽位配置绑定技能。
 extends PanelContainer
 
@@ -10,27 +10,27 @@ extends PanelContainer
 ## 主动技能按钮数组（Q/W/E/R 对应 0-3）
 @export var spell_buttons: Array[Control] = []
 
-var _last_player: Entity = null
+var _last_character: Entity = null
 
 
 func _ready() -> void:
-	EventBus.player_ready.connect(_on_player_ready)
+	EventBus.character_ready.connect(_on_character_ready)
 	
-	# 如果玩家已经存在（场景加载顺序导致信号遗漏），手动初始化一次
-	var player = get_tree().get_first_node_in_group("player") as Entity
+	# 如果角色已经存在（场景加载顺序导致信号遗漏），手动初始化一次
+	var player = get_tree().get_first_node_in_group("character") as Entity
 	if player:
-		_on_player_ready(player)
+		_on_character_ready(player)
 
 
-func _on_player_ready(player: Entity) -> void:
-	if _last_player == player:
+func _on_character_ready(player: Entity) -> void:
+	if _last_character == player:
 		return
-	_last_player = player
+	_last_character = player
 	
-	# 如果玩家没有技能控制器，直接返回
+	# 如果角色没有技能控制器，直接返回
 	var ac = player.get_component(AbilityController)
 	if not ac:
-		push_warning("[SpellBar] Player has no AbilityController")
+		push_warning("[SpellBar] Character has no AbilityController")
 		return
 
 	# 使用槽位数据驱动 UI 绑定

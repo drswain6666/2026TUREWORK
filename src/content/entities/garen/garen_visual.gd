@@ -89,7 +89,7 @@ func _handle_footstep_visuals(delta: float) -> void:
 		_footstep_timer = 0.0
 
 func _on_health_changed(_current: float, _max: float) -> void:
-	# 显式重写以自定义玩家受击逻辑（比如震动或特殊音效）
+	# 显式重写以自定义角色受击逻辑（比如震动或特殊音效）
 	super._on_health_changed(_current, _max)
 
 # override base for specific death logic

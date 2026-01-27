@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://dpx5m6o4wbhyi" path="res://src/framework/abilities/components/ability_range.gd" id="2"]
 [ext_resource type="Script" uid="uid://b6ayx5bmoyslt" path="res://src/framework/abilities/components/ability_target_nearest.gd" id="3"]
 [ext_resource type="Script" uid="uid://conblm46oyvdc" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="4"]
-[ext_resource type="Script" uid="uid://6d10xic78swb" path="res://src/framework/abilities/components/ability_target_player.gd" id="5"]
+[ext_resource type="Script" uid="uid://bnfvyftcncsul" path="res://src/framework/abilities/components/ability_target_character.gd" id="5"]
 [ext_resource type="Script" uid="uid://nai6qwc2rg1s" path="res://src/framework/components/combat/knockback_component.gd" id="7"]
 [ext_resource type="Resource" uid="uid://dpnwggs8vjf07" path="res://resources/system/hit_effects/standard_hit.tres" id="8"]
 [ext_resource type="Script" uid="uid://y0q2kn21cvmv" path="res://src/framework/components/combat/hit_effect_component.gd" id="9"]
@@ -27,9 +27,9 @@ script = ExtResource("4")
 animation_name = "slash"
 metadata/_custom_type_script = "uid://conblm46oyvdc"
 
-[node name="AbilityTargetPlayer" type="Node" parent="."]
+[node name="AbilityTargetCharacter" type="Node" parent="."]
 script = ExtResource("5")
-metadata/_custom_type_script = "uid://6d10xic78swb"
+metadata/_custom_type_script = "uid://bnfvyftcncsul"
 
 [node name="KnockbackComponent" type="Node" parent="."]
 script = ExtResource("7")

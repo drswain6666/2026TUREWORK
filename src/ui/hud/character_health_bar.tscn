@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3 uid="uid://bph31pkoyxsli"]
+
+[ext_resource type="PackedScene" uid="uid://btea2d5y3v43o" path="res://src/ui/hud/health_bar/health_bar.tscn" id="1_base"]
+[ext_resource type="Script" uid="uid://igo2svk8gspt" path="res://src/ui/hud/character_health_bar.gd" id="2_script"]
+
+[node name="CharacterHealthBar" instance=ExtResource("1_base")]
+script = ExtResource("2_script")

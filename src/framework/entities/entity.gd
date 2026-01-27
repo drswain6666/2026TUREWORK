@@ -142,7 +142,7 @@ func _ready() -> void:
 
 ## 定义实体的物理身份标识
 func _setup_collision_identity() -> void:
-	# 基类空实现，由 Player/Enemy 子类覆盖
+	# 基类空实现，由 Character/Enemy 子类覆盖
 	pass
 
 ## 动态创建一个传感器组件 (用于 AI 感知)

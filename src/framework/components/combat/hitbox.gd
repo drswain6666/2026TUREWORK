@@ -23,7 +23,7 @@ var damage_strategy: DamageCalculationStrategy = null
 @export var hit_effect_data: HitEffectData
 
 ## 阵营标识（更改时会自动同步物理层掩码）
-@export_enum("Player", "Enemy", "Neutral") var team: String = "Neutral":
+@export_enum("Character", "Enemy", "Neutral") var team: String = "Neutral":
 	set(value):
 		team = value
 		if is_inside_tree():
@@ -45,13 +45,13 @@ func _update_collision_masks() -> void:
 	collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_HITBOX)
 	
 	# 物理掩码：根据阵营盯着对方看
-	if team == "Player":
+	if team == "Character":
 		collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
 	elif team == "Enemy":
-		collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_PLAYER)
+		collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_CHARACTER)
 	else:
 		# 中立阵营或者未定义，可能两边都看
-		collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_PLAYER) | CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
+		collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_CHARACTER) | CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
 
 func _on_area_entered(area: Area2D) -> void:
 	if area is Hurtbox:

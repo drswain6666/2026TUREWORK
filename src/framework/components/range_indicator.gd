@@ -14,11 +14,11 @@ extends Node2D
 var range_radius: float = 0.0
 var is_active_indicator: bool = false : set = _set_indicator_active
 
-@onready var player: Node = NodeUtils.get_first_parent_of_type(self, CharacterBody2D)
+@onready var character: Node = NodeUtils.get_first_parent_of_type(self, CharacterBody2D)
 var ability_controller: AbilityController
 
 func _ready() -> void:
-	ability_controller = player.get_component(AbilityController) as AbilityController
+	ability_controller = character.get_component(AbilityController) as AbilityController
 	set_process(true)
 	visible = false
 
@@ -40,7 +40,7 @@ func _draw() -> void:
 
 func _process(_delta: float) -> void:
 	# 鲁棒性升级：使用 find_child 寻找输入控制器，兼容收纳后的节点结构
-	var input = NodeUtils.get_child_of_type(player, PlayerInputController, true)
+	var input = NodeUtils.get_child_of_type(character, PlayerInputController, true)
 	
 	if input:
 		var should_show = input.get("is_attack_modifier_active")

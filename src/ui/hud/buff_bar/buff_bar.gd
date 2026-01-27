@@ -1,5 +1,5 @@
 ## Buff 栏 (Buff Bar)
-## 显示玩家当前所有活跃的 Buff 图标
+## 显示角色当前所有活跃的 Buff 图标
 ## 动态添加和移除 Buff 图标
 class_name BuffBar
 extends HBoxContainer
@@ -10,8 +10,8 @@ extends HBoxContainer
 ## 是否在运行时清除预设图标
 @export var clear_preview_on_play: bool = true
 
-## 玩家引用
-var _player: Node
+## 角色引用
+var _character: Node
 
 ## Buff ID 到图标的映射
 var _buff_icons: Dictionary = {}  # { buff_id: BuffIcon }
@@ -22,13 +22,13 @@ func _ready() -> void:
 	if clear_preview_on_play and not Engine.is_editor_hint():
 		_clear_preview_icons()
 	
-	# 监听玩家准备就绪信号
-	EventBus.player_ready.connect(_on_player_ready)
+	# 监听角色准备就绪信号
+	EventBus.character_ready.connect(_on_character_ready)
 	
-	# 如果玩家已经存在，手动初始化
-	var player = get_tree().get_first_node_in_group("player")
+	# 如果角色已经存在，手动初始化
+	var player = get_tree().get_first_node_in_group("character")
 	if player:
-		_on_player_ready(player)
+		_on_character_ready(player)
 
 
 ## 清除预设的预览图标
@@ -38,13 +38,13 @@ func _clear_preview_icons() -> void:
 			child.queue_free()
 
 
-func _on_player_ready(player: Node) -> void:
-	_player = player
+func _on_character_ready(player: Node) -> void:
+	_character = player
 	
-	# 获取玩家的 BuffComponent
-	var buff_comp = _player.get_component(BuffComponent) if _player.has_method("get_component") else null
+	# 获取角色的 BuffComponent
+	var buff_comp = _character.get_component(BuffComponent) if _character.has_method("get_component") else null
 	if not buff_comp:
-		push_warning("[BuffBar] 玩家没有 BuffComponent")
+		push_warning("[BuffBar] 角色没有 BuffComponent")
 		return
 	
 	# 连接信号

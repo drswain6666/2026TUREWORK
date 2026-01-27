@@ -11,22 +11,22 @@
 [ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/stats/audio_config.gd" id="5_u7b46"]
 [ext_resource type="Texture2D" uid="uid://uy6223ctvcdh" path="res://assets/textures/weapons/Sprites/lightsaber_blue.png" id="6_oh5ij"]
 [ext_resource type="Script" uid="uid://bpuvnxlh6vwu6" path="res://src/content/vfx/footstep_effect.gd" id="12_dk1vr"]
-[ext_resource type="Resource" uid="uid://b67l7j6juwic3" path="res://resources/stats/players/vayne.tres" id="14_stats_res"]
+[ext_resource type="Resource" uid="uid://b67l7j6juwic3" path="res://resources/stats/characters/vayne.tres" id="14_stats_res"]
 [ext_resource type="Texture2D" uid="uid://237dyyrhk1vr" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1229.png" id="15_g5d38"]
 [ext_resource type="Script" uid="uid://qwhp10hubtcj" path="res://src/framework/components/health_component.gd" id="15_health"]
 [ext_resource type="Script" uid="uid://cppidkpmix460" path="res://src/framework/components/mover_component.gd" id="16_mover"]
 [ext_resource type="Texture2D" uid="uid://cmg54ddxgjkf4" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1234.png" id="17_d7e6n"]
 [ext_resource type="Script" uid="uid://cv55q2fa1c8lp" path="res://src/framework/components/state_machine/fsm.gd" id="17_fsm"]
-[ext_resource type="Script" uid="uid://b5kek8g0nt3ev" path="res://src/content/entities/player/states/player_idle.gd" id="18_idle"]
-[ext_resource type="Script" uid="uid://bm0jh5nhdnsl5" path="res://src/content/entities/player/states/player_move.gd" id="19_move"]
+[ext_resource type="Script" uid="uid://b5kek8g0nt3ev" path="res://src/content/entities/character/states/character_idle.gd" id="18_idle"]
+[ext_resource type="Script" uid="uid://bm0jh5nhdnsl5" path="res://src/content/entities/character/states/character_move.gd" id="19_move"]
 [ext_resource type="Texture2D" uid="uid://bngeej00pil1u" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1202.png" id="19_ypgbk"]
 [ext_resource type="Script" uid="uid://bgq0ja7443jo" path="res://src/framework/components/combat/hurtbox.gd" id="20_hurtbox"]
 [ext_resource type="Script" uid="uid://cdhqjdfjtmb35" path="res://src/framework/components/command_receiver_component.gd" id="21_cmd"]
 [ext_resource type="Texture2D" uid="uid://bnlgikqxpx7bp" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1203.png" id="21_dhedy"]
 [ext_resource type="Script" uid="uid://crjqjj220prin" path="res://src/content/entities/player/components/player_input_controller.gd" id="22_input"]
 [ext_resource type="Texture2D" uid="uid://b4473v6fl1np5" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1219.png" id="23_rvpuc"]
-[ext_resource type="Script" uid="uid://bppfhqvf6ygrx" path="res://src/content/entities/player/states/player_chase.gd" id="24_chase"]
-[ext_resource type="Script" uid="uid://tl1hclrqfchk" path="res://src/content/entities/player/states/player_attack.gd" id="25_attack"]
+[ext_resource type="Script" uid="uid://bppfhqvf6ygrx" path="res://src/content/entities/character/states/character_chase.gd" id="24_chase"]
+[ext_resource type="Script" uid="uid://tl1hclrqfchk" path="res://src/content/entities/character/states/character_attack.gd" id="25_attack"]
 [ext_resource type="Script" uid="uid://bvgusx1moecax" path="res://src/framework/components/range_indicator.gd" id="26_range"]
 [ext_resource type="Script" uid="uid://dxrpi2hjaj7tl" path="res://src/framework/components/pathfinding.gd" id="27_path"]
 [ext_resource type="PackedScene" uid="uid://df7mjlhl8x386" path="res://src/content/vfx/hit_particles.tscn" id="28_hit_vfx"]
@@ -346,7 +346,7 @@ _limits = [0.0, 2.0, 0.0, 1.0]
 _data = [Vector2(0, 1.5170277), 0.0, 0.0, 0, 0, Vector2(1, 0.49071193), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[node name="Vayne" type="CharacterBody2D" groups=["player"]]
+[node name="Vayne" type="CharacterBody2D" groups=["character"]]
 script = ExtResource("1_7omxl")
 footstep_clip = SubResource("Resource_j4wxg")
 stats = ExtResource("14_stats_res")
@@ -394,7 +394,7 @@ slot_4 = NodePath("FinalHour")
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("20_hurtbox")
-team = "Player"
+team = "Character"
 
 [node name="AudioListener2D" type="AudioListener2D" parent="Components"]
 current = true

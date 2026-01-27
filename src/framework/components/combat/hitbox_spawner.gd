@@ -255,7 +255,7 @@ func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = n
 		TargetMode.ALLY:
 			# 逻辑上：如果要打友方，由于 Hitbox 逻辑是相同阵营不触发，
 			# 所以我们要“伪装”成敌对阵营去撞友方。
-			hitbox.team = "Enemy" if caster_team == "Player" else "Player"
+			hitbox.team = "Enemy" if caster_team == "Character" else "Character"
 		TargetMode.ALL:
 			hitbox.team = "Neutral"
 	

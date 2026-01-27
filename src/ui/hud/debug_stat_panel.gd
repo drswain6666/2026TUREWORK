@@ -1,6 +1,6 @@
 ## 属性调试面板 (Debug Stat Panel)
 ##
-## 显示玩家属性的调试面板。
+## 显示角色属性的调试面板。
 ## [br]在场景中配置节点引用，脚本只更新数据。
 class_name DebugStatPanel
 extends Control
@@ -17,25 +17,25 @@ extends Control
 
 # ========== 内部变量 ==========
 
-var _player: Node = null
+var _character: Node = null
 var _stat_container: StatContainer = null
 var _health_component: HealthComponent = null
 
 
 func _ready() -> void:
-	EventBus.player_ready.connect(_on_player_ready)
+	EventBus.character_ready.connect(_on_character_ready)
 	
-	var player = get_tree().get_first_node_in_group("player")
+	var player = get_tree().get_first_node_in_group("character")
 	if player:
-		_on_player_ready(player)
+		_on_character_ready(player)
 
 
-func _on_player_ready(player: Node) -> void:
-	_player = player
+func _on_character_ready(player: Node) -> void:
+	_character = player
 	
-	if _player.has_method("get_component"):
-		_stat_container = _player.get_component(StatContainer)
-		_health_component = _player.get_component(HealthComponent)
+	if _character.has_method("get_component"):
+		_stat_container = _character.get_component(StatContainer)
+		_health_component = _character.get_component(HealthComponent)
 	
 	if _stat_container and not _stat_container.stat_changed.is_connected(_on_stat_changed):
 		_stat_container.stat_changed.connect(_on_stat_changed)

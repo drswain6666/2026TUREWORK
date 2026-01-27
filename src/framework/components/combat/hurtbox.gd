@@ -9,7 +9,7 @@ extends Area2D
 signal received_hit(damage_data: DamageData)
 
 ## 阵营标识（决定物理层，实现敌我识别）
-@export_enum("Player", "Enemy", "Neutral") var team: String = "Neutral":
+@export_enum("Character", "Enemy", "Neutral") var team: String = "Neutral":
 	set(value):
 		team = value
 		if is_inside_tree():
@@ -37,9 +37,9 @@ func _ready() -> void:
 	_update_collision_layer()
 
 func _update_collision_layer() -> void:
-	# 统一物理层：根据阵营选择 2(Player) 或 4(Enemy)
-	if team == "Player":
-		collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_PLAYER)
+	# 统一物理层：根据阵营选择 2(Character) 或 4(Enemy)
+	if team == "Character":
+		collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_CHARACTER)
 	elif team == "Enemy":
 		collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
 	else:

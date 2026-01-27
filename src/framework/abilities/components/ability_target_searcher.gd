@@ -6,7 +6,7 @@
 ## [b]内置搜索器类型：[/b]
 ## [br]• [AbilityTargetNearest] - 搜索最近敌人
 ## [br]• [AbilityTargetCursor] - 使用鼠标位置
-## [br]• [AbilityTargetPlayer] - 搜索玩家
+## [br]• [AbilityTargetCharacter] - 搜索角色
 ## [br][br]
 ## [b]工作流程：[/b]
 ## [codeblock]

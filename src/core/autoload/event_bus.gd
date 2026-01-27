@@ -9,16 +9,16 @@ extends Node
 ## 请求释放技能
 signal play_cast_ability(ability: Ability)
 
-# ========== 玩家相关信号 ==========
+# ========== 角色相关信号 ==========
 
-## 玩家准备就绪
-signal player_ready(player: Node)
+## 角色准备就绪
+signal character_ready(character: Node)
 
-## 玩家生命值变化
-signal player_health_changed(current_health: float, max_health: float)
+## 角色生命值变化
+signal character_health_changed(current_health: float, max_health: float)
 
-## 玩家属性变化（用于调试面板）
-signal player_stat_changed(stat_type: int, old_value: float, new_value: float)
+## 角色属性变化（用于调试面板）
+signal character_stat_changed(stat_type: int, old_value: float, new_value: float)
 
 # ========== 相机相关信号 ==========
 

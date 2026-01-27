@@ -1,4 +1,4 @@
-class_name PlayerAttackState
+class_name CharacterAttackState
 extends State
 
 var command_receiver: CommandReceiverComponent
@@ -42,7 +42,7 @@ func _perform_attack() -> void:
 
 	# MOBA 框架：触发核心普攻 (Basic Attack)
 	if ability_controller.basic_attack:
-		# print("[State] PlayerAttackState: Triggering Basic Attack")
+		# print("[State] CharacterAttackState: Triggering Basic Attack")
 		# 注意：朝向逻辑现在由技能内部的目标搜索组件（如 AbilityTargetNearest）自动处理
 		_current_ability = ability_controller.basic_attack
 		ability_controller.trigger_ability(_current_ability)

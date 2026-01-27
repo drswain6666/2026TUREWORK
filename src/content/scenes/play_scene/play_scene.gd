@@ -12,12 +12,12 @@ extends Node
 @export var garen_scene: PackedScene
 @export var vayne_scene: PackedScene
 
-## 玩家生成位置
+## 角色生成位置
 @export var player_spawn_position: Vector2 = Vector2(0, 0)
 
 # ========== 内部变量 ==========
 
-var _current_player: Node = null
+var _current_character: Node = null
 var _hero_select_ui: Control = null
 var _screen_transition: ColorRect = null
 
@@ -31,12 +31,12 @@ func _ready() -> void:
 		_screen_transition = battle_hud.screen_transition
 		_screen_transition.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	
-	# 检查现有玩家（通过 player 组查找，不依赖节点名称）
-	var existing_player = get_tree().get_first_node_in_group("player")
+	# 检查现有角色（通过 character 组查找，不依赖节点名称）
+	var existing_player = get_tree().get_first_node_in_group("character")
 	
 	if existing_player:
-		_current_player = existing_player
-		_current_player.died.connect(handle_game_over)
+		_current_character = existing_player
+		_current_character.died.connect(handle_game_over)
 	elif hero_select_scene:
 		_show_hero_select()
 	else:
@@ -83,20 +83,20 @@ func _spawn_hero(hero_id: String) -> void:
 		push_warning("[PlayScene] 未配置英雄场景: %s" % hero_id)
 		return
 	
-	_current_player = hero_scene_to_use.instantiate()
-	_current_player.name = "player"
+	_current_character = hero_scene_to_use.instantiate()
+	_current_character.name = "character"
 	
-	if _current_player is Node2D:
-		_current_player.global_position = player_spawn_position
+	if _current_character is Node2D:
+		_current_character.global_position = player_spawn_position
 	
-	add_child(_current_player)
+	add_child(_current_character)
 	
 	var camera = get_node_or_null("Camera2D")
-	if camera and "follow_target" in camera and _current_player is Node2D:
-		camera.follow_target = _current_player
+	if camera and "follow_target" in camera and _current_character is Node2D:
+		camera.follow_target = _current_character
 	
-	if _current_player.has_signal("died"):
-		_current_player.died.connect(handle_game_over)
+	if _current_character.has_signal("died"):
+		_current_character.died.connect(handle_game_over)
 
 
 func handle_game_over(player: Entity) -> void:

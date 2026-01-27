@@ -1,4 +1,4 @@
-## 玩家输入控制器 (Player Input Controller)
+## 角色输入控制器 (Player Input Controller)
 ##
 ## 将用户的鼠标和键盘操作转化为 [PlayerCommand]，并发给 [CommandReceiverComponent]。
 ## [br]处理 MOBA 风格的输入逻辑：
@@ -19,8 +19,8 @@ extends Node
 ## [br]默认：8 (Enemy) | 32 (Interactable)
 @export_flags_2d_physics var target_mask: int = 8 | 32 
 
-## 所属玩家实体引用
-@onready var player: Node = owner
+## 所属角色实体引用
+@onready var character: Node = owner
 
 ## 命令接收器组件引用
 var command_receiver: CommandReceiverComponent
@@ -40,7 +40,7 @@ var is_attack_modifier_active: bool = false
 
 func _ready() -> void:
 	# 统一通过缓存获取，Lazy Getter 已确保跨节点 Ready 顺序的安全
-	command_receiver = player.get_component(CommandReceiverComponent) as CommandReceiverComponent
+	command_receiver = character.get_component(CommandReceiverComponent) as CommandReceiverComponent
 	if not command_receiver:
 		push_error("PlayerInputController 找不到 CommandReceiverComponent！")
 	
@@ -60,7 +60,7 @@ func _input(event: InputEvent) -> void:
 
 	# 2. 处理鼠标点击
 	if event is InputEventMouseButton and event.pressed:
-		var world_pos: Vector2 = player.get_global_mouse_position()
+		var world_pos: Vector2 = character.get_global_mouse_position()
 		var target_entity: Entity = _find_entity_at_position(world_pos)
 
 		if event.button_index == MOUSE_BUTTON_RIGHT:
@@ -137,7 +137,7 @@ func _update_cursor() -> void:
 ## @param pos 世界坐标位置
 ## @return 找到的实体，没有则返回 null
 func _find_entity_at_position(pos: Vector2) -> Entity:
-	var space_state: PhysicsDirectSpaceState2D = player.get_world_2d().direct_space_state
+	var space_state: PhysicsDirectSpaceState2D = character.get_world_2d().direct_space_state
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = pos
 	query.collision_mask = target_mask
@@ -154,7 +154,7 @@ func _find_entity_at_position(pos: Vector2) -> Entity:
 			target = NodeUtils.get_first_parent_of_type(collider, Entity)
 			
 		# 核心修复：点击时也要排除自己，防止误点击自己导致原地攻击
-		if target and target != player:
+		if target and target != character:
 			return target
 			
 	return null

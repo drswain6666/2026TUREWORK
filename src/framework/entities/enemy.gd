@@ -7,7 +7,7 @@ extends Entity
 var enemy_stats: EnemyStats:
 	get: return stats as EnemyStats
 
-var player: Node2D
+var character: Node2D
 var last_position: Vector2
 
 var _last_path_update_time: float = 0.0
@@ -17,7 +17,7 @@ func _ready() -> void:
 	super._ready()
 	
 	last_position = position
-	player = get_tree().get_first_node_in_group("player") as Node2D
+	character = get_tree().get_first_node_in_group("character") as Node2D
 	add_to_group("enemy")
 
 func _setup_collision_identity() -> void:
@@ -25,17 +25,17 @@ func _setup_collision_identity() -> void:
 	collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
 	
 	# 怪物需要被墙(1)阻挡，且被其他怪物(4)阻挡防止堆叠
-	# 同时也可以被玩家(2)阻挡（可选，取决于是否允许穿过英雄）
+	# 同时也可以被角色(2)阻挡（可选，取决于是否允许穿过角色）
 	collision_mask = CollisionConfig.mask([
 		CollisionConfig.LAYER_WORLD,
 		CollisionConfig.LAYER_ENEMY,
-		CollisionConfig.LAYER_PLAYER
+		CollisionConfig.LAYER_CHARACTER
 	])
 	
 	# 怪物的传感器视力：看英雄(2)
 	var sensor = get_component(SensorComponent)
 	if sensor:
-		sensor.collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_PLAYER)
+		sensor.collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_CHARACTER)
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
@@ -53,30 +53,30 @@ func _physics_process(delta: float) -> void:
 			get_component(MoverComponent).stop()
 		return
 
-	if player != null:
+	if character != null:
 		var direction = Vector2.ZERO
 
 		var pathfinding_comp = get_component(PathfindingComponent)
 		if pathfinding_comp:
 			_last_path_update_time += delta
 			if _last_path_update_time >= PATH_UPDATE_INTERVAL:
-				pathfinding_comp.set_target_position(player.global_position)
+				pathfinding_comp.set_target_position(character.global_position)
 				_last_path_update_time = 0.0
 
 			var stop_dist = 20.0
-			if position.distance_squared_to(player.global_position) > stop_dist * stop_dist:
+			if position.distance_squared_to(character.global_position) > stop_dist * stop_dist:
 				var next_path_pos = pathfinding_comp.get_next_path_position()
 				direction = (next_path_pos - global_position).normalized()
 				if get_component(MoverComponent): get_component(MoverComponent).move_in_direction(direction)
 			else:
 				if get_component(MoverComponent): get_component(MoverComponent).stop()
-				facing_direction = (player.global_position - global_position).normalized()
+				facing_direction = (character.global_position - global_position).normalized()
 				var ac = get_component(AbilityController)
 				if ac: ac.trigger_ability_by_idx(0)
 		else:
-			direction = (player.global_position - global_position).normalized()
+			direction = (character.global_position - global_position).normalized()
 			var stop_dist = 20.0
-			if position.distance_squared_to(player.global_position) > stop_dist * stop_dist:
+			if position.distance_squared_to(character.global_position) > stop_dist * stop_dist:
 				if get_component(MoverComponent): get_component(MoverComponent).move_in_direction(direction)
 			else:
 				if get_component(MoverComponent): get_component(MoverComponent).stop()

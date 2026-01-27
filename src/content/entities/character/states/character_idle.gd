@@ -1,4 +1,4 @@
-class_name PlayerIdleState
+class_name CharacterIdleState
 extends State
 
 var command_receiver: CommandReceiverComponent

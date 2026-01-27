@@ -4,7 +4,7 @@ extends Node
 # --- 编辑器格子编号 (1-32) ---
 # 请根据你在 Godot 编辑器 -> 项目设置 -> Layer Names 里的配置修改此处
 const LAYER_WORLD = 1          # 第 1 格：地形/墙壁
-const LAYER_PLAYER = 2         # 第 2 格：英雄实体
+const LAYER_CHARACTER = 2      # 第 2 格：角色实体
 const LAYER_ENEMY = 4          # 第 4 格：敌人实体
 const LAYER_HITBOX = 5         # 第 5 格：伤害判定区 (Projectile/Slash)
 const LAYER_INTERACTABLE = 6   # 第 6 格：可交互/受击区 (Hurtbox/Interactable)
@@ -25,4 +25,4 @@ static func layer(num: int) -> int:
 
 ## 默认索敌掩码：看英雄(2)、看敌人(4)、看交互物(6)
 static func get_default_sensor_mask() -> int:
-	return mask([LAYER_PLAYER, LAYER_ENEMY, LAYER_INTERACTABLE])
+	return mask([LAYER_CHARACTER, LAYER_ENEMY, LAYER_INTERACTABLE])

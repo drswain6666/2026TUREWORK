@@ -15,8 +15,8 @@ extends Entity
 ## 脚步声音效配置
 @export var footstep_clip: AudioConfig
 
-var garen_stats: PlayerStats:
-	get: return stats as PlayerStats
+var garen_stats: CharacterStats:
+	get: return stats as CharacterStats
 
 var is_moving: bool = false
 var spawn_location: Vector2
@@ -30,14 +30,14 @@ func _ready() -> void:
 	should_cleanup_on_death = false
 	super._ready()
 
-	# 将玩家实体添加到"player"组，以便敌人可以轻松找到玩家实例
-	add_to_group("player")
+	# 将角色实体添加到"character"组，以便敌人可以轻松找到角色实例
+	add_to_group("character")
 	spawn_location = position
 
 
 func _setup_collision_identity() -> void:
 	# 英雄身份：第 2 格
-	collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_PLAYER)
+	collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_CHARACTER)
 	
 	# 英雄需要被墙(1)阻挡，且被怪物(4)阻挡防止穿体
 	collision_mask = CollisionConfig.mask([
@@ -62,12 +62,12 @@ func _setup_collision_identity() -> void:
 	
 	# 被动技能现在由 AbilityController 管理
 	
-	# 通知 UI 玩家已就绪
-	EventBus.player_ready.emit(self)
+	# 通知 UI 角色已就绪
+	EventBus.character_ready.emit(self)
 
 
 func _on_health_changed_bus_sync(curr: float, m: float) -> void:
-	EventBus.player_health_changed.emit(curr, m)
+	EventBus.character_health_changed.emit(curr, m)
 
 
 func _process(_delta: float) -> void:

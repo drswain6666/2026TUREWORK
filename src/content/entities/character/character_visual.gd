@@ -1,7 +1,7 @@
 extends EntityVisual
 
-## Player 表现中介 (Player Visual Bridge)
-## 负责 Player 的动画、翻转、武器同步及特效
+## Character 表现中介 (Character Visual Bridge)
+## 负责 Character 的动画、翻转、武器同步及特效
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var weapon: Sprite2D = $Weapon
@@ -74,8 +74,8 @@ func _handle_footstep_visuals(delta: float) -> void:
 	if entity.is_moving:
 		_footstep_timer += delta
 		var interval = 0.3 # 默认间隔
-		if "player_stats" in entity and entity.player_stats:
-			interval = entity.player_stats.footstep_interval
+		if "character_stats" in entity and entity.character_stats:
+			interval = entity.character_stats.footstep_interval
 			
 		if _footstep_timer >= interval:
 			if "footstep_clip" in entity:
@@ -88,7 +88,7 @@ func _handle_footstep_visuals(delta: float) -> void:
 		_footstep_timer = 0.0
 
 func _on_health_changed(_current: float, _max: float) -> void:
-	# 显式重写以自定义玩家受击逻辑（比如震动或特殊音效）
+	# 显式重写以自定义角色受击逻辑（比如震动或特殊音效）
 	super._on_health_changed(_current, _max)
 
 # override base for specific death logic

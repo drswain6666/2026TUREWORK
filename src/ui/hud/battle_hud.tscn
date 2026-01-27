@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3 uid="uid://dervl6rpudb5q"]
 
 [ext_resource type="Script" uid="uid://dk3vusw0rpthu" path="res://src/ui/hud/battle_hud.gd" id="1_script"]
-[ext_resource type="PackedScene" uid="uid://bph31pkoyxsli" path="res://src/ui/hud/player_health_bar.tscn" id="2_health_bar"]
+[ext_resource type="PackedScene" uid="uid://bph31pkoyxsli" path="res://src/ui/hud/character_health_bar.tscn" id="2_health_bar"]
 [ext_resource type="PackedScene" uid="uid://dev0fkyn4mtjh" path="res://src/ui/hud/debug_stat_panel.tscn" id="3_debug_panel"]
 [ext_resource type="PackedScene" uid="uid://d125bdculmnui" path="res://src/ui/hud/target_info_panel.tscn" id="4_target_panel"]
 [ext_resource type="PackedScene" path="res://src/ui/hud/spell_bar/spell_bar.tscn" id="5_spell_bar"]
@@ -34,7 +34,7 @@ theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 30
 text = "FPS: 60"
 
-[node name="PlayerHealthBar" parent="Control" instance=ExtResource("2_health_bar")]
+[node name="CharacterHealthBar" parent="Control" instance=ExtResource("2_health_bar")]
 visible = false
 layout_mode = 0
 offset_left = 10.0
