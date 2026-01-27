@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AbilityStats" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="AbilityStats" load_steps=2 format=3 uid="uid://b7yjbvtiw6k4s"]
 
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
 
@@ -7,7 +7,6 @@ script = ExtResource("1_stats")
 ability_name = "弩箭射击"
 description = "远程普通攻击"
 cooldown = 0.8
-tracking_range = 300.0
 ability_range = 200.0
 parameters = {
 "damage": 15.0,
