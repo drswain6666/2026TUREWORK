@@ -71,7 +71,7 @@ func handle_hit(damage_data: DamageData) -> void:
 	elif health_component:
 		health_component.apply_damage(damage_data.amount)
 	else:
-		print("[Hurtbox 错误] 在实体上未找到生命组件: ", entity.name if entity else "未知")
+		push_warning("[Hurtbox] 在实体上未找到生命组件: %s" % [entity.name if entity else "未知"])
 	
 	# 2. 处理物理反馈（如击退）
 	if entity and damage_data.knockback_force > 0:
