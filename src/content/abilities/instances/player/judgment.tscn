@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
 [ext_resource type="Texture2D" uid="uid://pctgj502ey86" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc725.png" id="2_icon"]
-[ext_resource type="Resource" uid="uid://judgment_stats" path="res://resources/stats/abilities/judgment.tres" id="3_stats"]
+[ext_resource type="Resource" uid="uid://dvyt4qf28ikpk" path="res://resources/stats/abilities/judgment.tres" id="3_stats"]
 [ext_resource type="Script" path="res://src/framework/abilities/components/ability_aoe_damage.gd" id="4_aoe"]
 
 [node name="Judgment" type="Node"]

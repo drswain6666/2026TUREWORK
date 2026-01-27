@@ -13,9 +13,9 @@
 [ext_resource type="Resource" uid="uid://du876atmyi8iu" path="res://resources/stats/abilities/slash_lv1.tres" id="17_stats_res"]
 [ext_resource type="Script" uid="uid://dpx5m6o4wbhyi" path="res://src/framework/abilities/components/ability_range.gd" id="18_range"]
 [ext_resource type="Script" uid="uid://b6ayx5bmoyslt" path="res://src/framework/abilities/components/ability_target_nearest.gd" id="19_targeting"]
-[ext_resource type="Script" uid="uid://cppakcxh3wgof" path="res://src/framework/components/combat/damage_component.gd" id="20_damage"]
-[ext_resource type="Script" uid="uid://dihr14n5i207p" path="res://src/framework/components/combat/knockback_component.gd" id="21_knockback"]
-[ext_resource type="Script" uid="uid://27e678ksgm5n" path="res://src/framework/components/combat/hit_effect_component.gd" id="22_effect"]
+[ext_resource type="Script" uid="uid://687qwxwi2fdq" path="res://src/framework/components/combat/damage_component.gd" id="20_damage"]
+[ext_resource type="Script" uid="uid://nai6qwc2rg1s" path="res://src/framework/components/combat/knockback_component.gd" id="21_knockback"]
+[ext_resource type="Script" uid="uid://y0q2kn21cvmv" path="res://src/framework/components/combat/hit_effect_component.gd" id="22_effect"]
 [ext_resource type="Resource" uid="uid://dpnwggs8vjf07" path="res://resources/system/hit_effects/standard_hit.tres" id="23_standard_hit"]
 
 [sub_resource type="Resource" id="Resource_tj2ge"]
