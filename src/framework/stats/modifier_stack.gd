@@ -112,7 +112,7 @@ func size() -> int:
 
 ## 调试用：打印栈内所有修饰器信息
 func debug_print() -> String:
-	var stat_names: Array = ["MAX_HEALTH", "CURRENT_HEALTH", "MOVE_SPEED", "MASS", "ATTACK_POWER", "DEFENSE", "CRIT_RATE", "CRIT_DAMAGE", "COOLDOWN_REDUCTION", "ABILITY_RANGE_BONUS"]
+	var stat_names: Array = ["MAX_HEALTH", "CURRENT_HEALTH", "MOVE_SPEED", "MASS", "ATTACK_POWER", "DEFENSE", "CRIT_RATE", "CRIT_DAMAGE", "ABILITY_RANGE_BONUS"]
 	var output: String = "ModifierStack (%d modifiers):\n" % _modifiers.size()
 	for mod in _modifiers:
 		var stat_name: String = stat_names[mod.stat_type] if mod.stat_type < stat_names.size() else "UNKNOWN"

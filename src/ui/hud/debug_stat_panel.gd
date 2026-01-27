@@ -14,7 +14,6 @@ extends Control
 @export var defense_label: Label
 @export var crit_rate_label: Label
 @export var crit_damage_label: Label
-@export var cdr_label: Label
 
 # ========== 内部变量 ==========
 
@@ -83,7 +82,3 @@ func _update_all() -> void:
 	# 暴击伤害 (stat_type = 7)
 	if crit_damage_label:
 		crit_damage_label.text = "%.0f%%" % (_stat_container.get_stat(7) * 100)
-	
-	# 冷却缩减 (stat_type = 8)
-	if cdr_label:
-		cdr_label.text = "%.0f%%" % (_stat_container.get_stat(8) * 100)

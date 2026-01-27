@@ -44,7 +44,7 @@ func initialize(stats) -> void:
 	# 使用整数常量避免加载顺序问题
 	# 0=MAX_HEALTH, 1=CURRENT_HEALTH, 2=MOVE_SPEED, 3=MASS
 	# 4=ATTACK_POWER, 5=DEFENSE, 6=CRIT_RATE, 7=CRIT_DAMAGE
-	# 8=COOLDOWN_REDUCTION, 9=ABILITY_RANGE_BONUS
+	# 8=ABILITY_RANGE_BONUS
 	
 	# 映射 EntityStats 的属性
 	_base_stats[0] = stats.max_health      # MAX_HEALTH
@@ -73,8 +73,7 @@ func initialize(stats) -> void:
 		_base_stats[7] = 1.5
 	
 	# 技能属性默认值
-	_base_stats[8] = 0.0  # COOLDOWN_REDUCTION
-	_base_stats[9] = 0.0  # ABILITY_RANGE_BONUS
+	_base_stats[8] = 0.0  # ABILITY_RANGE_BONUS
 	
 	# 初始化所有属性的脏标记
 	for stat_type in _base_stats.keys():
@@ -170,7 +169,7 @@ func debug_print_stat(stat_type: int) -> String:
 	var base := _get_base_stat(stat_type)
 	var stack = _modifier_stacks.get(stat_type)
 	
-	var stat_names: Array = ["MAX_HEALTH", "CURRENT_HEALTH", "MOVE_SPEED", "MASS", "ATTACK_POWER", "DEFENSE", "CRIT_RATE", "CRIT_DAMAGE", "COOLDOWN_REDUCTION", "ABILITY_RANGE_BONUS"]
+	var stat_names: Array = ["MAX_HEALTH", "CURRENT_HEALTH", "MOVE_SPEED", "MASS", "ATTACK_POWER", "DEFENSE", "CRIT_RATE", "CRIT_DAMAGE", "ABILITY_RANGE_BONUS"]
 	var stat_name: String = stat_names[stat_type] if stat_type < stat_names.size() else "UNKNOWN"
 	var output := "=== %s ===\n" % stat_name
 	output += StatCalculator.format_calculation(base, stack)

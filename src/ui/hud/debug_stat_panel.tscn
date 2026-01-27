@@ -14,7 +14,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="DebugStatPanel" type="PanelContainer" node_paths=PackedStringArray("hp_label", "speed_label", "attack_label", "defense_label", "crit_rate_label", "crit_damage_label", "cdr_label")]
+[node name="DebugStatPanel" type="PanelContainer" node_paths=PackedStringArray("hp_label", "speed_label", "attack_label", "defense_label", "crit_rate_label", "crit_damage_label")]
 custom_minimum_size = Vector2(180, 220)
 offset_right = 333.0
 offset_bottom = 326.0
@@ -26,7 +26,6 @@ attack_label = NodePath("MarginContainer/VBoxContainer/AttackRow/AttackValue")
 defense_label = NodePath("MarginContainer/VBoxContainer/DefenseRow/DefenseValue")
 crit_rate_label = NodePath("MarginContainer/VBoxContainer/CritRateRow/CritRateValue")
 crit_damage_label = NodePath("MarginContainer/VBoxContainer/CritDmgRow/CritDmgValue")
-cdr_label = NodePath("MarginContainer/VBoxContainer/CDRRow/CDRValue")
 
 [node name="MarginContainer" type="MarginContainer" parent="."]
 layout_mode = 2
@@ -147,23 +146,6 @@ text = "暴击伤害"
 [node name="CritDmgValue" type="Label" parent="MarginContainer/VBoxContainer/CritDmgRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
-theme_override_font_sizes/font_size = 26
-text = "---"
-horizontal_alignment = 2
-
-[node name="CDRRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="CDRName" type="Label" parent="MarginContainer/VBoxContainer/CDRRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
-theme_override_font_sizes/font_size = 26
-text = "冷却缩减"
-
-[node name="CDRValue" type="Label" parent="MarginContainer/VBoxContainer/CDRRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.9, 1, 1)
 theme_override_font_sizes/font_size = 26
 text = "---"
 horizontal_alignment = 2

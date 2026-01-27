@@ -24,8 +24,6 @@ enum Type {
 	CRIT_DAMAGE,
 	
 	# ========== 技能属性 ==========
-	## 冷却缩减：百分比形式，0.2 表示缩减 20%
-	COOLDOWN_REDUCTION,
 	## 技能范围加成：百分比形式
 	ABILITY_RANGE_BONUS,
 }
