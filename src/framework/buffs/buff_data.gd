@@ -98,6 +98,12 @@ enum StackBehavior {
 ## 特效场景（应用时生成）。
 @export var vfx_scene: PackedScene
 
+## 特效相对目标的偏移（同一 Buff 给不同角色可配不同偏移）。
+@export var vfx_offset: Vector2 = Vector2.ZERO
+
+## 特效缩放（同一 Buff 给不同角色可配不同大小）。
+@export var vfx_scale: Vector2 = Vector2.ONE
+
 ## 应用时音效。
 @export var sfx_apply: AudioStream
 

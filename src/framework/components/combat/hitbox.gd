@@ -70,15 +70,30 @@ func _on_area_entered(area: Area2D) -> void:
 
 		# 2. 查找施法者实体（用于伤害计算和 source_node）
 		var caster: Entity = null
-		# 优先检查父节点是否是 Entity（HitboxSpawner 直接添加到 Entity 下的情况）
-		if get_parent() is Entity:
-			caster = get_parent() as Entity
-		else:
-			# 否则向上查找 Entity
-			var node = get_parent()
-			while node and not (node is Entity):
-				node = node.get_parent()
-			caster = node as Entity
+		
+		# 优先从 AbilityManifest.context 获取施法者（最可靠）
+		var manifest: AbilityManifest = null
+		var node = get_parent()
+		while node and not (node is AbilityManifest):
+			node = node.get_parent()
+		manifest = node as AbilityManifest
+		
+		if manifest and manifest.context and manifest.context.caster:
+			var caster_node = manifest.context.caster
+			if caster_node is Entity:
+				caster = caster_node as Entity
+		
+		# Fallback: 向上查找 Entity（兼容直接挂载在 Entity 下的情况）
+		if not caster:
+			# 优先检查父节点是否是 Entity（HitboxSpawner 直接添加到 Entity 下的情况）
+			if get_parent() is Entity:
+				caster = get_parent() as Entity
+			else:
+				# 否则向上查找 Entity
+				var parent_node = get_parent()
+				while parent_node and not (parent_node is Entity):
+					parent_node = parent_node.get_parent()
+				caster = parent_node as Entity
 		
 		# 3. 计算伤害值
 		var final_damage: float = damage_amount
@@ -103,13 +118,23 @@ func _on_area_entered(area: Area2D) -> void:
 		damage_data.knockback_force = knockback_force
 		damage_data.hit_effect = effect_data # 注入打击反馈数据
 		
-		# 核心优化：方向优先从施法者中心算起，而不是攻击盒中心，防止大型攻击盒导致方向偏移
+		# 核心优化：方向优先从施法者 PhysicsCollision 算起，而不是攻击盒中心，防止大型攻击盒导致方向偏移
 		var source_pos = global_position
-		if caster:
+		if caster and caster is Entity:
+			source_pos = caster.get_physics_position()
+		elif caster:
 			source_pos = caster.global_position
+		elif owner is Entity:
+			source_pos = owner.get_physics_position()
 		elif owner is Node2D:
 			source_pos = owner.global_position
-		damage_data.direction = (hurtbox.global_position - source_pos).normalized()
+		
+		var target_pos: Vector2
+		if hurtbox.entity and hurtbox.entity is Entity:
+			target_pos = hurtbox.entity.get_physics_position()
+		else:
+			target_pos = hurtbox.global_position
+		damage_data.direction = (target_pos - source_pos).normalized()
 		
 		# 5. "握手"：把数据交给受击盒
 		hurtbox.handle_hit(damage_data)

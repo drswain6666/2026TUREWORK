@@ -5,8 +5,8 @@
 ## [br][br]
 ## [b]功能特性：[/b]
 ## [br]• 可配置击退力度
-## [br]• 支持自动选择最近敌人
 ## [br]• 击退方向为施法者指向目标
+## [br]• 目标由 [AbilityTargetSearcher] 组件提供
 ## [br][br]
 ## [b]击退机制：[/b]
 ## [br]直接修改目标的 [member Entity.knockback_velocity]，
@@ -14,9 +14,18 @@
 ## [br][br]
 ## [b]配置示例（薇恩E）：[/b]
 ## [codeblock]
-## knockback_force: 400.0      # 击退力度
-## auto_target_nearest: true   # 自动选择最近敌人
+## # 在技能场景中：
+## AbilityTargetNearest
+##   target_type = AUTO_NEAREST
+##   requires_target = true
+## AbilityKnockbackTarget
+##   knockback_force: 400.0
+##   (不再需要 auto_target_nearest)
 ## [/codeblock]
+## [br]
+## [b]注意：[/b]
+## [br]目标选择逻辑已迁移到 [AbilityTargetSearcher] 体系。
+## [br]此组件现在只负责从 [member AbilityContext.targets] 获取目标并应用击退。
 ## @tutorial(技能系统指南): res://学习报告/系统指南/技能系统指南.md
 class_name AbilityKnockbackTarget
 extends AbilityComponent
@@ -24,10 +33,6 @@ extends AbilityComponent
 ## 击退力度。
 ## [br]数值越大击退距离越远。
 @export var knockback_force: float = 400.0
-
-## 是否自动选择最近敌人作为目标。
-## [br]如果 [member AbilityContext.targets] 为空，会使用 [SensorComponent] 寻找最近敌人。
-@export var auto_target_nearest: bool = true
 
 
 func _activate(context: AbilityContext) -> void:
@@ -39,22 +44,15 @@ func _activate(context: AbilityContext) -> void:
 	# 从 AbilityStats.parameters 读取参数（优先）
 	_load_parameters_from_stats(context)
 	
-	var target: Entity = null
-	
-	# 优先从 context.targets 获取目标
-	if context.targets.size() > 0:
-		var first_target = context.targets[0]
-		if first_target is Entity:
-			target = first_target
-	
-	# 如果没有目标且开启自动选择，使用传感器获取最近敌人
-	if not target and auto_target_nearest:
-		var sensor := caster.get_component(SensorComponent) as SensorComponent
-		if sensor:
-			target = sensor.get_nearest_enemy()
-	
-	if not target:
+	# 从 context.targets 获取目标（由 AbilityTargetSearcher 填充）
+	if context.targets.is_empty():
 		return
+	
+	var first_target = context.targets[0]
+	if not (first_target is Entity):
+		return
+	
+	var target: Entity = first_target as Entity
 	
 	# 计算击退方向：从施法者指向目标
 	var direction := (target.global_position - caster.global_position).normalized()

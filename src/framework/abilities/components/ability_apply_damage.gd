@@ -5,13 +5,13 @@
 ## [br][br]
 ## [b]功能特性：[/b]
 ## [br]• 从 [AbilityStats.damage_strategy] 读取伤害计算策略
-## [br]• 支持自动选择最近敌人
 ## [br]• 支持静态和动态伤害计算策略
+## [br]• 目标由 [AbilityTargetSearcher] 组件提供
 ## [br][br]
 ## [b]使用方式：[/b]
 ## [br]1. 在技能的 [AbilityStats] 资源中配置 [member AbilityStats.damage_strategy]
-## [br]2. 在技能场景中添加此组件
-## [br]3. 设置 [member auto_target_nearest] 决定是否自动选择目标
+## [br]2. 在技能场景中添加目标搜索器组件（如 [AbilityTargetNearest]）
+## [br]3. 在技能场景中添加此组件
 ## [br][br]
 ## [b]配置示例（盖伦R）：[/b]
 ## [codeblock]
@@ -19,15 +19,18 @@
 ## damage_strategy = preload("res://resources/stats/damage_strategies/demacian_justice.tres")
 ## 
 ## # 在技能场景中：
+## AbilityTargetNearest
+##   target_type = AUTO_NEAREST
+##   requires_target = true
 ## AbilityApplyDamage
-##   auto_target_nearest = true
+##   (不再需要 auto_target_nearest)
 ## [/codeblock]
+## [br]
+## [b]注意：[/b]
+## [br]目标选择逻辑已迁移到 [AbilityTargetSearcher] 体系。
+## [br]此组件现在只负责从 [member AbilityContext.targets] 获取目标并应用伤害。
 class_name AbilityApplyDamage
 extends AbilityComponent
-
-## 是否自动选择最近目标
-## [br]如果 [member AbilityContext.targets] 为空，会使用 [SensorComponent] 寻找最近敌人。
-@export var auto_target_nearest: bool = true
 
 
 func _activate(context: AbilityContext) -> void:
@@ -47,23 +50,15 @@ func _activate(context: AbilityContext) -> void:
 		push_warning("[AbilityApplyDamage] 技能 %s 没有配置 damage_strategy" % ability.name)
 		return
 	
-	# 获取目标
-	var target: Entity = null
-	
-	# 优先从 context.targets 获取
-	if context.targets.size() > 0:
-		var first_target = context.targets[0]
-		if first_target is Entity:
-			target = first_target
-	
-	# 如果没有目标且启用自动选择，寻找最近敌人
-	if not target and auto_target_nearest:
-		var sensor := caster.get_component(SensorComponent) as SensorComponent
-		if sensor:
-			target = sensor.get_nearest_enemy()
-	
-	if not target:
+	# 从 context.targets 获取目标（由 AbilityTargetSearcher 填充）
+	if context.targets.is_empty():
 		return
+	
+	var first_target = context.targets[0]
+	if not (first_target is Entity):
+		return
+	
+	var target: Entity = first_target as Entity
 	
 	# 计算伤害
 	var final_damage: float = strategy.calculate_damage(caster, target)
@@ -72,7 +67,7 @@ func _activate(context: AbilityContext) -> void:
 	var damage_data = DamageData.new()
 	damage_data.amount = final_damage
 	damage_data.damage_type = strategy.damage_type
-	damage_data.direction = (target.global_position - caster.global_position).normalized()
+	damage_data.direction = (target.get_physics_position() - caster.get_physics_position()).normalized()
 	damage_data.source_node = caster
 	
 	# 应用伤害

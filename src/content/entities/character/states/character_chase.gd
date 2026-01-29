@@ -47,7 +47,7 @@ func physics_update(_delta: float) -> void:
         attack_range = ability_controller.get_basic_attack_range()
         basic_atk = ability_controller.basic_attack
     
-    var dist = entity.global_position.distance_to(target.global_position)
+    var dist = entity.get_physics_position().distance_to(target.get_physics_position())
     if dist <= attack_range:
         var can_attack = true
         if basic_atk:
@@ -65,7 +65,8 @@ func physics_update(_delta: float) -> void:
         
     if pathfinding:
         entity.play_anim("run")
-        pathfinding.set_target_position(target.global_position)
+        # 设置目标位置用 PhysicsCollision（更准确），但路径点和方向计算用根节点（NavigationAgent2D 基于根节点）
+        pathfinding.set_target_position(target.get_physics_position())
         var next_pos = pathfinding.get_next_path_position()
         var direction = (next_pos - entity.global_position).normalized()
         

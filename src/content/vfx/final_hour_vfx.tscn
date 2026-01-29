@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3 uid="uid://final_hour_vfx"]
+
+[ext_resource type="Script" path="res://src/content/vfx/final_hour_vfx.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cy45tsh7nra5m" path="res://assets/effect/skill/Yellow Effect Bullet Impact Explosion 32x32.png" id="2_placeholder_tex"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_placeholder"]
+atlas = ExtResource("2_placeholder_tex")
+region = Rect2(512, 224, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_final_hour"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_placeholder")}],
+"loop": true,
+"name": &"default",
+"speed": 8.0
+}]
+
+[node name="FinalHourVFX" type="Node2D"]
+z_index = -1
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = SubResource("SpriteFrames_final_hour")
+autoplay = "default"

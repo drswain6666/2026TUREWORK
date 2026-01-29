@@ -54,8 +54,6 @@ static func calculate_damage_detailed(
 	
 	# 5. 计算最终伤害
 	result.final_damage = result.skill_damage + result.attack_power
-	
-	# 确保伤害不为负
 	result.final_damage = max(0.0, result.final_damage)
 	
 	return result

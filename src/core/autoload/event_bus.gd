@@ -32,3 +32,6 @@ signal entity_selected(entity: Node)
 
 ## 取消实体选中
 signal entity_deselected()
+
+## 当前选中的实体（用于技能目标选择）
+var current_selected_entity: Node = null

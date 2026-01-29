@@ -4,9 +4,11 @@
 ## [br]负责寻找符合条件的目标并填充到 [AbilityContext]。
 ## [br][br]
 ## [b]内置搜索器类型：[/b]
-## [br]• [AbilityTargetNearest] - 搜索最近敌人
-## [br]• [AbilityTargetCursor] - 使用鼠标位置
-## [br]• [AbilityTargetCharacter] - 搜索角色
+## [br]• [AbilityTargetNearest] - 玩家选中的敌人（左键点击或右键攻击目标）
+## [br]• [AbilityTargetCursor] - 使用鼠标位置（点地板技能）
+## [br]• [AbilityTargetCharacter] - 搜索角色（敌人AI技能）
+## [br]• [AbilityTargetSelf] - 目标是自己（自身Buff技能）
+## [br]• [AbilityTargetUnitUnderCursor] - 鼠标指向的敌人（点击敌人施放）
 ## [br][br]
 ## [b]工作流程：[/b]
 ## [codeblock]
@@ -31,6 +33,24 @@
 class_name AbilityTargetSearcher
 extends AbilityComponent
 
+## 目标类型枚举
+enum TargetType {
+	SELF,              ## 目标是自己（如盖伦W、薇恩R）
+	GROUND_TARGET,     ## 鼠标选中的区域（如石头人大招、兰博大招）
+	DIRECTION,         ## 鼠标指向的方向（如EZ的Q、寒冰的W）
+	UNIT_TARGET,       ## 鼠标指向的敌人（如剑圣Q）
+	AUTO_NEAREST,      ## 自动选择最近敌人（如盖伦R、薇恩E）
+	NONE               ## 不需要目标
+}
+
+## 目标类型
+## [br]定义技能需要什么类型的目标
+@export var target_type: TargetType = TargetType.NONE
+
+## 是否需要目标才能施放
+## [br]如果为 true，没有目标时会阻止施放并显示提示
+@export var requires_target: bool = false
+
 
 ## 搜索并返回符合条件的目标。
 ## [br]子类必须重写此方法实现具体搜索逻辑。
@@ -39,6 +59,122 @@ extends AbilityComponent
 ## @return 目标数组（Entity 或 Vector2）
 func search_targets(_context: AbilityContext) -> Array:
 	return []
+
+
+## 目标验证方法
+## [br]检查当前是否有有效目标（在范围内）
+## [br][br]
+## @param context 技能上下文
+## @return 如果有有效目标返回 true，否则返回 false
+func has_valid_target(context: AbilityContext) -> bool:
+	var targets = search_targets(context)
+	return targets.size() > 0
+
+
+## 检查是否有目标但超出范围
+## [br]用于区分"没有目标"和"目标超出范围"两种情况
+## [br]注意：仅用于玩家，敌人AI不进行此检查
+## [br][br]
+## @param context 技能上下文
+## @return 如果有目标但超出范围返回 true，否则返回 false
+func has_target_out_of_range(context: AbilityContext) -> bool:
+	if not context or not context.caster:
+		return false
+	
+	# 敌人AI不进行范围检查（允许敌人"看到"目标以便追击）
+	if not context.caster.is_in_group("character"):
+		return false
+	
+	# 检查 EventBus 选中的敌人（仅玩家）
+	if EventBus.current_selected_entity:
+		var selected = EventBus.current_selected_entity
+		if is_instance_valid(selected) and selected.is_in_group("enemy") and selected != context.caster:
+			if not _is_target_in_range(selected, context):
+				return true
+	
+	# 检查 CommandReceiver 的攻击目标（仅玩家）
+	var command_receiver = context.caster.get_component(CommandReceiverComponent)
+	if command_receiver:
+		var target_entity = command_receiver.get_target_entity()
+		if target_entity and is_instance_valid(target_entity) and target_entity.is_in_group("enemy"):
+			if not _is_target_in_range(target_entity, context):
+				return true
+	
+	# 检查鼠标位置的敌人（仅玩家）
+	var mouse_pos = get_window().get_camera_2d().get_global_mouse_position()
+	var space_state = context.caster.get_world_2d().direct_space_state
+	if space_state:
+		var query := PhysicsPointQueryParameters2D.new()
+		query.position = mouse_pos
+		query.collision_mask = CollisionConfig.mask([CollisionConfig.LAYER_ENEMY])
+		query.collide_with_areas = true
+		
+		var results: Array[Dictionary] = space_state.intersect_point(query)
+		for res: Dictionary in results:
+			var collider: Object = res.collider
+			var entity: Node = NodeUtils.get_first_parent_of_type(collider, Entity)
+			
+			if entity and entity.is_in_group("enemy") and entity != context.caster:
+				if not _is_target_in_range(entity, context):
+					return true
+	
+	return false
+
+
+## 获取技能的攻击范围
+## [br]优先从 AbilityRange 组件获取，其次从 AbilityStats 获取
+## [br][br]
+## @param context 技能上下文
+## @return 技能的攻击范围，未配置时返回 999999.0（允许无限距离）
+func _get_ability_range(context: AbilityContext) -> float:
+	if not context or not context.ability:
+		return 999999.0
+	
+	# 优先级1: AbilityRange 组件
+	var range_comp = context.ability.get_range_component()
+	if range_comp:
+		var range_value = range_comp.get_range()
+		if range_value > 0.0:
+			return range_value
+	
+	# 优先级2: AbilityStats
+	if context.ability.stats:
+		var range_value = context.ability.stats.ability_range
+		if range_value > 0.0:
+			return range_value
+	
+	# 默认值（如果技能没有配置范围，返回一个很大的值，允许施放）
+	return 999999.0
+
+
+## 检查目标是否在技能范围内
+## [br][br]
+## @param target 目标（可以是 Node2D 或 Vector2）
+## @param context 技能上下文
+## @return 如果目标在范围内返回 true，否则返回 false
+func _is_target_in_range(target: Variant, context: AbilityContext) -> bool:
+	if not context or not context.caster or not target:
+		return false
+	
+	var target_pos: Vector2
+	if target is Entity:
+		target_pos = target.get_physics_position()
+	elif target is Node2D:
+		target_pos = target.global_position
+	elif target is Vector2:
+		target_pos = target
+	else:
+		return false
+	
+	var caster_pos: Vector2
+	if context.caster is Entity:
+		caster_pos = context.caster.get_physics_position()
+	else:
+		caster_pos = context.caster.global_position
+	
+	var ability_range = _get_ability_range(context)
+	var distance = caster_pos.distance_to(target_pos)
+	return distance <= ability_range
 
 
 func _activate(context: AbilityContext) -> void:
@@ -51,7 +187,9 @@ func _activate(context: AbilityContext) -> void:
 		var first_target = targets[0]
 		var target_pos: Vector2
 		
-		if first_target is Node2D:
+		if first_target is Entity:
+			target_pos = first_target.get_physics_position()
+		elif first_target is Node2D:
 			target_pos = first_target.global_position
 		elif first_target is Vector2:
 			target_pos = first_target
@@ -59,6 +197,11 @@ func _activate(context: AbilityContext) -> void:
 			return
 
 		if context.caster and target_pos != Vector2.ZERO:
-			var dir = (target_pos - context.caster.global_position).normalized()
+			var caster_pos: Vector2
+			if context.caster is Entity:
+				caster_pos = context.caster.get_physics_position()
+			else:
+				caster_pos = context.caster.global_position
+			var dir = (target_pos - caster_pos).normalized()
 			if dir.length() > 0.1:
 				context.caster.facing_direction = dir

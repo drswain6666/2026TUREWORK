@@ -20,3 +20,5 @@ shape_type = 2
 rotation_offset_deg = -45.0
 damage_fallback = 15.0
 rect_size = Vector2(40, 10)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]

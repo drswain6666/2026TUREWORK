@@ -17,7 +17,13 @@ class_name AbilityTargetCharacter
 extends AbilityTargetSearcher
 
 
+func _ready() -> void:
+	target_type = TargetType.UNIT_TARGET
+	requires_target = true  # 需要角色目标才能施放
+
+
 ## 搜索并返回角色节点
+## [br]注意：敌人AI技能不进行范围验证，允许敌人"看到"目标以便追击
 func search_targets(_context: AbilityContext) -> Array:
 	var player = get_tree().get_first_node_in_group("character")
 	if player:

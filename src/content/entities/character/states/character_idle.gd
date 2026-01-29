@@ -47,7 +47,7 @@ func physics_update(_delta: float) -> void:
 			var ac = entity.get_component(AbilityController)
 			if ac and ac.basic_attack:
 				var attack_range = ac.get_basic_attack_range()
-				var dist = entity.global_position.distance_to(target.global_position)
+				var dist = entity.get_physics_position().distance_to(target.get_physics_position())
 				
 				# 如果敌人在攻击范围内，自动开始攻击
 				if dist <= attack_range:

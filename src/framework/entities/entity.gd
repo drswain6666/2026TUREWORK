@@ -69,6 +69,15 @@ func get_component(type) -> Node:
 	return NodeUtils.get_child_of_type(self, type, true)
 
 
+## 获取 PhysicsCollision 的全局位置（用于距离计算）
+## [br]如果 PhysicsCollision 存在，返回其 global_position；否则返回 Entity 的 global_position
+func get_physics_position() -> Vector2:
+	var physics_collision = get_component(CollisionShape2D)
+	if physics_collision and physics_collision is CollisionShape2D:
+		return physics_collision.global_position
+	return global_position
+
+
 ## 获取属性值（通过 StatContainer）
 ## @param stat_type: 属性类型（使用 StatType 枚举值）
 ## @return: 计算后的最终属性值（包含所有修饰器）
@@ -335,6 +344,10 @@ func apply_damage(damage: float, damage_data: DamageData = null) -> void:
 		final_damage = damage * defense_multiplier
 	# 真实伤害（TRUE）：跳过防御减免，直接使用原始伤害值
 
+	# 伤害统一在此处四舍五入取整（飘字、扣血等所有下游都得到整数）
+	final_damage = int(round(final_damage))
+	if damage_data:
+		damage_data.amount = final_damage
 	hp_comp.apply_damage(final_damage)
 	damaged.emit(final_damage, damage_data)
 

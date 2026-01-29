@@ -1,15 +1,26 @@
-[gd_scene load_steps=4 format=3 uid="uid://demacian_justice_ability"]
+[gd_scene load_steps=7 format=3 uid="uid://demacian_justice_ability"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
 [ext_resource type="Texture2D" uid="uid://pctgj502ey86" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc725.png" id="2_icon"]
 [ext_resource type="Resource" uid="uid://bxn0p24lctjc0" path="res://resources/stats/abilities/garen/demacian_justice.tres" id="3_stats"]
 [ext_resource type="Script" path="res://src/framework/abilities/components/ability_apply_damage.gd" id="4_apply_damage"]
+[ext_resource type="Script" uid="uid://c16btl481tngq" path="res://src/framework/abilities/components/ability_target_unit_under_cursor.gd" id="5_target_unit"]
+[ext_resource type="Script" path="res://src/framework/abilities/components/ability_spawn_manifest_on_target.gd" id="6_spawn_on_target"]
+[ext_resource type="PackedScene" uid="uid://demacian_justice_target_vfx" path="res://src/content/vfx/demacian_justice_target_vfx.tscn" id="7_target_vfx"]
 
 [node name="DemacianJustice" type="Node"]
 script = ExtResource("1_ability")
 stats = ExtResource("3_stats")
 metadata/_custom_type_script = "uid://mju3ujqfhuf8"
 
+[node name="AbilityTargetUnitUnderCursor" type="Node" parent="."]
+script = ExtResource("5_target_unit")
+
 [node name="AbilityApplyDamage" type="Node" parent="."]
 script = ExtResource("4_apply_damage")
-auto_target_nearest = true
+
+[node name="SpawnManifestOnTarget" type="Node" parent="."]
+script = ExtResource("6_spawn_on_target")
+manifest_scene = ExtResource("7_target_vfx")
+set_as_child = true
+spawn_offset = Vector2(0, 8)

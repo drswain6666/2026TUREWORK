@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://b4telgflk2jko"]
+[gd_scene load_steps=12 format=3 uid="uid://b4telgflk2jko"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1"]
 [ext_resource type="Script" uid="uid://dpx5m6o4wbhyi" path="res://src/framework/abilities/components/ability_range.gd" id="2"]
@@ -44,6 +44,7 @@ metadata/_custom_type_script = "uid://y0q2kn21cvmv"
 [node name="HitboxSpawner" type="Node2D" parent="."]
 script = ExtResource("10")
 radius = 50.0
+sector_angle = 80.0
 metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"
 
 [node name="HitboxToggle" type="Node" parent="."]

@@ -290,12 +290,20 @@ func trigger_ability(ability: Ability) -> void:
 	if ability.is_casting:
 		return
 
-	# 检查是否是单位目标技能，如果是则检查是否有目标
-	if _is_target_unit_ability(ability):
+	# 统一的目标检查：检查技能是否需要目标
+	var searcher = ability.get_target_searcher()
+	if searcher and searcher.requires_target:
+		# 创建临时 context 用于检查
+		var context = AbilityContext.new(entity, ability)
+		# 先检查是否有目标但超出范围
+		if searcher.has_target_out_of_range(context):
+			_show_target_out_of_range_message()
+			return
+		# 再检查是否有有效目标
 		var targets = get_ability_targets(ability)
 		if targets.is_empty():
 			# 没有目标，显示飘字提示，不进入CD
-			_show_no_target_message()
+			_show_no_target_message(searcher.target_type)
 			return
 
 	ability.activate(entity)
@@ -364,29 +372,50 @@ func _apply_cooldown(ability: Ability) -> void:
 
 
 ## 检查技能是否是单位目标技能
-## [br]判断标准：有 AbilityTargetSearcher 组件，或者 AbilityApplyDamage 的 auto_target_nearest = true
+## [br]判断标准：有 AbilityTargetSearcher 组件且 requires_target = true
+## [br][b]注意：[/b]此方法已废弃，保留以兼容旧代码。新代码应直接检查 searcher.requires_target
 func _is_target_unit_ability(ability: Ability) -> bool:
 	if not ability:
 		return false
 	
-	# 检查是否有目标搜索器组件
-	if ability.get_target_searcher():
-		return true
-	
-	# 检查是否有 AbilityApplyDamage 且启用了自动目标
-	for child in ability.get_children():
-		if child is AbilityApplyDamage:
-			var apply_damage = child as AbilityApplyDamage
-			if apply_damage.auto_target_nearest:
-				return true
+	var searcher = ability.get_target_searcher()
+	if searcher:
+		return searcher.requires_target
 	
 	return false
 
 
-## 显示"周围没有目标"的飘字提示
-func _show_no_target_message() -> void:
+## 显示"没有目标"的飘字提示
+## [br]根据目标类型显示不同的提示信息
+## [br][br]
+## @param target_type 目标类型（AbilityTargetSearcher.TargetType）
+func _show_no_target_message(target_type: int = -1) -> void:
 	if not entity or not (entity is Node2D):
 		return
 	
 	var entity_pos = (entity as Node2D).global_position
-	FloatText.show("周围没有目标", entity_pos, Color.YELLOW)
+	var message: String = ""
+	
+	# 根据目标类型显示不同的提示
+	match target_type:
+		AbilityTargetSearcher.TargetType.UNIT_TARGET:
+			message = "需要选中敌人"
+		AbilityTargetSearcher.TargetType.AUTO_NEAREST:
+			message = "周围没有目标"
+		AbilityTargetSearcher.TargetType.GROUND_TARGET:
+			message = "请选择目标位置"
+		AbilityTargetSearcher.TargetType.DIRECTION:
+			message = "请选择方向"
+		_:
+			message = "无法施放"
+	
+	FloatText.show(message, entity_pos, Color.YELLOW)
+
+
+## 显示"目标超出范围"的飘字提示
+func _show_target_out_of_range_message() -> void:
+	if not entity or not (entity is Node2D):
+		return
+	
+	var entity_pos = (entity as Node2D).global_position
+	FloatText.show("目标超出范围", entity_pos, Color.ORANGE)

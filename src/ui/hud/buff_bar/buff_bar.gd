@@ -42,9 +42,16 @@ func _on_character_ready(player: Node) -> void:
 	_character = player
 	
 	# 获取角色的 BuffComponent
-	var buff_comp = _character.get_component(BuffComponent) if _character.has_method("get_component") else null
+	if not _character.has_method("get_component"):
+		# 某些角色可能没有组件系统，这是正常的（如简单的敌人）
+		return
+		
+	var buff_comp = _character.get_component(BuffComponent)
 	if not buff_comp:
-		push_warning("[BuffBar] 角色没有 BuffComponent")
+		# 某些角色可能不需要 BuffComponent，这是正常的
+		# 只在调试模式下显示警告，避免日志污染
+		if OS.is_debug_build():
+			push_warning("[BuffBar] 角色 '%s' 没有 BuffComponent（这是正常的，如果该角色不需要 Buff 系统）" % _character.name)
 		return
 	
 	# 连接信号
@@ -101,7 +108,7 @@ func _on_buff_removed(buff_id: StringName) -> void:
 
 
 ## Buff 堆叠变化时更新图标
-func _on_buff_stacks_changed(buff_id: StringName, _stacks: int) -> void:
+func _on_buff_stacks_changed(_buff_id: StringName, _stacks: int) -> void:
 	# 堆叠更新由 BuffIcon 自己处理（通过信号）
 	pass
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=74 format=3 uid="uid://cxatvbp4snomm"]
+[gd_scene load_steps=76 format=3 uid="uid://cxatvbp4snomm"]
 
 [ext_resource type="Texture2D" uid="uid://1mot2lsduok2" path="res://assets/textures/player/AnimationSheet_Character.png" id="1_7j80i"]
 [ext_resource type="Script" uid="uid://doeaje6o724vp" path="res://src/content/entities/vayne/vayne.gd" id="1_7omxl"]
@@ -37,6 +37,7 @@
 [ext_resource type="PackedScene" path="res://src/content/abilities/instances/vayne/silver_bolts.tscn" id="33_w_skill"]
 [ext_resource type="PackedScene" path="res://src/content/abilities/instances/vayne/condemn.tscn" id="34_e_skill"]
 [ext_resource type="PackedScene" path="res://src/content/abilities/instances/vayne/final_hour.tscn" id="35_r_skill"]
+[ext_resource type="Shader" uid="uid://blbv87jhxqw1y" path="res://src/framework/shaders/outline.gdshader" id="36_outline"]
 
 [sub_resource type="Resource" id="Resource_j4wxg"]
 script = ExtResource("5_u7b46")
@@ -92,6 +93,12 @@ shader_parameter/outline_width = 1.0
 shader_parameter/is_highlighted = false
 shader_parameter/base_outline_color = Color(0, 0, 0, 1)
 shader_parameter/base_outline_width = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_weapon_outline"]
+shader = ExtResource("36_outline")
+shader_parameter/outline_color = Color(0.7, 0.6, 1.0, 1)
+shader_parameter/outline_width = 2.0
+shader_parameter/is_active = false
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_j4wxg"]
 atlas = ExtResource("1_7j80i")
@@ -448,6 +455,7 @@ texture_filter = 1
 position = Vector2(0, 5.9999995)
 rotation = 0.7853982
 scale = Vector2(0.7603429, 0.52464014)
+material = SubResource("ShaderMaterial_weapon_outline")
 texture = ExtResource("6_oh5ij")
 offset = Vector2(0, -15)
 

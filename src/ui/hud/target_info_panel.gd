@@ -34,12 +34,18 @@ func _on_entity_selected(entity: Node) -> void:
 	_connect_target()
 	_update_display()
 	visible = true
+	
+	# 更新 EventBus 的当前选中实体（用于技能目标选择）
+	EventBus.current_selected_entity = entity
 
 
 func _on_entity_deselected() -> void:
 	_disconnect_target()
 	_target = null
 	visible = false
+	
+	# 清除 EventBus 的当前选中实体
+	EventBus.current_selected_entity = null
 
 
 func _connect_target() -> void:

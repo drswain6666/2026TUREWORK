@@ -1,0 +1,61 @@
+[gd_scene load_steps=7 format=3 uid="uid://cllqlm1kik462"]
+
+[ext_resource type="Texture2D" uid="uid://cy45tsh7nra5m" path="res://assets/effect/skill/Yellow Effect Bullet Impact Explosion 32x32.png" id="1_s1rto"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nsxsu"]
+atlas = ExtResource("1_s1rto")
+region = Rect2(512, 352, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5017b"]
+atlas = ExtResource("1_s1rto")
+region = Rect2(544, 352, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tsbvu"]
+atlas = ExtResource("1_s1rto")
+region = Rect2(576, 352, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dusyx"]
+atlas = ExtResource("1_s1rto")
+region = Rect2(608, 352, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_green_explosion"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nsxsu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5017b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tsbvu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dusyx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dusyx")
+}, {
+"duration": 1.0,
+"texture": null
+}, {
+"duration": 1.0,
+"texture": null
+}, {
+"duration": 1.0,
+"texture": null
+}],
+"loop": false,
+"name": &"default",
+"speed": 20.0
+}]
+
+[node name="GreenExplosionVFX" type="Node2D"]
+z_index = 100
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = SubResource("SpriteFrames_green_explosion")
+autoplay = "default"
+frame = 7
+frame_progress = 1.0

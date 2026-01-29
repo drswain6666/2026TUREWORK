@@ -46,7 +46,8 @@ func physics_update(_delta: float) -> void:
 	if pathfinding:
 		pathfinding.set_target_position(target_pos)
 		
-		if pathfinding.is_navigation_finished() or entity.global_position.distance_to(target_pos) < 15.0:
+		# 到达判定用 PhysicsCollision（更准确），但路径点和方向计算用根节点
+		if pathfinding.is_navigation_finished() or entity.get_physics_position().distance_to(target_pos) < 15.0:
 			command_receiver.clear_command()
 			entity.velocity = Vector2.ZERO
 			if mover:

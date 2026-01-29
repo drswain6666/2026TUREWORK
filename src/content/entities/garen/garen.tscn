@@ -1,4 +1,4 @@
-[gd_scene load_steps=69 format=3 uid="uid://658v4co7jd07"]
+[gd_scene load_steps=71 format=3 uid="uid://658v4co7jd07"]
 
 [ext_resource type="Texture2D" uid="uid://1mot2lsduok2" path="res://assets/textures/player/AnimationSheet_Character.png" id="1_7j80i"]
 [ext_resource type="Script" uid="uid://bilqk6gyqjpt8" path="res://src/content/entities/garen/garen.gd" id="1_7omxl"]
@@ -12,7 +12,7 @@
 [ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/stats/audio_config.gd" id="5_u7b46"]
 [ext_resource type="Texture2D" uid="uid://uy6223ctvcdh" path="res://assets/textures/weapons/Sprites/lightsaber_blue.png" id="6_oh5ij"]
 [ext_resource type="Script" uid="uid://bpuvnxlh6vwu6" path="res://src/content/vfx/footstep_effect.gd" id="12_dk1vr"]
-[ext_resource type="Resource" uid="uid://c6egwairansv4" path="res://resources/stats/characters/garen.tres" id="14_stats_res"]
+[ext_resource type="Resource" uid="uid://c6egwairansv4" path="res://resources/stats/players/garen.tres" id="14_stats_res"]
 [ext_resource type="Script" uid="uid://qwhp10hubtcj" path="res://src/framework/components/health_component.gd" id="15_health"]
 [ext_resource type="Script" uid="uid://cppidkpmix460" path="res://src/framework/components/mover_component.gd" id="16_mover"]
 [ext_resource type="Script" uid="uid://cv55q2fa1c8lp" path="res://src/framework/components/state_machine/fsm.gd" id="17_fsm"]
@@ -28,10 +28,11 @@
 [ext_resource type="PackedScene" uid="uid://df7mjlhl8x386" path="res://src/content/vfx/hit_particles.tscn" id="28_hit_vfx"]
 [ext_resource type="Script" uid="uid://dxe6yvkhcqq17" path="res://src/framework/components/shadow_component.gd" id="29_shadow"]
 [ext_resource type="PackedScene" path="res://src/content/abilities/instances/player/passive_perseverance.tscn" id="30_passive_ability"]
-[ext_resource type="PackedScene" path="res://src/content/abilities/instances/player/decisive_strike.tscn" id="31_q_skill"]
-[ext_resource type="PackedScene" path="res://src/content/abilities/instances/player/courage.tscn" id="32_w_skill"]
-[ext_resource type="PackedScene" path="res://src/content/abilities/instances/player/judgment.tscn" id="33_e_skill"]
+[ext_resource type="PackedScene" uid="uid://6hygu3cr7qjx" path="res://src/content/abilities/instances/player/decisive_strike.tscn" id="31_q_skill"]
+[ext_resource type="PackedScene" uid="uid://buaba72cwb3ul" path="res://src/content/abilities/instances/player/courage.tscn" id="32_w_skill"]
+[ext_resource type="PackedScene" uid="uid://7y1p5p45k4ww" path="res://src/content/abilities/instances/player/judgment.tscn" id="33_e_skill"]
 [ext_resource type="PackedScene" path="res://src/content/abilities/instances/player/demacian_justice.tscn" id="34_r_skill"]
+[ext_resource type="Shader" uid="uid://blbv87jhxqw1y" path="res://src/framework/shaders/outline.gdshader" id="35_outline_shader"]
 
 [sub_resource type="Resource" id="Resource_j4wxg"]
 script = ExtResource("5_u7b46")
@@ -373,6 +374,12 @@ animations = [{
 "speed": 10.0
 }]
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_weapon_outline"]
+shader = ExtResource("35_outline_shader")
+shader_parameter/outline_color = Color(1, 0.9, 0.3, 1)
+shader_parameter/outline_width = 2.0
+shader_parameter/is_active = false
+
 [sub_resource type="Curve" id="Curve_ihjo1"]
 _limits = [0.0, 2.0, 0.0, 1.0]
 _data = [Vector2(0, 1.5170277), 0.0, 0.0, 0, 0, Vector2(1, 0.49071193), 0.0, 0.0, 0, 0]
@@ -437,7 +444,6 @@ script = ExtResource("26_range")
 [node name="ShadowComponent" type="Node2D" parent="Components"]
 script = ExtResource("29_shadow")
 shadow_width_ratio = 1.0
-height_offset = -1.0
 
 [node name="PhysicsCollision" type="CollisionShape2D" parent="."]
 position = Vector2(0, 7)
@@ -477,6 +483,7 @@ autoplay = "idle"
 
 [node name="Weapon" type="Sprite2D" parent="Visual"]
 texture_filter = 1
+material = SubResource("ShaderMaterial_weapon_outline")
 position = Vector2(0, 5.9999995)
 rotation = 0.7853982
 scale = Vector2(0.7603429, 0.52464014)

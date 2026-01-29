@@ -30,6 +30,8 @@ func is_target_reachable() -> bool:
 	return agent.is_target_reachable()
 
 func get_next_path_position() -> Vector2:
+	# NavigationAgent2D 基于 Entity 根节点工作，路径点也是相对于根节点的
+	# 所以这里用 global_position（PathfindingComponent 的位置，通常是 Entity 根节点位置）
 	# 如果目标就在附近，直接走过去，不需要经过复杂的路径规划，这有助于解决在小范围 NavMesh 上的卡顿
 	var dist_to_target = global_position.distance_to(agent.target_position)
 	if dist_to_target < 20.0:

@@ -272,11 +272,9 @@ func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = n
 	# 修复：如果 HitboxSpawner 挂在 Ability (Node) 下，需要将 Hitbox 添加到 Entity 身上
 	# 这样才能获得正确的空间位置
 	var entity = _get_caster_entity()
-	var target_parent: Node = self
 	
 	# 检查是否挂在非空间节点下（如 Ability 是 Node 类型）
 	if entity and not (get_parent() is Node2D):
-		target_parent = entity
 		entity.add_child(hitbox)
 		hitbox.add_child(poly)
 		

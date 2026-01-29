@@ -23,6 +23,12 @@ const DEBUFF_COLOR := Color(1.0, 0.4, 0.3, 1.0)    # 红色
 ## X轴随机偏移范围（屏幕像素）
 const X_OFFSET_RANGE: float = 10.0
 
+## 伤害飘字 X 轴随机偏移范围（屏幕像素）
+const DAMAGE_X_OFFSET_RANGE: float = 50.0
+
+## 伤害飘字 Y 轴随机偏移范围（屏幕像素）
+const DAMAGE_Y_OFFSET_RANGE: float = 50.0
+
 ## 缓存的飘字场景
 var _float_text_scene: PackedScene
 var _damage_text_scene: PackedScene
@@ -128,7 +134,33 @@ func show_buff(text: String, spawn_pos: Vector2, buff_type: BuffData.BuffType = 
 ## @param spawn_pos 生成位置（世界坐标）
 ## @param color 文字颜色
 func show_damage_text(damage: String, spawn_pos: Vector2, color: Color) -> void:
-	show(damage, spawn_pos, color, "damage_pop", _damage_text_scene)
+	var scene: PackedScene = _damage_text_scene
+	
+	if not scene:
+		push_warning("[FloatText] 伤害飘字场景未加载")
+		return
+	
+	var instance: Node2D = scene.instantiate() as Node2D
+	if not instance:
+		push_warning("[FloatText] 场景实例化失败")
+		return
+	
+	# 添加到 CanvasLayer（屏幕空间）
+	_canvas_layer.add_child(instance)
+	
+	# 将世界坐标转换为屏幕坐标
+	var screen_pos := _world_to_screen(spawn_pos)
+	
+	# 伤害飘字使用更大的随机偏移，避免堆叠
+	var x_offset: float = randf_range(-DAMAGE_X_OFFSET_RANGE, DAMAGE_X_OFFSET_RANGE)
+	var y_offset: float = randf_range(-DAMAGE_Y_OFFSET_RANGE, DAMAGE_Y_OFFSET_RANGE)
+	instance.position = screen_pos + Vector2(x_offset, y_offset)
+	
+	# 配置并播放
+	if instance.has_method("setup"):
+		instance.setup(damage, color)
+	if instance.has_method("play"):
+		instance.play("damage_pop")
 
 
 ## 显示恢复飘字

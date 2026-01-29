@@ -55,28 +55,35 @@ func _physics_process(delta: float) -> void:
 
 	if character != null:
 		var direction = Vector2.ZERO
+		
+		# 获取目标的 PhysicsCollision 位置用于距离判定
+		var target_pos: Vector2 = character.global_position
+		if character is Entity:
+			target_pos = character.get_physics_position()
 
 		var pathfinding_comp = get_component(PathfindingComponent)
 		if pathfinding_comp:
 			_last_path_update_time += delta
 			if _last_path_update_time >= PATH_UPDATE_INTERVAL:
-				pathfinding_comp.set_target_position(character.global_position)
+				pathfinding_comp.set_target_position(target_pos)
 				_last_path_update_time = 0.0
 
 			var stop_dist = 20.0
-			if position.distance_squared_to(character.global_position) > stop_dist * stop_dist:
+			# 距离判定用 PhysicsCollision，方向计算用根节点（NavigationAgent2D 基于根节点）
+			if get_physics_position().distance_squared_to(target_pos) > stop_dist * stop_dist:
 				var next_path_pos = pathfinding_comp.get_next_path_position()
 				direction = (next_path_pos - global_position).normalized()
 				if get_component(MoverComponent): get_component(MoverComponent).move_in_direction(direction)
 			else:
 				if get_component(MoverComponent): get_component(MoverComponent).stop()
-				facing_direction = (character.global_position - global_position).normalized()
+				facing_direction = (target_pos - get_physics_position()).normalized()
 				var ac = get_component(AbilityController)
 				if ac: ac.trigger_ability_by_idx(0)
 		else:
-			direction = (character.global_position - global_position).normalized()
+			# 无寻路时：方向计算用根节点位置（移动基于根节点）
+			direction = (target_pos - get_physics_position()).normalized()
 			var stop_dist = 20.0
-			if position.distance_squared_to(character.global_position) > stop_dist * stop_dist:
+			if get_physics_position().distance_squared_to(target_pos) > stop_dist * stop_dist:
 				if get_component(MoverComponent): get_component(MoverComponent).move_in_direction(direction)
 			else:
 				if get_component(MoverComponent): get_component(MoverComponent).stop()

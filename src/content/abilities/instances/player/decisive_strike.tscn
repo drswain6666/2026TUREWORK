@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://6hygu3cr7qjx"]
+[gd_scene load_steps=10 format=3 uid="uid://6hygu3cr7qjx"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
 [ext_resource type="Resource" uid="uid://y05dk286udgu" path="res://resources/stats/abilities/garen/decisive_strike.tres" id="3_stats"]
@@ -6,7 +6,9 @@
 [ext_resource type="Resource" uid="uid://csr4lyx8jswmg" path="res://resources/buffs/garen/decisive_strike.tres" id="5_buff"]
 [ext_resource type="Script" uid="uid://conblm46oyvdc" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="6_animation"]
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="7_fp1xy"]
-[ext_resource type="Script" uid="uid://wbwuat2hfaqa" path="res://src/framework/abilities/components/ability_trail.gd" id="7_trail"]
+[ext_resource type="Script" uid="uid://wbwuat2hfaqa" path="res://src/framework/abilities/components/ability_trail.gd" id="8_trail"]
+[ext_resource type="Script" uid="uid://ci7f4rcjapq7t" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="9_spawn_manifest"]
+[ext_resource type="PackedScene" path="res://src/content/vfx/decisive_strike_vfx.tscn" id="10_decisive_vfx"]
 
 [node name="DecisiveStrike" type="Node"]
 script = ExtResource("1_ability")
@@ -23,10 +25,15 @@ metadata/_custom_type_script = "uid://n48yl3623cr4"
 script = ExtResource("6_animation")
 
 [node name="AbilityTrail" type="Node" parent="."]
-script = ExtResource("7_trail")
+script = ExtResource("8_trail")
 duration = 0.3
 ghost_interval = 0.06
 ghost_lifetime = 0.25
+
+[node name="SpawnManifest" type="Node" parent="."]
+script = ExtResource("9_spawn_manifest")
+manifest_scene = ExtResource("10_decisive_vfx")
+set_as_child = true
 
 [node name="HitboxSpawner" type="Node2D" parent="."]
 script = ExtResource("7_fp1xy")

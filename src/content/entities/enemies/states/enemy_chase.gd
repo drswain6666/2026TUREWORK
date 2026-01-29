@@ -25,7 +25,7 @@ func physics_update(delta: float) -> void:
 		return
 
 	# 1. 距离检查：使用技能组件定义的范围
-	var dist_sq = entity.global_position.distance_squared_to(target.global_position)
+	var dist_sq = entity.get_physics_position().distance_squared_to(target.get_physics_position())
 	var attack_range = entity.get_component(AbilityController).get_basic_attack_range()
 	var tracking_range = entity.get_component(AbilityController).get_basic_attack_tracking_range()
 	
@@ -42,14 +42,17 @@ func physics_update(delta: float) -> void:
 	if entity.get_component(PathfindingComponent):
 		_last_path_update_time += delta
 		if _last_path_update_time >= PATH_UPDATE_INTERVAL:
-			entity.get_component(PathfindingComponent).set_target_position(target.global_position)
+			# 设置目标位置用 PhysicsCollision（更准确），但路径点和方向计算用根节点
+			entity.get_component(PathfindingComponent).set_target_position(target.get_physics_position())
 			_last_path_update_time = 0.0
 		
 		var next_pos = entity.get_component(PathfindingComponent).get_next_path_position()
+		# NavigationAgent2D 路径点基于根节点，方向计算也用根节点
 		var direction = (next_pos - entity.global_position).normalized()
 		if entity.get_component(MoverComponent):
 			entity.get_component(MoverComponent).move_in_direction(direction)
 	else:
+		# 无寻路时直接追击：用根节点位置计算方向（保持一致性）
 		var direction = (target.global_position - entity.global_position).normalized()
 		if entity.get_component(MoverComponent):
 			entity.get_component(MoverComponent).move_in_direction(direction)

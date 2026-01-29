@@ -62,8 +62,25 @@ func _trigger_damage(context: BuffContext) -> void:
 	var damage_data := DamageData.new()
 	damage_data.amount = total_damage
 	
-	if context.source and context.source is Node2D and target is Node2D:
-		damage_data.direction = (target.global_position - context.source.global_position).normalized()
+	if context.source and target:
+		var source_pos: Vector2
+		var target_pos: Vector2
+		if context.source is Entity:
+			source_pos = context.source.get_physics_position()
+		elif context.source is Node2D:
+			source_pos = context.source.global_position
+		else:
+			source_pos = Vector2.ZERO
+		
+		if target is Entity:
+			target_pos = target.get_physics_position()
+		elif target is Node2D:
+			target_pos = target.global_position
+		else:
+			target_pos = Vector2.ZERO
+		
+		if source_pos != Vector2.ZERO and target_pos != Vector2.ZERO:
+			damage_data.direction = (target_pos - source_pos).normalized()
 	
 	# 通过 Entity 标准接口应用伤害（处理 knockback 等逻辑）
 	if target.has_method("apply_damage"):

@@ -72,8 +72,14 @@ func _activate_components(context: AbilityContext):
 	# 标记为正在施放
 	is_casting = true
 	
+	# 优先执行目标搜索器，确保 context.targets 被填充
+	var target_searcher = get_target_searcher()
+	if target_searcher:
+		target_searcher.activate(context)
+	
+	# 然后执行其他组件
 	for child in get_children():
-		if child is AbilityComponent:
+		if child is AbilityComponent and child != target_searcher:
 			child.activate(context)
 
 ## 通知技能结束（由组件调用）

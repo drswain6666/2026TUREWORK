@@ -1,15 +1,18 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
 [ext_resource type="Texture2D" uid="uid://pctgj502ey86" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc725.png" id="2_icon"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/vayne/condemn.tres" id="3_stats"]
 [ext_resource type="Script" path="res://src/framework/abilities/components/ability_knockback_target.gd" id="4_knockback"]
+[ext_resource type="Script" uid="uid://c16btl481tngq" path="res://src/framework/abilities/components/ability_target_unit_under_cursor.gd" id="5_target_unit"]
 
 [node name="Condemn" type="Node"]
 script = ExtResource("1_ability")
 stats = ExtResource("3_stats")
 
+[node name="AbilityTargetUnitUnderCursor" type="Node" parent="."]
+script = ExtResource("5_target_unit")
+
 [node name="AbilityKnockbackTarget" type="Node" parent="."]
 script = ExtResource("4_knockback")
 knockback_force = 400.0
-auto_target_nearest = true

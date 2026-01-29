@@ -92,7 +92,11 @@ func get_nearest_enemy() -> CharacterBody2D:
 	
 	var nearest_enemy: CharacterBody2D = null
 	var min_dist = INF
-	var my_pos = global_position
+	# 使用 Entity 的 PhysicsCollision 位置进行距离计算
+	var owner_entity = _find_owner_entity()
+	var my_pos: Vector2 = global_position
+	if owner_entity and owner_entity is Entity:
+		my_pos = owner_entity.get_physics_position()
 	
 	var i = _in_range_entities.size() - 1
 	while i >= 0:
@@ -106,8 +110,14 @@ func get_nearest_enemy() -> CharacterBody2D:
 		if "is_dead" in entity and entity.is_dead:
 			i -= 1
 			continue
+		
+		var entity_pos: Vector2
+		if entity is Entity:
+			entity_pos = entity.get_physics_position()
+		else:
+			entity_pos = entity.global_position
 			
-		var dist = my_pos.distance_squared_to(entity.global_position)
+		var dist = my_pos.distance_squared_to(entity_pos)
 		if dist < min_dist:
 			min_dist = dist
 			nearest_enemy = entity
