@@ -13,7 +13,7 @@ extends Node
 @export var vayne_scene: PackedScene
 
 ## 角色生成位置
-@export var player_spawn_position: Vector2 = Vector2(0, 0)
+@export var character_spawn_position: Vector2 = Vector2(0, 0)
 
 # ========== 内部变量 ==========
 
@@ -32,10 +32,10 @@ func _ready() -> void:
 		_screen_transition.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	
 	# 检查现有角色（通过 character 组查找，不依赖节点名称）
-	var existing_player = get_tree().get_first_node_in_group("character")
+	var existing_character = get_tree().get_first_node_in_group("character")
 	
-	if existing_player:
-		_current_character = existing_player
+	if existing_character:
+		_current_character = existing_character
 		_current_character.died.connect(handle_game_over)
 	elif hero_select_scene:
 		_show_hero_select()
@@ -87,7 +87,7 @@ func _spawn_hero(hero_id: String) -> void:
 	_current_character.name = "character"
 	
 	if _current_character is Node2D:
-		_current_character.global_position = player_spawn_position
+		_current_character.global_position = character_spawn_position
 	
 	add_child(_current_character)
 	
@@ -99,16 +99,16 @@ func _spawn_hero(hero_id: String) -> void:
 		_current_character.died.connect(handle_game_over)
 
 
-func handle_game_over(player: Entity) -> void:
+func handle_game_over(character: Entity) -> void:
 	var tween = fade_in_overlay()
 	if tween:
 		await tween.finished
-	player.position = player.spawn_location if "spawn_location" in player else Vector2.ZERO
+	character.position = character.spawn_location if "spawn_location" in character else Vector2.ZERO
 
 	tween = fade_out_overlay()
 	if tween:
 		await tween.finished
-	player.revive()
+	character.revive()
 
 
 func fade_out_overlay() -> Tween:

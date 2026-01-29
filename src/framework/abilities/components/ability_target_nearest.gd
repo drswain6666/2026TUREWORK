@@ -9,7 +9,7 @@
 ## [br][br]
 ## [b]工作原理：[/b]
 ## [codeblock]
-## 1. 优先从 EventBus.current_selected_entity 获取选中的敌人（左键点击敌人）
+## 1. 优先从当前选中实体获取选中的敌人（左键点击敌人，由 entity_selected 维护）
 ## 2. 如果没有选中，从 CommandReceiver 获取攻击目标（右键点击敌人）
 ## 3. 如果都没有，从鼠标位置查找敌人（兼容旧逻辑）
 ## 4. 如果都没有，返回空数组（会触发"需要选中敌人"提示）
@@ -37,9 +37,9 @@ func search_targets(context: AbilityContext) -> Array:
 	# 判断是否是敌人AI（敌人不在 "character" 组中）
 	var is_enemy_ai = not context.caster.is_in_group("character")
 	
-	# 优先级1：从 EventBus 获取当前选中的敌人（仅玩家使用）
-	if not is_enemy_ai and EventBus.current_selected_entity:
-		var selected = EventBus.current_selected_entity
+	# 优先级1：从当前选中实体获取选中的敌人（仅玩家使用，由 entity_selected 维护）
+	if not is_enemy_ai and _current_selected_entity:
+		var selected = _current_selected_entity
 		# 验证选中的实体是否有效且是敌人
 		if is_instance_valid(selected) and selected.is_in_group("enemy") and selected != context.caster:
 			# 玩家使用时验证范围

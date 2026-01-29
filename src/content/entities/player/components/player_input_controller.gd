@@ -103,11 +103,9 @@ func _process_left_click(pos: Vector2, target: Node) -> void:
 	else:
 		# 普通左键点击：选中目标查看信息
 		if target and target.is_in_group("enemy"):
-			EventBus.current_selected_entity = target
 			EventBus.entity_selected.emit(target)
 		else:
 			# 点击空白处取消选中
-			EventBus.current_selected_entity = null
 			EventBus.entity_deselected.emit()
 	
 	_update_cursor()

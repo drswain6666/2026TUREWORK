@@ -26,9 +26,9 @@ func _ready() -> void:
 	EventBus.character_ready.connect(_on_character_ready)
 	
 	# 如果角色已经存在，手动初始化
-	var player = get_tree().get_first_node_in_group("character")
-	if player:
-		_on_character_ready(player)
+	var character = get_tree().get_first_node_in_group("character")
+	if character:
+		_on_character_ready(character)
 
 
 ## 清除预设的预览图标
@@ -38,8 +38,8 @@ func _clear_preview_icons() -> void:
 			child.queue_free()
 
 
-func _on_character_ready(player: Node) -> void:
-	_character = player
+func _on_character_ready(character: Node) -> void:
+	_character = character
 	
 	# 获取角色的 BuffComponent
 	if not _character.has_method("get_component"):

@@ -25,7 +25,7 @@ func _ready() -> void:
 ## 搜索并返回角色节点
 ## [br]注意：敌人AI技能不进行范围验证，允许敌人"看到"目标以便追击
 func search_targets(_context: AbilityContext) -> Array:
-	var player = get_tree().get_first_node_in_group("character")
-	if player:
-		return [player]
+	var character = get_tree().get_first_node_in_group("character")
+	if character:
+		return [character]
 	return []

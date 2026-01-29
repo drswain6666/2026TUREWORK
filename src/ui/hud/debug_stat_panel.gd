@@ -25,13 +25,13 @@ var _health_component: HealthComponent = null
 func _ready() -> void:
 	EventBus.character_ready.connect(_on_character_ready)
 	
-	var player = get_tree().get_first_node_in_group("character")
-	if player:
-		_on_character_ready(player)
+	var character = get_tree().get_first_node_in_group("character")
+	if character:
+		_on_character_ready(character)
 
 
-func _on_character_ready(player: Node) -> void:
-	_character = player
+func _on_character_ready(character: Node) -> void:
+	_character = character
 	
 	if _character.has_method("get_component"):
 		_stat_container = _character.get_component(StatContainer)

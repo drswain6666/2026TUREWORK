@@ -13,7 +13,7 @@
 ### Combat Config（战斗配置）
 | 参数 | 说明 |
 |------|------|
-| `Damage` | 基础伤害值（会被 DamageComponent 覆盖） |
+| 伤害 | 由技能侧的 **AbilityStats.damage_strategy**（DamageCalculationStrategy）或 Hitbox 的 damage_strategy 提供；Spawner 不再单独配置基础伤害 |
 | `Knockback` | 击退力度 |
 | `Target Team Mode` | 触发阵营模式 |
 

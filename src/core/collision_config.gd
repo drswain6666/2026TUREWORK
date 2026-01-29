@@ -1,3 +1,13 @@
+## 物理碰撞层级配置 (Collision Config)
+##
+## 统一管理 Collision Layer 与 Collision Mask 的常量与工具方法。
+## [br]与 Godot 项目设置中的 Layer Names（格子 1-32）对应，禁止在代码中写魔法数字。
+## [br][br]
+## [b]使用示例：[/b]
+## [codeblock]
+## collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_CHARACTER)
+## collision_mask = CollisionConfig.mask([CollisionConfig.LAYER_ENEMY, CollisionConfig.LAYER_INTERACTABLE])
+## [/codeblock]
 class_name CollisionConfig
 extends Node
 

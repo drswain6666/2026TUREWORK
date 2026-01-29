@@ -14,14 +14,14 @@ func _ready() -> void:
 	EventBus.character_ready.connect(_on_character_ready)
 	
 	# 尝试获取已存在的角色
-	var player = get_tree().get_first_node_in_group("character")
-	if player:
-		_on_character_ready(player)
+	var character = get_tree().get_first_node_in_group("character")
+	if character:
+		_on_character_ready(character)
 
 
-func _on_character_ready(player: Node) -> void:
-	if player.get("stats") and player.stats:
-		set_health(player.current_health, player.stats.max_health)
+func _on_character_ready(character: Node) -> void:
+	if character.get("stats") and character.stats:
+		set_health(character.current_health, character.stats.max_health)
 		snap()
 
 

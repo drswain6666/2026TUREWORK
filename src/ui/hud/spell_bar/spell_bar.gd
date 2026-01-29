@@ -17,18 +17,18 @@ func _ready() -> void:
 	EventBus.character_ready.connect(_on_character_ready)
 	
 	# 如果角色已经存在（场景加载顺序导致信号遗漏），手动初始化一次
-	var player = get_tree().get_first_node_in_group("character") as Entity
-	if player:
-		_on_character_ready(player)
+	var character = get_tree().get_first_node_in_group("character") as Entity
+	if character:
+		_on_character_ready(character)
 
 
-func _on_character_ready(player: Entity) -> void:
-	if _last_character == player:
+func _on_character_ready(character: Entity) -> void:
+	if _last_character == character:
 		return
-	_last_character = player
+	_last_character = character
 	
 	# 如果角色没有技能控制器，直接返回
-	var ac = player.get_component(AbilityController)
+	var ac = character.get_component(AbilityController)
 	if not ac:
 		push_warning("[SpellBar] Character has no AbilityController")
 		return

@@ -51,6 +51,22 @@ enum TargetType {
 ## [br]如果为 true，没有目标时会阻止施放并显示提示
 @export var requires_target: bool = false
 
+## 当前选中的实体（通过监听 entity_selected/entity_deselected 维护，用于技能目标选择）
+var _current_selected_entity: Node = null
+
+
+func _ready() -> void:
+	EventBus.entity_selected.connect(_on_entity_selected)
+	EventBus.entity_deselected.connect(_on_entity_deselected)
+
+
+func _on_entity_selected(entity: Node) -> void:
+	_current_selected_entity = entity
+
+
+func _on_entity_deselected() -> void:
+	_current_selected_entity = null
+
 
 ## 搜索并返回符合条件的目标。
 ## [br]子类必须重写此方法实现具体搜索逻辑。
@@ -85,9 +101,9 @@ func has_target_out_of_range(context: AbilityContext) -> bool:
 	if not context.caster.is_in_group("character"):
 		return false
 	
-	# 检查 EventBus 选中的敌人（仅玩家）
-	if EventBus.current_selected_entity:
-		var selected = EventBus.current_selected_entity
+	# 检查当前选中的敌人（仅玩家，由 entity_selected 维护）
+	if _current_selected_entity:
+		var selected = _current_selected_entity
 		if is_instance_valid(selected) and selected.is_in_group("enemy") and selected != context.caster:
 			if not _is_target_in_range(selected, context):
 				return true
