@@ -19,8 +19,11 @@ var damage_strategy: DamageCalculationStrategy = null
 ## 击退力度
 @export var knockback_force: float = 0.0
 
-## 打击表现资源（震动、闪白、粒子等）
+## 打击表现资源（震动、闪白、粒子等）。留空时使用系统默认 [code]standard_hit.tres[/code]
 @export var hit_effect_data: HitEffectData
+
+## 未配置打击效果时使用的默认资源路径（普攻/小怪受击反馈）
+const DEFAULT_HIT_EFFECT_PATH := "res://resources/system/hit_effects/standard_hit.tres"
 
 ## 阵营标识（更改时会自动同步物理层掩码）
 @export_enum("Character", "Enemy", "Neutral") var team: String = "Neutral":
@@ -61,12 +64,14 @@ func _on_area_entered(area: Area2D) -> void:
 		if hurtbox.team == self.team:
 			return
 		
-		# 优先使用注入的打击效果，如果没有则尝试从同级寻找（旧版兼容）
+		# 打击效果：Hitbox 配置 > 同级 HitEffectComponent > 系统默认（standard_hit）
 		var effect_data = hit_effect_data
 		if not effect_data:
 			var effect_comp = get_node_or_null("../HitEffectComponent")
 			if effect_comp and "hit_effect_data" in effect_comp:
 				effect_data = effect_comp.hit_effect_data
+		if not effect_data:
+			effect_data = _get_default_hit_effect()
 
 		# 2. 查找施法者实体（用于伤害计算和 source_node）
 		var caster: Entity = null
@@ -110,12 +115,12 @@ func _on_area_entered(area: Area2D) -> void:
 				# 如果找不到 caster，使用静态伤害值（fallback）
 				push_warning("[Hitbox] 动态策略需要 caster，但未找到，使用静态伤害值")
 		
-		# 4. 构造战斗载荷数据
+		# 4. 构造战斗载荷数据（击退优先用打击效果内的配置，无效果时用 Hitbox 自身 knockback_force）
 		var damage_data = DamageData.new()
 		damage_data.amount = final_damage
 		damage_data.damage_type = damage_type
 		damage_data.source_node = caster if caster else owner  # 优先使用 caster Entity
-		damage_data.knockback_force = knockback_force
+		damage_data.knockback_force = effect_data.knockback_force if effect_data else knockback_force
 		damage_data.hit_effect = effect_data # 注入打击反馈数据
 		
 		# 核心优化：方向优先从施法者 PhysicsCollision 算起，而不是攻击盒中心，防止大型攻击盒导致方向偏移
@@ -144,6 +149,13 @@ func _on_area_entered(area: Area2D) -> void:
 		# 6. 通知施法者攻击命中（用于消耗型Buff等机制）
 		if caster:
 			_notify_attack_landed(caster, hurtbox.entity)
+
+
+## 未配置时加载系统默认受击效果（避免每个技能/敌人都拖 standard_hit）
+func _get_default_hit_effect() -> HitEffectData:
+	if not ResourceLoader.exists(DEFAULT_HIT_EFFECT_PATH):
+		return null
+	return load(DEFAULT_HIT_EFFECT_PATH) as HitEffectData
 
 
 ## 通知施法者攻击命中

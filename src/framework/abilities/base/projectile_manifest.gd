@@ -73,7 +73,7 @@ func activate(p_context: AbilityContext) -> void:
 	var active_hitbox: Hitbox = null
 	
 	if spawner and spawner is HitboxSpawner:
-		# 生成 Hitbox，直接传递 ability 引用确保能正确获取 damage_strategy
+		# 生成 Hitbox 并传入 ability，供 Spawner 注入 damage_strategy 与 HitEffectComponent（子弹类打击与近战一致，可配置受击效果）
 		active_hitbox = spawner.spawn_hitbox(caster_team, context.ability if context else null)
 	else:
 		# 兼容旧逻辑：寻找现成的 Hitbox 节点

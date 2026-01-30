@@ -49,8 +49,12 @@ enum TargetMode {
 ## 备用伤害（当没有 damage_strategy 时使用，仅用于 fallback）
 @export var damage_fallback: float = 10.0
 
-## 备用击退力
+## 备用击退力（仅当技能未配置 HitEffectComponent 且 Hitbox 无 hit_effect_data 时使用）
 @export var knockback_fallback: float = 0.0
+
+## 未配置打击效果时使用的默认资源（与 Hitbox 一致，技能通过 HitEffectComponent 可配置）
+const DEFAULT_HIT_EFFECT_PATH := "res://resources/system/hit_effects/standard_hit.tres"
+
 ## 半径 (用于扇形和圆形)
 @export var radius: float = 40.0:
 	set(value):
@@ -214,6 +218,12 @@ func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = n
 	var hitbox = Hitbox.new()
 	hitbox.name = "Hitbox"
 	hitbox.knockback_force = knockback_fallback
+	# 打击效果：从技能的 HitEffectComponent 注入，无配置则用系统默认（架构上“可配置”在技能侧）
+	var effect_comp = ability.get_node_or_null("HitEffectComponent") if ability else null
+	if effect_comp and "hit_effect_data" in effect_comp and effect_comp.hit_effect_data:
+		hitbox.hit_effect_data = effect_comp.hit_effect_data
+	elif ResourceLoader.exists(DEFAULT_HIT_EFFECT_PATH):
+		hitbox.hit_effect_data = load(DEFAULT_HIT_EFFECT_PATH) as HitEffectData
 	
 	# 3. 使用新的伤害策略系统
 	# 防御性检查：先检查 ability 是否为 null，避免空引用错误

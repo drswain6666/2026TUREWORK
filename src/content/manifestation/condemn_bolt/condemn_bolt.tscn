@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://condemnbolt01"]
+
+[ext_resource type="Script" uid="uid://nd3hy6odqbeo" path="res://src/framework/abilities/base/homing_projectile_manifest.gd" id="1_homing"]
+[ext_resource type="Texture2D" uid="uid://ut14pyyomft3" path="res://assets/bullet/bullet_40.png" id="2_5q8ua"]
+[ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="3_spawner"]
+
+[node name="CondemnBolt" type="Node2D" unique_id=97887802]
+z_index = 100
+scale = Vector2(2, 2)
+script = ExtResource("1_homing")
+target_offset = Vector2(0, 0)
+speed = 400.0
+target_group = "enemy"
+max_distance = 600.0
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=933149139]
+texture_filter = 1
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_5q8ua")
+
+[node name="HitboxSpawner" type="Node2D" parent="." unique_id=1844370374]
+script = ExtResource("3_spawner")
+shape_type = 2
+radius = 8.0
+rect_size = Vector2(10, 4)

@@ -18,13 +18,11 @@ extends Resource
 @export_group("战斗属性")
 ## 攻击力：影响技能和普攻伤害输出。
 @export var attack_power: float = 10.0
+## 攻击速度：倍率，1.0 为正常攻速。（先屏蔽：get_stat 端统一返回 1.0，配置保留）
+@export var attack_speed: float = 1.0
 ## 防御力：减少受到的伤害。
 @export var defense: float = 0.0
 ## 暴击率：0-1 之间的概率值（0.1 = 10%）。
 @export var crit_rate: float = 0.0
 ## 暴击伤害倍率：默认 1.5 = 150%。
 @export var crit_damage: float = 1.5
-
-@export_group("视觉效果")
-## 伤害数字颜色：当该实体受到伤害时，跳出的伤害数字颜色。
-@export var damage_text_color: Color = Color.FIREBRICK

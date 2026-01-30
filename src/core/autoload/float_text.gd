@@ -20,6 +20,9 @@ const HEAL_TEXT_SCENE_PATH := "res://src/framework/vfx/float_text/heal_text_inst
 const BUFF_COLOR := Color(0.4, 1.0, 0.4, 1.0)      # 绿色
 const DEBUFF_COLOR := Color(1.0, 0.4, 0.3, 1.0)    # 红色
 
+## 伤害飘字默认颜色（由飘字管理器统一管理，不再放在角色属性下）
+const DEFAULT_DAMAGE_COLOR := Color(0.7, 0.13, 0.13, 1.0)  # FIREBRICK 风格红
+
 ## X轴随机偏移范围（屏幕像素）
 const X_OFFSET_RANGE: float = 10.0
 
@@ -132,8 +135,9 @@ func show_buff(text: String, spawn_pos: Vector2, buff_type: BuffData.BuffType = 
 ## [br][br]
 ## @param damage 伤害数值文本
 ## @param spawn_pos 生成位置（世界坐标）
-## @param color 文字颜色
-func show_damage_text(damage: String, spawn_pos: Vector2, color: Color) -> void:
+## @param color 文字颜色（可选，不传或传 null 时使用 DEFAULT_DAMAGE_COLOR；Color 分量会被钳制到 0–1，不能用负值做哨兵）
+func show_damage_text(damage: String, spawn_pos: Vector2, color = null) -> void:
+	var use_color: Color = DEFAULT_DAMAGE_COLOR if color == null else color as Color
 	var scene: PackedScene = _damage_text_scene
 	
 	if not scene:
@@ -158,7 +162,7 @@ func show_damage_text(damage: String, spawn_pos: Vector2, color: Color) -> void:
 	
 	# 配置并播放
 	if instance.has_method("setup"):
-		instance.setup(damage, color)
+		instance.setup(damage, use_color)
 	if instance.has_method("play"):
 		instance.play("damage_pop")
 

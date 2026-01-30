@@ -1,38 +1,34 @@
-[gd_scene load_steps=6 format=3 uid="uid://b1ukbthaa71ng"]
+[gd_scene format=3 uid="uid://b1ukbthaa71ng"]
 
 [ext_resource type="Script" uid="uid://bf7ji112xle3j" path="res://src/content/manifestation/slash/slash_manifest.gd" id="1_kljft"]
-[ext_resource type="Texture2D" uid="uid://dxobews1i8hti" path="res://assets/effect/skill/Smear 01 Horizontal 1.png" id="2_c8ovh"]
+[ext_resource type="Texture2D" uid="uid://cu6bi8xaugyob" path="res://assets/effect/sword_slash2_0.png" id="2_c8ovh"]
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="6_spawner"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_j73q4"]
-atlas = ExtResource("2_c8ovh")
-region = Rect2(48, 0, 48, 48)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_7hwns"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_j73q4")
+"texture": ExtResource("2_c8ovh")
 }],
 "loop": false,
 "name": &"default",
 "speed": 12.0
 }]
 
-[node name="SlashAbilityManifest" type="Node2D"]
+[node name="SlashAbilityManifest" type="Node2D" unique_id=1124347199]
 z_index = 100
 script = ExtResource("1_kljft")
 rotation_offset = -165.0
 active_frame_end = 1
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=43158009]
 texture_filter = 1
-scale = Vector2(1.5, 1.5)
+scale = Vector2(2, 2)
 sprite_frames = SubResource("SpriteFrames_7hwns")
 autoplay = "default"
 frame_progress = 1.0
 
-[node name="HitboxSpawner" type="Node2D" parent="."]
+[node name="HitboxSpawner" type="Node2D" parent="." unique_id=1769507836]
 script = ExtResource("6_spawner")
-radius = 30.0
+radius = 50.0
 sector_angle = 148.397

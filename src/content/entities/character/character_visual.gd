@@ -55,6 +55,8 @@ func _handle_movement_visuals(_delta: float) -> void:
 		# 这样子节点（AnimatedSprite2D, Weapon, FootstepEffect）会自动同步镜像
 		scale.x = -1.0 if side else 1.0
 
+	super.update_weapon_rotation()
+
 func _play_visual_animation(anim_name: String) -> void:
 	if not sprite: return
 	

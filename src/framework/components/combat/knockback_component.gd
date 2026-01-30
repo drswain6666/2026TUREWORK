@@ -1,5 +1,6 @@
-## 击退数据组件 (Knockback Component)
-## 仅负责定义击退属性，供 Hitbox/Spawner 统一调用。
+## 击退数据组件 (Knockback Component) — 已弃用
+## 此前设计为“注入击退力度”，但从未被 Hitbox/Hurtbox 调用，已从技能场景中移除。
+## [br]击退现由 [HitEffectData] 的 [member HitEffectData.knockback_force] 统一提供，技能通过 [HitEffectComponent] 配置受击效果（含击退）。保留本脚本仅作兼容，新技能请使用 HitEffectComponent + standard_hit/heavy_hit。
 class_name KnockbackComponent
 extends Node
 

@@ -117,6 +117,7 @@ func debug_print() -> String:
 		StatType.Type.CURRENT_HEALTH: "CURRENT_HEALTH",
 		StatType.Type.MOVE_SPEED: "MOVE_SPEED",
 		StatType.Type.ATTACK_POWER: "ATTACK_POWER",
+		StatType.Type.ATTACK_SPEED: "ATTACK_SPEED",
 		StatType.Type.DEFENSE: "DEFENSE",
 		StatType.Type.CRIT_RATE: "CRIT_RATE",
 		StatType.Type.CRIT_DAMAGE: "CRIT_DAMAGE",

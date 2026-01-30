@@ -1,18 +1,26 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
 [ext_resource type="Texture2D" uid="uid://pctgj502ey86" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc725.png" id="2_icon"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/vayne/condemn.tres" id="3_stats"]
-[ext_resource type="Script" path="res://src/framework/abilities/components/ability_knockback_target.gd" id="4_knockback"]
-[ext_resource type="Script" uid="uid://c16btl481tngq" path="res://src/framework/abilities/components/ability_target_unit_under_cursor.gd" id="5_target_unit"]
+[ext_resource type="Script" uid="uid://c16btl481tngq" path="res://src/framework/abilities/components/ability_target_unit_under_cursor.gd" id="5_target_searcher"]
+[ext_resource type="Script" uid="uid://ci7f4rcjapq7t" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="6_spawn"]
+[ext_resource type="PackedScene" path="res://src/content/manifestation/condemn_bolt/condemn_bolt.tscn" id="7_bolt"]
+[ext_resource type="Script" uid="uid://y0q2kn21cvmv" path="res://src/framework/components/combat/hit_effect_component.gd" id="8_effect"]
+[ext_resource type="Resource" uid="uid://c4condemnhit01" path="res://resources/system/hit_effects/condemn_hit.tres" id="9_condemn_hit"]
 
 [node name="Condemn" type="Node"]
 script = ExtResource("1_ability")
 stats = ExtResource("3_stats")
 
 [node name="AbilityTargetUnitUnderCursor" type="Node" parent="."]
-script = ExtResource("5_target_unit")
+script = ExtResource("5_target_searcher")
 
-[node name="AbilityKnockbackTarget" type="Node" parent="."]
-script = ExtResource("4_knockback")
-knockback_force = 400.0
+[node name="AbilitySpawnManifest" type="Node" parent="."]
+script = ExtResource("6_spawn")
+manifest_scene = ExtResource("7_bolt")
+set_as_child = false
+
+[node name="HitEffectComponent" type="Node" parent="."]
+script = ExtResource("8_effect")
+hit_effect_data = ExtResource("9_condemn_hit")

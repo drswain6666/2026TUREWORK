@@ -1,6 +1,5 @@
-[gd_scene load_steps=71 format=3 uid="uid://658v4co7jd07"]
+[gd_scene format=3 uid="uid://658v4co7jd07"]
 
-[ext_resource type="Texture2D" uid="uid://1mot2lsduok2" path="res://assets/textures/player/AnimationSheet_Character.png" id="1_7j80i"]
 [ext_resource type="Script" uid="uid://bilqk6gyqjpt8" path="res://src/content/entities/garen/garen.gd" id="1_7omxl"]
 [ext_resource type="Shader" uid="uid://d36k77idc43f0" path="res://src/framework/shaders/entity.gdshader" id="2_hp4bs"]
 [ext_resource type="AudioStream" uid="uid://ctcx2lqo7vnxy" path="res://assets/audio/Super Dialogue Audio Pack v1/Step 2 - Audio Files/2 - Confirmation/Female/Karen Cenon/confirmation_1_karen.wav" id="2_ihjo1"]
@@ -10,9 +9,8 @@
 [ext_resource type="AudioStream" uid="uid://dpoy3uwtga34d" path="res://assets/audio/Super Dialogue Audio Pack v1/Step 2 - Audio Files/2 - Confirmation/Female/Karen Cenon/confirmation_3_karen.wav" id="4_34jf3"]
 [ext_resource type="PackedScene" uid="uid://cdqlge8i51rl8" path="res://src/content/abilities/instances/player/slash_ability.tscn" id="4_hsluc"]
 [ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/stats/audio_config.gd" id="5_u7b46"]
-[ext_resource type="Texture2D" uid="uid://uy6223ctvcdh" path="res://assets/textures/weapons/Sprites/lightsaber_blue.png" id="6_oh5ij"]
 [ext_resource type="Script" uid="uid://bpuvnxlh6vwu6" path="res://src/content/vfx/footstep_effect.gd" id="12_dk1vr"]
-[ext_resource type="Resource" uid="uid://c6egwairansv4" path="res://resources/stats/players/garen.tres" id="14_stats_res"]
+[ext_resource type="Resource" uid="uid://c6egwairansv4" path="res://resources/stats/characters/garen.tres" id="14_stats_res"]
 [ext_resource type="Script" uid="uid://qwhp10hubtcj" path="res://src/framework/components/health_component.gd" id="15_health"]
 [ext_resource type="Script" uid="uid://cppidkpmix460" path="res://src/framework/components/mover_component.gd" id="16_mover"]
 [ext_resource type="Script" uid="uid://cv55q2fa1c8lp" path="res://src/framework/components/state_machine/fsm.gd" id="17_fsm"]
@@ -26,13 +24,32 @@
 [ext_resource type="Script" uid="uid://bvgusx1moecax" path="res://src/framework/components/range_indicator.gd" id="26_range"]
 [ext_resource type="Script" uid="uid://dxrpi2hjaj7tl" path="res://src/framework/components/pathfinding.gd" id="27_path"]
 [ext_resource type="PackedScene" uid="uid://df7mjlhl8x386" path="res://src/content/vfx/hit_particles.tscn" id="28_hit_vfx"]
+[ext_resource type="Texture2D" uid="uid://bkmmc7tti7yfk" path="res://assets/character/garen/airbender_8_16.png" id="29_262c1"]
 [ext_resource type="Script" uid="uid://dxe6yvkhcqq17" path="res://src/framework/components/shadow_component.gd" id="29_shadow"]
+[ext_resource type="Texture2D" uid="uid://bc2cvhlymuow6" path="res://assets/character/garen/airbender_8_0.png" id="30_kfcim"]
 [ext_resource type="PackedScene" path="res://src/content/abilities/instances/player/passive_perseverance.tscn" id="30_passive_ability"]
+[ext_resource type="Texture2D" uid="uid://1ew0y32sdem2" path="res://assets/character/garen/airbender_8_1.png" id="31_i24jb"]
 [ext_resource type="PackedScene" uid="uid://6hygu3cr7qjx" path="res://src/content/abilities/instances/player/decisive_strike.tscn" id="31_q_skill"]
+[ext_resource type="Texture2D" uid="uid://dcnq2k4wht31n" path="res://assets/character/garen/airbender_8_2.png" id="32_fkeja"]
 [ext_resource type="PackedScene" uid="uid://buaba72cwb3ul" path="res://src/content/abilities/instances/player/courage.tscn" id="32_w_skill"]
+[ext_resource type="Texture2D" uid="uid://b87yunqrp41u6" path="res://assets/character/garen/airbender_8_3.png" id="33_bcvh1"]
 [ext_resource type="PackedScene" uid="uid://7y1p5p45k4ww" path="res://src/content/abilities/instances/player/judgment.tscn" id="33_e_skill"]
-[ext_resource type="PackedScene" path="res://src/content/abilities/instances/player/demacian_justice.tscn" id="34_r_skill"]
+[ext_resource type="Texture2D" uid="uid://dro8kap1eexq6" path="res://assets/character/garen/airbender_8_4.png" id="34_eh5p7"]
+[ext_resource type="PackedScene" uid="uid://bu1vsprmfg11w" path="res://src/content/abilities/instances/player/demacian_justice.tscn" id="34_r_skill"]
+[ext_resource type="Texture2D" uid="uid://dd8g1vch1v5tx" path="res://assets/character/garen/airbender_8_5.png" id="35_5i3eq"]
 [ext_resource type="Shader" uid="uid://blbv87jhxqw1y" path="res://src/framework/shaders/outline.gdshader" id="35_outline_shader"]
+[ext_resource type="Texture2D" uid="uid://celr7o1yojnws" path="res://assets/character/garen/airbender_8_6.png" id="36_oxrvb"]
+[ext_resource type="Texture2D" uid="uid://b7c2uo8mbkvgt" path="res://assets/character/garen/airbender_8_7.png" id="37_37dpo"]
+[ext_resource type="Texture2D" uid="uid://xhjms8a41c5b" path="res://assets/character/garen/airbender_8_8.png" id="38_3b5ei"]
+[ext_resource type="Texture2D" uid="uid://bjad0gfjotb3v" path="res://assets/character/garen/airbender_8_9.png" id="39_4o5ix"]
+[ext_resource type="Texture2D" uid="uid://duonbvujhtcx6" path="res://assets/character/garen/airbender_8_10.png" id="40_n7cpo"]
+[ext_resource type="Texture2D" uid="uid://b7ki4lnr2w2b8" path="res://assets/character/garen/airbender_8_11.png" id="41_sugfg"]
+[ext_resource type="Texture2D" uid="uid://0pe511gs2qnk" path="res://assets/character/garen/airbender_8_12.png" id="42_7v84a"]
+[ext_resource type="Texture2D" uid="uid://cen8ohpmdwqmy" path="res://assets/character/garen/airbender_8_13.png" id="43_ostgu"]
+[ext_resource type="Texture2D" uid="uid://bgfchcuuo5146" path="res://assets/character/garen/airbender_8_14.png" id="44_bbsb3"]
+[ext_resource type="Texture2D" uid="uid://c317vc3utlon2" path="res://assets/character/garen/airbender_8_15.png" id="45_vmt3u"]
+[ext_resource type="Texture2D" uid="uid://18fr102tmluy" path="res://assets/weapons/weapons3_32.png" id="47_262c1"]
+[ext_resource type="Texture2D" uid="uid://cu6bi8xaugyob" path="res://assets/effect/sword_slash2_0.png" id="48_kfcim"]
 
 [sub_resource type="Resource" id="Resource_j4wxg"]
 script = ExtResource("5_u7b46")
@@ -48,7 +65,7 @@ length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("../Components/AbilityController/Slash:manifest_toggle")
+tracks/0/path = NodePath("Weapon/SlashEffect:visible")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -80,22 +97,22 @@ tracks/0/path = NodePath("Weapon:rotation")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.033333335, 0.13333334, 0.36666667),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.033333335, 0.06666667, 0.13333334, 0.36666667),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [0.7853982, -0.7853982, 3.6651914, 0.7853982]
+"values": [-0.4363323129985824, -2.181661564992912, -1.5707963267948966, 1.0471975511965976, 0.7853982]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("../Components/AbilityController/Slash:manifest_toggle")
+tracks/1/path = NodePath("Weapon/SlashEffect:visible")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0.1, 0.16666667),
-"transitions": PackedFloat32Array(1, 1),
+"times": PackedFloat32Array(0, 0.06666667, 0.2),
+"transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
-"values": [true, false]
+"values": [false, true, false]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -104,7 +121,7 @@ tracks/2/path = NodePath("../Components/AbilityController/Slash:hitbox_toggle")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0.1, 0.16666667),
+"times": PackedFloat32Array(0.06666667, 0.13333334),
 "transitions": PackedFloat32Array(1, 1),
 "update": 1,
 "values": [true, false]
@@ -126,173 +143,11 @@ shader_parameter/is_highlighted = false
 shader_parameter/base_outline_color = Color(0, 0, 0, 1)
 shader_parameter/base_outline_width = 0.0
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_j4wxg"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(0, 256, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_bup7g"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(32, 256, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_4ja17"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(64, 256, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_v4iqv"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(96, 256, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_42h83"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(128, 256, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_iuf2t"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(160, 256, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_jrjdb"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(192, 256, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_kk4ol"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(224, 256, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_hp4bs"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(0, 192, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_g2vtq"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(32, 192, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_2fvbb"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(64, 192, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ml7e8"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(96, 192, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ihjo1"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(128, 192, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_dk1vr"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(160, 192, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_34jf3"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(192, 192, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_u7b46"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(224, 192, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_7omxl"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(0, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_3c7ea"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(32, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_u4c7w"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(0, 32, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_6sl1v"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(32, 32, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_hsluc"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(0, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_1q7bi"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(32, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ne3il"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(64, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_kai0q"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(96, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_wxvsy"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(128, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_nhqjh"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(160, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_udxxx"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(192, 96, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_t3r7j"]
-atlas = ExtResource("1_7j80i")
-region = Rect2(224, 96, 32, 32)
-
 [sub_resource type="SpriteFrames" id="SpriteFrames_hsluc"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_j4wxg")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_bup7g")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_4ja17")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_v4iqv")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_42h83")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_iuf2t")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_jrjdb")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_kk4ol")
-}],
-"loop": false,
-"name": &"attack",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_hp4bs")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_g2vtq")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_2fvbb")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_ml7e8")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_ihjo1")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_dk1vr")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_34jf3")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_u7b46")
+"texture": ExtResource("29_262c1")
 }],
 "loop": false,
 "name": &"die",
@@ -300,78 +155,61 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_7omxl")
+"texture": ExtResource("30_kfcim")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_3c7ea")
+"texture": ExtResource("31_i24jb")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_u4c7w")
+"texture": ExtResource("32_fkeja")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_6sl1v")
+"texture": ExtResource("33_bcvh1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_eh5p7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("35_5i3eq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("36_oxrvb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("37_37dpo")
 }],
 "loop": true,
 "name": &"idle",
-"speed": 10.0
+"speed": 15.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_hsluc")
+"texture": ExtResource("38_3b5ei")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_1q7bi")
+"texture": ExtResource("39_4o5ix")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_ne3il")
+"texture": ExtResource("40_n7cpo")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_kai0q")
+"texture": ExtResource("41_sugfg")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_wxvsy")
+"texture": ExtResource("42_7v84a")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_nhqjh")
+"texture": ExtResource("43_ostgu")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_udxxx")
+"texture": ExtResource("44_bbsb3")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_t3r7j")
+"texture": ExtResource("45_vmt3u")
 }],
 "loop": true,
 "name": &"run",
-"speed": 10.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_j4wxg")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_bup7g")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_4ja17")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_v4iqv")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_42h83")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_iuf2t")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_jrjdb")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_kk4ol")
-}],
-"loop": false,
-"name": &"throw",
-"speed": 10.0
+"speed": 15.0
 }]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_weapon_outline"]
@@ -385,30 +223,30 @@ _limits = [0.0, 2.0, 0.0, 1.0]
 _data = [Vector2(0, 1.5170277), 0.0, 0.0, 0, 0, Vector2(1, 0.49071193), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[node name="Garen" type="CharacterBody2D" groups=["character"]]
+[node name="Garen" type="CharacterBody2D" unique_id=1426777360 groups=["character"]]
 script = ExtResource("1_7omxl")
 footstep_clip = SubResource("Resource_j4wxg")
 stats = ExtResource("14_stats_res")
 
-[node name="Components" type="Node2D" parent="."]
+[node name="Components" type="Node2D" parent="." unique_id=1710724667]
 
-[node name="HealthComponent" type="Node" parent="Components"]
+[node name="HealthComponent" type="Node" parent="Components" unique_id=905369698]
 script = ExtResource("15_health")
 
-[node name="MoverComponent" type="Node" parent="Components"]
+[node name="MoverComponent" type="Node" parent="Components" unique_id=318337892]
 script = ExtResource("16_mover")
 
-[node name="CommandReceiverComponent" type="Node" parent="Components"]
+[node name="CommandReceiverComponent" type="Node" parent="Components" unique_id=1371355920]
 script = ExtResource("21_cmd")
 
-[node name="PlayerInputController" type="Node" parent="Components"]
+[node name="PlayerInputController" type="Node" parent="Components" unique_id=2135021093]
 script = ExtResource("22_input")
 target_mask = 32
 
-[node name="PathfindingComponent" type="Node2D" parent="Components"]
+[node name="PathfindingComponent" type="Node2D" parent="Components" unique_id=80004140]
 script = ExtResource("27_path")
 
-[node name="AbilityController" type="Node" parent="Components" node_paths=PackedStringArray("basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4")]
+[node name="AbilityController" type="Node" parent="Components" unique_id=282616530 node_paths=PackedStringArray("basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4")]
 script = ExtResource("3_u4c7w")
 basic_attack = NodePath("Slash")
 passive_ability = NodePath("PassivePerseverance")
@@ -417,87 +255,93 @@ slot_2 = NodePath("Courage")
 slot_3 = NodePath("Judgment")
 slot_4 = NodePath("DemacianJustice")
 
-[node name="Slash" parent="Components/AbilityController" instance=ExtResource("4_hsluc")]
+[node name="Slash" parent="Components/AbilityController" unique_id=170464494 instance=ExtResource("4_hsluc")]
 
-[node name="PassivePerseverance" parent="Components/AbilityController" instance=ExtResource("30_passive_ability")]
+[node name="PassivePerseverance" parent="Components/AbilityController" unique_id=1373323159 instance=ExtResource("30_passive_ability")]
 
-[node name="DecisiveStrike" parent="Components/AbilityController" instance=ExtResource("31_q_skill")]
+[node name="DecisiveStrike" parent="Components/AbilityController" unique_id=35062771 instance=ExtResource("31_q_skill")]
 
-[node name="Courage" parent="Components/AbilityController" instance=ExtResource("32_w_skill")]
+[node name="Courage" parent="Components/AbilityController" unique_id=247328907 instance=ExtResource("32_w_skill")]
 
-[node name="Judgment" parent="Components/AbilityController" instance=ExtResource("33_e_skill")]
+[node name="Judgment" parent="Components/AbilityController" unique_id=1348201133 instance=ExtResource("33_e_skill")]
 
-[node name="DemacianJustice" parent="Components/AbilityController" instance=ExtResource("34_r_skill")]
+[node name="DemacianJustice" parent="Components/AbilityController" unique_id=1993131527 instance=ExtResource("34_r_skill")]
 
-[node name="Hurtbox" type="Area2D" parent="Components"]
+[node name="Hurtbox" type="Area2D" parent="Components" unique_id=529190475]
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("20_hurtbox")
 team = "Character"
 
-[node name="AudioListener2D" type="AudioListener2D" parent="Components"]
+[node name="AudioListener2D" type="AudioListener2D" parent="Components" unique_id=2147263410]
 current = true
 
-[node name="RangeIndicator" type="Node2D" parent="Components"]
+[node name="RangeIndicator" type="Node2D" parent="Components" unique_id=1933343123]
 script = ExtResource("26_range")
 
-[node name="ShadowComponent" type="Node2D" parent="Components"]
+[node name="ShadowComponent" type="Node2D" parent="Components" unique_id=432431673]
 script = ExtResource("29_shadow")
 shadow_width_ratio = 1.0
 
-[node name="PhysicsCollision" type="CollisionShape2D" parent="."]
+[node name="PhysicsCollision" type="CollisionShape2D" parent="." unique_id=221153413]
 position = Vector2(0, 7)
 scale = Vector2(0.8, 0.8)
 shape = SubResource("CircleShape2D_roy55")
 
-[node name="FSM" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+[node name="FSM" type="Node" parent="." unique_id=814127884 node_paths=PackedStringArray("initial_state")]
 script = ExtResource("17_fsm")
 initial_state = NodePath("Idle")
 
-[node name="Idle" type="Node" parent="FSM"]
+[node name="Idle" type="Node" parent="FSM" unique_id=1082032480]
 script = ExtResource("18_idle")
 
-[node name="Move" type="Node" parent="FSM"]
+[node name="Move" type="Node" parent="FSM" unique_id=193835762]
 script = ExtResource("19_move")
 
-[node name="Chase" type="Node" parent="FSM"]
+[node name="Chase" type="Node" parent="FSM" unique_id=2069062402]
 script = ExtResource("24_chase")
 
-[node name="Attack" type="Node" parent="FSM"]
+[node name="Attack" type="Node" parent="FSM" unique_id=1702740091]
 script = ExtResource("25_attack")
 
-[node name="Visual" type="Node2D" parent="."]
+[node name="Visual" type="Node2D" parent="." unique_id=1513748087]
 script = ExtResource("2_visual")
 
-[node name="WeaponAnimation" type="AnimationPlayer" parent="Visual"]
-libraries = {
-&"": SubResource("AnimationLibrary_weapon")
-}
+[node name="WeaponAnimation" type="AnimationPlayer" parent="Visual" unique_id=1501607659]
+libraries/ = SubResource("AnimationLibrary_weapon")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visual"]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visual" unique_id=1679395430]
 texture_filter = 1
 material = SubResource("ShaderMaterial_g2vtq")
 sprite_frames = SubResource("SpriteFrames_hsluc")
-animation = &"attack"
+animation = &"idle"
 autoplay = "idle"
 
-[node name="Weapon" type="Sprite2D" parent="Visual"]
+[node name="Weapon" type="Sprite2D" parent="Visual" unique_id=1550802094]
 texture_filter = 1
 material = SubResource("ShaderMaterial_weapon_outline")
-position = Vector2(0, 5.9999995)
-rotation = 0.7853982
-scale = Vector2(0.7603429, 0.52464014)
-texture = ExtResource("6_oh5ij")
-offset = Vector2(0, -15)
+position = Vector2(7, 9.999999)
+rotation = -0.43633232
+texture = ExtResource("47_262c1")
+offset = Vector2(15, 0)
 
-[node name="HitParticles" parent="Visual" instance=ExtResource("28_hit_vfx")]
+[node name="SlashEffect" type="Sprite2D" parent="Visual/Weapon" unique_id=259635507]
+visible = false
+modulate = Color(18.892, 18.892, 18.892, 1)
+z_index = -1
+position = Vector2(16.125443, -15.651516)
+rotation = -0.30543262
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("48_kfcim")
 
-[node name="FootstepEffect" type="Node2D" parent="Visual"]
+[node name="HitParticles" parent="Visual" unique_id=195816673 instance=ExtResource("28_hit_vfx")]
+
+[node name="FootstepEffect" type="Node2D" parent="Visual" unique_id=421861505]
 position = Vector2(1, 16)
 scale = Vector2(0.2, 0.2)
 script = ExtResource("12_dk1vr")
 
-[node name="CPUParticles2D" type="CPUParticles2D" parent="Visual/FootstepEffect"]
+[node name="CPUParticles2D" type="CPUParticles2D" parent="Visual/FootstepEffect" unique_id=1141357825]
 position = Vector2(6.6666656, -1.4305115e-06)
 emitting = false
 amount = 10
@@ -515,7 +359,7 @@ initial_velocity_min = 80.0
 initial_velocity_max = 120.0
 scale_amount_curve = SubResource("Curve_ihjo1")
 
-[node name="CPUParticles2D2" type="CPUParticles2D" parent="Visual/FootstepEffect"]
+[node name="CPUParticles2D2" type="CPUParticles2D" parent="Visual/FootstepEffect" unique_id=206786901]
 position = Vector2(-13.333333, -1.4305115e-06)
 emitting = false
 amount = 10

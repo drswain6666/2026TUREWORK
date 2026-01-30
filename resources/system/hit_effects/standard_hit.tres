@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="HitEffectData" load_steps=2 format=3 uid="uid://dpnwggs8vjf07"]
+[gd_resource type="Resource" script_class="HitEffectData" format=3 uid="uid://dpnwggs8vjf07"]
 
 [ext_resource type="Script" uid="uid://b5by562m74yte" path="res://src/framework/resources/hit_effect_data.gd" id="1_script"]
 
@@ -6,5 +6,3 @@
 script = ExtResource("1_script")
 shake_duration = 0.1
 hit_flash_duration = 0.1
-knockback_force = 150.0
-stun_duration = 0.1

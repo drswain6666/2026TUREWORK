@@ -70,9 +70,13 @@ func get_component(type) -> Node:
 
 
 ## 获取 PhysicsCollision 的全局位置（用于距离计算）
-## [br]如果 PhysicsCollision 存在，返回其 global_position；否则返回 Entity 的 global_position
+## [br]优先使用根下名为 PhysicsCollision 的 CollisionShape2D（脚底碰撞），避免取到其他 CollisionShape2D（如交互盒）
+## [br]若不存在则退回 get_component(CollisionShape2D)，再否则返回 Entity 的 global_position
 func get_physics_position() -> Vector2:
-	var physics_collision = get_component(CollisionShape2D)
+	var physics_collision: Node = get_node_or_null("PhysicsCollision")
+	if physics_collision and physics_collision is CollisionShape2D:
+		return physics_collision.global_position
+	physics_collision = get_component(CollisionShape2D)
 	if physics_collision and physics_collision is CollisionShape2D:
 		return physics_collision.global_position
 	return global_position
@@ -94,6 +98,9 @@ func get_stat(stat_type: int) -> float:
 				return stats.speed if "speed" in stats else 0.0
 			StatType.Type.ATTACK_POWER:
 				return stats.attack_power if "attack_power" in stats else 10.0
+			StatType.Type.ATTACK_SPEED:
+				# 攻速逻辑先屏蔽，统一返回 1.0（无 StatContainer 时的回退）
+				return 1.0
 			StatType.Type.DEFENSE:
 				return stats.defense if "defense" in stats else 0.0
 			StatType.Type.CRIT_RATE:
@@ -278,7 +285,9 @@ func _update_z_index() -> void:
 ## 碰撞形状同步：将子组件（受击盒、交互盒）的形状强制同步为根节点的 PhysicsCollision
 ## 这样你只需要在编辑器里调整一个 PhysicsCollision，其他都会自动创建并对齐
 func _sync_collision_shapes() -> void:
-	var master_node = get_component(CollisionShape2D)
+	var master_node: Node = get_node_or_null("PhysicsCollision")
+	if not master_node or not master_node is CollisionShape2D:
+		master_node = get_component(CollisionShape2D)
 	if not master_node or not master_node is CollisionShape2D:
 		return
 		
@@ -323,11 +332,13 @@ func apply_damage(damage: float, damage_data: DamageData = null) -> void:
 	if is_dead or not hp_comp: 
 		return
 
-	# 处理僵直时间（移除击退效果，只保留僵直）
-	if damage_data and damage_data.hit_effect:
+	# 处理僵直时间：仅当打击效果明确配置了 stun_duration 时才僵直，避免受击时默认顿一下
+	if damage_data and damage_data.hit_effect and damage_data.hit_effect.stun_duration > 0.0:
 		stun_timer = max(stun_timer, damage_data.hit_effect.stun_duration)
-	elif damage_data:
-		stun_timer = max(stun_timer, 0.1) # 默认轻微僵直
+
+	# 应用击退（DamageData 的 knockback_force 来自 Hitbox/HitEffectData，此前未应用导致击退消失）
+	if damage_data and damage_data.knockback_force > 0.0 and damage_data.direction.length() > 0.01:
+		knockback_velocity += damage_data.direction * damage_data.knockback_force
 
 	# 应用防御力减免（根据伤害类型）
 	var final_damage: float = damage

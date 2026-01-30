@@ -5,7 +5,7 @@
 ## [br][br]
 ## [b]核心职责：[/b]
 ## [br]• 管理技能冷却时间
-## [br]• 提供 manifest_toggle 和 hitbox_toggle 供动画控制
+## [br]• 提供 hitbox_toggle 供动画控制（Manifest 由 Spawner/表现层自行管理）
 ## [br]• 激活所有子 [AbilityComponent] 组件
 ## [br][br]
 ## [b]使用方式：[/b]
@@ -19,21 +19,13 @@ extends Node
 ## 技能数值配置资源
 @export var stats: AbilityStats
 
-## 表现控制开关：用于 AnimationPlayer 精确控制 Manifest 的生成与销毁
-@export var manifest_toggle: bool = false:
-	set(v):
-		if manifest_toggle != v:
-			manifest_toggle = v
-			manifest_toggle_changed.emit(v)
-
-## 伤害判定开关：用于 AnimationPlayer 精确控制 Hitbox 的开启与关闭
+## 伤害判定开关：用于 AnimationPlayer 精确控制 Hitbox 的开启与关闭（可配合 Slash 下 HitboxToggle 组件）
 @export var hitbox_toggle: bool = false:
 	set(v):
 		if hitbox_toggle != v:
 			hitbox_toggle = v
 			hitbox_toggle_changed.emit(v)
 
-signal manifest_toggle_changed(state: bool)
 signal hitbox_toggle_changed(state: bool)
 signal ability_hit(target: Node, context: AbilityContext) # 技能命中信号：用于命中时施加Buff等机制
 signal ability_finished() # 技能结束信号：当技能持续时间结束时发出，用于延迟冷却时间

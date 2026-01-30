@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AbilityStats" load_steps=7 format=3 uid="uid://du876atmyi8iu"]
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://du876atmyi8iu"]
 
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_ub5d2"]
 [ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage_scaling.gd" id="2_scaling"]
@@ -21,7 +21,7 @@ script = ExtResource("1_ub5d2")
 ability_name = "挥砍"
 description = "近身范围攻击"
 cooldown = 0.5
-tracking_range = 30.0
-ability_range = 30.0
+tracking_range = 50.0
+ability_range = 50.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {}

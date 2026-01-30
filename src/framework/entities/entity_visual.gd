@@ -8,6 +8,9 @@ extends Node2D
 
 var _is_high_priority_playing: bool = false
 
+## 武器在场景中的初始旋转（非攻击状态下保持此角度）
+var _weapon_default_rotation: float = 0.0
+
 ## 帧事件映射表 (Frame-Event Mapping)
 ## 格式: { "动画名": { 帧序号: "事件名" } }
 ## 例如: { "slash": { 3: "impact" } }
@@ -45,6 +48,9 @@ func _ready() -> void:
 			weapon_animation.animation_finished.connect(_on_weapon_animation_finished)
 	
 	_setup_visual()
+	var weapon_node = get_weapon_node()
+	if weapon_node:
+		_weapon_default_rotation = weapon_node.rotation
 
 
 ## 设置高光显示
@@ -132,11 +138,9 @@ func _on_damaged(amount: float, damage_data: DamageData = null) -> void:
 	# 触发受击视觉反馈（闪白、抖动、定向粒子）
 	_show_hurt_effect(damage_data)
 	
-	# 表现层决定飘字位置：在实体中心点上方浮动
+	# 表现层决定飘字位置：在实体中心点上方浮动；颜色由飘字管理器默认提供
 	var spawn_pos = global_position + Vector2(0, -20)
-	var color = entity.stats.damage_text_color if entity.stats else Color.WHITE
-	
-	FloatText.show_damage_text(str(amount), spawn_pos, color)
+	FloatText.show_damage_text(str(amount), spawn_pos)
 
 
 func _on_died(_entity: Node) -> void:
@@ -195,6 +199,39 @@ func _show_hurt_effect(damage_data: DamageData = null) -> void:
 func get_weapon_node() -> Node2D:
 	return get_node_or_null("Weapon") as Node2D
 
+## 武器朝向：有攻击目标且处于 attack/chase 时朝向目标，否则保持场景中的初始角度（自带角度）
+func update_weapon_rotation() -> void:
+	var weapon_node := get_weapon_node()
+	if not weapon_node or not entity:
+		return
+	var cmd = entity.get_component(CommandReceiverComponent)
+	if not cmd:
+		weapon_node.rotation = _weapon_default_rotation
+		return
+	var target = cmd.get_target_entity()
+	var fsm = entity.get_component(FiniteStateMachine)
+	var state_name: String = ""
+	if fsm and fsm.current_state:
+		state_name = str(fsm.current_state.name).to_lower()
+	if target and is_instance_valid(target) and (state_name == "attack" or state_name == "chase"):
+		var target_pos: Vector2
+		if target.has_method("get_physics_position"):
+			target_pos = target.get_physics_position()
+		else:
+			target_pos = target.global_position
+		var from_pos: Vector2
+		if entity.has_method("get_physics_position"):
+			from_pos = entity.get_physics_position()
+		else:
+			from_pos = entity.global_position
+		var global_dir := (target_pos - from_pos).normalized()
+		if global_dir.length() < 0.01:
+			weapon_node.rotation = _weapon_default_rotation
+			return
+		weapon_node.rotation = atan2(global_dir.y, global_dir.x * scale.x)
+	else:
+		weapon_node.rotation = _weapon_default_rotation
+
 func get_sprite_node() -> AnimatedSprite2D:
 	return NodeUtils.get_child_of_type(self, AnimatedSprite2D, true) as AnimatedSprite2D
 
@@ -203,5 +240,3 @@ func set_weapon_visible(p_visible: bool) -> void:
 	var weapon = get_node_or_null("Weapon") as CanvasItem
 	if weapon:
 		weapon.visible = p_visible
-
-

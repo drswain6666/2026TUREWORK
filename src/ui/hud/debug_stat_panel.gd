@@ -71,14 +71,14 @@ func _update_all() -> void:
 	if attack_label:
 		attack_label.text = "%.0f" % _stat_container.get_stat(StatType.Type.ATTACK_POWER)
 	
-	# 防御 (StatType.Type.DEFENSE = 4)
+	# 防御 (StatType.Type.DEFENSE = 5)
 	if defense_label:
 		defense_label.text = "%.0f" % _stat_container.get_stat(StatType.Type.DEFENSE)
 	
-	# 暴击率 (StatType.Type.CRIT_RATE = 5)
+	# 暴击率 (StatType.Type.CRIT_RATE = 6)
 	if crit_rate_label:
 		crit_rate_label.text = "%.0f%%" % (_stat_container.get_stat(StatType.Type.CRIT_RATE) * 100)
 	
-	# 暴击伤害 (StatType.Type.CRIT_DAMAGE = 6)
+	# 暴击伤害 (StatType.Type.CRIT_DAMAGE = 7)
 	if crit_damage_label:
 		crit_damage_label.text = "%.0f%%" % (_stat_container.get_stat(StatType.Type.CRIT_DAMAGE) * 100)

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="HitEffectData" load_steps=2 format=3 uid="uid://dnkvm5m1chukl"]
+[gd_resource type="Resource" script_class="HitEffectData" format=3 uid="uid://dnkvm5m1chukl"]
 
 [ext_resource type="Script" uid="uid://b5by562m74yte" path="res://src/framework/resources/hit_effect_data.gd" id="1_script"]
 
@@ -8,4 +8,4 @@ shake_intensity = 12.0
 shake_duration = 0.2
 hit_flash_duration = 0.15
 knockback_force = 500.0
-stun_duration = 0.4
+stun_duration = 1.0

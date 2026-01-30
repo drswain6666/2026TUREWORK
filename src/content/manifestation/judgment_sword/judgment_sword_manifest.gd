@@ -87,17 +87,14 @@ func _update_position() -> void:
 	global_position = _caster.global_position + offset
 
 
-## 更新宝剑旋转（修正图片的斜45度）
+## 更新宝剑旋转（剑尖指向旋转中心）
 func _update_rotation() -> void:
 	if not sword_sprite:
 		return
 	
-	# 宝剑应该垂直于轨道方向（指向旋转中心）
-	# 图片是斜45度（从右上到左下），所以需要减去45度（π/4）来修正
-	# 轨道方向是 _current_angle，垂直于轨道方向是 _current_angle + PI/2
-	var tangent_angle = _current_angle + PI / 2.0  # 垂直于半径方向（指向中心）
-	var corrected_angle = tangent_angle - deg_to_rad(45.0)  # 修正图片的斜45度
-	sword_sprite.rotation = corrected_angle
+	# 剑尖指向中心：从剑指向中心为 _current_angle（+ PI 会朝外，故用当前角）
+	# 横剑纹理（rotation=0 时剑尖朝右）
+	sword_sprite.rotation = _current_angle
 
 
 ## 停用表现

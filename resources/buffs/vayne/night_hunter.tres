@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuffData" load_steps=7 format=3 uid="uid://ca5jmknu06y6v"]
+[gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://ca5jmknu06y6v"]
 
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_effect_base"]

@@ -36,9 +36,13 @@ func activate(p_context: AbilityContext) -> void:
 		if first_target is Node2D:
 			_target = first_target
 	
-	# 如果有目标，立即朝向目标
+	# 如果有目标，立即朝向目标（Entity 用 PhysicsCollision 位置，与击中点一致）
 	if _target and is_instance_valid(_target):
-		var target_pos := _target.global_position + target_offset
+		var target_pos: Vector2
+		if _target.has_method("get_physics_position"):
+			target_pos = _target.get_physics_position() + target_offset
+		else:
+			target_pos = _target.global_position + target_offset
 		current_dir = (target_pos - global_position).normalized()
 		look_at(target_pos)
 
@@ -80,7 +84,11 @@ func _track_target(delta: float) -> void:
 	if not _target or not is_instance_valid(_target):
 		return
 	
-	var target_pos := _target.global_position + target_offset
+	var target_pos: Vector2
+	if _target.has_method("get_physics_position"):
+		target_pos = _target.get_physics_position() + target_offset
+	else:
+		target_pos = _target.global_position + target_offset
 	var to_target := target_pos - global_position
 	var distance_to_target := to_target.length()
 	

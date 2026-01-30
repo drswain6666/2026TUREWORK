@@ -43,8 +43,8 @@ func initialize(stats) -> void:
 	
 	# 使用 StatType.Type 枚举值确保一致性
 	# 0=MAX_HEALTH, 1=CURRENT_HEALTH, 2=MOVE_SPEED
-	# 3=ATTACK_POWER, 4=DEFENSE, 5=CRIT_RATE, 6=CRIT_DAMAGE
-	# 7=ABILITY_RANGE_BONUS
+	# 3=ATTACK_POWER, 4=ATTACK_SPEED, 5=DEFENSE, 6=CRIT_RATE, 7=CRIT_DAMAGE
+	# 8=ABILITY_RANGE_BONUS
 	
 	# 映射 EntityStats 的属性
 	_base_stats[StatType.Type.MAX_HEALTH] = stats.max_health
@@ -55,6 +55,12 @@ func initialize(stats) -> void:
 		_base_stats[StatType.Type.ATTACK_POWER] = stats.attack_power
 	else:
 		_base_stats[StatType.Type.ATTACK_POWER] = 10.0  # 默认值
+	
+	# 攻速逻辑先屏蔽，get_stat 统一返回 1.0；此处仍写入基础值供调试/后续接入
+	if "attack_speed" in stats:
+		_base_stats[StatType.Type.ATTACK_SPEED] = stats.attack_speed
+	else:
+		_base_stats[StatType.Type.ATTACK_SPEED] = 1.0  # 默认 100% 攻速
 	
 	if "defense" in stats:
 		_base_stats[StatType.Type.DEFENSE] = stats.defense
@@ -81,6 +87,9 @@ func initialize(stats) -> void:
 
 ## 获取属性的最终计算值
 func get_stat(stat_type: int) -> float:
+	# 攻速逻辑先屏蔽：未接入前统一返回 1.0，配置与 Buff 仍保留
+	if stat_type == StatType.Type.ATTACK_SPEED:
+		return 1.0
 	# 如果标记为脏，重新计算
 	if _dirty_flags.get(stat_type, true):
 		_recalculate(stat_type)
@@ -173,6 +182,7 @@ func debug_print_stat(stat_type: int) -> String:
 		StatType.Type.CURRENT_HEALTH: "CURRENT_HEALTH",
 		StatType.Type.MOVE_SPEED: "MOVE_SPEED",
 		StatType.Type.ATTACK_POWER: "ATTACK_POWER",
+		StatType.Type.ATTACK_SPEED: "ATTACK_SPEED",
 		StatType.Type.DEFENSE: "DEFENSE",
 		StatType.Type.CRIT_RATE: "CRIT_RATE",
 		StatType.Type.CRIT_DAMAGE: "CRIT_DAMAGE",

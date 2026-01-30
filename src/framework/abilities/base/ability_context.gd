@@ -46,6 +46,8 @@ func get_target_position(idx: int = 0) -> Vector2:
 	var target: Variant = targets[idx]
 	
 	if target is Node2D:
+		if target.has_method("get_physics_position"):
+			return target.get_physics_position()
 		return target.global_position
 	elif target is Vector2:
 		return target
