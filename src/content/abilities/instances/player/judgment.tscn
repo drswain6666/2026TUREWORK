@@ -1,16 +1,16 @@
-[gd_scene load_steps=5 format=3 uid="uid://7y1p5p45k4ww"]
+[gd_scene format=3 uid="uid://7y1p5p45k4ww"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
 [ext_resource type="Resource" uid="uid://dvyt4qf28ikpk" path="res://resources/stats/abilities/garen/judgment.tres" id="3_stats"]
 [ext_resource type="Script" uid="uid://ci7f4rcjapq7t" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="7_spawn"]
 [ext_resource type="PackedScene" uid="uid://cc65ma4vo7n6m" path="res://src/content/manifestation/judgment_sword/judgment_sword_manifest.tscn" id="9_sword"]
 
-[node name="Judgment" type="Node"]
+[node name="Judgment" type="Node" unique_id=930348853]
 script = ExtResource("1_ability")
 stats = ExtResource("3_stats")
 metadata/_custom_type_script = "uid://mju3ujqfhuf8"
 
-[node name="AbilitySpawnManifest" type="Node" parent="."]
+[node name="AbilitySpawnManifest" type="Node" parent="." unique_id=723897654]
 script = ExtResource("7_spawn")
 manifest_scene = ExtResource("9_sword")
 use_toggle_control = true

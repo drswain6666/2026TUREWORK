@@ -28,32 +28,42 @@ func _process(delta: float) -> void:
 	_handle_footstep_visuals(delta)
 
 func _handle_movement_visuals(_delta: float) -> void:
-	if _is_high_priority_playing:
-		return
-		
 	var vel = entity.velocity
-	
-	# 1. 处理动画
-	if vel.length() > 0.1:
-		sprite.play("run")
-	else:
-		sprite.play("idle")
-	
+
+	if not _is_high_priority_playing:
+		# 1. 处理动画
+		if vel.length() > 0.1:
+			sprite.play("run")
+		else:
+			sprite.play("idle")
+
+	# 2. 处理翻转 (使用整体缩放，包含武器和特效)
+	# 攻击/追击时用目标方向翻转，避免武器朝敌人但角色背对
+	var flip_target = entity.facing_direction.x
+	var cmd = entity.get_component(CommandReceiverComponent)
+	var fsm = entity.get_component(FiniteStateMachine)
+	var state_name: String = ""
+	if fsm and fsm.current_state:
+		state_name = str(fsm.current_state.name).to_lower()
+	if cmd and (state_name == "attack" or state_name == "chase"):
+		var target = cmd.get_target_entity()
+		if target and is_instance_valid(target):
+			var from_pos = entity.get_physics_position() if entity.has_method("get_physics_position") else entity.global_position
+			var to_pos = target.get_physics_position() if target.has_method("get_physics_position") else target.global_position
+			var dir = (to_pos - from_pos).normalized()
+			if dir.length() > 0.01:
+				flip_target = dir.x
+	if abs(vel.x) > 0.1:
+		flip_target = vel.x
+	if abs(flip_target) > 0.1:
+		var side = flip_target < 0
+		scale.x = -1.0 if side else 1.0
+
 	# 确保非高优先级状态下武器可见（除非逻辑显式隐藏）
 	if weapon and not weapon.visible:
 		weapon.visible = true
-	
-	# 2. 处理翻转 (使用整体缩放，包含武器和特效)
-	var flip_target = entity.facing_direction.x
-	if abs(vel.x) > 0.1:
-		flip_target = vel.x
-		
-	if abs(flip_target) > 0.1:
-		var side = flip_target < 0
-		# 核心优化：直接缩放整个 Visual 节点
-		# 这样子节点（AnimatedSprite2D, Weapon, FootstepEffect）会自动同步镜像
-		scale.x = -1.0 if side else 1.0
 
+	# 始终更新武器朝向（攻击/追击时朝向目标，不因高优先级动画而跳过）
 	super.update_weapon_rotation()
 
 func _play_visual_animation(anim_name: String) -> void:

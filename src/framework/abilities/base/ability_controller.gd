@@ -25,6 +25,11 @@ var abilities: Array[Ability] = []
 var cooldowns: Dictionary = {}
 var entity: Node = null
 
+## 防抖：记录上次显示"目标超出范围"提示的时间
+var _last_out_of_range_warning_time: int = 0
+## 防抖时间间隔（毫秒）
+var _warning_debounce_ms: int = 500
+
 @export_group("键位配置")
 
 ## 技能槽1的快捷键
@@ -414,6 +419,13 @@ func _show_no_target_message(target_type: int = -1) -> void:
 
 ## 显示"目标超出范围"的飘字提示
 func _show_target_out_of_range_message() -> void:
+	# 防抖检查：短时间内只提示1次
+	var current_time = Time.get_ticks_msec()
+	if current_time - _last_out_of_range_warning_time < _warning_debounce_ms:
+		return  # 防抖期内，忽略
+	
+	_last_out_of_range_warning_time = current_time
+	
 	if not entity or not (entity is Node2D):
 		return
 	

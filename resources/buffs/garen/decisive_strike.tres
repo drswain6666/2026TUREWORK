@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/stat_modifier.gd" id="4_modifier"]
 [ext_resource type="Script" uid="uid://cjhsbygebm4kr" path="res://src/framework/buffs/effects/consume_on_hit_effect.gd" id="5_consume"]
 [ext_resource type="Script" uid="uid://0p1ldfgfx0si" path="res://src/framework/buffs/effects/weapon_glow_effect.gd" id="6_weapon_glow"]
+[ext_resource type="Script" uid="uid://dxp7k8nan5q2w" path="res://src/framework/buffs/effects/trail_effect.gd" id="7_trail_effect"]
 
 [sub_resource type="Resource" id="mod_speed"]
 script = ExtResource("4_modifier")
@@ -28,10 +29,13 @@ script = ExtResource("5_consume")
 [sub_resource type="Resource" id="effect_weapon_glow"]
 script = ExtResource("6_weapon_glow")
 
+[sub_resource type="Resource" id="effect_trail"]
+script = ExtResource("7_trail_effect")
+
 [resource]
 script = ExtResource("1_buff_data")
 buff_id = &"buff_decisive_strike"
 buff_name = "致命打击"
 description = "移动速度+30%，攻击力+30，下次攻击后消失"
 duration = 3.0
-effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats"), SubResource("effect_consume"), SubResource("effect_weapon_glow")])
+effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats"), SubResource("effect_consume"), SubResource("effect_weapon_glow"), SubResource("effect_trail")])

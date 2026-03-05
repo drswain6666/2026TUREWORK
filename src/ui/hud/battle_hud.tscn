@@ -7,11 +7,12 @@
 [ext_resource type="PackedScene" path="res://src/ui/hud/spell_bar/spell_bar.tscn" id="5_spell_bar"]
 [ext_resource type="PackedScene" uid="uid://orl8u3sphcw4" path="res://src/ui/hud/buff_bar/buff_bar.tscn" id="6_buff_bar"]
 
-[node name="BattleHUD" type="CanvasLayer" node_paths=PackedStringArray("fps_label", "spell_bar", "screen_transition")]
+[node name="BattleHUD" type="CanvasLayer" node_paths=PackedStringArray("fps_label", "spell_bar", "screen_transition", "timer_label")]
 script = ExtResource("1_script")
 fps_label = NodePath("Control/FPSLabel")
 spell_bar = NodePath("Control/SpellBar")
 screen_transition = NodePath("Control/ScreenTransition")
+timer_label = NodePath("Control/TimerLabel")
 
 [node name="Control" type="Control" parent="."]
 layout_mode = 3
@@ -33,6 +34,24 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 30
 text = "FPS: 60"
+
+[node name="TimerLabel" type="Label" parent="Control"]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -132.0
+offset_top = 26.0
+offset_right = 132.0
+offset_bottom = 72.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+text = "Time: 0"
 
 [node name="CharacterHealthBar" parent="Control" instance=ExtResource("2_health_bar")]
 visible = false

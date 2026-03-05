@@ -50,6 +50,7 @@
 [ext_resource type="Texture2D" uid="uid://c317vc3utlon2" path="res://assets/character/garen/airbender_8_15.png" id="45_vmt3u"]
 [ext_resource type="Texture2D" uid="uid://18fr102tmluy" path="res://assets/weapons/weapons3_32.png" id="47_262c1"]
 [ext_resource type="Texture2D" uid="uid://cu6bi8xaugyob" path="res://assets/effect/sword_slash2_0.png" id="48_kfcim"]
+[ext_resource type="Script" uid="uid://cg0stwvq7w611" path="res://src/framework/entities/weapon_rotation_offset.gd" id="49_offset"]
 
 [sub_resource type="Resource" id="Resource_j4wxg"]
 script = ExtResource("5_u7b46")
@@ -86,6 +87,18 @@ tracks/1/keys = {
 "update": 1,
 "values": [false]
 }
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Weapon/RotationOffset:rotation_offset")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0.0]
+}
 
 [sub_resource type="Animation" id="Animation_attack"]
 resource_name = "attack"
@@ -93,7 +106,7 @@ length = 0.4
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Weapon:rotation")
+tracks/0/path = NodePath("Weapon/RotationOffset:rotation_offset")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -320,10 +333,13 @@ autoplay = "idle"
 [node name="Weapon" type="Sprite2D" parent="Visual" unique_id=1550802094]
 texture_filter = 1
 material = SubResource("ShaderMaterial_weapon_outline")
-position = Vector2(7, 9.999999)
+position = Vector2(2.9999998, 11.000001)
 rotation = -0.43633232
 texture = ExtResource("47_262c1")
 offset = Vector2(15, 0)
+
+[node name="RotationOffset" type="Node" parent="Visual/Weapon" unique_id=740801907]
+script = ExtResource("49_offset")
 
 [node name="SlashEffect" type="Sprite2D" parent="Visual/Weapon" unique_id=259635507]
 visible = false

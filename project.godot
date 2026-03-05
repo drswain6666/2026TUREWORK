@@ -15,7 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Test_1"
-run/main_scene="uid://b0itg3kq1ytwa"
+run/main_scene="uid://did67af7jfllu"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 
 [audio]
@@ -29,6 +29,7 @@ FloatText="*res://src/core/autoload/float_text.gd"
 AudioController="*res://src/core/autoload/audio_controller.tscn"
 EventBus="*res://src/core/autoload/event_bus.gd"
 CursorManager="*res://src/core/autoload/cursor_manager.gd"
+GameFlow="*res://src/core/autoload/game_flow.gd"
 
 [display]
 

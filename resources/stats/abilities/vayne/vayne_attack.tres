@@ -21,8 +21,7 @@ script = ExtResource("1_stats")
 ability_name = "弩箭射击"
 description = "远程普通攻击"
 cooldown = 0.8
-tracking_range = 200.0
-ability_range = 200.0
+tracking_range = 100.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {
 "speed": 400.0

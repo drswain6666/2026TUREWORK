@@ -11,6 +11,9 @@ var _is_high_priority_playing: bool = false
 ## 武器在场景中的初始旋转（非攻击状态下保持此角度）
 var _weapon_default_rotation: float = 0.0
 
+## 本段攻击使用的朝向角（触发攻击时算一次，离开 attack 时清空，避免每帧重算）
+var _attack_weapon_base_angle: float = NAN
+
 ## 帧事件映射表 (Frame-Event Mapping)
 ## 格式: { "动画名": { 帧序号: "事件名" } }
 ## 例如: { "slash": { 3: "impact" } }
@@ -199,7 +202,8 @@ func _show_hurt_effect(damage_data: DamageData = null) -> void:
 func get_weapon_node() -> Node2D:
 	return get_node_or_null("Weapon") as Node2D
 
-## 武器朝向：有攻击目标且处于 attack/chase 时朝向目标，否则保持场景中的初始角度（自带角度）
+## 武器朝向：有攻击目标且处于 attack/chase 时朝向目标，否则保持场景中的初始角度。
+## attack 时在触发时算一次目标朝向并缓存；chase 时每帧重算；支持动画驱动的挥砍偏移（RotationOffset）。
 func update_weapon_rotation() -> void:
 	var weapon_node := get_weapon_node()
 	if not weapon_node or not entity:
@@ -213,6 +217,11 @@ func update_weapon_rotation() -> void:
 	var state_name: String = ""
 	if fsm and fsm.current_state:
 		state_name = str(fsm.current_state.name).to_lower()
+
+	# 离开 attack 时清空缓存，下次攻击再算一次
+	if state_name != "attack":
+		_attack_weapon_base_angle = NAN
+
 	if target and is_instance_valid(target) and (state_name == "attack" or state_name == "chase"):
 		var target_pos: Vector2
 		if target.has_method("get_physics_position"):
@@ -228,7 +237,23 @@ func update_weapon_rotation() -> void:
 		if global_dir.length() < 0.01:
 			weapon_node.rotation = _weapon_default_rotation
 			return
-		weapon_node.rotation = atan2(global_dir.y, global_dir.x * scale.x)
+
+		var base_angle: float
+		if state_name == "attack":
+			# 攻击时只算一次目标朝向并缓存
+			if is_nan(_attack_weapon_base_angle):
+				# 计算指向目标的角度，减去图片自带的45°偏移（-PI/4）
+				_attack_weapon_base_angle = atan2(global_dir.y, global_dir.x * scale.x) - deg_to_rad(45)
+			base_angle = _attack_weapon_base_angle
+		else:
+			# chase 时每帧重算，同样减去45°偏移
+			base_angle = atan2(global_dir.y, global_dir.x * scale.x) - deg_to_rad(45)
+
+		var offset: float = 0.0
+		var offset_node = weapon_node.get_node_or_null("RotationOffset")
+		if offset_node and "rotation_offset" in offset_node:
+			offset = offset_node.rotation_offset
+		weapon_node.rotation = base_angle + offset
 	else:
 		weapon_node.rotation = _weapon_default_rotation
 

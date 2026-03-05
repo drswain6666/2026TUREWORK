@@ -17,10 +17,15 @@ extends CanvasLayer
 ## 屏幕转场遮罩
 @export var screen_transition: ColorRect
 
+## 关卡倒计时标签
+@export var timer_label: Label
+
 
 func _ready() -> void:
 	if fps_label:
 		fps_label.visible = show_fps
+	if timer_label:
+		timer_label.visible = false
 
 
 func _process(_delta: float) -> void:
@@ -31,3 +36,18 @@ func _process(_delta: float) -> void:
 ## 暂停按钮回调
 func _on_pause_btn_pressed() -> void:
 	get_tree().paused = true
+
+
+func set_level_time_remaining(remaining_seconds: float) -> void:
+	if not timer_label:
+		return
+	var clamped_seconds: int = maxi(0, ceili(remaining_seconds))
+	timer_label.visible = true
+	timer_label.text = "Time: %d" % clamped_seconds
+
+
+func show_result_text(text: String) -> void:
+	if not timer_label:
+		return
+	timer_label.visible = true
+	timer_label.text = text

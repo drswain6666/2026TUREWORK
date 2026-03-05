@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AbilityStats" load_steps=3 format=3 uid="uid://fype8ugfptl4"]
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://fype8ugfptl4"]
 
 [ext_resource type="Texture2D" uid="uid://cl0gmlemqq3q8" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1232.png" id="1_42ytx"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]

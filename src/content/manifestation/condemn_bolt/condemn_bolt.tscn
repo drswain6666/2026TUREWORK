@@ -3,10 +3,12 @@
 [ext_resource type="Script" uid="uid://nd3hy6odqbeo" path="res://src/framework/abilities/base/homing_projectile_manifest.gd" id="1_homing"]
 [ext_resource type="Texture2D" uid="uid://ut14pyyomft3" path="res://assets/bullet/bullet_40.png" id="2_5q8ua"]
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="3_spawner"]
+[ext_resource type="Script" uid="uid://y0q2kn21cvmv" path="res://src/framework/components/combat/hit_effect_component.gd" id="4_klay3"]
+[ext_resource type="Resource" uid="uid://cyeaw280v8k4t" path="res://resources/system/hit_effects/condemn_hit.tres" id="5_an0c3"]
 
 [node name="CondemnBolt" type="Node2D" unique_id=97887802]
 z_index = 100
-scale = Vector2(2, 2)
+scale = Vector2(3, 3)
 script = ExtResource("1_homing")
 target_offset = Vector2(0, 0)
 speed = 400.0
@@ -23,3 +25,7 @@ script = ExtResource("3_spawner")
 shape_type = 2
 radius = 8.0
 rect_size = Vector2(10, 4)
+
+[node name="HitEffectComponent" type="Node" parent="." unique_id=1356845996]
+script = ExtResource("4_klay3")
+hit_effect_data = ExtResource("5_an0c3")

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3 uid="uid://b67l7j6juwic3"]
+[gd_resource type="Resource" script_class="CharacterStats" format=3 uid="uid://b67l7j6juwic3"]
 
 [ext_resource type="Script" uid="uid://b4noihxhrlpvq" path="res://src/framework/stats/character_stats.gd" id="1_stats"]
 
@@ -6,4 +6,3 @@
 script = ExtResource("1_stats")
 max_health = 8000.0
 speed = 55.0
-attack_speed = 1.0

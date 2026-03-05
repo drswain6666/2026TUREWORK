@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://beiebs7ep2n3g"]
+[gd_scene format=3 uid="uid://beiebs7ep2n3g"]
 
 [ext_resource type="Script" uid="uid://dlbo5nxrp6cgb" path="res://src/content/vfx/decisive_strike_vfx.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://cy45tsh7nra5m" path="res://assets/effect/skill/Yellow Effect Bullet Impact Explosion 32x32.png" id="2_b23yg"]
@@ -45,11 +45,11 @@ animations = [{
 "speed": 12.0
 }]
 
-[node name="DecisiveStrikeVFX" type="Node2D"]
+[node name="DecisiveStrikeVFX" type="Node2D" unique_id=1729196327]
 z_index = 100
 script = ExtResource("1_script")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1240889662]
 texture_filter = 1
 sprite_frames = SubResource("SpriteFrames_decisive_strike")
 autoplay = "default"

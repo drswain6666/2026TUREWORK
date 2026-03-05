@@ -1,25 +1,57 @@
-[gd_scene load_steps=5 format=3 uid="uid://final_hour_vfx"]
+[gd_scene format=3 uid="uid://beosk4se1e41q"]
 
-[ext_resource type="Script" path="res://src/content/vfx/final_hour_vfx.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://cy45tsh7nra5m" path="res://assets/effect/skill/Yellow Effect Bullet Impact Explosion 32x32.png" id="2_placeholder_tex"]
+[ext_resource type="Script" uid="uid://dyiwtco8x8i3y" path="res://src/content/vfx/final_hour_vfx.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://s6rm22kqhg4g" path="res://assets/effect/Retro Impact Effect Pack 2 A.png" id="2_u3mad"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_placeholder"]
-atlas = ExtResource("2_placeholder_tex")
-region = Rect2(512, 224, 32, 32)
+[sub_resource type="AtlasTexture" id="AtlasTexture_u3mad"]
+atlas = ExtResource("2_u3mad")
+region = Rect2(0, 1024, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_45n2v"]
+atlas = ExtResource("2_u3mad")
+region = Rect2(64, 1024, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wnyfg"]
+atlas = ExtResource("2_u3mad")
+region = Rect2(128, 1024, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cqttl"]
+atlas = ExtResource("2_u3mad")
+region = Rect2(192, 1024, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v6rgb"]
+atlas = ExtResource("2_u3mad")
+region = Rect2(256, 1024, 64, 64)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_final_hour"]
 animations = [{
-"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_placeholder")}],
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u3mad")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_45n2v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wnyfg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cqttl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v6rgb")
+}],
 "loop": true,
 "name": &"default",
-"speed": 8.0
+"speed": 15.0
 }]
 
-[node name="FinalHourVFX" type="Node2D"]
+[node name="FinalHourVFX" type="Node2D" unique_id=2081636586]
 z_index = -1
 script = ExtResource("1_script")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=89153944]
 texture_filter = 1
 sprite_frames = SubResource("SpriteFrames_final_hour")
 autoplay = "default"
+frame_progress = 0.6643546

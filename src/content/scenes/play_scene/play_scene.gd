@@ -15,20 +15,28 @@ extends Node
 ## 角色生成位置
 @export var character_spawn_position: Vector2 = Vector2(0, 0)
 
+@export_group("关卡流程")
+@export var level_duration_seconds: float = 120.0
+
 # ========== 内部变量 ==========
 
 var _current_character: Node = null
 var _hero_select_ui: Control = null
 var _screen_transition: ColorRect = null
+var _battle_hud: BattleHUD = null
+var _level_time_remaining: float = 0.0
+var _level_started: bool = false
+var _level_ended: bool = false
 
 
 func _ready() -> void:
 	Engine.max_fps = 60
 	
 	# 从 BattleHUD 获取转场遮罩
-	var battle_hud = get_node_or_null("BattleHUD")
-	if battle_hud and battle_hud.screen_transition:
-		_screen_transition = battle_hud.screen_transition
+	var battle_hud_node: Node = get_node_or_null("BattleHUD")
+	_battle_hud = battle_hud_node as BattleHUD
+	if _battle_hud and _battle_hud.screen_transition:
+		_screen_transition = _battle_hud.screen_transition
 		_screen_transition.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	
 	# 检查现有角色（通过 character 组查找，不依赖节点名称）
@@ -36,11 +44,23 @@ func _ready() -> void:
 	
 	if existing_character:
 		_current_character = existing_character
-		_current_character.died.connect(handle_game_over)
+		if _current_character.has_signal("died") and not _current_character.died.is_connected(handle_game_over):
+			_current_character.died.connect(handle_game_over)
+		_begin_level()
 	elif hero_select_scene:
 		_show_hero_select()
 	else:
 		_spawn_hero("garen")
+
+
+func _process(delta: float) -> void:
+	if not _level_started or _level_ended:
+		return
+	_level_time_remaining = maxf(0.0, _level_time_remaining - delta)
+	if _battle_hud:
+		_battle_hud.set_level_time_remaining(_level_time_remaining)
+	if _level_time_remaining <= 0.0:
+		_handle_level_win()
 
 
 func _show_hero_select() -> void:
@@ -96,19 +116,57 @@ func _spawn_hero(hero_id: String) -> void:
 		camera.follow_target = _current_character
 	
 	if _current_character.has_signal("died"):
-		_current_character.died.connect(handle_game_over)
+		if not _current_character.died.is_connected(handle_game_over):
+			_current_character.died.connect(handle_game_over)
+	_begin_level()
 
 
 func handle_game_over(character: Entity) -> void:
-	var tween = fade_in_overlay()
-	if tween:
-		await tween.finished
-	character.position = character.spawn_location if "spawn_location" in character else Vector2.ZERO
+	if _level_ended:
+		return
+	_handle_level_fail(character)
 
-	tween = fade_out_overlay()
+
+func _begin_level() -> void:
+	_level_started = true
+	_level_ended = false
+	_level_time_remaining = maxf(1.0, level_duration_seconds)
+	if _battle_hud:
+		_battle_hud.set_level_time_remaining(_level_time_remaining)
+	if get_node_or_null("/root/GameFlow"):
+		GameFlow.on_level_started()
+
+
+func _handle_level_fail(_character: Entity) -> void:
+	_level_ended = true
+	if _battle_hud:
+		_battle_hud.show_result_text("Defeat")
+	var tween: Tween = fade_in_overlay()
 	if tween:
 		await tween.finished
-	character.revive()
+	_notify_level_result(false)
+
+
+func _handle_level_win() -> void:
+	if _level_ended:
+		return
+	_level_ended = true
+	if _battle_hud:
+		_battle_hud.show_result_text("Victory")
+	var tween: Tween = fade_in_overlay()
+	if tween:
+		await tween.finished
+	_notify_level_result(true)
+
+
+func _notify_level_result(is_win: bool) -> void:
+	if get_node_or_null("/root/GameFlow"):
+		if is_win:
+			GameFlow.on_level_win()
+		else:
+			GameFlow.on_level_fail()
+	else:
+		ResourceLocator.go_to_home_scene()
 
 
 func fade_out_overlay() -> Tween:

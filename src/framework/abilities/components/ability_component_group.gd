@@ -18,8 +18,7 @@
 ## Ability
 ## ├── AbilityComponentGroup (视觉效果组)
 ## │   ├── AbilityAnimationRunner
-## │   ├── AbilityPlaySound
-## │   └── AbilityTrail
+## │   └── AbilityPlaySound
 ## └── AbilityComponentGroup (伤害逻辑组)
 ##     ├── AbilityTargetNearest
 ##     └── AbilityApplyDamage

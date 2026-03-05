@@ -9,8 +9,7 @@ ability_name = "恶魔审判"
 icon = ExtResource("1_7r0dl")
 description = "击退最近的敌人"
 cooldown = 2.0
-tracking_range = 200.0
-ability_range = 200.0
+tracking_range = 100.0
 parameters = {
 "damage": 50.0,
 "knockback_force": 400.0,

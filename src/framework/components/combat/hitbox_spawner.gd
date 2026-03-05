@@ -218,8 +218,13 @@ func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = n
 	var hitbox = Hitbox.new()
 	hitbox.name = "Hitbox"
 	hitbox.knockback_force = knockback_fallback
-	# 打击效果：从技能的 HitEffectComponent 注入，无配置则用系统默认（架构上“可配置”在技能侧）
-	var effect_comp = ability.get_node_or_null("HitEffectComponent") if ability else null
+	# 打击效果：优先从表现体（Manifest，如子弹）取 HitEffectComponent，其次从技能取，无配置则留空由 Hitbox 命中时按“同级/默认”解析
+	var effect_comp: Node = null
+	var manifest_parent = get_parent()
+	if manifest_parent is AbilityManifest:
+		effect_comp = manifest_parent.get_node_or_null("HitEffectComponent")
+	if not effect_comp and ability:
+		effect_comp = ability.get_node_or_null("HitEffectComponent")
 	if effect_comp and "hit_effect_data" in effect_comp and effect_comp.hit_effect_data:
 		hitbox.hit_effect_data = effect_comp.hit_effect_data
 	elif ResourceLoader.exists(DEFAULT_HIT_EFFECT_PATH):

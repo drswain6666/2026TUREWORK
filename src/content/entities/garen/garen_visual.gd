@@ -30,32 +30,28 @@ func _process(delta: float) -> void:
 	_handle_footstep_visuals(delta)
 
 func _handle_movement_visuals(_delta: float) -> void:
-	if _is_high_priority_playing:
-		return
-		
 	var vel = entity.velocity
-	
-	# 1. 处理动画
-	if vel.length() > 0.1:
-		sprite.play("run")
-	else:
-		sprite.play("idle")
-	
+
+	if not _is_high_priority_playing:
+		# 1. 处理动画
+		if vel.length() > 0.1:
+			sprite.play("run")
+		else:
+			sprite.play("idle")
+
+		# 2. 处理翻转 (使用整体缩放，包含武器和特效)
+		var flip_target = entity.facing_direction.x
+		if abs(vel.x) > 0.1:
+			flip_target = vel.x
+		if abs(flip_target) > 0.1:
+			var side = flip_target < 0
+			scale.x = -1.0 if side else 1.0
+
 	# 确保非高优先级状态下武器可见（除非逻辑显式隐藏）
 	if weapon and not weapon.visible:
 		weapon.visible = true
-	
-	# 2. 处理翻转 (使用整体缩放，包含武器和特效)
-	var flip_target = entity.facing_direction.x
-	if abs(vel.x) > 0.1:
-		flip_target = vel.x
-		
-	if abs(flip_target) > 0.1:
-		var side = flip_target < 0
-		# 核心优化：直接缩放整个 Visual 节点
-		# 这样子节点（AnimatedSprite2D, Weapon, FootstepEffect）会自动同步镜像
-		scale.x = -1.0 if side else 1.0
 
+	# 始终更新武器朝向（攻击/追击时朝向目标，不因高优先级动画而跳过）
 	super.update_weapon_rotation()
 
 func _play_visual_animation(anim_name: String) -> void:
