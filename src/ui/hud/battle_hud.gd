@@ -5,6 +5,8 @@
 class_name BattleHUD
 extends CanvasLayer
 
+signal next_wave_confirmed()
+
 ## FPS 标签
 @export var fps_label: Label
 
@@ -19,6 +21,12 @@ extends CanvasLayer
 
 ## 关卡倒计时标签
 @export var timer_label: Label
+## 下一波确认面板
+@export var next_wave_panel: Control
+## 下一波确认文案
+@export var next_wave_label: Label
+## 下一波确认按钮
+@export var next_wave_button: Button
 
 
 func _ready() -> void:
@@ -26,6 +34,10 @@ func _ready() -> void:
 		fps_label.visible = show_fps
 	if timer_label:
 		timer_label.visible = false
+	if next_wave_panel:
+		next_wave_panel.visible = false
+	if next_wave_button and not next_wave_button.pressed.is_connected(_on_next_wave_button_pressed):
+		next_wave_button.pressed.connect(_on_next_wave_button_pressed)
 
 
 func _process(_delta: float) -> void:
@@ -51,3 +63,21 @@ func show_result_text(text: String) -> void:
 		return
 	timer_label.visible = true
 	timer_label.text = text
+
+
+func show_next_wave_confirm(next_wave_index: int) -> void:
+	if not next_wave_panel:
+		return
+	next_wave_panel.visible = true
+	if next_wave_label:
+		next_wave_label.text = "第 %d 波已结束\n确认开始第 %d 波" % [maxi(1, next_wave_index - 1), next_wave_index]
+
+
+func hide_next_wave_confirm() -> void:
+	if next_wave_panel:
+		next_wave_panel.visible = false
+
+
+func _on_next_wave_button_pressed() -> void:
+	hide_next_wave_confirm()
+	next_wave_confirmed.emit()

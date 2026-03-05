@@ -15,18 +15,17 @@ extends Node
 ## 角色生成位置
 @export var character_spawn_position: Vector2 = Vector2(0, 0)
 
-@export_group("关卡流程")
-@export var level_duration_seconds: float = 120.0
-
 # ========== 内部变量 ==========
 
 var _current_character: Node = null
 var _hero_select_ui: Control = null
 var _screen_transition: ColorRect = null
 var _battle_hud: BattleHUD = null
-var _level_time_remaining: float = 0.0
+var _wave_manager: Node = null
+var _entity_layer: Node2D = null
 var _level_started: bool = false
 var _level_ended: bool = false
+const WAVE_STATE_WAITING_CONFIRM: int = 2
 
 
 func _ready() -> void:
@@ -35,9 +34,17 @@ func _ready() -> void:
 	# 从 BattleHUD 获取转场遮罩
 	var battle_hud_node: Node = get_node_or_null("BattleHUD")
 	_battle_hud = battle_hud_node as BattleHUD
-	if _battle_hud and _battle_hud.screen_transition:
-		_screen_transition = _battle_hud.screen_transition
-		_screen_transition.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _battle_hud:
+		if _battle_hud.screen_transition:
+			_screen_transition = _battle_hud.screen_transition
+			_screen_transition.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if not _battle_hud.next_wave_confirmed.is_connected(_on_next_wave_confirmed):
+			_battle_hud.next_wave_confirmed.connect(_on_next_wave_confirmed)
+
+	var wave_manager_node: Node = get_node_or_null("EnemyWaveManager")
+	_wave_manager = wave_manager_node
+	_apply_configured_map_scene_if_needed()
+	_entity_layer = get_node_or_null("EntityLayer") as Node2D
 	
 	# 检查现有角色（通过 character 组查找，不依赖节点名称）
 	var existing_character = get_tree().get_first_node_in_group("character")
@@ -53,14 +60,8 @@ func _ready() -> void:
 		_spawn_hero("garen")
 
 
-func _process(delta: float) -> void:
-	if not _level_started or _level_ended:
-		return
-	_level_time_remaining = maxf(0.0, _level_time_remaining - delta)
-	if _battle_hud:
-		_battle_hud.set_level_time_remaining(_level_time_remaining)
-	if _level_time_remaining <= 0.0:
-		_handle_level_win()
+func _process(_delta: float) -> void:
+	pass
 
 
 func _show_hero_select() -> void:
@@ -109,7 +110,8 @@ func _spawn_hero(hero_id: String) -> void:
 	if _current_character is Node2D:
 		_current_character.global_position = character_spawn_position
 	
-	add_child(_current_character)
+	var entity_parent: Node = _get_entity_parent()
+	entity_parent.add_child(_current_character)
 	
 	var camera = get_node_or_null("Camera2D")
 	if camera and "follow_target" in camera and _current_character is Node2D:
@@ -130,9 +132,13 @@ func handle_game_over(character: Entity) -> void:
 func _begin_level() -> void:
 	_level_started = true
 	_level_ended = false
-	_level_time_remaining = maxf(1.0, level_duration_seconds)
-	if _battle_hud:
-		_battle_hud.set_level_time_remaining(_level_time_remaining)
+	if _wave_manager:
+		_bind_wave_manager_signals()
+		var started: bool = _wave_manager.start_level()
+		if not started:
+			push_warning("[PlayScene] 波次系统启动失败")
+	else:
+		push_warning("[PlayScene] 缺少 EnemyWaveManager 节点")
 	if get_node_or_null("/root/GameFlow"):
 		GameFlow.on_level_started()
 
@@ -167,6 +173,91 @@ func _notify_level_result(is_win: bool) -> void:
 			GameFlow.on_level_fail()
 	else:
 		ResourceLocator.go_to_home_scene()
+
+
+func _bind_wave_manager_signals() -> void:
+	if not _wave_manager:
+		return
+	if not _wave_manager.wave_timer_updated.is_connected(_on_wave_timer_updated):
+		_wave_manager.wave_timer_updated.connect(_on_wave_timer_updated)
+	if not _wave_manager.next_wave_confirmation_requested.is_connected(_on_next_wave_confirmation_requested):
+		_wave_manager.next_wave_confirmation_requested.connect(_on_next_wave_confirmation_requested)
+	if not _wave_manager.all_waves_finished.is_connected(_on_all_waves_finished):
+		_wave_manager.all_waves_finished.connect(_on_all_waves_finished)
+
+
+func _on_wave_timer_updated(_wave_index: int, remaining_seconds: float) -> void:
+	if _battle_hud:
+		_battle_hud.set_level_time_remaining(remaining_seconds)
+
+
+func _on_next_wave_confirmation_requested(next_wave_index: int) -> void:
+	if _battle_hud:
+		_battle_hud.show_next_wave_confirm(next_wave_index)
+
+
+func _on_next_wave_confirmed() -> void:
+	_reset_character_for_new_wave()
+	if _wave_manager and _wave_manager.get_state() == WAVE_STATE_WAITING_CONFIRM:
+		_wave_manager.confirm_start_next_wave()
+
+
+func _on_all_waves_finished() -> void:
+	_handle_level_win()
+
+
+func _get_entity_parent() -> Node:
+	if _entity_layer:
+		return _entity_layer
+	return self
+
+
+## 进入下一波前重置角色状态：
+## [br]• 回到初始出生点
+## [br]• 恢复到满状态（复活流程）
+func _reset_character_for_new_wave() -> void:
+	if not _current_character:
+		return
+	if _current_character is Node2D:
+		(_current_character as Node2D).global_position = character_spawn_position
+	if _current_character.has_method("revive"):
+		_current_character.revive()
+
+
+func _apply_configured_map_scene_if_needed() -> void:
+	if not _wave_manager:
+		return
+	if not ("level_wave_config" in _wave_manager):
+		return
+	var level_cfg: Resource = _wave_manager.level_wave_config
+	if not level_cfg:
+		return
+	if not ("map_scene" in level_cfg):
+		return
+	var configured_map_scene: PackedScene = level_cfg.map_scene as PackedScene
+	if not configured_map_scene:
+		return
+
+	var old_map: Node = get_node_or_null("Map")
+	if old_map and old_map.scene_file_path == configured_map_scene.resource_path:
+		return
+
+	var new_map: Node = configured_map_scene.instantiate()
+	if not new_map:
+		push_warning("[PlayScene] 配置地图实例化失败")
+		return
+	new_map.name = "Map"
+	if new_map is CanvasItem:
+		(new_map as CanvasItem).z_index = -100
+
+	var target_index: int = 0
+	if old_map:
+		target_index = old_map.get_index()
+		remove_child(old_map)
+		old_map.queue_free()
+
+	add_child(new_map)
+	move_child(new_map, target_index)
 
 
 func fade_out_overlay() -> Tween:

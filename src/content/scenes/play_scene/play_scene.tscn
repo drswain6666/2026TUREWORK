@@ -3,27 +3,64 @@
 [ext_resource type="Script" uid="uid://cy1benq6nlsnd" path="res://src/content/scenes/play_scene/play_scene.gd" id="1_d3f3g"]
 [ext_resource type="Script" uid="uid://j0hdd2opi1f8" path="res://src/framework/components/follow_camera.gd" id="2_iwtdr"]
 [ext_resource type="PackedScene" uid="uid://658v4co7jd07" path="res://src/content/entities/garen/garen.tscn" id="3_xg1r3"]
-[ext_resource type="PackedScene" uid="uid://cgq8wr81n0i2q" path="res://src/content/entities/enemies/skeleton/skeleton.tscn" id="4_fid5c"]
 [ext_resource type="PackedScene" path="res://src/ui/hero_select/hero_select.tscn" id="18_hero_select"]
 [ext_resource type="PackedScene" uid="uid://cxatvbp4snomm" path="res://src/content/entities/vayne/vayne.tscn" id="19_vayne"]
 [ext_resource type="PackedScene" uid="uid://dervl6rpudb5q" path="res://src/ui/hud/battle_hud.tscn" id="20_battle_hud"]
-[ext_resource type="PackedScene" path="res://src/content/scenes/play_scene/map/map_root.scn" id="99_map_root"]
+[ext_resource type="Script" uid="uid://xr56x4pcgnxs" path="res://src/content/scenes/play_scene/wave_system/enemy_wave_manager.gd" id="21_wave_manager"]
+[ext_resource type="Resource" uid="uid://pesaqypa406m" path="res://resources/wave_system/demo_level_10_waves.tres" id="22_level_cfg"]
+[ext_resource type="Script" uid="uid://ourg48q38a82" path="res://src/content/scenes/play_scene/wave_system/spawn_points_preview.gd" id="24_spawn_preview"]
+[ext_resource type="PackedScene" uid="uid://cdbyg6pdnxmbb" path="res://src/content/scenes/play_scene/map/map_root.scn" id="99_map_root"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_y8go1"]
+size = Vector2(1214.5, 30.970139)
 
 [node name="PlayScene" type="Node2D" unique_id=74807699]
 script = ExtResource("1_d3f3g")
 hero_select_scene = ExtResource("18_hero_select")
 garen_scene = ExtResource("3_xg1r3")
 vayne_scene = ExtResource("19_vayne")
-level_duration_seconds = 60.0
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=191542217]
-zoom = Vector2(5, 5)
+zoom = Vector2(3, 3)
 script = ExtResource("2_iwtdr")
 smooth_speed = 10.0
 
-[node name="Skeleton" parent="." unique_id=1951810304 instance=ExtResource("4_fid5c")]
-position = Vector2(-213, 5)
-
 [node name="Map" parent="." unique_id=1748475296 instance=ExtResource("99_map_root")]
+z_index = -100
+
+[node name="EntityLayer" type="Node2D" parent="." unique_id=884203167]
+y_sort_enabled = true
 
 [node name="BattleHUD" parent="." unique_id=1495522393 instance=ExtResource("20_battle_hud")]
+
+[node name="EnemyWaveManager" type="Node" parent="." unique_id=1976312354]
+script = ExtResource("21_wave_manager")
+level_wave_config = ExtResource("22_level_cfg")
+debug_spawn_logs = true
+
+[node name="SpawnPointsPreview" type="Node2D" parent="." unique_id=1204112258]
+script = ExtResource("24_spawn_preview")
+
+[node name="MapBounds" type="StaticBody2D" parent="." unique_id=1427343854]
+scale = Vector2(1, 1.0062048)
+collision_mask = 0
+
+[node name="up" type="CollisionShape2D" parent="MapBounds" unique_id=1301432988]
+position = Vector2(-6, -535)
+shape = SubResource("RectangleShape2D_y8go1")
+
+[node name="down" type="CollisionShape2D" parent="MapBounds" unique_id=2071175125]
+position = Vector2(0, 473)
+shape = SubResource("RectangleShape2D_y8go1")
+
+[node name="right" type="CollisionShape2D" parent="MapBounds" unique_id=1349206448]
+position = Vector2(521, -7.000002)
+rotation = 1.5707964
+scale = Vector2(1.1200013, 2.6800013)
+shape = SubResource("RectangleShape2D_y8go1")
+
+[node name="left" type="CollisionShape2D" parent="MapBounds" unique_id=846792317]
+position = Vector2(-540, 19)
+rotation = 1.5707964
+scale = Vector2(1, 2.6800013)
+shape = SubResource("RectangleShape2D_y8go1")

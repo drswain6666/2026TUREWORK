@@ -132,6 +132,8 @@ func _ready() -> void:
 	# MOBA 2D 设置：启用 Top-Down 模式（不考虑重力）
 	motion_mode = MOTION_MODE_FLOATING
 	wall_min_slide_angle = deg_to_rad(0)
+	# 实体层采用父节点 YSort 统一排序，实体自身保持统一基础层级。
+	z_index = 0
 	# 显式禁用实体的鼠标拾取，确保子节点 InteractableComponent 能接收到信号
 	input_pickable = false
 	
@@ -253,10 +255,6 @@ func _physics_process(delta: float) -> void:
 	if is_dead: 
 		return
 	
-	# 2D等距视角深度排序：根据Y坐标动态更新z_index
-	# Y坐标小的（前面的）应该有更大的z_index，这样才会被后绘制，显示在前面
-	_update_z_index()
-	
 	# 处理僵直计时
 	if stun_timer > 0:
 		stun_timer -= delta
@@ -275,8 +273,8 @@ func _physics_process(delta: float) -> void:
 
 ## 更新实体的z_index以实现2D等距视角的深度排序
 func _update_z_index() -> void:
-	# 基础z_index值（保持与场景中设置的100一致）
-	var base_z_index: int = 100
+	# 兼容保留：当前项目改为父层 YSort，这里不再参与主排序。
+	var base_z_index: int = 0
 	# 根据Y坐标计算z_index偏移
 	# 在等距/俯视视角中，Y坐标大的（屏幕下方的，更靠近摄像机的）应该有更大的z_index，这样才会被后绘制，显示在前面
 	# 直接加上Y坐标，这样Y坐标大的会有更大的z_index
