@@ -9,7 +9,7 @@
 [ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/stats/audio_config.gd" id="10_3ldfj"]
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="13_y7l7i"]
 [ext_resource type="Script" uid="uid://6gm832x06ne4" path="res://src/framework/abilities/components/ability_hitbox_toggle.gd" id="14_hitbox_toggle"]
-[ext_resource type="Resource" uid="uid://du876atmyi8iu" path="res://resources/stats/abilities/garen/slash_lv1.tres" id="17_stats_res"]
+[ext_resource type="Resource" uid="uid://du876atmyi8iu" path="res://resources/stats/abilities/garen/20009.tres" id="17_stats_res"]
 [ext_resource type="Script" uid="uid://dpx5m6o4wbhyi" path="res://src/framework/abilities/components/ability_range.gd" id="18_range"]
 [ext_resource type="Script" uid="uid://b6ayx5bmoyslt" path="res://src/framework/abilities/components/ability_target_nearest.gd" id="19_targeting"]
 

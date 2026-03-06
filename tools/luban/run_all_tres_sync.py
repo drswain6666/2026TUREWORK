@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+
+SYSTEM_RULES = [
+    {
+        "name": "buff",
+        "tres_prefixes": ["resources/buffs/"],
+        "command_type": "python",
+        "script": "tools/luban/sync_tres_to_excel.py",
+    },
+    {
+        "name": "skill",
+        "tres_prefixes": ["resources/stats/abilities/"],
+        "command_type": "python",
+        "script": "tools/luban/sync_skill_tres_to_excel.py",
+    },
+]
+
+
+def _repo_root() -> Path:
+    return Path(__file__).resolve().parents[2]
+
+
+def _python_exe(repo_root: Path) -> Path:
+    local_python = repo_root / "tools" / "python" / "py312" / "python.exe"
+    if local_python.exists():
+        return local_python
+    return Path(sys.executable)
+
+
+def _git_changed_paths(repo_root: Path) -> list[str]:
+    result = subprocess.run(
+        ["git", "status", "--porcelain"],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="ignore",
+        check=False,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr.strip() or "git status failed")
+
+    changed: list[str] = []
+
+    def append_path_or_expand_dir(rel_path: str) -> None:
+        normalized = rel_path.replace("\\", "/")
+        abs_path = repo_root / normalized
+        if normalized.endswith("/") and abs_path.exists() and abs_path.is_dir():
+            for sub in abs_path.rglob("*"):
+                if sub.is_file():
+                    changed.append(sub.relative_to(repo_root).as_posix())
+            return
+        changed.append(normalized)
+
+    for raw_line in result.stdout.splitlines():
+        line = raw_line.rstrip()
+        if not line:
+            continue
+        payload = line[3:].strip() if len(line) > 3 else ""
+        if " -> " in payload:
+            payload = payload.split(" -> ", 1)[1]
+        if payload:
+            append_path_or_expand_dir(payload)
+    return changed
+
+
+def _match_changed_systems(changed_paths: list[str]) -> list[dict]:
+    matched: list[dict] = []
+    for rule in SYSTEM_RULES:
+        for path in changed_paths:
+            if any(path.startswith(prefix) and path.endswith(".tres") for prefix in rule["tres_prefixes"]):
+                matched.append(rule)
+                break
+    return matched
+
+
+def _run_one(repo_root: Path, python_exe: Path, rule: dict) -> int:
+    if rule["command_type"] == "python":
+        command = [str(python_exe), str(repo_root / rule["script"])]
+    else:
+        raise RuntimeError(f"unsupported command_type: {rule['command_type']}")
+
+    print(f"[INFO] run .tres sync for system: {rule['name']}")
+    proc = subprocess.run(
+        command,
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="ignore",
+        check=False,
+    )
+    if proc.stdout:
+        print(proc.stdout.strip())
+    if proc.stderr:
+        print(proc.stderr.strip())
+    if proc.returncode == 0:
+        print(f"[DONE] .tres sync success: {rule['name']}")
+    else:
+        print(f"[ERROR] .tres sync failed: {rule['name']} (exit={proc.returncode})")
+    return proc.returncode
+
+
+def main() -> int:
+    repo_root = _repo_root()
+    python_exe = _python_exe(repo_root)
+
+    try:
+        changed_paths = _git_changed_paths(repo_root)
+    except Exception as exc:
+        print("[ERROR] cannot detect changed files from git")
+        print(f"        {exc}")
+        return 1
+
+    matched = _match_changed_systems(changed_paths)
+    if not matched:
+        print("[INFO] no changed .tres file detected in supported systems.")
+        print("[INFO] skip .tres sync.")
+        return 0
+
+    print("[INFO] changed systems: %s" % ", ".join(rule["name"] for rule in matched))
+    for rule in matched:
+        code = _run_one(repo_root, python_exe, rule)
+        if code != 0:
+            return code
+    print("[DONE] unified .tres sync completed.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

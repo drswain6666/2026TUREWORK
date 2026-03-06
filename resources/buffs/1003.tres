@@ -5,7 +5,6 @@
 [ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3_stat_effect"]
 [ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/stat_modifier.gd" id="4_modifier"]
 [ext_resource type="Script" uid="uid://cv4046td28hqk" path="res://src/framework/buffs/effects/duration_vfx_effect.gd" id="6_effect_vfx"]
-[ext_resource type="PackedScene" uid="uid://cxn010uqj88mi" path="res://src/content/vfx/courage_vfx.tscn" id="7_vfx_scene"]
 
 [sub_resource type="Resource" id="mod_defense"]
 script = ExtResource("4_modifier")
@@ -24,7 +23,7 @@ script = ExtResource("1_buff_data")
 buff_id = &"1003"
 buff_name = "勇气"
 description = "防御力+50"
-duration = 100
+duration = 10
 effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats"), SubResource("effect_duration_vfx")])
 vfx_scene = "res://src/content/vfx/courage_vfx.tscn"
 vfx_offset = Vector2(0, 12)

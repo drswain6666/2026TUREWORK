@@ -1,0 +1,87 @@
+# Skill 配置数据流程文档
+
+本文档说明技能配置化改造后的主流程：Excel -> Luban -> `skill_db.json` -> 技能 `.tres`。
+
+## 1. 当前目标与规则
+
+- 技能主 ID 统一为数值字符串，区间从 `20001` 开始。
+- Excel 为技能配置权威源，`.tres` 为调试与运行时资源镜像。
+- 导表时会自动把 Excel 关键字段回写到技能 `AbilityStats` 资源。
+
+## 2. 表结构
+
+## 2.1 `config/skills/skill_base.xlsx`
+
+- 一行一个技能基础配置，主键是 `skill_id`。
+- 关键字段：
+  - `skill_id`
+  - `skill_name`
+  - `description`
+  - `is_passive`
+  - `cooldown`
+  - `mana_cost`
+  - `tracking_range`
+  - `ability_range`
+  - `icon_path`
+  - `stats_path`
+  - `ability_scene_path`
+  - `damage_strategy_json`
+  - `parameters_json`
+
+## 2.2 `config/skills/skill_bindings.xlsx`
+
+- 描述实体技能槽位与技能 ID 的映射关系。
+- 关键字段：
+  - `owner_id`
+  - `owner_scene_path`
+  - `slot_name`（`basic_attack`、`passive_ability`、`slot_1`~`slot_4`）
+  - `skill_id`
+  - `skill_scene_path`
+
+## 3. 导表入口
+
+- 终端/双击：`tools/luban/run_all_export.bat`（统一入口，自动识别系统）
+- 编辑器菜单：`Luban/导表生成`
+- （保留）仅技能导表脚本：`tools/luban/gen_skill.bat`
+
+执行步骤：
+
+1. `validate_skill_tables.py` 预检 Excel。
+2. Luban 使用 `skill_luban.conf` + `schema/skill_schema.xml` 导出中间 JSON 到 `tools/luban/generated_skill`。
+3. `check_excel_skill_tres_conflicts.py` 对比 Excel 与 `.tres`（仅提示）。
+4. `merge_luban_json_to_skill_db.py` 生成 `resources/config/skill_db.json`。
+5. `sync_skill_json_to_tres.py` 回写技能 `.tres`（以 Excel 为准）。
+
+## 4. 技能 ID 迁移
+
+- 一次性迁移脚本：`tools/luban/migrate_skills_to_numeric_and_generate_excel.py`
+- 脚本能力：
+  - 将旧技能 stats 资源重命名为 `20001+`。
+  - 全局更新场景中的 stats 路径引用。
+  - 写入/更新 `AbilityStats.skill_id`。
+  - 生成 `skill_base.xlsx`、`skill_bindings.xlsx` 初始化内容。
+
+## 5. `.tres` 回写 Excel（技能）
+
+- 终端/双击：`tools/luban/run_all_tres_sync.bat`（统一入口）
+- 编辑器菜单：`Luban/.tres回写`
+- （仅技能）回写脚本：`tools/luban/sync_skill_tres_to_excel.py`
+
+回写到 `skill_base.xlsx` 的字段：
+- `skill_name`
+- `description`
+- `is_passive`
+- `cooldown`
+- `mana_cost`
+- `tracking_range`
+- `ability_range`
+- `parameters_json`
+- `damage_strategy_json`
+
+## 6. 日常修改建议
+
+1. 在 Excel 修改技能数值和绑定关系。
+2. 点击 `Luban/预检Skill配置`，先修完报错。
+3. 点击 `Luban/导表生成skill_db`。
+4. 进游戏验证技能表现。
+5. 验证通过后再提交 Git。

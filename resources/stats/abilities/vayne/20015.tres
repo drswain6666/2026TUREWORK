@@ -10,3 +10,13 @@ icon = ExtResource("1_k4xj0")
 description = "获得攻击力加成，持续8秒"
 cooldown = 2.0
 parameters = {}
+
+skill_id = &"20015"
+
+is_passive = false
+
+mana_cost = 0.0
+
+tracking_range = 300.0
+
+ability_range = 100.0

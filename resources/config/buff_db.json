@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-03-06T14:00:21.455746+00:00",
+  "generated_at": "2026-03-06T15:51:18.369742+00:00",
   "buffs": {
     "1001": {
       "buff_id": "1001",
@@ -84,7 +84,7 @@
       "buff_name": "勇气",
       "description": "防御力+50",
       "buff_type": "BUFF",
-      "duration": 100.0,
+      "duration": 10.0,
       "max_stacks": 1,
       "stack_behavior": "REFRESH",
       "is_dispellable": true,

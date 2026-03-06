@@ -4,6 +4,8 @@ class_name AbilityStats
 extends Resource
 
 @export_group("基础信息")
+## 技能主ID：配置系统中的唯一标识（推荐数值ID字符串，如 20001）。
+@export var skill_id: StringName = &""
 ## 技能名称：在UI界面（技能栏、详情页）显示的名称。
 @export var ability_name: String = "New Ability"
 ## 技能图标：在UI界面显示的图标资源。

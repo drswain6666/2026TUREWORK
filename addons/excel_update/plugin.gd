@@ -1,43 +1,44 @@
 @tool
 extends EditorPlugin
 
-const MENU_EXPORT: String = "Luban/导表生成buff_db"
-const MENU_SYNC: String = "Luban/.tres回写Excel"
-const MENU_VALIDATE: String = "Luban/预检Excel配置"
+const MENU_EXPORT: String = "Luban/导表生成"
+const MENU_SYNC: String = "Luban/.tres回写"
+const DIALOG_MIN_SIZE: Vector2 = Vector2(960, 620)
 
 var _dialog: AcceptDialog
+var _output_view: TextEdit
 
 
 func _enter_tree() -> void:
-	_dialog = AcceptDialog.new()
-	_dialog.title = "Luban工具结果"
-	add_child(_dialog)
-	add_tool_menu_item(MENU_EXPORT, _run_export)
-	add_tool_menu_item(MENU_SYNC, _run_sync)
-	add_tool_menu_item(MENU_VALIDATE, _run_validate)
+	# 先注册菜单，避免弹窗初始化异常时菜单整体消失。
+	add_tool_menu_item(MENU_EXPORT, Callable(self, "_run_export"))
+	add_tool_menu_item(MENU_SYNC, Callable(self, "_run_sync"))
+	_ensure_dialog()
 
 
 func _exit_tree() -> void:
 	remove_tool_menu_item(MENU_EXPORT)
 	remove_tool_menu_item(MENU_SYNC)
-	remove_tool_menu_item(MENU_VALIDATE)
 	if _dialog and is_instance_valid(_dialog):
 		_dialog.queue_free()
 
 
 func _run_export() -> void:
-	var script_path := ProjectSettings.globalize_path("res://tools/luban/gen.bat")
-	_run_bat(script_path, "导表完成")
+	var script_path := ProjectSettings.globalize_path("res://tools/luban/run_all_export.bat")
+	_run_bat_with_feedback(script_path, "导表完成")
 
 
 func _run_sync() -> void:
-	var script_path := ProjectSettings.globalize_path("res://tools/luban/从tres回写Excel.bat")
-	_run_bat(script_path, "回写完成")
+	var script_path := ProjectSettings.globalize_path("res://tools/luban/run_all_tres_sync.bat")
+	_run_bat_with_feedback(script_path, "回写完成")
 
 
-func _run_validate() -> void:
-	var script_path := ProjectSettings.globalize_path("res://tools/luban/预检Excel配置.bat")
-	_run_bat(script_path, "预检完成")
+func _run_bat_with_feedback(script_path: String, title: String) -> void:
+	if not FileAccess.file_exists(script_path):
+		_show_dialog("%s\n未找到脚本: %s" % [title, script_path])
+		return
+	print("[excel_update] start: %s" % title)
+	call_deferred("_run_bat", script_path, title)
 
 
 func _run_bat(script_path: String, title: String) -> void:
@@ -48,29 +49,27 @@ func _run_bat(script_path: String, title: String) -> void:
 	var output: Array = []
 	var exit_code := OS.execute("cmd", ["/c", script_path], output, true, false)
 	var text := "\n".join(output)
+	print("[excel_update] finish: %s, exit=%d" % [title, exit_code])
 	_show_dialog(_build_dialog_message(title, exit_code, text))
 
 
 func _build_dialog_message(title: String, exit_code: int, raw_output: String) -> String:
 	var summary := ""
+	var detected_systems := _extract_changed_systems(raw_output)
 	if exit_code == 0:
 		match title:
-			"预检完成":
-				summary = "预检通过，可继续执行导表。"
 			"导表完成":
-				summary = "导表成功，buff_db 与 .tres 已同步。"
+				summary = "导表成功，已自动识别并处理变更的配置系统。"
 			"回写完成":
-				summary = "回写完成，请检查 Excel 文件更新结果。"
+				summary = ".tres 回写成功，已自动识别并处理变更的配置系统。"
 			_:
 				summary = "执行成功。"
 	else:
 		match title:
-			"预检完成":
-				summary = "预检失败，请按日志中的行号和字段修复后重试。"
 			"导表完成":
-				summary = "导表失败，请先修复预检或导表报错。"
+				summary = "导表失败，请按日志修复后重试。"
 			"回写完成":
-				summary = "回写失败，常见原因是 Excel 文件被占用。"
+				summary = "回写失败，常见原因是 Excel 文件被占用或字段格式异常。"
 			_:
 				summary = "执行失败。"
 
@@ -82,11 +81,49 @@ func _build_dialog_message(title: String, exit_code: int, raw_output: String) ->
 	if raw_text.is_empty():
 		raw_text = "(无输出)"
 
-	return "%s\n%s\n%s\n\n原始日志（可能有编码差异）:\n%s" % [title, status_line, summary, raw_text]
+	var detected_line := "识别系统: %s" % detected_systems
+	return "%s\n%s\n%s\n%s\n\n原始日志（可能有编码差异）:\n%s" % [title, status_line, summary, detected_line, raw_text]
 
 
 func _show_dialog(message: String) -> void:
-	if not _dialog or not is_instance_valid(_dialog):
+	if not _ensure_dialog():
+		OS.alert(message, "Luban工具结果")
 		return
-	_dialog.dialog_text = message
-	_dialog.popup_centered_ratio(0.7)
+	if _output_view and is_instance_valid(_output_view):
+		_output_view.text = message
+		_output_view.scroll_vertical = 0
+		_output_view.scroll_horizontal = 0
+	# 避免与 TextEdit 内容重叠导致“重影”。
+	_dialog.dialog_text = ""
+	_dialog.popup_centered(DIALOG_MIN_SIZE)
+
+
+func _ensure_dialog() -> bool:
+	if _dialog and is_instance_valid(_dialog) and _output_view and is_instance_valid(_output_view):
+		return true
+
+	_dialog = AcceptDialog.new()
+	_dialog.title = "Luban工具结果"
+	_dialog.dialog_text = ""
+	_dialog.min_size = DIALOG_MIN_SIZE
+
+	_output_view = TextEdit.new()
+	_output_view.editable = false
+	_output_view.selecting_enabled = true
+	_output_view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_output_view.offset_left = 12
+	_output_view.offset_top = 12
+	_output_view.offset_right = -12
+	_output_view.offset_bottom = -60
+	_dialog.add_child(_output_view)
+	add_child(_dialog)
+	return true
+
+
+func _extract_changed_systems(raw_output: String) -> String:
+	var marker := "[INFO] changed systems:"
+	for line in raw_output.split("\n"):
+		var t := line.strip_edges()
+		if t.begins_with(marker):
+			return t.substr(marker.length()).strip_edges()
+	return "未识别到（可能没有保存 Excel 或 git 无变化）"

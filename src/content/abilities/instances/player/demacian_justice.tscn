@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bu1vsprmfg11w"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
-[ext_resource type="Resource" uid="uid://bxn0p24lctjc0" path="res://resources/stats/abilities/garen/demacian_justice.tres" id="3_stats"]
+[ext_resource type="Resource" uid="uid://bxn0p24lctjc0" path="res://resources/stats/abilities/garen/20008.tres" id="3_stats"]
 [ext_resource type="Script" uid="uid://cjnk6ojgudvb7" path="res://src/framework/abilities/components/ability_apply_damage.gd" id="4_apply_damage"]
 [ext_resource type="Script" uid="uid://c16btl481tngq" path="res://src/framework/abilities/components/ability_target_unit_under_cursor.gd" id="5_target_unit"]
 [ext_resource type="Script" uid="uid://cp2tcmj5qalkc" path="res://src/framework/abilities/components/ability_spawn_manifest_on_target.gd" id="6_spawn_on_target"]

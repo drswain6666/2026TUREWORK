@@ -13,4 +13,5 @@ tools/luban/*.zip
 tools/luban/*.7z
 tools/python/py312/
 tools/python/*.zip
+tools/luban/__pycache__/
 tmp/

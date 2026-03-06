@@ -15,3 +15,11 @@ parameters = {
 "knockback_force": 400.0,
 "speed": 400.0
 }
+
+skill_id = &"20014"
+
+is_passive = false
+
+mana_cost = 0.0
+
+ability_range = 100.0

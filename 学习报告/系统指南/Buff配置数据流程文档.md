@@ -14,8 +14,8 @@
 ## 2. 一次导表完整链路
 
 使用方式（二选一）：
-- 双击：`tools/luban/gen.bat`
-- Godot 菜单：`Luban/导表生成buff_db`
+- 双击：`tools/luban/run_all_export.bat`（统一入口，自动识别 buff/skill 等系统）
+- Godot 菜单：`Luban/导表生成`
 
 执行步骤：
 1. 预检 Excel（字段必填、ID 唯一、参数格式、引用关系）。
@@ -60,8 +60,8 @@
 ### 3.4 `.tres` 调试回写 Excel（可选）
 
 使用方式：
-- 双击 `tools/luban/从tres回写Excel.bat`
-- 或 Godot 菜单 `Luban/.tres回写Excel`
+- 双击 `tools/luban/run_all_tres_sync.bat`（统一入口，自动识别变更系统）
+- 或 Godot 菜单 `Luban/.tres回写`
 
 说明：
 - 仅回写 `buff_base.xlsx` 的基础字段。

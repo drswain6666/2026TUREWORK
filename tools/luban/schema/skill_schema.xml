@@ -1,0 +1,28 @@
+<module name="skill">
+  <bean name="SkillBaseRow">
+    <var name="skill_id" type="string" />
+    <var name="skill_name" type="string" />
+    <var name="description" type="string" />
+    <var name="is_passive" type="bool" />
+    <var name="cooldown" type="float" />
+    <var name="mana_cost" type="float" />
+    <var name="tracking_range" type="float" />
+    <var name="ability_range" type="float" />
+    <var name="icon_path" type="string" />
+    <var name="stats_path" type="string" />
+    <var name="ability_scene_path" type="string" />
+    <var name="damage_strategy_json" type="string" />
+    <var name="parameters_json" type="string" />
+  </bean>
+
+  <bean name="SkillBindingRow">
+    <var name="owner_id" type="string" />
+    <var name="owner_scene_path" type="string" />
+    <var name="slot_name" type="string" />
+    <var name="skill_id" type="string" />
+    <var name="skill_scene_path" type="string" />
+  </bean>
+
+  <table name="TbSkillBase" value="SkillBaseRow" input="skill_base.xlsx" output="tb_skill_base" index="skill_id" mode="map" />
+  <table name="TbSkillBindings" value="SkillBindingRow" input="skill_bindings.xlsx" output="tb_skill_bindings" mode="list" />
+</module>

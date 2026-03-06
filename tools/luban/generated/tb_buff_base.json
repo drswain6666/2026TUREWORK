@@ -46,7 +46,7 @@
     "buff_name": "勇气",
     "description": "防御力+50",
     "buff_type": 0,
-    "duration": 100,
+    "duration": 10,
     "max_stacks": 1,
     "stack_behavior": 0,
     "is_dispellable": true,

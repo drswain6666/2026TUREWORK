@@ -1,29 +1,33 @@
-[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://dvyt4qf28ikpk"]
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://du876atmyi8iu"]
 
-[ext_resource type="Texture2D" uid="uid://cmcm8tjixudyp" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1287.png" id="1_8eanh"]
-[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_ub5d2"]
 [ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage_scaling.gd" id="2_scaling"]
 [ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage_calculation_strategy.gd" id="3_strategy"]
 
 [sub_resource type="Resource" id="DamageScaling_1"]
 script = ExtResource("2_scaling")
-coefficient = 15.0
+coefficient = 10.0
 
 [sub_resource type="Resource" id="DamageScaling_2"]
 script = ExtResource("2_scaling")
 source = 1
-coefficient = 0.5
 
 [sub_resource type="Resource" id="DamageCalculationStrategy_1"]
 script = ExtResource("3_strategy")
 scalings = Array[ExtResource("2_scaling")]([SubResource("DamageScaling_1"), SubResource("DamageScaling_2")])
 
 [resource]
-script = ExtResource("1_stats")
-ability_name = "审判"
-icon = ExtResource("1_8eanh")
-description = "持续3秒对周围敌人造成伤害"
+script = ExtResource("1_ub5d2")
+ability_name = "挥砍"
+description = "近身范围攻击"
+cooldown = 0.5
+tracking_range = 50.0
+ability_range = 50.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
-parameters = {
-"duration": 7.0
-}
+parameters = {}
+
+skill_id = &"20009"
+
+is_passive = false
+
+mana_cost = 0.0

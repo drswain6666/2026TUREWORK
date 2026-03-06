@@ -9,7 +9,7 @@
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="10"]
 [ext_resource type="Resource" uid="uid://dpnwggs8vjf07" path="res://resources/system/hit_effects/standard_hit.tres" id="10_qyidc"]
 [ext_resource type="Script" uid="uid://6gm832x06ne4" path="res://src/framework/abilities/components/ability_hitbox_toggle.gd" id="11"]
-[ext_resource type="Resource" uid="uid://cip8rxusjwdx8" path="res://resources/stats/abilities/skeleton_stash.tres" id="12_stats"]
+[ext_resource type="Resource" uid="uid://cip8rxusjwdx8" path="res://resources/stats/abilities/20002.tres" id="12_stats"]
 
 [node name="SkeletonStash" type="Node" unique_id=782983721]
 script = ExtResource("1")

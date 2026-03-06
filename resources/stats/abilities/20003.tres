@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AbilityStats" load_steps=7 format=3 uid="uid://cocblaj8ga0v5"]
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://cocblaj8ga0v5"]
 
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
 [ext_resource type="Script" path="res://src/framework/stats/damage_scaling.gd" id="2_scaling"]
@@ -35,3 +35,13 @@ parameters = {
 "range": 300.0,
 "speed": 400.0
 }
+
+skill_id = &"20003"
+
+is_passive = false
+
+mana_cost = 0.0
+
+tracking_range = 300.0
+
+ability_range = 100.0

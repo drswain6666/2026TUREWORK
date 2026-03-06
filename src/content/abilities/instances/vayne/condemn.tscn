@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://byte8ph7wdpdh"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
-[ext_resource type="Resource" uid="uid://djubpd5st23ue" path="res://resources/stats/abilities/vayne/condemn.tres" id="3_stats"]
+[ext_resource type="Resource" uid="uid://djubpd5st23ue" path="res://resources/stats/abilities/vayne/20014.tres" id="3_stats"]
 [ext_resource type="Script" uid="uid://c16btl481tngq" path="res://src/framework/abilities/components/ability_target_unit_under_cursor.gd" id="5_target_searcher"]
 [ext_resource type="Script" uid="uid://ci7f4rcjapq7t" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="6_spawn"]
 [ext_resource type="PackedScene" uid="uid://condemnbolt01" path="res://src/content/manifestation/condemn_bolt/condemn_bolt.tscn" id="7_bolt"]

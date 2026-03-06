@@ -1,0 +1,128 @@
+[
+  {
+    "owner_id": "garen",
+    "owner_scene_path": "res://src/content/entities/garen/garen.tscn",
+    "slot_name": "basic_attack",
+    "skill_id": "20009",
+    "skill_scene_path": "res://src/content/abilities/instances/player/slash_ability.tscn"
+  },
+  {
+    "owner_id": "garen",
+    "owner_scene_path": "res://src/content/entities/garen/garen.tscn",
+    "slot_name": "passive_ability",
+    "skill_id": "20004",
+    "skill_scene_path": "res://src/content/abilities/instances/player/passive_perseverance.tscn"
+  },
+  {
+    "owner_id": "garen",
+    "owner_scene_path": "res://src/content/entities/garen/garen.tscn",
+    "slot_name": "slot_1",
+    "skill_id": "20005",
+    "skill_scene_path": "res://src/content/abilities/instances/player/decisive_strike.tscn"
+  },
+  {
+    "owner_id": "garen",
+    "owner_scene_path": "res://src/content/entities/garen/garen.tscn",
+    "slot_name": "slot_2",
+    "skill_id": "20006",
+    "skill_scene_path": "res://src/content/abilities/instances/player/courage.tscn"
+  },
+  {
+    "owner_id": "garen",
+    "owner_scene_path": "res://src/content/entities/garen/garen.tscn",
+    "slot_name": "slot_3",
+    "skill_id": "20007",
+    "skill_scene_path": "res://src/content/abilities/instances/player/judgment.tscn"
+  },
+  {
+    "owner_id": "garen",
+    "owner_scene_path": "res://src/content/entities/garen/garen.tscn",
+    "slot_name": "slot_4",
+    "skill_id": "20008",
+    "skill_scene_path": "res://src/content/abilities/instances/player/demacian_justice.tscn"
+  },
+  {
+    "owner_id": "vayne",
+    "owner_scene_path": "res://src/content/entities/vayne/vayne.tscn",
+    "slot_name": "basic_attack",
+    "skill_id": "20011",
+    "skill_scene_path": "res://src/content/abilities/instances/vayne/vayne_attack.tscn"
+  },
+  {
+    "owner_id": "vayne",
+    "owner_scene_path": "res://src/content/entities/vayne/vayne.tscn",
+    "slot_name": "passive_ability",
+    "skill_id": "20010",
+    "skill_scene_path": "res://src/content/abilities/instances/vayne/passive_night_hunter.tscn"
+  },
+  {
+    "owner_id": "vayne",
+    "owner_scene_path": "res://src/content/entities/vayne/vayne.tscn",
+    "slot_name": "slot_1",
+    "skill_id": "20012",
+    "skill_scene_path": "res://src/content/abilities/instances/vayne/tumble.tscn"
+  },
+  {
+    "owner_id": "vayne",
+    "owner_scene_path": "res://src/content/entities/vayne/vayne.tscn",
+    "slot_name": "slot_2",
+    "skill_id": "20013",
+    "skill_scene_path": "res://src/content/abilities/instances/vayne/silver_bolts.tscn"
+  },
+  {
+    "owner_id": "vayne",
+    "owner_scene_path": "res://src/content/entities/vayne/vayne.tscn",
+    "slot_name": "slot_3",
+    "skill_id": "20014",
+    "skill_scene_path": "res://src/content/abilities/instances/vayne/condemn.tscn"
+  },
+  {
+    "owner_id": "vayne",
+    "owner_scene_path": "res://src/content/entities/vayne/vayne.tscn",
+    "slot_name": "slot_4",
+    "skill_id": "20015",
+    "skill_scene_path": "res://src/content/abilities/instances/vayne/final_hour.tscn"
+  },
+  {
+    "owner_id": "character",
+    "owner_scene_path": "res://src/content/entities/character/character.tscn",
+    "slot_name": "basic_attack",
+    "skill_id": "20009",
+    "skill_scene_path": "res://src/content/abilities/instances/player/slash_ability.tscn"
+  },
+  {
+    "owner_id": "character",
+    "owner_scene_path": "res://src/content/entities/character/character.tscn",
+    "slot_name": "passive_ability",
+    "skill_id": "20004",
+    "skill_scene_path": "res://src/content/abilities/instances/player/passive_perseverance.tscn"
+  },
+  {
+    "owner_id": "character",
+    "owner_scene_path": "res://src/content/entities/character/character.tscn",
+    "slot_name": "slot_1",
+    "skill_id": "20005",
+    "skill_scene_path": "res://src/content/abilities/instances/player/decisive_strike.tscn"
+  },
+  {
+    "owner_id": "character",
+    "owner_scene_path": "res://src/content/entities/character/character.tscn",
+    "slot_name": "slot_2",
+    "skill_id": "20006",
+    "skill_scene_path": "res://src/content/abilities/instances/player/courage.tscn"
+  },
+  {
+    "owner_id": "character",
+    "owner_scene_path": "res://src/content/entities/character/character.tscn",
+    "slot_name": "slot_3",
+    "skill_id": "20007",
+    "skill_scene_path": "res://src/content/abilities/instances/player/judgment.tscn"
+  },
+  {
+    "owner_id": "character",
+    "owner_scene_path": "res://src/content/entities/character/character.tscn",
+    "slot_name": "slot_4",
+    "skill_id": "20008",
+    "skill_scene_path": "res://src/content/abilities/instances/player/demacian_justice.tscn"
+  }
+]
