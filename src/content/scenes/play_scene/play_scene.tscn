@@ -36,7 +36,6 @@ y_sort_enabled = true
 [node name="EnemyWaveManager" type="Node" parent="." unique_id=1976312354]
 script = ExtResource("21_wave_manager")
 level_wave_config = ExtResource("22_level_cfg")
-debug_spawn_logs = true
 
 [node name="SpawnPointsPreview" type="Node2D" parent="." unique_id=1204112258]
 script = ExtResource("24_spawn_preview")

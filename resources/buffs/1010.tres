@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuffData" load_steps=8 format=3 uid="uid://cfwvb8dyy2nrf"]
+[gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://cfwvb8dyy2nrf"]
 
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="1_c3l03"]
@@ -18,9 +18,9 @@ modifiers = Array[ExtResource("3_modifier")]([SubResource("modifier_speed")])
 
 [resource]
 script = ExtResource("1_buff_data")
-buff_id = &"buff_dash_speed"
+buff_id = &"1010"
 buff_name = "疾风"
 description = "冲刺后移动速度提升50%"
 icon = ExtResource("4_5gept")
-duration = 2.0
+duration = 2
 effects = Array[ExtResource("1_c3l03")]([SubResource("effect_speed")])

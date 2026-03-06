@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuffData" load_steps=7 format=3 uid="uid://b67qqg77vvjng"]
+[gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://b67qqg77vvjng"]
 
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="1_mvpnl"]
@@ -17,9 +17,9 @@ modifiers = Array[ExtResource("3_modifier")]([SubResource("modifier_speed")])
 
 [resource]
 script = ExtResource("1_buff_data")
-buff_id = &"debuff_slow"
+buff_id = &"1002"
 buff_name = "减速"
 description = "移动速度降低30%"
 buff_type = 1
-duration = 3.0
+duration = 3
 effects = Array[ExtResource("1_mvpnl")]([SubResource("effect_slow")])

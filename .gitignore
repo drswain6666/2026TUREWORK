@@ -5,3 +5,12 @@ assets/
 
 # Cursor 计划文档不纳入版本库
 .cursor/plans/
+
+# Luban 本地工具链产物（仅本机）
+tools/luban/.dotnet/
+tools/luban/luban-v4.5.0/
+tools/luban/*.zip
+tools/luban/*.7z
+tools/python/py312/
+tools/python/*.zip
+tmp/

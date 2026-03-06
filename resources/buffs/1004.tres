@@ -1,11 +1,18 @@
-[gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://ccota8g4a80rh"]
+[gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://csr4lyx8jswmg"]
 
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_effect_base"]
 [ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3_stat_effect"]
 [ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/stat_modifier.gd" id="4_modifier"]
 [ext_resource type="Script" uid="uid://cjhsbygebm4kr" path="res://src/framework/buffs/effects/consume_on_hit_effect.gd" id="5_consume"]
-[ext_resource type="Script" uid="uid://0p1ldfgfx0si" path="res://src/framework/buffs/effects/weapon_glow_effect.gd" id="7_weapon_glow"]
+[ext_resource type="Script" uid="uid://0p1ldfgfx0si" path="res://src/framework/buffs/effects/weapon_glow_effect.gd" id="6_weapon_glow"]
+[ext_resource type="Script" uid="uid://dxp7k8nan5q2w" path="res://src/framework/buffs/effects/trail_effect.gd" id="7_trail_effect"]
+
+[sub_resource type="Resource" id="mod_speed"]
+script = ExtResource("4_modifier")
+stat_type = 2
+layer = 1
+value = 0.3
 
 [sub_resource type="Resource" id="mod_attack"]
 script = ExtResource("4_modifier")
@@ -14,19 +21,21 @@ value = 30.0
 
 [sub_resource type="Resource" id="effect_stats"]
 script = ExtResource("3_stat_effect")
-modifiers = Array[ExtResource("4_modifier")]([SubResource("mod_attack")])
+modifiers = Array[ExtResource("4_modifier")]([SubResource("mod_speed"), SubResource("mod_attack")])
 
 [sub_resource type="Resource" id="effect_consume"]
 script = ExtResource("5_consume")
 
 [sub_resource type="Resource" id="effect_weapon_glow"]
-script = ExtResource("7_weapon_glow")
-glow_color = Color(0.7, 0.6, 1, 1)
+script = ExtResource("6_weapon_glow")
+
+[sub_resource type="Resource" id="effect_trail"]
+script = ExtResource("7_trail_effect")
 
 [resource]
 script = ExtResource("1_buff_data")
-buff_id = &"buff_tumble_empower"
-buff_name = "翻滚突袭"
-description = "下次攻击伤害+30"
-duration = 3.0
-effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats"), SubResource("effect_consume"), SubResource("effect_weapon_glow")])
+buff_id = &"1004"
+buff_name = "致命打击"
+description = "移动速度+30%，攻击力+30，下次攻击后消失"
+duration = 3
+effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats"), SubResource("effect_consume"), SubResource("effect_weapon_glow"), SubResource("effect_trail")])

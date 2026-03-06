@@ -1,0 +1,142 @@
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+
+BUFF_TYPE_TO_INT = {
+    "BUFF": 0,
+    "DEBUFF": 1,
+    "HIDDEN": 2,
+}
+
+STACK_BEHAVIOR_TO_INT = {
+    "REFRESH": 0,
+    "EXTEND": 1,
+    "STACK": 2,
+    "INDEPENDENT": 3,
+    "DENY": 4,
+}
+
+
+def _parse_tres_buff_id(text: str) -> str | None:
+    match = re.search(r'buff_id\s*=\s*&"([^"]+)"', text)
+    if not match:
+        return None
+    return match.group(1)
+
+
+def _format_float(value: object, default_value: float = 0.0) -> str:
+    try:
+        return format(float(value), "g")
+    except (TypeError, ValueError):
+        return format(default_value, "g")
+
+
+def _replace_line(text: str, key: str, value: str) -> str:
+    pattern = rf"^{re.escape(key)}\s*=.*$"
+    replacement = f"{key} = {value}"
+    if re.search(pattern, text, flags=re.MULTILINE):
+        return re.sub(pattern, replacement, text, count=1, flags=re.MULTILINE)
+    return text
+
+
+def _escape_gd_string(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def _sync_one_tres(tres_path: Path, buff: dict) -> bool:
+    original = tres_path.read_text(encoding="utf-8", errors="ignore")
+    updated = original
+
+    updated = _replace_line(updated, "buff_name", f"\"{_escape_gd_string(str(buff.get('buff_name', '')))}\"")
+    updated = _replace_line(updated, "description", f"\"{_escape_gd_string(str(buff.get('description', '')))}\"")
+    updated = _replace_line(updated, "buff_type", str(BUFF_TYPE_TO_INT.get(str(buff.get("buff_type", "BUFF")), 0)))
+    updated = _replace_line(updated, "duration", _format_float(buff.get("duration", 0.0)))
+    updated = _replace_line(updated, "max_stacks", str(int(buff.get("max_stacks", 1))))
+    updated = _replace_line(
+        updated,
+        "stack_behavior",
+        str(STACK_BEHAVIOR_TO_INT.get(str(buff.get("stack_behavior", "REFRESH")), 0)),
+    )
+    updated = _replace_line(updated, "is_dispellable", "true" if bool(buff.get("is_dispellable", True)) else "false")
+    updated = _replace_line(updated, "show_float_text", "true" if bool(buff.get("show_float_text", True)) else "false")
+    updated = _replace_line(
+        updated,
+        "float_text_content",
+        f"\"{_escape_gd_string(str(buff.get('float_text_content', '')))}\"",
+    )
+    updated = _replace_line(
+        updated,
+        "float_text_animation",
+        f"\"{_escape_gd_string(str(buff.get('float_text_animation', '')))}\"",
+    )
+    updated = _replace_line(
+        updated,
+        "float_text_color",
+        f"\"{_escape_gd_string(str(buff.get('float_text_color', '')))}\"",
+    )
+
+    vfx_scene = str(buff.get("vfx_scene", ""))
+    updated = _replace_line(updated, "vfx_scene", f"\"{_escape_gd_string(vfx_scene)}\"")
+
+    vfx_offset = buff.get("vfx_offset", {})
+    if isinstance(vfx_offset, dict):
+        updated = _replace_line(updated, "vfx_offset_x", _format_float(vfx_offset.get("x", 0.0)))
+        updated = _replace_line(updated, "vfx_offset_y", _format_float(vfx_offset.get("y", 0.0)))
+
+    vfx_scale = buff.get("vfx_scale", {})
+    if isinstance(vfx_scale, dict):
+        updated = _replace_line(updated, "vfx_scale_x", _format_float(vfx_scale.get("x", 1.0), 1.0))
+        updated = _replace_line(updated, "vfx_scale_y", _format_float(vfx_scale.get("y", 1.0), 1.0))
+
+    updated = _replace_line(
+        updated,
+        "sfx_apply",
+        f"\"{_escape_gd_string(str(buff.get('sfx_apply', '')))}\"",
+    )
+    updated = _replace_line(
+        updated,
+        "sfx_remove",
+        f"\"{_escape_gd_string(str(buff.get('sfx_remove', '')))}\"",
+    )
+
+    if updated != original:
+        tres_path.write_text(updated, encoding="utf-8")
+        return True
+    return False
+
+
+def main() -> int:
+    repo_root = Path(__file__).resolve().parents[2]
+    db_path = repo_root / "resources" / "config" / "buff_db.json"
+    tres_root = repo_root / "resources" / "buffs"
+
+    if not db_path.exists():
+        raise SystemExit(f"[ERROR] missing buff_db.json: {db_path}")
+
+    db = json.loads(db_path.read_text(encoding="utf-8"))
+    buffs: dict = db.get("buffs", {})
+
+    updated_count = 0
+    checked_count = 0
+    for tres_path in sorted(tres_root.rglob("*.tres")):
+        text = tres_path.read_text(encoding="utf-8", errors="ignore")
+        if "script_class=\"BuffData\"" not in text:
+            continue
+        buff_id = _parse_tres_buff_id(text)
+        if not buff_id:
+            continue
+        if buff_id not in buffs:
+            continue
+        checked_count += 1
+        if _sync_one_tres(tres_path, buffs[buff_id]):
+            updated_count += 1
+
+    print(f"[DONE] synced buff .tres from excel/json. checked={checked_count}, updated={updated_count}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

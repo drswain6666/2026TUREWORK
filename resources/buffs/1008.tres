@@ -20,11 +20,11 @@ ring_color = Color(0.7, 0.8, 1, 0.8)
 
 [resource]
 script = ExtResource("1_buff_data")
-buff_id = &"debuff_silver_bolts"
+buff_id = &"1008"
 buff_name = "圣银弩箭"
 description = "3层时触发额外伤害"
 buff_type = 1
-duration = 3.0
+duration = 3
 max_stacks = 3
 stack_behavior = 2
 effects = Array[ExtResource("2_effect_base")]([SubResource("effect_silver_bolts"), SubResource("effect_visual")])

@@ -30,12 +30,17 @@ AudioController="*res://src/core/autoload/audio_controller.tscn"
 EventBus="*res://src/core/autoload/event_bus.gd"
 CursorManager="*res://src/core/autoload/cursor_manager.gd"
 GameFlow="*res://src/core/autoload/game_flow.gd"
+BuffRepository="*res://src/core/autoload/buff_repository.gd"
 
 [display]
 
 window/size/viewport_width=1980
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/excel_update/plugin.cfg")
 
 [input]
 

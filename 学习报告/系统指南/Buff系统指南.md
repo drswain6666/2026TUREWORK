@@ -69,7 +69,7 @@ StatModifierEffect
 var buff_comp = target.get_component(BuffComponent)
 if buff_comp:
     # 加载 Buff 配置
-    var buff_data = load("res://resources/buffs/debuffs/slow.tres")
+    var buff_data = load("res://resources/buffs/1002.tres")
     # 应用 Buff（source 为来源实体）
     buff_comp.apply_buff(buff_data, source)
 ```

@@ -29,8 +29,12 @@ enum TargetType {
 	TARGET,  ## 对技能目标应用 Buff（从 context.targets 获取）
 }
 
-## 要施加的 Buff 数据资源。
-## [br]必须配置，否则组件不会执行任何操作。
+## 要施加的 Buff ID（优先从 BuffRepository 读取）。
+## [br]留空时回退使用 [member buff_data]。
+@export var buff_id: StringName = &""
+
+## 要施加的 Buff 数据资源（兼容旧配置）。
+## [br]当 [member buff_id] 为空时使用。
 @export var buff_data: BuffData
 
 ## Buff 应用的目标类型。
@@ -48,8 +52,9 @@ var _ability: Ability = null
 
 
 func _activate(context: AbilityContext) -> void:
-	if not buff_data:
-		push_warning("[AbilityApplyBuff] 未配置 buff_data")
+	var resolved_buff_data := _resolve_buff_data()
+	if not resolved_buff_data:
+		push_warning("[AbilityApplyBuff] 未找到有效 Buff 配置")
 		return
 	
 	var target: Node = null
@@ -84,13 +89,13 @@ func _activate(context: AbilityContext) -> void:
 		return
 	
 	# 应用 Buff
-	var buff_instance = buff_comp.apply_buff(buff_data, source)
+	var buff_instance = buff_comp.apply_buff(resolved_buff_data, source)
 	
 	# 如果需要通知技能结束，监听Buff移除
 	if notify_ability_finish_on_buff_removed and buff_instance:
 		_ability = context.ability
 		_buff_comp = buff_comp
-		_buff_id = buff_data.buff_id
+		_buff_id = resolved_buff_data.buff_id
 		
 		# 连接Buff移除信号（注意：buff_removed 会在任何Buff移除时触发，需要在回调中检查buff_id）
 		if not buff_comp.buff_removed.is_connected(_on_buff_removed):
@@ -106,8 +111,8 @@ func _exit_tree() -> void:
 	_ability = null
 
 
-func _on_buff_removed(buff_id: StringName) -> void:
-	if buff_id == _buff_id and _ability:
+func _on_buff_removed(removed_buff_id: StringName) -> void:
+	if removed_buff_id == _buff_id and _ability:
 		_ability.finish()
 		# 断开信号连接（只监听一次）
 		if _buff_comp and _buff_comp.buff_removed.is_connected(_on_buff_removed):
@@ -116,3 +121,17 @@ func _on_buff_removed(buff_id: StringName) -> void:
 		_buff_comp = null
 		_buff_id = ""
 		_ability = null
+
+
+func _resolve_buff_data() -> BuffData:
+	if not buff_id.is_empty():
+		var repo := get_node_or_null("/root/BuffRepository")
+		if repo == null:
+			push_warning("[AbilityApplyBuff] 未找到 BuffRepository 自动加载")
+			return null
+		var data = repo.get_buff_data(buff_id)
+		if data:
+			return data
+		push_warning("[AbilityApplyBuff] BuffRepository 找不到 buff_id: %s" % buff_id)
+		return null
+	return buff_data

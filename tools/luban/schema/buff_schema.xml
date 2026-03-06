@@ -1,0 +1,50 @@
+<module name="buff">
+  <enum name="BuffType">
+    <var name="BUFF" value="0" />
+    <var name="DEBUFF" value="1" />
+    <var name="HIDDEN" value="2" />
+  </enum>
+
+  <enum name="StackBehavior">
+    <var name="REFRESH" value="0" />
+    <var name="EXTEND" value="1" />
+    <var name="STACK" value="2" />
+    <var name="INDEPENDENT" value="3" />
+    <var name="DENY" value="4" />
+  </enum>
+
+  <bean name="BuffBaseRow">
+    <var name="buff_id" type="string" />
+    <var name="buff_name" type="string" />
+    <var name="description" type="string" />
+    <var name="buff_type" type="BuffType" />
+    <var name="duration" type="float" />
+    <var name="max_stacks" type="int" />
+    <var name="stack_behavior" type="StackBehavior" />
+    <var name="is_dispellable" type="bool" />
+    <var name="show_float_text" type="bool" />
+    <var name="float_text_content" type="string" />
+    <var name="float_text_animation" type="string" />
+    <var name="float_text_color" type="string" />
+    <var name="vfx_scene" type="string" />
+    <var name="vfx_offset_x" type="float" />
+    <var name="vfx_offset_y" type="float" />
+    <var name="vfx_scale_x" type="float" />
+    <var name="vfx_scale_y" type="float" />
+    <var name="sfx_apply" type="string" />
+    <var name="sfx_remove" type="string" />
+  </bean>
+
+  <bean name="BuffEffectRow">
+    <var name="buff_id" type="string" />
+    <var name="effect_order" type="int" />
+    <var name="effect_type" type="string" />
+    <var name="enabled" type="bool" />
+    <var name="param_key" type="string" />
+    <var name="param_type" type="string" />
+    <var name="param_value" type="string" />
+  </bean>
+
+  <table name="TbBuffBase" value="BuffBaseRow" input="buff_base.xlsx" output="tb_buff_base" index="buff_id" mode="map" />
+  <table name="TbBuffEffects" value="BuffEffectRow" input="buff_effects.xlsx" output="tb_buff_effects" mode="list" />
+</module>

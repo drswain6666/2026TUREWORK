@@ -1,0 +1,173 @@
+[
+  {
+    "buff_id": "1001",
+    "effect_order": 1,
+    "effect_type": "damage_over_time_effect",
+    "enabled": true,
+    "param_key": "",
+    "param_type": "",
+    "param_value": ""
+  },
+  {
+    "buff_id": "1002",
+    "effect_order": 1,
+    "effect_type": "stat_modifier_effect",
+    "enabled": true,
+    "param_key": "modifiers",
+    "param_type": "json",
+    "param_value": "[{\"stat_type\": \"MOVE_SPEED\", \"layer\": \"PERCENT_ADD\", \"value\": -0.3}]"
+  },
+  {
+    "buff_id": "1003",
+    "effect_order": 1,
+    "effect_type": "stat_modifier_effect",
+    "enabled": true,
+    "param_key": "modifiers",
+    "param_type": "json",
+    "param_value": "[{\"stat_type\": \"DEFENSE\", \"layer\": \"FLAT_ADD\", \"value\": 50.0}]"
+  },
+  {
+    "buff_id": "1003",
+    "effect_order": 2,
+    "effect_type": "duration_vfx_effect",
+    "enabled": true,
+    "param_key": "",
+    "param_type": "",
+    "param_value": ""
+  },
+  {
+    "buff_id": "1004",
+    "effect_order": 1,
+    "effect_type": "stat_modifier_effect",
+    "enabled": true,
+    "param_key": "modifiers",
+    "param_type": "json",
+    "param_value": "[{\"stat_type\": \"MOVE_SPEED\", \"layer\": \"PERCENT_ADD\", \"value\": 0.3}, {\"stat_type\": \"ATTACK_POWER\", \"layer\": \"FLAT_ADD\", \"value\": 30.0}]"
+  },
+  {
+    "buff_id": "1004",
+    "effect_order": 2,
+    "effect_type": "consume_on_hit_effect",
+    "enabled": true,
+    "param_key": "",
+    "param_type": "",
+    "param_value": ""
+  },
+  {
+    "buff_id": "1004",
+    "effect_order": 3,
+    "effect_type": "weapon_glow_effect",
+    "enabled": true,
+    "param_key": "",
+    "param_type": "",
+    "param_value": ""
+  },
+  {
+    "buff_id": "1004",
+    "effect_order": 4,
+    "effect_type": "trail_effect",
+    "enabled": true,
+    "param_key": "",
+    "param_type": "",
+    "param_value": ""
+  },
+  {
+    "buff_id": "1005",
+    "effect_order": 1,
+    "effect_type": "heal_over_time_effect",
+    "enabled": true,
+    "param_key": "",
+    "param_type": "",
+    "param_value": ""
+  },
+  {
+    "buff_id": "1006",
+    "effect_order": 1,
+    "effect_type": "stat_modifier_effect",
+    "enabled": true,
+    "param_key": "modifiers",
+    "param_type": "json",
+    "param_value": "[{\"stat_type\": \"ATTACK_POWER\", \"layer\": \"FLAT_ADD\", \"value\": 40.0}]"
+  },
+  {
+    "buff_id": "1006",
+    "effect_order": 2,
+    "effect_type": "duration_vfx_effect",
+    "enabled": true,
+    "param_key": "",
+    "param_type": "",
+    "param_value": ""
+  },
+  {
+    "buff_id": "1006",
+    "effect_order": 3,
+    "effect_type": "trail_effect",
+    "enabled": true,
+    "param_key": "",
+    "param_type": "",
+    "param_value": ""
+  },
+  {
+    "buff_id": "1007",
+    "effect_order": 1,
+    "effect_type": "stat_modifier_effect",
+    "enabled": true,
+    "param_key": "modifiers",
+    "param_type": "json",
+    "param_value": "[{\"stat_type\": \"MOVE_SPEED\", \"layer\": \"PERCENT_ADD\", \"value\": 0.15}]"
+  },
+  {
+    "buff_id": "1008",
+    "effect_order": 1,
+    "effect_type": "silver_bolts_effect",
+    "enabled": true,
+    "param_key": "",
+    "param_type": "",
+    "param_value": ""
+  },
+  {
+    "buff_id": "1008",
+    "effect_order": 2,
+    "effect_type": "stacked_ring_visual_effect",
+    "enabled": true,
+    "param_key": "",
+    "param_type": "",
+    "param_value": ""
+  },
+  {
+    "buff_id": "1009",
+    "effect_order": 1,
+    "effect_type": "stat_modifier_effect",
+    "enabled": true,
+    "param_key": "modifiers",
+    "param_type": "json",
+    "param_value": "[{\"stat_type\": \"ATTACK_POWER\", \"layer\": \"FLAT_ADD\", \"value\": 30.0}]"
+  },
+  {
+    "buff_id": "1009",
+    "effect_order": 2,
+    "effect_type": "consume_on_hit_effect",
+    "enabled": true,
+    "param_key": "",
+    "param_type": "",
+    "param_value": ""
+  },
+  {
+    "buff_id": "1009",
+    "effect_order": 3,
+    "effect_type": "weapon_glow_effect",
+    "enabled": true,
+    "param_key": "",
+    "param_type": "",
+    "param_value": ""
+  },
+  {
+    "buff_id": "1010",
+    "effect_order": 1,
+    "effect_type": "stat_modifier_effect",
+    "enabled": true,
+    "param_key": "modifiers",
+    "param_type": "json",
+    "param_value": "[{\"stat_type\": \"MOVE_SPEED\", \"layer\": \"PERCENT_ADD\", \"value\": 0.5}]"
+  }
+]

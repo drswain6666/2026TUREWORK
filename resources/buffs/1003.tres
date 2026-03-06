@@ -9,7 +9,7 @@
 
 [sub_resource type="Resource" id="mod_defense"]
 script = ExtResource("4_modifier")
-stat_type = 4
+stat_type = 5
 value = 50.0
 
 [sub_resource type="Resource" id="effect_stats"]
@@ -21,10 +21,10 @@ script = ExtResource("6_effect_vfx")
 
 [resource]
 script = ExtResource("1_buff_data")
-buff_id = &"buff_courage"
+buff_id = &"1003"
 buff_name = "勇气"
 description = "防御力+50"
-duration = 2.0
+duration = 100
 effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats"), SubResource("effect_duration_vfx")])
-vfx_scene = ExtResource("7_vfx_scene")
+vfx_scene = "res://src/content/vfx/courage_vfx.tscn"
 vfx_offset = Vector2(0, 12)

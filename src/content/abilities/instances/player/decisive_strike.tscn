@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
 [ext_resource type="Resource" uid="uid://y05dk286udgu" path="res://resources/stats/abilities/garen/decisive_strike.tres" id="3_stats"]
 [ext_resource type="Script" uid="uid://n48yl3623cr4" path="res://src/framework/abilities/components/ability_apply_buff.gd" id="4_apply_buff"]
-[ext_resource type="Resource" uid="uid://csr4lyx8jswmg" path="res://resources/buffs/garen/decisive_strike.tres" id="5_buff"]
+[ext_resource type="Resource" uid="uid://csr4lyx8jswmg" path="res://resources/buffs/1004.tres" id="5_buff"]
 [ext_resource type="Script" uid="uid://conblm46oyvdc" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="6_animation"]
 [ext_resource type="Script" uid="uid://ci7f4rcjapq7t" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="9_spawn_manifest"]
 [ext_resource type="PackedScene" uid="uid://beiebs7ep2n3g" path="res://src/content/vfx/decisive_strike_vfx.tscn" id="10_decisive_vfx"]
@@ -15,6 +15,7 @@ metadata/_custom_type_script = "uid://mju3ujqfhuf8"
 
 [node name="AbilityApplyBuff" type="Node" parent="." unique_id=1760586975]
 script = ExtResource("4_apply_buff")
+buff_id = &"1004"
 buff_data = ExtResource("5_buff")
 target_type = 0
 metadata/_custom_type_script = "uid://n48yl3623cr4"
