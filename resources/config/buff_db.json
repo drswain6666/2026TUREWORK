@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-03-06T07:30:04.072528+00:00",
+  "buffs": {
+    "debuff_slow": {
+      "buff_id": "debuff_slow",
+      "buff_name": "减速",
+      "description": "移动速度降低30%",
+      "buff_type": "DEBUFF",
+      "duration": 4.0,
+      "max_stacks": 1,
+      "stack_behavior": "REFRESH",
+      "is_dispellable": true,
+      "show_float_text": true,
+      "float_text_content": "减速",
+      "float_text_animation": "",
+      "float_text_color": "",
+      "vfx_scene": "",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "stat_modifier_effect",
+          "enabled": true,
+          "params": {
+            "modifiers": {
+              "type": "json",
+              "value": [
+                {
+                  "stat_type": "MOVE_SPEED",
+                  "layer": "PERCENT_ADD",
+                  "value": -0.3
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}
