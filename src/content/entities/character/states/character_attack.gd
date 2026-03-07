@@ -35,8 +35,11 @@ func _perform_attack() -> void:
 		fsm.change_state("idle")
 		return
 		
-	var target = command_receiver.get_target_entity() as Node
-	if not target or target.is_dead:
+	var target := command_receiver.get_target_entity()
+	if not is_instance_valid(target):
+		fsm.change_state("idle")
+		return
+	if "is_dead" in target and target.is_dead:
 		fsm.change_state("idle")
 		return
 

@@ -54,6 +54,13 @@ var binded_key: String:
 		cooldownlabel.text = ""
 		keybind_label.text = key
 
+var _cooldown_update_interval: float = 0.1
+var _cooldown_update_timer: float = 0.0
+var _last_disabled: bool = false
+var _last_progress: float = -1.0
+var _last_label_text: String = ""
+var _last_modulate: Color = Color.WHITE
+
 func _process(_delta: float):
 	if ability == null:
 		return
@@ -66,30 +73,41 @@ func _process(_delta: float):
 	var is_on_cooldown = ability.current_cooldown > 0.0
 	var is_casting = ability.is_casting
 
-	disabled = is_on_cooldown or is_casting
-	progress_bar.value = ability.current_cooldown
+	var should_disable: bool = is_on_cooldown or is_casting
+	if disabled != should_disable:
+		disabled = should_disable
 	# 3.1f中，f是浮点数类型标识，.1表示保留 1 位小数，3表示字符串最小宽度为 3（不足补空格），让字符串大小保持一致；
+	_cooldown_update_timer -= _delta
+	var should_update_cooldown: bool = _cooldown_update_timer <= 0.0 or _last_disabled != disabled
+	if should_update_cooldown:
+		_cooldown_update_timer = _cooldown_update_interval
+		var next_progress: float = ability.current_cooldown
+		if not is_equal_approx(_last_progress, next_progress):
+			_last_progress = next_progress
+			progress_bar.value = next_progress
 
-	if disabled:
-		if is_casting:
-			# 施放中：显示"施放中"文本，不显示冷却时间
-			cooldownlabel.text = "施放中"
-		else:
-			# 冷却中：显示冷却时间
-			cooldownlabel.text = "%3.1f" % ability.current_cooldown
-	else:
-		cooldownlabel.text = ""
+		var next_text: String = ""
+		if disabled:
+			if is_casting:
+				next_text = "施放中"
+			else:
+				next_text = "%3.1f" % ability.current_cooldown
+		if _last_label_text != next_text:
+			_last_label_text = next_text
+			cooldownlabel.text = next_text
+	_last_disabled = disabled
 
 	# 根据施放状态修改按钮颜色
+	var next_modulate: Color = Color.WHITE
 	if is_casting:
 		# 施放中：使用黄色/橙色调（表示正在使用）
-		modulate = Color(1.2, 1.0, 0.8, 1.0)  # 偏黄橙色
+		next_modulate = Color(1.2, 1.0, 0.8, 1.0)  # 偏黄橙色
 	elif is_on_cooldown:
 		# 冷却中：使用灰色调（表示不可用）
-		modulate = Color(0.5, 0.5, 0.5, 1.0)  # 灰色
-	else:
-		# 可用：恢复正常颜色
-		modulate = Color.WHITE
+		next_modulate = Color(0.5, 0.5, 0.5, 1.0)  # 灰色
+	if _last_modulate != next_modulate:
+		_last_modulate = next_modulate
+		modulate = next_modulate
 
 ## 绑定技能到按钮
 ## [br][br]

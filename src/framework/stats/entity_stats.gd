@@ -26,3 +26,29 @@ extends Resource
 @export var crit_rate: float = 0.0
 ## 暴击伤害倍率：默认 1.5 = 150%。
 @export var crit_damage: float = 1.5
+
+@export_group("护盾属性")
+## 基础护盾上限值。
+@export var shield_max: float = 0.0
+## 基础护盾初始当前值（初始化时会 clamp 到 [0, shield_max]）。
+@export var shield_current: float = 0.0
+## 基础护盾每秒恢复值。
+@export var shield_regen_per_second: float = 0.0
+## 护盾未破碎时的恢复延迟（秒）。
+@export var shield_unbroken_recovery_delay: float = 0.0
+## 护盾破碎后的恢复延迟（秒）。
+@export var shield_broken_recovery_delay: float = 0.0
+## 护盾类型（预留，0=普通）。
+@export var shield_type: int = 0
+## 护盾扣除优先级（数值越大优先级越高）。
+@export var shield_priority: int = 0
+
+@export_group("护盾预留接口")
+## 特殊效果键（预留，不参与当前逻辑）。
+@export var shield_special_effect_key: String = ""
+## 护盾受击音效键（预留）。
+@export var shield_sfx_on_hit: String = ""
+## 护盾破碎音效键（预留）。
+@export var shield_sfx_on_break: String = ""
+## 护盾恢复音效键（预留）。
+@export var shield_sfx_on_recover: String = ""

@@ -37,7 +37,7 @@ func physics_update(_delta: float) -> void:
 
 	if cmd.type == PlayerCommand.Type.ATTACK_MOVE_TO_POS and sensor:
 		var target = sensor.get_nearest_enemy()
-		if target:
+		if is_instance_valid(target) and not ("is_dead" in target and target.is_dead):
 			command_receiver.current_command = PlayerCommand.attack_target(target)
 			fsm.change_state("chase")
 			return

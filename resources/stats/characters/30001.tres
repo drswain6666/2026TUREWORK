@@ -7,13 +7,8 @@ script = ExtResource("1_stats")
 max_health = 1000
 speed = 100
 attack_speed = 10
-
-attack_power = 10
-
-defense = 0
-
-crit_rate = 0
-
-crit_damage = 1.5
-
-footstep_interval = 0.3
+shield_max = 180
+shield_current = 180
+shield_regen_per_second = 18
+shield_unbroken_recovery_delay = 3
+shield_broken_recovery_delay = 5

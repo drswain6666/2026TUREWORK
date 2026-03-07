@@ -42,12 +42,15 @@ func physics_update(_delta: float) -> void:
 	if sensor and command_receiver and not command_receiver.has_command():
 		var target = sensor.get_nearest_enemy()
 		# 确保 target 不是自己
-		if target and target != entity and not target.is_dead:
+		if is_instance_valid(target) and target != entity and not ("is_dead" in target and target.is_dead):
 			# MOBA 框架：围绕普攻进行判断
 			var ac = entity.get_component(AbilityController)
 			if ac and ac.basic_attack:
 				var attack_range = ac.get_basic_attack_range()
-				var dist = entity.get_physics_position().distance_to(target.get_physics_position())
+				var target_pos: Vector2 = target.global_position
+				if target.has_method("get_physics_position"):
+					target_pos = target.get_physics_position()
+				var dist = entity.get_physics_position().distance_to(target_pos)
 				
 				# 如果敌人在攻击范围内，自动开始攻击
 				if dist <= attack_range:

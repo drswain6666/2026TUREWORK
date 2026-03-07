@@ -59,7 +59,6 @@ func _ready() -> void:
 	else:
 		_spawn_hero("garen")
 
-
 func _show_hero_select() -> void:
 	_hero_select_ui = hero_select_scene.instantiate()
 	

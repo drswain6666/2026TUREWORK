@@ -54,6 +54,8 @@ func _ready() -> void:
 
 	_warning_renderer = SpawnWarningRenderer.new()
 	_warning_renderer.name = "SpawnWarningRenderer"
+	# 使用全局坐标绘制预警，避免父节点变换导致预警点偏移。
+	_warning_renderer.top_level = true
 	add_child(_warning_renderer)
 
 
@@ -326,24 +328,8 @@ func _execute_batch(batch_config: BatchConfig) -> void:
 		monster_type_queue.resize(positions.size())
 	var assigned_count: int = monster_type_queue.size()
 
-	_enforce_screen_limit_before_spawn(positions.size())
-
-	await _warning_renderer.show_warning(positions, warning_seconds)
-	if not _wave_is_running:
-		return
-
-	var final_positions: Array[Vector2] = _revalidate_positions_after_warning(
+	var final_positions: Array[Vector2] = _avoid_repeat_with_last_position(
 		positions,
-		spawn_points,
-		player.global_position,
-		min_face_distance,
-		min_spacing,
-		safe_radius,
-		adjust_range,
-		timeout_seconds
-	)
-	final_positions = _avoid_repeat_with_last_position(
-		final_positions,
 		spawn_points,
 		player.global_position,
 		min_face_distance,
@@ -356,16 +342,27 @@ func _execute_batch(batch_config: BatchConfig) -> void:
 		monster_type_queue.resize(final_positions.size())
 	if final_positions.is_empty():
 		if debug_spawn_logs:
-			print("[EnemyLevelManager][Batch] wave=%d 请求=%d 预警后重分配失败，最终=0 放弃=%d" % [
+			print("[EnemyLevelManager][Batch] wave=%d 请求=%d 最终坐标为空，放弃=%d" % [
 				_current_wave_index, requested_count, requested_count
 			])
 		return
 
+	# 固化最终坐标：后续预警与生成严格使用同一批坐标，不再做任何重分配。
+	var resolved_positions: Array[Vector2] = []
+	resolved_positions.assign(final_positions)
+
+	_enforce_screen_limit_before_spawn(resolved_positions.size())
+
+	# 预警和实际生成严格使用同一批坐标，避免“预警点 != 刷怪点”。
+	await _warning_renderer.show_warning(resolved_positions, warning_seconds)
+	if not _wave_is_running:
+		return
+
 	for i: int in range(monster_type_queue.size()):
-		_spawn_enemy(monster_type_queue[i], final_positions[i])
+		_spawn_enemy(monster_type_queue[i], resolved_positions[i])
 	if debug_spawn_logs:
 		var final_count: int = monster_type_queue.size()
-		print("[EnemyLevelManager][Batch] wave=%d 请求=%d 候选点=%d 预警前分配=%d 预警后有效=%d 放弃=%d" % [
+		print("[EnemyLevelManager][Batch] wave=%d 请求=%d 候选点=%d 初始分配=%d 最终可生成=%d 放弃=%d" % [
 			_current_wave_index,
 			requested_count,
 			spawn_points.size(),
@@ -373,47 +370,6 @@ func _execute_batch(batch_config: BatchConfig) -> void:
 			final_count,
 			maxi(0, requested_count - final_count)
 		])
-
-
-## 预警结束后重校验：若玩家位移导致点位失效，尝试重分配替代坐标。
-func _revalidate_positions_after_warning(
-	positions: Array[Vector2],
-	spawn_points: Array[Vector2],
-	player_position: Vector2,
-	min_face_distance: float,
-	min_spacing: float,
-	safe_radius: float,
-	adjust_range: float,
-	timeout_seconds: float
-) -> Array[Vector2]:
-	var valid_positions: Array[Vector2] = []
-	for position: Vector2 in positions:
-		var is_valid_face: bool = _spawn_solver.is_position_valid(position, player_position, min_face_distance)
-		var is_valid_spacing: bool = true
-		for placed: Vector2 in valid_positions:
-			if position.distance_to(placed) < min_spacing:
-				is_valid_spacing = false
-				break
-		if is_valid_face and is_valid_spacing:
-			valid_positions.append(position)
-			continue
-
-		var replacement: Array[Vector2] = _spawn_solver.find_spawn_positions(
-			spawn_points,
-			1,
-			player_position,
-			min_face_distance,
-			min_spacing,
-			safe_radius,
-			adjust_range,
-			timeout_seconds,
-			valid_positions
-		)
-		if not replacement.is_empty():
-			valid_positions.append(replacement[0])
-	return valid_positions
-
-
 ## 实例化并生成单只怪物。
 func _spawn_enemy(enemy_type_id: int, spawn_position: Vector2) -> void:
 	var scene: PackedScene = _enemy_scene_map.get(enemy_type_id, null) as PackedScene
@@ -423,13 +379,22 @@ func _spawn_enemy(enemy_type_id: int, spawn_position: Vector2) -> void:
 	var instance: Node = scene.instantiate()
 	if not instance:
 		return
-	if instance is Node2D:
-		(instance as Node2D).global_position = spawn_position
-		_last_spawn_position = (instance as Node2D).global_position
+	var spawn_root: Node = _get_spawn_root()
+
+	# 关键：在入树前先设置到最终坐标，避免 _ready() / 传感器首次扫描发生在错误位置。
+	if instance is Node2D and spawn_root is Node2D:
+		var node2d := instance as Node2D
+		var root2d := spawn_root as Node2D
+		node2d.position = root2d.to_local(spawn_position)
+
 	instance.set_meta("wave_spawn_serial", _spawn_serial_counter)
 	_spawn_serial_counter += 1
-	var spawn_root: Node = _get_spawn_root()
 	spawn_root.add_child(instance)
+	if instance is Node2D:
+		# 兜底确保坐标绝对一致（当 spawn_root 非 Node2D 时仍可用）。
+		var node2d := instance as Node2D
+		node2d.global_position = spawn_position
+		_last_spawn_position = node2d.global_position
 	if debug_spawn_logs:
 		var player: Node2D = get_tree().get_first_node_in_group("character") as Node2D
 		var dist_to_player: float = -1.0

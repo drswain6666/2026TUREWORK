@@ -16,4 +16,12 @@ crit_rate = 0
 
 crit_damage = 1.5
 
+shield_max = 300
+shield_current = 300
+shield_regen_per_second = 20
+shield_unbroken_recovery_delay = 3
+shield_broken_recovery_delay = 5
+shield_type = 0
+shield_priority = 0
+
 footstep_interval = 0.3

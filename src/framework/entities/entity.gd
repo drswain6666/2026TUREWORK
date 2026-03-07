@@ -31,6 +31,7 @@ extends CharacterBody2D
 
 ## 默认传感器半径（会被 AbilityController 同步覆盖）
 const DEFAULT_SENSOR_RADIUS: float = 100.0
+const ShieldComponentScript = preload("res://src/framework/components/shield_component.gd")
 
 ## 默认击退阻力（决定推力衰减速度）
 const DEFAULT_KNOCKBACK_DRAG: float = 12.0
@@ -54,6 +55,7 @@ const CORPSE_FADE_DURATION: float = 1.0
 var is_dead: bool = false
 var is_acting: bool = false
 var facing_direction: Vector2 = Vector2.RIGHT ## 逻辑上的朝向
+var _component_cache: Dictionary = {}
 
 ## 受击推力速度
 var knockback_velocity: Vector2 = Vector2.ZERO
@@ -66,7 +68,15 @@ var stun_timer: float = 0.0
 
 ## 通用组件获取方法
 func get_component(type) -> Node:
-	return NodeUtils.get_child_of_type(self, type, true)
+	if _component_cache.has(type):
+		var cached: Node = _component_cache[type] as Node
+		if is_instance_valid(cached):
+			return cached
+		_component_cache.erase(type)
+	var found: Node = NodeUtils.get_child_of_type(self, type, true)
+	if found:
+		_component_cache[type] = found
+	return found
 
 
 ## 获取 PhysicsCollision 的全局位置（用于距离计算）
@@ -121,6 +131,7 @@ var current_health: float:
 			comp.current_health = value
 
 signal health_changed(current_health: float, max_health: float)
+signal shield_changed(current_shield: float, max_shield: float)
 signal damaged(amount: float, damage_data: DamageData) # 传递受到的伤害数值及详细数据
 signal died(entity: Node)
 signal animation_requested(anim_name: String, is_high_priority: bool) # 旧的动画请求，建议逐渐弃用
@@ -136,6 +147,10 @@ func _ready() -> void:
 	z_index = 0
 	# 显式禁用实体的鼠标拾取，确保子节点 InteractableComponent 能接收到信号
 	input_pickable = false
+	if not child_entered_tree.is_connected(_on_component_tree_changed):
+		child_entered_tree.connect(_on_component_tree_changed)
+	if not child_exiting_tree.is_connected(_on_component_tree_changed):
+		child_exiting_tree.connect(_on_component_tree_changed)
 	
 	_setup_stat_container()
 	_setup_health_component()
@@ -143,6 +158,7 @@ func _ready() -> void:
 	_setup_fsm()
 	_setup_combat_components()
 	_setup_buff_component()
+	_setup_shield_component()
 	
 	# 自动化配置：同步所有碰撞形状，减少手动维护开销
 	_sync_collision_shapes()
@@ -157,6 +173,9 @@ func _ready() -> void:
 	var hp_comp = get_component(HealthComponent)
 	if stats and hp_comp:
 		hp_comp.initialize(stats.max_health)
+	var shield_comp = get_component(ShieldComponentScript)
+	if shield_comp:
+		shield_comp.initialize_from_stats(stats)
 
 ## 定义实体的物理身份标识
 func _setup_collision_identity() -> void:
@@ -251,6 +270,19 @@ func _setup_buff_component() -> void:
 		comp.name = "BuffComponent"
 		add_child(comp)
 
+
+func _setup_shield_component() -> void:
+	# 优先寻找预定义的子节点，没有则动态创建一个
+	var comp = get_component(ShieldComponentScript)
+	if not comp:
+		comp = ShieldComponentScript.new()
+		comp.name = "ShieldComponent"
+		add_child(comp)
+
+	# 转发 Shield 信号给实体，维持中介身份
+	if not comp.shield_changed.is_connected(shield_changed.emit):
+		comp.shield_changed.connect(func(c, m): shield_changed.emit(c, m))
+
 func _physics_process(delta: float) -> void:
 	if is_dead: 
 		return
@@ -325,9 +357,13 @@ func _get_or_create_col_shape(parent: Node, node_name: String) -> CollisionShape
 		
 	return col
 
+
+func _on_component_tree_changed(_node: Node) -> void:
+	_component_cache.clear()
+
 func apply_damage(damage: float, damage_data: DamageData = null) -> void:
 	var hp_comp = get_component(HealthComponent)
-	if is_dead or not hp_comp: 
+	if is_dead or not hp_comp:
 		return
 
 	# 处理僵直时间：仅当打击效果明确配置了 stun_duration 时才僵直，避免受击时默认顿一下
@@ -357,8 +393,35 @@ func apply_damage(damage: float, damage_data: DamageData = null) -> void:
 	final_damage = int(round(final_damage))
 	if damage_data:
 		damage_data.amount = final_damage
-	hp_comp.apply_damage(final_damage)
+
+	# 护盾先吃伤害，剩余伤害再传递给生命值系统
+	var remaining_damage: float = final_damage
+	var shield_comp = get_component(ShieldComponentScript)
+	if shield_comp:
+		if _is_enemy_damage_source(damage_data):
+			shield_comp.notify_enemy_damage_taken()
+		remaining_damage = shield_comp.apply_damage(final_damage)
+
+	if remaining_damage > 0.0:
+		hp_comp.apply_damage(remaining_damage)
 	damaged.emit(final_damage, damage_data)
+
+
+func _is_enemy_damage_source(damage_data: DamageData) -> bool:
+	if damage_data == null:
+		return false
+	if not is_instance_valid(damage_data.source_node):
+		return false
+
+	var source := damage_data.source_node
+	if source == self:
+		return false
+
+	if is_in_group("character"):
+		return source.is_in_group("enemy")
+	if is_in_group("enemy"):
+		return source.is_in_group("character")
+	return false
 
 func heal(amount: float) -> void:
 	var comp = get_component(HealthComponent)
@@ -398,6 +461,10 @@ func revive() -> void:
 	if hp_comp:
 		hp_comp.current_health = stats.max_health if stats else 100.0
 		hp_comp.health_changed.emit(hp_comp.current_health, hp_comp.max_health)
+
+	var shield_comp = get_component(ShieldComponentScript)
+	if shield_comp:
+		shield_comp.reset_to_initial()
 	
 	# 恢复物理层与碰撞
 	_setup_collision_identity()

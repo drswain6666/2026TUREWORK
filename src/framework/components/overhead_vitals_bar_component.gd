@@ -1,32 +1,70 @@
-## 头顶血条组件 (Overhead Health Bar Component)
-## 挂载在实体组件树中，负责实例化统一血条场景并跟随实体位置。
-class_name OverheadHealthBarComponent
+## 头顶状态条组件 (Overhead Vitals Bar Component)
+## 挂载在实体组件树中，负责实例化统一状态条场景并跟随实体位置。
+class_name OverheadVitalsBarComponent
 extends Node
 
 enum SegmentMode {
+	## 根据实体类型自动决定分格数（敌人用固定值，其他按每格生命计算）
 	AUTO_BY_ENTITY_TYPE,
+	## 直接使用 fixed_segment_count
 	FIXED_COUNT,
+	## 按 hp_per_segment 计算分格数
 	HP_PER_SEGMENT,
 }
 
+enum ShieldSegmentMode {
+	## 根据实体类型自动决定护盾分格数（敌人用固定值，其他按每格护盾计算）
+	AUTO_BY_ENTITY_TYPE,
+	## 直接使用 shield_fixed_segment_count
+	FIXED_COUNT,
+	## 按 shield_per_segment 计算护盾分格数
+	SHIELD_PER_SEGMENT,
+}
+
+const ShieldComponentScript = preload("res://src/framework/components/shield_component.gd")
+
 @export_group("资源")
+## 头顶状态条场景（同时包含生命与护盾）
 @export var bar_scene: PackedScene = preload("res://src/ui/worldspace_ui/overhead_health_bar/overhead_health_bar.tscn")
+## 承载所有头顶条的 UI 根节点路径
 @export var bars_root_path: NodePath = NodePath("/root/PlayScene/WorldUI/BarsRoot")
 
 @export_group("布局")
+## 状态条相对实体的世界坐标偏移
 @export var bar_offset: Vector2 = Vector2(0.0, -56.0)
-@export var bar_size: Vector2 = Vector2(180.0, 20.0)
+## 状态条尺寸（宽，高）
+@export var bar_size: Vector2 = Vector2(180.0, 34.0)
 
 @export_group("分格")
+## 生命条分格模式
 @export var segment_mode: SegmentMode = SegmentMode.AUTO_BY_ENTITY_TYPE
+## 生命条固定分格数（segment_mode = FIXED_COUNT 时生效）
 @export var fixed_segment_count: int = 10
+## 每格代表生命值（segment_mode = HP_PER_SEGMENT/AUTO 时参与计算）
 @export var hp_per_segment: float = 50.0
+## 敌人自动模式下生命条分格数
 @export var enemy_auto_segments: int = 10
+
+@export_group("护盾分格")
+## 护盾条分格模式
+@export var shield_segment_mode: ShieldSegmentMode = ShieldSegmentMode.SHIELD_PER_SEGMENT
+## 护盾条固定分格数（shield_segment_mode = FIXED_COUNT 时生效）
+@export var shield_fixed_segment_count: int = 6
+## 每格代表护盾值（shield_segment_mode = SHIELD_PER_SEGMENT/AUTO 时参与计算）
+@export var shield_per_segment: float = 50.0
+## 敌人自动模式下护盾条分格数
+@export var enemy_auto_shield_segments: int = 6
 
 var _entity: Node2D = null
 var _health_comp: HealthComponent = null
+var _shield_comp: Node = null
 var _bar_instance: Control = null
 var _bars_root: Control = null
+var _shield_refresh_interval: float = 0.25
+var _shield_refresh_timer: float = 0.0
+var _last_shield_current: float = -1.0
+var _last_shield_max: float = -1.0
+var _last_shield_segment_count: int = -1
 static var _shared_canvas_layer: CanvasLayer = null
 static var _shared_bars_root: Control = null
 
@@ -34,7 +72,7 @@ static var _shared_bars_root: Control = null
 func _ready() -> void:
 	_entity = _find_entity()
 	if not _entity:
-		push_warning("[OverheadHealthBarComponent] 未找到所属实体")
+		push_warning("[OverheadVitalsBarComponent] 未找到所属实体")
 		return
 	
 	if not _entity.has_method("get_component"):
@@ -43,10 +81,11 @@ func _ready() -> void:
 	_health_comp = _entity.get_component(HealthComponent)
 	if not _health_comp:
 		return
+	_shield_comp = _entity.get_component(ShieldComponentScript)
 	
 	_bars_root = _resolve_bars_root()
 	if not _bars_root:
-		push_warning("[OverheadHealthBarComponent] 未找到 BarsRoot，头顶血条不会显示")
+		push_warning("[OverheadVitalsBarComponent] 未找到 BarsRoot，头顶状态条不会显示")
 		return
 	
 	_create_bar()
@@ -54,12 +93,17 @@ func _ready() -> void:
 	set_process(true)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not is_instance_valid(_entity) or not is_instance_valid(_bar_instance):
 		return
 	
 	var screen_pos: Vector2 = _world_to_screen(_get_bar_world_pos())
 	_bar_instance.position = screen_pos - Vector2(_bar_instance.size.x * 0.5, _bar_instance.size.y)
+	if _shield_comp == null:
+		_shield_refresh_timer -= delta
+		if _shield_refresh_timer <= 0.0:
+			_shield_refresh_timer = _shield_refresh_interval
+			_refresh_shield_display()
 
 
 func _exit_tree() -> void:
@@ -75,7 +119,7 @@ func _create_bar() -> void:
 	
 	var instance: Control = bar_scene.instantiate() as Control
 	if not instance:
-		push_warning("[OverheadHealthBarComponent] bar_scene 不是 Control")
+		push_warning("[OverheadVitalsBarComponent] bar_scene 不是 Control")
 		return
 	
 	_bars_root.add_child(instance)
@@ -86,6 +130,8 @@ func _create_bar() -> void:
 		_bar_instance.call("set_segment_count", _resolve_segment_count(_health_comp.max_health))
 	if _bar_instance.has_method("set_health"):
 		_bar_instance.call("set_health", _health_comp.current_health, _health_comp.max_health)
+	_shield_refresh_timer = 0.0
+	_refresh_shield_display()
 	if _bar_instance.has_method("snap"):
 		_bar_instance.call("snap")
 
@@ -95,6 +141,8 @@ func _bind_signals() -> void:
 		return
 	if _entity.has_signal("health_changed") and not _entity.health_changed.is_connected(_on_entity_health_changed):
 		_entity.health_changed.connect(_on_entity_health_changed)
+	if _entity.has_signal("shield_changed") and not _entity.shield_changed.is_connected(_on_entity_shield_changed):
+		_entity.shield_changed.connect(_on_entity_shield_changed)
 	if _entity.has_signal("died") and not _entity.died.is_connected(_on_entity_died):
 		_entity.died.connect(_on_entity_died)
 
@@ -104,6 +152,8 @@ func _unbind_signals() -> void:
 		return
 	if _entity.has_signal("health_changed") and _entity.health_changed.is_connected(_on_entity_health_changed):
 		_entity.health_changed.disconnect(_on_entity_health_changed)
+	if _entity.has_signal("shield_changed") and _entity.shield_changed.is_connected(_on_entity_shield_changed):
+		_entity.shield_changed.disconnect(_on_entity_shield_changed)
 	if _entity.has_signal("died") and _entity.died.is_connected(_on_entity_died):
 		_entity.died.disconnect(_on_entity_died)
 
@@ -115,6 +165,34 @@ func _on_entity_health_changed(current: float, max_hp: float) -> void:
 		_bar_instance.call("set_segment_count", _resolve_segment_count(max_hp))
 	if _bar_instance.has_method("set_health"):
 		_bar_instance.call("set_health", current, max_hp)
+
+
+func _on_entity_shield_changed(current_shield: float, _max_shield: float) -> void:
+	if not is_instance_valid(_bar_instance):
+		return
+	_update_shield_display(current_shield, _max_shield)
+
+
+func _refresh_shield_display() -> void:
+	if not is_instance_valid(_bar_instance):
+		return
+	if not _bar_instance.has_method("set_shield"):
+		return
+	if not is_instance_valid(_entity):
+		return
+
+	if _shield_comp == null and _entity.has_method("get_component"):
+		_shield_comp = _entity.get_component(ShieldComponentScript)
+		if _shield_comp == null:
+			_shield_comp = _entity.get_node_or_null("ShieldComponent")
+
+	if _shield_comp == null:
+		_update_shield_display(0.0, 0.0)
+		return
+
+	var current_shield: float = _shield_comp.get_total_current()
+	var max_shield: float = _shield_comp.get_total_max()
+	_update_shield_display(current_shield, max_shield)
 
 
 func _on_entity_died(_dead_entity: Node) -> void:
@@ -137,6 +215,45 @@ func _resolve_segment_count(max_hp: float) -> int:
 				return maxi(1, enemy_auto_segments)
 			return hp_based_count
 	return 1
+
+
+func _resolve_shield_segment_count(max_shield: float) -> int:
+	var shield_based_count: int = maxi(1, int(ceil(max_shield / maxf(1.0, shield_per_segment))))
+	match shield_segment_mode:
+		ShieldSegmentMode.FIXED_COUNT:
+			return maxi(1, shield_fixed_segment_count)
+		ShieldSegmentMode.SHIELD_PER_SEGMENT:
+			return shield_based_count
+		ShieldSegmentMode.AUTO_BY_ENTITY_TYPE:
+			if is_instance_valid(_entity) and _entity is Enemy:
+				return maxi(1, enemy_auto_shield_segments)
+			return shield_based_count
+	return 1
+
+
+func _apply_shield_segment_count(max_shield: float) -> void:
+	if not is_instance_valid(_bar_instance):
+		return
+	if not _bar_instance.has_method("set_shield_segment_count"):
+		return
+	var target_count := _resolve_shield_segment_count(max_shield)
+	if _last_shield_segment_count == target_count:
+		return
+	_last_shield_segment_count = target_count
+	_bar_instance.call("set_shield_segment_count", target_count)
+
+
+func _update_shield_display(current_shield: float, max_shield: float) -> void:
+	_apply_shield_segment_count(max_shield)
+	if not is_instance_valid(_bar_instance):
+		return
+	if not _bar_instance.has_method("set_shield"):
+		return
+	if is_equal_approx(_last_shield_current, current_shield) and is_equal_approx(_last_shield_max, max_shield):
+		return
+	_last_shield_current = current_shield
+	_last_shield_max = max_shield
+	_bar_instance.call("set_shield", current_shield, max_shield)
 
 
 func _find_entity() -> Node2D:

@@ -64,6 +64,17 @@ def _parse_character(text: str) -> dict:
         "crit_rate": _safe_float(_pick(text, r"crit_rate\s*=\s*([-\d.]+)", "0.0")),
         "crit_damage": _safe_float(_pick(text, r"crit_damage\s*=\s*([-\d.]+)", "1.5")),
         "footstep_interval": _safe_float(_pick(text, r"footstep_interval\s*=\s*([-\d.]+)", "0.3")),
+        "shield_max": _safe_float(_pick(text, r"shield_max\s*=\s*([-\d.]+)", "0.0")),
+        "shield_current": _safe_float(_pick(text, r"shield_current\s*=\s*([-\d.]+)", "0.0")),
+        "shield_regen_per_second": _safe_float(_pick(text, r"shield_regen_per_second\s*=\s*([-\d.]+)", "0.0")),
+        "shield_unbroken_recovery_delay": _safe_float(
+            _pick(text, r"shield_unbroken_recovery_delay\s*=\s*([-\d.]+)", "0.0")
+        ),
+        "shield_broken_recovery_delay": _safe_float(
+            _pick(text, r"shield_broken_recovery_delay\s*=\s*([-\d.]+)", "0.0")
+        ),
+        "shield_type": _safe_int(_pick(text, r"shield_type\s*=\s*([-\d.]+)", "0"), 0),
+        "shield_priority": _safe_int(_pick(text, r"shield_priority\s*=\s*([-\d.]+)", "0"), 0),
     }
 
 

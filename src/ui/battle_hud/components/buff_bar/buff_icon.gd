@@ -19,6 +19,11 @@ var buff_instance: BuffInstance
 ## 堆叠层数文本标签
 @export var stack_label: Label
 
+var _display_update_interval: float = 0.1
+var _display_update_timer: float = 0.0
+var _last_time_text: String = ""
+var _last_progress_value: float = -1.0
+
 
 func _ready() -> void:
 	set_process(false)
@@ -61,20 +66,31 @@ func _process(_delta: float) -> void:
 	if not buff_instance or buff_instance.is_expired:
 		return
 
+	_display_update_timer -= _delta
+	if _display_update_timer > 0.0:
+		return
+	_display_update_timer = _display_update_interval
 	_update_time_display()
 
 	# 更新进度条遮罩
 	if not buff_instance.is_permanent:
-		progress_bar.value = buff_instance.remaining_time
+		if not is_equal_approx(_last_progress_value, buff_instance.remaining_time):
+			_last_progress_value = buff_instance.remaining_time
+			progress_bar.value = buff_instance.remaining_time
 
 
 ## 更新剩余时间显示
 func _update_time_display() -> void:
 	if buff_instance.is_permanent:
-		time_label.text = ""
+		if _last_time_text != "":
+			_last_time_text = ""
+			time_label.text = ""
 	else:
 		# 参考 SpellButton 的写法，使用固定宽度格式化
-		time_label.text = "%3.1f" % buff_instance.remaining_time
+		var next_text: String = "%3.1f" % buff_instance.remaining_time
+		if _last_time_text != next_text:
+			_last_time_text = next_text
+			time_label.text = next_text
 
 
 ## 更新堆叠层数显示

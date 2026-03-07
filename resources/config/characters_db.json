@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-03-07T04:00:46.486092+00:00",
+  "generated_at": "2026-03-07T10:33:22.223816+00:00",
   "professions": {
     "30001": {
       "profession_id": 30001,
@@ -14,21 +14,35 @@
       "defense": 0,
       "crit_rate": 0,
       "crit_damage": 1.5,
-      "footstep_interval": 0.3
+      "footstep_interval": 0.3,
+      "shield_max": 180,
+      "shield_current": 180,
+      "shield_regen_per_second": 18,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0
     },
     "30002": {
       "profession_id": 30002,
       "profession_name": "vayne",
       "stats_path": "res://resources/stats/characters/30002.tres",
       "character_scene_path": "res://src/content/entities/vayne/vayne.tscn",
-      "max_health": 999,
+      "max_health": 1111,
       "speed": 100,
       "attack_power": 10,
       "attack_speed": 1,
       "defense": 0,
       "crit_rate": 0,
       "crit_damage": 1.5,
-      "footstep_interval": 0.3
+      "footstep_interval": 0.3,
+      "shield_max": 120,
+      "shield_current": 120,
+      "shield_regen_per_second": 12,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0
     },
     "30003": {
       "profession_id": 30003,
@@ -42,7 +56,14 @@
       "defense": 0,
       "crit_rate": 0,
       "crit_damage": 1.5,
-      "footstep_interval": 0.3
+      "footstep_interval": 0.3,
+      "shield_max": 300,
+      "shield_current": 300,
+      "shield_regen_per_second": 20,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0
     }
   }
 }

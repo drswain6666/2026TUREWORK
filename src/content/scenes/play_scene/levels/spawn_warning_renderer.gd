@@ -38,7 +38,8 @@ func show_warning(points: Array[Vector2], duration_seconds: float) -> void:
 
 func _create_marker(world_position: Vector2) -> Node2D:
 	var marker: Node2D = Node2D.new()
-	marker.position = world_position
+	# 预警点按世界坐标放置，避免父节点坐标系导致偏移。
+	marker.global_position = world_position
 
 	var polygon: Polygon2D = Polygon2D.new()
 	polygon.polygon = _build_circle_polygon(marker_radius, maxi(8, marker_segments))

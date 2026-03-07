@@ -36,6 +36,11 @@ def _sync_stats_tres(path: Path, row: dict, extra_int_fields: list[str] | None =
         "crit_rate",
         "crit_damage",
         "footstep_interval",
+        "shield_max",
+        "shield_current",
+        "shield_regen_per_second",
+        "shield_unbroken_recovery_delay",
+        "shield_broken_recovery_delay",
     ]
     for key in float_fields:
         if key in row:
@@ -294,7 +299,11 @@ def main() -> int:
         if not stats_path_text.startswith("res://"):
             continue
         stats_path = repo_root / stats_path_text.replace("res://", "")
-        if stats_path.exists() and _sync_stats_tres(stats_path, row):
+        if stats_path.exists() and _sync_stats_tres(
+            stats_path,
+            row,
+            extra_int_fields=["shield_type", "shield_priority"],
+        ):
             updated += 1
 
     for row in enemies_db.get("monsters", {}).values():
@@ -305,7 +314,7 @@ def main() -> int:
         if stats_path.exists() and _sync_stats_tres(
             stats_path,
             row,
-            extra_int_fields=["gold_reward", "monster_id"],
+            extra_int_fields=["gold_reward", "monster_id", "shield_type", "shield_priority"],
         ):
             updated += 1
 

@@ -6,6 +6,8 @@ extends HealthBar
 @export_group("头顶血条")
 ## 分格覆盖层（放在 Background 下）
 @export var segment_overlay: Control
+## 护盾分格覆盖层（放在 Shield Background 下）
+@export var shield_segment_overlay: Control
 ## 分割线颜色
 @export var segment_line_color: Color = Color(0.05, 0.05, 0.05, 0.9)
 ## 分割线宽度
@@ -23,27 +25,59 @@ extends HealthBar
 
 ## 当前分格数
 var _segment_count: int = 1
+## 当前护盾分格数
+var _shield_segment_count: int = 1
+## 缓存节点：护盾行容器
+var _shield_border: Control = null
+## 缓存节点：生命行容器
+var _health_border: Control = null
+## 缓存生命行默认上边距（双行模式）
+var _default_health_top: float = 0.0
+## 缓存生命行默认下边距（双行模式）
+var _default_health_bottom: float = 0.0
 
 
 func _ready() -> void:
 	super._ready()
+	_cache_row_nodes()
 	# 头顶条默认不显示数字文本
 	if health_label:
 		health_label.visible = false
 	_update_health_color()
+	# 默认规则：护盾上限为 0 时，隐藏护盾行
+	_update_shield_row_visibility()
 	_rebuild_segments()
+	_rebuild_shield_segments()
 
 
 ## 设置分格数（最小为1）
 func set_segment_count(count: int) -> void:
-	_segment_count = max(1, count)
+	var next_count: int = maxi(1, count)
+	if _segment_count == next_count:
+		return
+	_segment_count = next_count
 	_rebuild_segments()
+
+
+## 设置护盾分格数（最小为1）
+func set_shield_segment_count(count: int) -> void:
+	var next_count: int = maxi(1, count)
+	if _shield_segment_count == next_count:
+		return
+	_shield_segment_count = next_count
+	_rebuild_shield_segments()
 
 
 ## 重写：每次血量变化时同步更新颜色
 func set_health(current: float, max_hp: float = -1.0) -> void:
 	super.set_health(current, max_hp)
 	_update_health_color()
+
+
+## 重写：护盾变化时同步更新分格显示
+func set_shield(current_shield: float, reference_max: float = -1.0) -> void:
+	super.set_shield(current_shield, reference_max)
+	_update_shield_row_visibility()
 
 
 ## 重写：最大血量变化后同步更新颜色（例如重生/Buff）
@@ -55,6 +89,12 @@ func set_max_health(value: float) -> void:
 func _on_resized() -> void:
 	super._on_resized()
 	_rebuild_segments()
+	_rebuild_shield_segments()
+
+
+## 手动设置护盾行是否显示（供组件层按需调用）
+func set_shield_row_visible(should_show: bool) -> void:
+	_set_shield_row_visible(should_show)
 
 
 func _update_health_color() -> void:
@@ -92,3 +132,56 @@ func _rebuild_segments() -> void:
 		line.position = Vector2((total_width * i) / _segment_count - segment_line_width * 0.5, 0.0)
 		line.size = Vector2(segment_line_width, segment_overlay.size.y)
 		segment_overlay.add_child(line)
+
+
+func _rebuild_shield_segments() -> void:
+	if not shield_segment_overlay:
+		return
+
+	for child in shield_segment_overlay.get_children():
+		child.queue_free()
+
+	if _shield_segment_count <= 1:
+		return
+
+	var total_width: float = shield_segment_overlay.size.x
+	if total_width <= 0.0:
+		return
+
+	for i in range(1, _shield_segment_count):
+		var line := ColorRect.new()
+		line.color = segment_line_color
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.position = Vector2((total_width * i) / _shield_segment_count - segment_line_width * 0.5, 0.0)
+		line.size = Vector2(segment_line_width, shield_segment_overlay.size.y)
+		shield_segment_overlay.add_child(line)
+
+
+func _cache_row_nodes() -> void:
+	_shield_border = get_node_or_null("ShieldBorder") as Control
+	_health_border = get_node_or_null("HealthBorder") as Control
+	if _health_border:
+		_default_health_top = _health_border.offset_top
+		_default_health_bottom = _health_border.offset_bottom
+
+
+func _update_shield_row_visibility() -> void:
+	# 以护盾容量为主判断；有临时护盾时 current 也可触发显示。
+	var has_shield_capacity: bool = _shield_reference_max > 0.0 or _current_shield > 0.0
+	_set_shield_row_visible(has_shield_capacity)
+
+
+func _set_shield_row_visible(should_show: bool) -> void:
+	if not _health_border:
+		return
+	if _shield_border:
+		_shield_border.visible = should_show
+
+	if should_show:
+		_health_border.offset_top = _default_health_top
+		_health_border.offset_bottom = _default_health_bottom
+		return
+
+	# 护盾行隐藏时，让生命行顶到第一行位置，避免出现空白护盾槽。
+	_health_border.offset_top = 0.0
+	_health_border.offset_bottom = _default_health_bottom - _default_health_top
