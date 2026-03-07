@@ -20,6 +20,8 @@ var _debug_enabled: bool = false
 ## 开启后强制使用外部指定边界矩形
 var _manual_boundary_enabled: bool = false
 var _manual_boundary_rect: Rect2 = Rect2(0, 0, 0, 0)
+var _max_attempts_per_monster: int = 128
+var _max_retries_per_attempt: int = 12
 
 
 ## 初始化求解器上下文（地图节点、边界节点）。
@@ -39,6 +41,12 @@ func set_manual_boundary(enabled: bool, rect: Rect2) -> void:
 	_manual_boundary_enabled = enabled
 	_manual_boundary_rect = rect
 	_rebuild_boundary_rect()
+
+
+## 设置求解预算：单怪最大尝试次数、单次尝试内部重试次数。
+func set_budget_config(max_attempts_per_monster: int, max_retries_per_attempt: int) -> void:
+	_max_attempts_per_monster = maxi(8, max_attempts_per_monster)
+	_max_retries_per_attempt = maxi(1, max_retries_per_attempt)
 
 
 ## 获取当前生效边界矩形。
@@ -205,10 +213,12 @@ func _allocate_positions(
 	for _index: int in range(monster_count):
 		var deadline_msec: int = Time.get_ticks_msec() + int(maxf(0.001, spawn_timeout_seconds) * 1000.0)
 		var found: bool = false
-		while Time.get_ticks_msec() <= deadline_msec and not found:
+		var attempts: int = 0
+		while Time.get_ticks_msec() <= deadline_msec and not found and attempts < _max_attempts_per_monster:
+			attempts += 1
 			var zone_idx: int = randi() % valid_zones.size()
 			var zone_center: Vector2 = valid_zones[zone_idx]
-			for _retry: int in range(12):
+			for _retry: int in range(_max_retries_per_attempt):
 				var point: Vector2 = zone_center + _random_point_in_circle(safe_zone_radius)
 				if _is_candidate_valid(point, placed_all, player_position, min_face_distance, min_monster_spacing):
 					allocated.append(point)

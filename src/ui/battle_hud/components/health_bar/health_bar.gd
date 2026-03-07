@@ -43,7 +43,8 @@ var _last_shield_width: float = -1.0
 
 
 func _ready() -> void:
-	set_process(true)
+	# 仅在延迟扣血动画运行时启用 _process，避免空转。
+	set_process(false)
 	# 监听尺寸变化
 	resized.connect(_on_resized)
 	_update_display()
@@ -63,6 +64,10 @@ func _process(delta: float) -> void:
 			var decrease: float = _max_health * delay_speed * delta
 			_delayed_health = max(_current_health, _delayed_health - decrease)
 			_update_delayed_bar()
+		return
+
+	# 动画结束后立即停更，下一次扣血时再启用。
+	set_process(false)
 
 
 ## 获取血条容器的宽度
@@ -92,6 +97,7 @@ func set_health(current: float, max_hp: float = -1.0) -> void:
 		_waiting_delay = true
 		_delay_timer = delay_time
 		_delayed_health = max(_delayed_health, old_health)
+		set_process(true)
 	elif _current_health > old_health:
 		_delayed_health = _current_health
 
@@ -111,6 +117,7 @@ func set_max_health(value: float) -> void:
 func snap() -> void:
 	_delayed_health = _current_health
 	_waiting_delay = false
+	set_process(false)
 	_update_display()
 
 

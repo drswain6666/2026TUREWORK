@@ -28,6 +28,8 @@ signal next_wave_confirmed()
 ## 下一波确认按钮
 @export var next_wave_button: Button
 
+var _last_timer_text: String = ""
+
 
 func _ready() -> void:
 	if fps_label:
@@ -55,14 +57,19 @@ func set_level_time_remaining(remaining_seconds: float) -> void:
 		return
 	var clamped_seconds: int = maxi(0, ceili(remaining_seconds))
 	timer_label.visible = true
-	timer_label.text = "Time: %d" % clamped_seconds
+	var next_text: String = "Time: %d" % clamped_seconds
+	if _last_timer_text != next_text:
+		_last_timer_text = next_text
+		timer_label.text = next_text
 
 
 func show_result_text(text: String) -> void:
 	if not timer_label:
 		return
 	timer_label.visible = true
-	timer_label.text = text
+	if _last_timer_text != text:
+		_last_timer_text = text
+		timer_label.text = text
 
 
 func show_next_wave_confirm(next_wave_index: int) -> void:

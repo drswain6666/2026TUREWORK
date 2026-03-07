@@ -28,6 +28,11 @@ enum ManagerState {
 @export var auto_start_first_wave: bool = true
 ## 是否输出刷怪调试日志
 @export var debug_spawn_logs: bool = false
+@export_group("性能")
+## 刷怪求解：单怪最大尝试次数（用于限制尖峰）
+@export var spawn_solver_max_attempts_per_monster: int = 128
+## 刷怪求解：单次尝试内部重试次数
+@export var spawn_solver_max_retries_per_attempt: int = 12
 
 const ENEMY_STATS_DIR: String = "res://resources/stats/enemies"
 
@@ -37,12 +42,14 @@ var _current_wave_index: int = 0
 var _current_wave_config: WaveConfig = null
 var _wave_time_remaining: float = 0.0
 var _wave_is_running: bool = false
+var _last_timer_emit_second: int = -1
 var _batch_loop_token: int = 0
 var _spawn_serial_counter: int = 0
 var _last_spawn_position: Vector2 = Vector2.INF
 
 var _spawn_solver: SpawnPositionSolver = null
 var _warning_renderer: SpawnWarningRenderer = null
+var _alive_enemy_cache: Array[Node] = []
 
 
 func _ready() -> void:
@@ -51,6 +58,7 @@ func _ready() -> void:
 	_spawn_solver.name = "SpawnPositionSolver"
 	add_child(_spawn_solver)
 	_spawn_solver.set_debug_enabled(debug_spawn_logs)
+	_spawn_solver.set_budget_config(spawn_solver_max_attempts_per_monster, spawn_solver_max_retries_per_attempt)
 
 	_warning_renderer = SpawnWarningRenderer.new()
 	_warning_renderer.name = "SpawnWarningRenderer"
@@ -64,7 +72,10 @@ func _process(delta: float) -> void:
 	if not _wave_is_running:
 		return
 	_wave_time_remaining = maxf(0.0, _wave_time_remaining - delta)
-	wave_timer_updated.emit(_current_wave_index, _wave_time_remaining)
+	var current_second: int = maxi(0, ceili(_wave_time_remaining))
+	if _last_timer_emit_second != current_second:
+		_last_timer_emit_second = current_second
+		wave_timer_updated.emit(_current_wave_index, _wave_time_remaining)
 	if _wave_time_remaining <= 0.0:
 		_end_current_wave_by_timeout()
 
@@ -76,9 +87,11 @@ func start_level() -> bool:
 	_state = ManagerState.IDLE
 	_current_wave_index = 0
 	_wave_is_running = false
+	_last_timer_emit_second = -1
 	_batch_loop_token = 0
 	_spawn_serial_counter = 0
 	_last_spawn_position = Vector2.INF
+	_alive_enemy_cache.clear()
 
 	if auto_start_first_wave:
 		return _start_wave(1)
@@ -191,6 +204,7 @@ func _start_wave(target_wave_index: int) -> bool:
 	_current_wave_index = target_wave_index
 	_current_wave_config = wave_config
 	_wave_time_remaining = wave_config.survival_duration_seconds
+	_last_timer_emit_second = -1
 	_wave_is_running = true
 	_state = ManagerState.RUNNING_WAVE
 	_batch_loop_token += 1
@@ -390,6 +404,7 @@ func _spawn_enemy(enemy_type_id: int, spawn_position: Vector2) -> void:
 	instance.set_meta("wave_spawn_serial", _spawn_serial_counter)
 	_spawn_serial_counter += 1
 	spawn_root.add_child(instance)
+	_alive_enemy_cache.append(instance)
 	if instance is Node2D:
 		# 兜底确保坐标绝对一致（当 spawn_root 非 Node2D 时仍可用）。
 		var node2d := instance as Node2D
@@ -421,19 +436,16 @@ func _enforce_screen_limit_before_spawn(pending_spawn_count: int) -> void:
 		var enemy: Node = alive_enemies[i]
 		if is_instance_valid(enemy):
 			enemy.queue_free()
+		if not _alive_enemy_cache.is_empty():
+			_alive_enemy_cache.remove_at(0)
 
 
 ## 获取当前存活怪物，并按生成先后排序。
 func _get_alive_enemies_sorted() -> Array[Node]:
-	var enemies: Array[Node] = []
-	for node: Node in get_tree().get_nodes_in_group("enemy"):
-		if not is_instance_valid(node):
-			continue
-		if "is_dead" in node and node.is_dead:
-			continue
-		enemies.append(node)
-	enemies.sort_custom(_sort_enemy_by_spawn_serial)
-	return enemies
+	_prune_alive_enemy_cache()
+	if _alive_enemy_cache.is_empty():
+		_rebuild_alive_enemy_cache_from_group()
+	return _alive_enemy_cache
 
 
 ## 旧怪优先排序函数。
@@ -467,6 +479,7 @@ func _clear_all_enemies() -> void:
 	for node: Node in get_tree().get_nodes_in_group("enemy"):
 		if is_instance_valid(node):
 			node.queue_free()
+	_alive_enemy_cache.clear()
 
 
 ## 全部波次完成处理。
@@ -531,3 +544,26 @@ func _get_spawn_root() -> Node:
 	if entity_layer:
 		return entity_layer
 	return parent_node
+
+
+func _prune_alive_enemy_cache() -> void:
+	var kept: Array[Node] = []
+	for node: Node in _alive_enemy_cache:
+		if not is_instance_valid(node):
+			continue
+		if "is_dead" in node and node.is_dead:
+			continue
+		kept.append(node)
+	_alive_enemy_cache = kept
+
+
+func _rebuild_alive_enemy_cache_from_group() -> void:
+	var enemies: Array[Node] = []
+	for node: Node in get_tree().get_nodes_in_group("enemy"):
+		if not is_instance_valid(node):
+			continue
+		if "is_dead" in node and node.is_dead:
+			continue
+		enemies.append(node)
+	enemies.sort_custom(_sort_enemy_by_spawn_serial)
+	_alive_enemy_cache = enemies

@@ -59,11 +59,13 @@ func setup(instance: BuffInstance) -> void:
 		buff_instance.stacks_changed.connect(_on_stacks_changed)
 
 	# 启用更新
+	_display_update_timer = randf_range(0.0, _display_update_interval)
 	set_process(true)
 
 
 func _process(_delta: float) -> void:
 	if not buff_instance or buff_instance.is_expired:
+		set_process(false)
 		return
 
 	_display_update_timer -= _delta

@@ -34,6 +34,12 @@ const ShieldComponentScript = preload("res://src/framework/components/shield_com
 @export var bar_offset: Vector2 = Vector2(0.0, -56.0)
 ## 状态条尺寸（宽，高）
 @export var bar_size: Vector2 = Vector2(180.0, 34.0)
+## 屏幕内时的位置刷新间隔（秒）
+@export var onscreen_position_update_interval: float = 0.033
+## 屏幕外时的刷新间隔（秒）
+@export var offscreen_position_update_interval: float = 0.20
+## 屏幕外剔除的边缘冗余（像素）
+@export var visibility_margin: float = 80.0
 
 @export_group("分格")
 ## 生命条分格模式
@@ -62,6 +68,8 @@ var _bar_instance: Control = null
 var _bars_root: Control = null
 var _shield_refresh_interval: float = 0.25
 var _shield_refresh_timer: float = 0.0
+var _position_update_timer: float = 0.0
+var _bar_is_visible: bool = true
 var _last_shield_current: float = -1.0
 var _last_shield_max: float = -1.0
 var _last_shield_segment_count: int = -1
@@ -96,9 +104,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not is_instance_valid(_entity) or not is_instance_valid(_bar_instance):
 		return
-	
-	var screen_pos: Vector2 = _world_to_screen(_get_bar_world_pos())
-	_bar_instance.position = screen_pos - Vector2(_bar_instance.size.x * 0.5, _bar_instance.size.y)
+
+	_update_bar_transform(delta)
 	if _shield_comp == null:
 		_shield_refresh_timer -= delta
 		if _shield_refresh_timer <= 0.0:
@@ -131,6 +138,7 @@ func _create_bar() -> void:
 	if _bar_instance.has_method("set_health"):
 		_bar_instance.call("set_health", _health_comp.current_health, _health_comp.max_health)
 	_shield_refresh_timer = 0.0
+	_position_update_timer = 0.0
 	_refresh_shield_display()
 	if _bar_instance.has_method("snap"):
 		_bar_instance.call("snap")
@@ -314,3 +322,28 @@ func _world_to_screen(world_pos: Vector2) -> Vector2:
 	if not viewport:
 		return world_pos
 	return viewport.get_canvas_transform() * world_pos
+
+
+func _update_bar_transform(delta: float) -> void:
+	# 屏幕内保持每帧跟随，避免实体高速移动时出现“拖拽感”。
+	if not _bar_is_visible:
+		_position_update_timer -= delta
+		if _position_update_timer > 0.0:
+			return
+
+	var screen_pos: Vector2 = _world_to_screen(_get_bar_world_pos())
+	var viewport := get_viewport()
+	var viewport_rect: Rect2 = Rect2(Vector2.ZERO, Vector2(1920.0, 1080.0))
+	if viewport:
+		viewport_rect = viewport.get_visible_rect()
+	var should_show: bool = viewport_rect.grow(visibility_margin).has_point(screen_pos)
+
+	if _bar_is_visible != should_show:
+		_bar_is_visible = should_show
+		_bar_instance.visible = should_show
+
+	if should_show:
+		_bar_instance.position = screen_pos - Vector2(_bar_instance.size.x * 0.5, _bar_instance.size.y)
+		_position_update_timer = 0.0
+	else:
+		_position_update_timer = maxf(0.05, offscreen_position_update_interval)

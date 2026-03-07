@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_stats")
 max_health = 1111
-speed = 200.0
+speed = 100.0
 shield_max = 120
 shield_current = 120
 shield_regen_per_second = 12

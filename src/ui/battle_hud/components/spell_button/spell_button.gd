@@ -61,12 +61,18 @@ var _last_progress: float = -1.0
 var _last_label_text: String = ""
 var _last_modulate: Color = Color.WHITE
 
+
+func _ready() -> void:
+	set_process(false)
+
+
 func _process(_delta: float):
 	if ability == null:
 		return
 
 	# 被动技能不处理冷却显示
 	if ability.stats and ability.stats.is_passive:
+		set_process(false)
 		return
 
 	# 检查冷却和施放状态
@@ -137,12 +143,14 @@ func set_ability(_ability: Ability) -> void:
 	icon.texture = tex
 	progress_bar.max_value = cd
 	cooldownlabel.text = ""
+	_cooldown_update_timer = randf_range(0.0, _cooldown_update_interval)
 
 	# 被动技能显示"被动"标签，隐藏快捷键
 	if passive_label:
 		passive_label.visible = is_passive
 	if is_passive and keybind_label:
 		keybind_label.visible = false
+	set_process(not is_passive)
 
 func _on_pressed() -> void:
 	if ability == null:
