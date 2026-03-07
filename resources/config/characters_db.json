@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-03-07T04:00:46.486092+00:00",
+  "professions": {
+    "30001": {
+      "profession_id": 30001,
+      "profession_name": "garen",
+      "stats_path": "res://resources/stats/characters/30001.tres",
+      "character_scene_path": "res://src/content/entities/garen/garen.tscn",
+      "max_health": 1000,
+      "speed": 100,
+      "attack_power": 10,
+      "attack_speed": 10,
+      "defense": 0,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3
+    },
+    "30002": {
+      "profession_id": 30002,
+      "profession_name": "vayne",
+      "stats_path": "res://resources/stats/characters/30002.tres",
+      "character_scene_path": "res://src/content/entities/vayne/vayne.tscn",
+      "max_health": 999,
+      "speed": 100,
+      "attack_power": 10,
+      "attack_speed": 1,
+      "defense": 0,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3
+    },
+    "30003": {
+      "profession_id": 30003,
+      "profession_name": "player_basic",
+      "stats_path": "res://resources/stats/characters/30003.tres",
+      "character_scene_path": "",
+      "max_health": 10000,
+      "speed": 50,
+      "attack_power": 10,
+      "attack_speed": 1,
+      "defense": 0,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3
+    }
+  }
+}

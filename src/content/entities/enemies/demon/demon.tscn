@@ -11,7 +11,7 @@
 [ext_resource type="Script" uid="uid://dml80icbdg7ls" path="res://src/framework/abilities/base/ability_controller.gd" id="8_3pxp0"]
 [ext_resource type="PackedScene" uid="uid://buw0vxxhhtx3w" path="res://src/content/abilities/instances/enemy/fireball_ability.tscn" id="9_pdsyd"]
 [ext_resource type="Script" uid="uid://dxrpi2hjaj7tl" path="res://src/framework/components/pathfinding.gd" id="10_hrbwj"]
-[ext_resource type="Resource" uid="uid://ohscp1bsb8if" path="res://resources/stats/enemies/demon_basic.tres" id="12_stats_res"]
+[ext_resource type="Resource" uid="uid://ohscp1bsb8if" path="res://resources/stats/enemies/40002.tres" id="12_stats_res"]
 [ext_resource type="Script" uid="uid://qwhp10hubtcj" path="res://src/framework/components/health_component.gd" id="13_health"]
 [ext_resource type="Script" uid="uid://cppidkpmix460" path="res://src/framework/components/mover_component.gd" id="14_mover"]
 [ext_resource type="Script" uid="uid://cv55q2fa1c8lp" path="res://src/framework/components/state_machine/fsm.gd" id="15_fsm"]

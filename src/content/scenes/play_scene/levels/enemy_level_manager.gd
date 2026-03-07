@@ -1,7 +1,7 @@
 ## 敌人波次管理器 (Enemy Wave Manager)
 ##
 ## 负责关卡波次状态机、批次调度、同屏上限与同步刷怪流程。
-class_name EnemyWaveManager
+class_name EnemyLevelManager
 extends Node
 
 signal wave_started(wave_index: int)
@@ -23,13 +23,13 @@ enum ManagerState {
 }
 
 ## 关卡波次配置资源（总入口）
-@export var level_wave_config: LevelWaveConfig
+@export var level_config: LevelConfig
 ## 是否在对局开始后自动启动第1波
 @export var auto_start_first_wave: bool = true
 ## 是否输出刷怪调试日志
 @export var debug_spawn_logs: bool = false
 
-const GLOBAL_ENEMY_CATALOG_PATH: String = "res://resources/wave_system/enemy_catalog.tres"
+const ENEMY_STATS_DIR: String = "res://resources/stats/enemies"
 
 var _state: ManagerState = ManagerState.IDLE
 var _enemy_scene_map: Dictionary = {}
@@ -88,7 +88,7 @@ func confirm_start_next_wave() -> void:
 	if _state != ManagerState.WAITING_CONFIRM:
 		return
 	var next_wave_index: int = _current_wave_index + 1
-	if next_wave_index > level_wave_config.total_waves:
+	if next_wave_index > level_config.total_waves:
 		_finish_all_waves()
 		return
 	_start_wave(next_wave_index)
@@ -107,54 +107,83 @@ func get_current_wave_index() -> int:
 ## [br]• 初始化怪物场景映射
 ## [br]• 注入地图边界约束
 func _prepare_runtime() -> bool:
-	if not level_wave_config:
-		push_warning("[EnemyWaveManager] 缺少 level_wave_config")
+	if not level_config:
+		push_warning("[EnemyLevelManager] 缺少 level_config")
 		return false
-	if not level_wave_config.is_valid_config():
-		push_warning("[EnemyWaveManager] level_wave_config 非法（请检查：总波数、波次列表、可玩区边界、手动刷怪点是否至少配置1个且有效）")
+	if not level_config.is_valid_config():
+		push_warning("[EnemyLevelManager] level_config 非法（请检查：总波数、波次列表、可玩区边界、手动刷怪点是否至少配置1个且有效）")
 		return false
-	var enemy_catalog: EnemyCatalog = _load_global_enemy_catalog()
-	if not enemy_catalog:
-		push_warning("[EnemyWaveManager] 全局 enemy_catalog 加载失败: %s" % GLOBAL_ENEMY_CATALOG_PATH)
-		return false
-	if not enemy_catalog.is_valid_catalog():
-		push_warning("[EnemyWaveManager] 全局 enemy_catalog 非法")
-		return false
-
-	_enemy_scene_map = enemy_catalog.build_scene_map()
+	_enemy_scene_map = _build_enemy_scene_map_from_monster_table()
 	if _enemy_scene_map.is_empty():
-		push_warning("[EnemyWaveManager] 全局 enemy_catalog 无可用映射")
+		push_warning("[EnemyLevelManager] 怪物表映射为空，请检查 monster_base 与 enemy stats 同步")
 		return false
 
 	var play_scene: Node = get_parent()
 	if not play_scene:
-		push_warning("[EnemyWaveManager] 管理器必须挂在 PlayScene 下")
+		push_warning("[EnemyLevelManager] 管理器必须挂在 PlayScene 下")
 		return false
 
 	var map_node: Node2D = play_scene.get_node_or_null("Map") as Node2D
 	if not map_node:
-		push_warning("[EnemyWaveManager] 未找到 Map 节点，无法建立刷新边界")
+		push_warning("[EnemyLevelManager] 未找到 Map 节点，无法建立刷新边界")
 		return false
 	var bounds_node: Node2D = play_scene.get_node_or_null("MapBounds") as Node2D
 	_spawn_solver.setup(map_node, bounds_node)
 	# 可玩区域边界默认强制生效，避免刷怪坐标越界。
-	_spawn_solver.set_manual_boundary(true, level_wave_config.get_playable_area_rect())
+	_spawn_solver.set_manual_boundary(true, level_config.get_playable_area_rect())
 
 	return true
 
 
-## 加载全局怪物目录配置：
-## [br]统一从固定资源路径读取，避免每个管理器重复配置。
-func _load_global_enemy_catalog() -> EnemyCatalog:
-	var resource: Resource = load(GLOBAL_ENEMY_CATALOG_PATH)
-	return resource as EnemyCatalog
+## 从怪物表同步后的 EnemyStats 资源构建映射：
+## [br]monster_id -> enemy_scene_path -> PackedScene
+func _build_enemy_scene_map_from_monster_table() -> Dictionary:
+	var map: Dictionary = {}
+	var dir := DirAccess.open(ENEMY_STATS_DIR)
+	if dir == null:
+		push_warning("[EnemyLevelManager] 敌人 stats 目录不存在: %s" % ENEMY_STATS_DIR)
+		return map
+
+	dir.list_dir_begin()
+	var entry_name := dir.get_next()
+	while entry_name != "":
+		if entry_name.begins_with(".") or dir.current_is_dir() or not entry_name.ends_with(".tres"):
+			entry_name = dir.get_next()
+			continue
+		var full_path := "%s/%s" % [ENEMY_STATS_DIR, entry_name]
+		var resource := load(full_path)
+		var stats := resource as EnemyStats
+		if stats == null:
+			entry_name = dir.get_next()
+			continue
+		if stats.monster_id <= 0:
+			push_warning("[EnemyLevelManager] monster_id 非法: %s" % full_path)
+			entry_name = dir.get_next()
+			continue
+		if stats.enemy_scene_path.is_empty():
+			push_warning("[EnemyLevelManager] enemy_scene_path 为空: %s" % full_path)
+			entry_name = dir.get_next()
+			continue
+		var enemy_scene := load(stats.enemy_scene_path) as PackedScene
+		if enemy_scene == null:
+			push_warning("[EnemyLevelManager] enemy_scene_path 无法加载: %s (source=%s)" % [stats.enemy_scene_path, full_path])
+			entry_name = dir.get_next()
+			continue
+		if map.has(stats.monster_id):
+			push_warning("[EnemyLevelManager] 重复 monster_id: %d (source=%s)" % [stats.monster_id, full_path])
+			entry_name = dir.get_next()
+			continue
+		map[stats.monster_id] = enemy_scene
+		entry_name = dir.get_next()
+	dir.list_dir_end()
+	return map
 
 
 ## 进入指定波次并启动对应时间轴调度器。
 func _start_wave(target_wave_index: int) -> bool:
-	var wave_config: WaveConfig = level_wave_config.get_wave_by_index(target_wave_index)
+	var wave_config: WaveConfig = level_config.get_wave_by_index(target_wave_index)
 	if not wave_config:
-		push_warning("[EnemyWaveManager] 找不到波次配置: %d" % target_wave_index)
+		push_warning("[EnemyLevelManager] 找不到波次配置: %d" % target_wave_index)
 		return false
 
 	_current_wave_index = target_wave_index
@@ -163,7 +192,7 @@ func _start_wave(target_wave_index: int) -> bool:
 	_wave_is_running = true
 	_state = ManagerState.RUNNING_WAVE
 	_batch_loop_token += 1
-	print("[EnemyWaveManager] 开始波次: %d / %d" % [_current_wave_index, level_wave_config.total_waves])
+	print("[EnemyLevelManager] 开始波次: %d / %d" % [_current_wave_index, level_config.total_waves])
 	wave_started.emit(_current_wave_index)
 	wave_timer_updated.emit(_current_wave_index, _wave_time_remaining)
 
@@ -241,7 +270,7 @@ func _execute_batch(batch_config: BatchConfig) -> void:
 	if not _wave_is_running:
 		return
 	if not batch_config or not batch_config.is_valid_config():
-		push_warning("[EnemyWaveManager] 无效批次，跳过")
+		push_warning("[EnemyLevelManager] 无效批次，跳过")
 		return
 
 	var monster_type_queue: Array[int] = []
@@ -254,26 +283,26 @@ func _execute_batch(batch_config: BatchConfig) -> void:
 		return
 	var requested_count: int = monster_type_queue.size()
 
-	var min_face_distance: float = level_wave_config.resolve_min_face_distance(_current_wave_config)
-	var min_spacing: float = level_wave_config.resolve_min_monster_spacing(_current_wave_config, batch_config)
-	var safe_radius: float = level_wave_config.resolve_safe_zone_radius(_current_wave_config, batch_config)
-	var adjust_range: float = level_wave_config.resolve_face_adjust_range(_current_wave_config, batch_config)
-	var warning_seconds: float = level_wave_config.global_spawn_warning_seconds
-	var timeout_seconds: float = level_wave_config.global_spawn_timeout_seconds
+	var min_face_distance: float = level_config.resolve_min_face_distance(_current_wave_config)
+	var min_spacing: float = level_config.resolve_min_monster_spacing(_current_wave_config, batch_config)
+	var safe_radius: float = level_config.resolve_safe_zone_radius(_current_wave_config, batch_config)
+	var adjust_range: float = level_config.resolve_face_adjust_range(_current_wave_config, batch_config)
+	var warning_seconds: float = level_config.global_spawn_warning_seconds
+	var timeout_seconds: float = level_config.global_spawn_timeout_seconds
 
 	var player: Node2D = get_tree().get_first_node_in_group("character") as Node2D
 	if not player:
-		push_warning("[EnemyWaveManager] 未找到玩家，跳过批次")
+		push_warning("[EnemyLevelManager] 未找到玩家，跳过批次")
 		return
 
-	var spawn_points: Array[Vector2] = level_wave_config.get_all_spawn_points()
+	var spawn_points: Array[Vector2] = level_config.get_all_spawn_points()
 	if debug_spawn_logs:
-		print("[EnemyWaveManager][Batch] 波次%d 使用关卡手动刷怪点总表, 点位数=%d" % [
+		print("[EnemyLevelManager][Batch] 波次%d 使用关卡手动刷怪点总表, 点位数=%d" % [
 			_current_wave_index,
 			spawn_points.size()
 		])
 	if spawn_points.is_empty():
-		push_warning("[EnemyWaveManager] 波次%d未配置手动刷怪点ID，已跳过批次" % _current_wave_index)
+		push_warning("[EnemyLevelManager] 波次%d未配置手动刷怪点ID，已跳过批次" % _current_wave_index)
 		return
 	var positions: Array[Vector2] = _spawn_solver.find_spawn_positions(
 		spawn_points,
@@ -286,9 +315,9 @@ func _execute_batch(batch_config: BatchConfig) -> void:
 		timeout_seconds
 	)
 	if positions.is_empty():
-		push_warning("[EnemyWaveManager] 批次无可用坐标，全部放弃")
+		push_warning("[EnemyLevelManager] 批次无可用坐标，全部放弃")
 		if debug_spawn_logs:
-			print("[EnemyWaveManager][Batch] wave=%d 请求=%d 候选点=%d 可分配=0 放弃=%d" % [
+			print("[EnemyLevelManager][Batch] wave=%d 请求=%d 候选点=%d 可分配=0 放弃=%d" % [
 				_current_wave_index, requested_count, spawn_points.size(), requested_count
 			])
 		return
@@ -327,7 +356,7 @@ func _execute_batch(batch_config: BatchConfig) -> void:
 		monster_type_queue.resize(final_positions.size())
 	if final_positions.is_empty():
 		if debug_spawn_logs:
-			print("[EnemyWaveManager][Batch] wave=%d 请求=%d 预警后重分配失败，最终=0 放弃=%d" % [
+			print("[EnemyLevelManager][Batch] wave=%d 请求=%d 预警后重分配失败，最终=0 放弃=%d" % [
 				_current_wave_index, requested_count, requested_count
 			])
 		return
@@ -336,7 +365,7 @@ func _execute_batch(batch_config: BatchConfig) -> void:
 		_spawn_enemy(monster_type_queue[i], final_positions[i])
 	if debug_spawn_logs:
 		var final_count: int = monster_type_queue.size()
-		print("[EnemyWaveManager][Batch] wave=%d 请求=%d 候选点=%d 预警前分配=%d 预警后有效=%d 放弃=%d" % [
+		print("[EnemyLevelManager][Batch] wave=%d 请求=%d 候选点=%d 预警前分配=%d 预警后有效=%d 放弃=%d" % [
 			_current_wave_index,
 			requested_count,
 			spawn_points.size(),
@@ -389,7 +418,7 @@ func _revalidate_positions_after_warning(
 func _spawn_enemy(enemy_type_id: int, spawn_position: Vector2) -> void:
 	var scene: PackedScene = _enemy_scene_map.get(enemy_type_id, null) as PackedScene
 	if not scene:
-		push_warning("[EnemyWaveManager] 未配置怪物类型ID: %d" % enemy_type_id)
+		push_warning("[EnemyLevelManager] 未配置怪物类型ID: %d" % enemy_type_id)
 		return
 	var instance: Node = scene.instantiate()
 	if not instance:
@@ -406,7 +435,7 @@ func _spawn_enemy(enemy_type_id: int, spawn_position: Vector2) -> void:
 		var dist_to_player: float = -1.0
 		if player and instance is Node2D:
 			dist_to_player = (instance as Node2D).global_position.distance_to(player.global_position)
-		print("[EnemyWaveManager][Spawn] type=%d pos=%s dist_to_player=%.1f enemy_group_count=%d" % [
+		print("[EnemyLevelManager][Spawn] type=%d pos=%s dist_to_player=%.1f enemy_group_count=%d" % [
 			enemy_type_id,
 			str(spawn_position),
 			dist_to_player,
@@ -416,7 +445,7 @@ func _spawn_enemy(enemy_type_id: int, spawn_position: Vector2) -> void:
 
 ## 同屏上限处理：若将超限，按最早生成顺序直接销毁旧怪（无掉落/无收益）。
 func _enforce_screen_limit_before_spawn(pending_spawn_count: int) -> void:
-	var limit: int = level_wave_config.resolve_wave_screen_limit(_current_wave_config)
+	var limit: int = level_config.resolve_wave_screen_limit(_current_wave_config)
 	var alive_enemies: Array[Node] = _get_alive_enemies_sorted()
 	var current_count: int = alive_enemies.size()
 	var need_destroy: int = current_count + pending_spawn_count - limit
@@ -458,10 +487,10 @@ func _end_current_wave_by_timeout() -> void:
 	_wave_is_running = false
 	_batch_loop_token += 1
 	_clear_all_enemies()
-	print("[EnemyWaveManager] 波次结束: %d" % _current_wave_index)
+	print("[EnemyLevelManager] 波次结束: %d" % _current_wave_index)
 	wave_ended.emit(_current_wave_index)
 
-	if _current_wave_index >= level_wave_config.total_waves:
+	if _current_wave_index >= level_config.total_waves:
 		_finish_all_waves()
 	else:
 		_state = ManagerState.WAITING_CONFIRM
@@ -479,7 +508,7 @@ func _clear_all_enemies() -> void:
 func _finish_all_waves() -> void:
 	_state = ManagerState.FINISHED
 	_wave_is_running = false
-	print("[EnemyWaveManager] 全部波次完成")
+	print("[EnemyLevelManager] 全部波次完成")
 	all_waves_finished.emit()
 
 

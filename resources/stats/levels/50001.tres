@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="LevelWaveConfig" format=3 uid="uid://pesaqypa406m"]
+[gd_resource type="Resource" script_class="LevelConfig" format=3 uid="uid://pesaqypa406m"]
 
-[ext_resource type="Script" uid="uid://dlugfbotg4l23" path="res://src/content/scenes/play_scene/wave_system/configs/level_wave_config.gd" id="1_level"]
-[ext_resource type="Script" uid="uid://cj24ob7p5t2vp" path="res://src/content/scenes/play_scene/wave_system/configs/wave_config.gd" id="2_wave"]
-[ext_resource type="Script" uid="uid://bmrwygv34amme" path="res://src/content/scenes/play_scene/wave_system/configs/batch_config.gd" id="3_batch"]
-[ext_resource type="Script" uid="uid://soyw2iiriotg" path="res://src/content/scenes/play_scene/wave_system/configs/monster_group_config.gd" id="4_group"]
-[ext_resource type="Script" uid="uid://dw2ing07of2c2" path="res://src/content/scenes/play_scene/wave_system/configs/spawn_point_config.gd" id="5_spawn_point"]
+[ext_resource type="Script" uid="uid://dlugfbotg4l23" path="res://src/content/scenes/play_scene/levels/configs/level_config.gd" id="1_level"]
+[ext_resource type="Script" uid="uid://cj24ob7p5t2vp" path="res://src/content/scenes/play_scene/levels/configs/wave_config.gd" id="2_wave"]
+[ext_resource type="Script" uid="uid://bmrwygv34amme" path="res://src/content/scenes/play_scene/levels/configs/batch_config.gd" id="3_batch"]
+[ext_resource type="Script" uid="uid://soyw2iiriotg" path="res://src/content/scenes/play_scene/levels/configs/monster_group_config.gd" id="4_group"]
+[ext_resource type="Script" uid="uid://dw2ing07of2c2" path="res://src/content/scenes/play_scene/levels/configs/spawn_point_config.gd" id="5_spawn_point"]
 [ext_resource type="PackedScene" uid="uid://cdbyg6pdnxmbb" path="res://src/content/scenes/play_scene/map/map_root.scn" id="6_map_scene"]
 
 [sub_resource type="Resource" id="SpawnTop"]
@@ -47,59 +47,60 @@ script = ExtResource("5_spawn_point")
 point_id = "bottom_right"
 position = Vector2(420, 420)
 
-[sub_resource type="Resource" id="GroupSkeleton3"]
+[sub_resource type="Resource" id="Group53001"]
 script = ExtResource("4_group")
-spawn_count = 3
+monster_type_id = 40001
 
-[sub_resource type="Resource" id="BatchA"]
+[sub_resource type="Resource" id="Batch52001"]
 script = ExtResource("3_batch")
-monster_groups = Array[ExtResource("4_group")]([SubResource("GroupSkeleton3")])
+monster_groups = Array[ExtResource("4_group")]([SubResource("Group53001")])
 
 [sub_resource type="Resource" id="Wave1"]
 script = ExtResource("2_wave")
-survival_duration_seconds = 60.0
-fixed_interval_seconds = 4.0
-fixed_interval_batches = Array[ExtResource("3_batch")]([SubResource("BatchA")])
+fixed_interval_seconds = 1
+fixed_interval_batches = Array[ExtResource("3_batch")]([SubResource("Batch52001")])
 
-[sub_resource type="Resource" id="GroupSkeleton4"]
+[sub_resource type="Resource" id="Group53002"]
 script = ExtResource("4_group")
-spawn_count = 4
+monster_type_id = 40001
 
-[sub_resource type="Resource" id="BatchB"]
+[sub_resource type="Resource" id="Batch52002"]
 script = ExtResource("3_batch")
-monster_groups = Array[ExtResource("4_group")]([SubResource("GroupSkeleton4")])
+monster_groups = Array[ExtResource("4_group")]([SubResource("Group53002")])
 
 [sub_resource type="Resource" id="Wave2"]
 script = ExtResource("2_wave")
 wave_index = 2
-survival_duration_seconds = 60.0
-fixed_interval_seconds = 4.0
-fixed_interval_batches = Array[ExtResource("3_batch")]([SubResource("BatchB")])
+fixed_interval_seconds = 1
+fixed_interval_batches = Array[ExtResource("3_batch")]([SubResource("Batch52002")])
 
-[sub_resource type="Resource" id="GroupDemon1"]
+[sub_resource type="Resource" id="Group53003"]
 script = ExtResource("4_group")
-monster_type_id = 2
+monster_type_id = 40001
 
-[sub_resource type="Resource" id="BatchC"]
+[sub_resource type="Resource" id="Group53004"]
+script = ExtResource("4_group")
+monster_type_id = 40001
+
+[sub_resource type="Resource" id="Batch52003"]
 script = ExtResource("3_batch")
-monster_groups = Array[ExtResource("4_group")]([SubResource("GroupSkeleton3"), SubResource("GroupDemon1")])
+monster_groups = Array[ExtResource("4_group")]([SubResource("Group53003"), SubResource("Group53004")])
 
 [sub_resource type="Resource" id="Wave3"]
 script = ExtResource("2_wave")
 wave_index = 3
-survival_duration_seconds = 60.0
-fixed_interval_batches = Array[ExtResource("3_batch")]([SubResource("BatchC")])
+fixed_interval_batches = Array[ExtResource("3_batch")]([SubResource("Batch52003")])
 
 [resource]
 script = ExtResource("1_level")
-level_name = "demo_10_waves"
+level_name = "demo_10_levels"
 total_waves = 3
 map_scene = ExtResource("6_map_scene")
 global_screen_hard_limit = 60
 global_spawn_warning_seconds = 1.2
-global_min_monster_spacing = 48.0
-global_safe_zone_radius = 110.0
-global_face_adjust_range = 160.0
+global_min_monster_spacing = 48
+global_safe_zone_radius = 110
+global_face_adjust_range = 160
 global_spawn_timeout_seconds = 0.06
 waves = Array[Resource]([SubResource("Wave1"), SubResource("Wave2"), SubResource("Wave3")])
 configured_spawn_points = Array[Resource]([SubResource("SpawnTop"), SubResource("SpawnBottom"), SubResource("SpawnLeft"), SubResource("SpawnRight"), SubResource("SpawnTopLeft"), SubResource("SpawnTopRight"), SubResource("SpawnBottomLeft"), SubResource("SpawnBottomRight")])

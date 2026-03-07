@@ -111,7 +111,7 @@ def _sync_one_tres(tres_path: Path, buff: dict) -> bool:
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     db_path = repo_root / "resources" / "config" / "buff_db.json"
-    tres_root = repo_root / "resources" / "buffs"
+    tres_root = repo_root / "resources" / "stats" / "buffs"
 
     if not db_path.exists():
         raise SystemExit(f"[ERROR] missing buff_db.json: {db_path}")

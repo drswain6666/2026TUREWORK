@@ -1,0 +1,89 @@
+<module name="stats">
+  <bean name="ProfessionBaseRow">
+    <var name="profession_id" type="int" />
+    <var name="profession_name" type="string" />
+    <var name="stats_path" type="string" />
+    <var name="character_scene_path" type="string" />
+    <var name="max_health" type="float" />
+    <var name="speed" type="float" />
+    <var name="attack_power" type="float" />
+    <var name="attack_speed" type="float" />
+    <var name="defense" type="float" />
+    <var name="crit_rate" type="float" />
+    <var name="crit_damage" type="float" />
+    <var name="footstep_interval" type="float" />
+  </bean>
+
+  <bean name="MonsterBaseRow">
+    <var name="monster_id" type="int" />
+    <var name="monster_name" type="string" />
+    <var name="stats_path" type="string" />
+    <var name="enemy_scene_path" type="string" />
+    <var name="max_health" type="float" />
+    <var name="speed" type="float" />
+    <var name="attack_power" type="float" />
+    <var name="attack_speed" type="float" />
+    <var name="defense" type="float" />
+    <var name="crit_rate" type="float" />
+    <var name="crit_damage" type="float" />
+    <var name="gold_reward" type="int" />
+  </bean>
+
+  <bean name="LevelBaseRow">
+    <var name="level_id" type="int" />
+    <var name="level_name" type="string" />
+    <var name="level_config_path" type="string" />
+    <var name="map_scene" type="string" />
+    <var name="x_min" type="float" />
+    <var name="x_max" type="float" />
+    <var name="y_min" type="float" />
+    <var name="y_max" type="float" />
+    <var name="global_screen_hard_limit" type="int" />
+    <var name="global_spawn_warning_seconds" type="float" />
+    <var name="global_min_face_distance" type="float" />
+    <var name="global_min_monster_spacing" type="float" />
+    <var name="global_safe_zone_radius" type="float" />
+    <var name="global_face_adjust_range" type="float" />
+    <var name="global_spawn_timeout_seconds" type="float" />
+  </bean>
+
+  <bean name="LevelWaveRow">
+    <var name="level_id" type="int" />
+    <var name="wave_id" type="int" />
+    <var name="wave_index" type="int" />
+    <var name="survival_duration_seconds" type="float" />
+    <var name="timeline_mode" type="string" />
+    <var name="fixed_interval_seconds" type="float" />
+    <var name="fixed_interval_spawn_count" type="int" />
+  </bean>
+
+  <bean name="LevelBatchRow">
+    <var name="wave_id" type="int" />
+    <var name="batch_id" type="int" />
+    <var name="batch_order" type="int" />
+    <var name="batch_mode" type="string" />
+    <var name="trigger_time_seconds" type="float" />
+  </bean>
+
+  <bean name="LevelMonsterGroupRow">
+    <var name="batch_id" type="int" />
+    <var name="group_id" type="int" />
+    <var name="monster_id" type="int" />
+    <var name="spawn_count" type="int" />
+  </bean>
+
+  <bean name="LevelSpawnPointRow">
+    <var name="level_id" type="int" />
+    <var name="point_id" type="string" />
+    <var name="x" type="float" />
+    <var name="y" type="float" />
+  </bean>
+
+  <table name="TbProfessionBase" value="ProfessionBaseRow" input="characters/characters_base.xlsx" output="tb_profession_base" index="profession_id" mode="map" />
+  <table name="TbMonsterBase" value="MonsterBaseRow" input="enemies/monster_base.xlsx" output="tb_monster_base" index="monster_id" mode="map" />
+  <table name="TbLevelBase" value="LevelBaseRow" input="levels/level_base.xlsx" output="tb_level_base" index="level_id" mode="map" />
+  <table name="TbLevelWave" value="LevelWaveRow" input="levels/level_wave.xlsx" output="tb_level_wave" mode="list" />
+  <table name="TbLevelBatch" value="LevelBatchRow" input="levels/level_batch.xlsx" output="tb_level_batch" mode="list" />
+  <table name="TbLevelMonsterGroup" value="LevelMonsterGroupRow" input="levels/level_monster_group.xlsx" output="tb_level_monster_group" mode="list" />
+  <table name="TbLevelSpawnPoint" value="LevelSpawnPointRow" input="levels/level_spawn_point.xlsx" output="tb_level_spawn_point" mode="list" />
+</module>

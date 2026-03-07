@@ -283,7 +283,7 @@ src/framework/buffs/
     ├── status_effect.gd          # 状态控制
     └── ...                       # 更多效果
 
-resources/buffs/
+resources/stats/buffs/
 └── (按需创建具体 Buff 配置)
 ```
 

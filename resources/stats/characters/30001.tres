@@ -4,6 +4,16 @@
 
 [resource]
 script = ExtResource("1_stats")
-max_health = 1000.0
-speed = 100.0
-attack_speed = 10.0
+max_health = 1000
+speed = 100
+attack_speed = 10
+
+attack_power = 10
+
+defense = 0
+
+crit_rate = 0
+
+crit_damage = 1.5
+
+footstep_interval = 0.3

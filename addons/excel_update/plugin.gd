@@ -49,6 +49,9 @@ func _run_bat(script_path: String, title: String) -> void:
 	var output: Array = []
 	var exit_code := OS.execute("cmd", ["/c", script_path], output, true, false)
 	var text := "\n".join(output)
+	if exit_code == 0:
+		_rescan_filesystem()
+		_refresh_generated_resource_cache()
 	print("[excel_update] finish: %s, exit=%d" % [title, exit_code])
 	_show_dialog(_build_dialog_message(title, exit_code, text))
 
@@ -82,7 +85,10 @@ func _build_dialog_message(title: String, exit_code: int, raw_output: String) ->
 		raw_text = "(无输出)"
 
 	var detected_line := "识别系统: %s" % detected_systems
-	return "%s\n%s\n%s\n%s\n\n原始日志（可能有编码差异）:\n%s" % [title, status_line, summary, detected_line, raw_text]
+	var cache_hint := ""
+	if title == "导表完成" and exit_code == 0:
+		cache_hint = "\n提示: 若 Inspector 仍显示旧值，请先保存当前资源并重新打开该 .tres（编辑器可能持有未保存的内存改动）。"
+	return "%s\n%s\n%s\n%s%s\n\n原始日志（可能有编码差异）:\n%s" % [title, status_line, summary, detected_line, cache_hint, raw_text]
 
 
 func _show_dialog(message: String) -> void:
@@ -90,7 +96,13 @@ func _show_dialog(message: String) -> void:
 		OS.alert(message, "Luban工具结果")
 		return
 	if _output_view and is_instance_valid(_output_view):
+		# 先重置光标，避免文本变短时触发内部越界警告。
+		_output_view.text = ""
+		_output_view.set_caret_line(0)
+		_output_view.set_caret_column(0)
 		_output_view.text = message
+		_output_view.set_caret_line(0)
+		_output_view.set_caret_column(0)
 		_output_view.scroll_vertical = 0
 		_output_view.scroll_horizontal = 0
 	# 避免与 TextEdit 内容重叠导致“重影”。
@@ -127,3 +139,36 @@ func _extract_changed_systems(raw_output: String) -> String:
 		if t.begins_with(marker):
 			return t.substr(marker.length()).strip_edges()
 	return "未识别到（可能没有保存 Excel 或 git 无变化）"
+
+
+func _rescan_filesystem() -> void:
+	var editor := get_editor_interface()
+	if editor == null:
+		return
+	var fs := editor.get_resource_filesystem()
+	if fs:
+		fs.scan()
+
+
+func _refresh_generated_resource_cache() -> void:
+	# 外部脚本改磁盘后，统一替换 stats 下 .tres 缓存，减少 Inspector 显示旧值。
+	_refresh_tres_cache_in_dir("res://resources/stats")
+
+
+func _refresh_tres_cache_in_dir(root_dir: String) -> void:
+	var dir := DirAccess.open(root_dir)
+	if dir == null:
+		return
+	dir.list_dir_begin()
+	var entry_name := dir.get_next()
+	while entry_name != "":
+		if entry_name.begins_with("."):
+			entry_name = dir.get_next()
+			continue
+		var full_path := "%s/%s" % [root_dir, entry_name]
+		if dir.current_is_dir():
+			_refresh_tres_cache_in_dir(full_path)
+		elif full_path.ends_with(".tres") and ResourceLoader.exists(full_path):
+			ResourceLoader.load(full_path, "", ResourceLoader.CACHE_MODE_REPLACE)
+		entry_name = dir.get_next()
+	dir.list_dir_end()

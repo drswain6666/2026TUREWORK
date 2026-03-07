@@ -10,7 +10,7 @@
 
 ## 2. 表结构
 
-## 2.1 `config/skills/skill_base.xlsx`
+## 2.1 `config/abilities/skill_base.xlsx`
 
 - 一行一个技能基础配置，主键是 `skill_id`。
 - 关键字段：
@@ -28,7 +28,7 @@
   - `damage_strategy_json`
   - `parameters_json`
 
-## 2.2 `config/skills/skill_bindings.xlsx`
+## 2.2 `config/abilities/skill_bindings.xlsx`
 
 - 描述实体技能槽位与技能 ID 的映射关系。
 - 关键字段：

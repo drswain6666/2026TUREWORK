@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
 [ext_resource type="Resource" uid="uid://dgajh08mafdob" path="res://resources/stats/abilities/vayne/20015.tres" id="3_stats"]
 [ext_resource type="Script" uid="uid://n48yl3623cr4" path="res://src/framework/abilities/components/ability_apply_buff.gd" id="4_apply_buff"]
-[ext_resource type="Resource" uid="uid://bvu6ch2lf8574" path="res://resources/buffs/1006.tres" id="5_buff"]
+[ext_resource type="Resource" uid="uid://bvu6ch2lf8574" path="res://resources/stats/buffs/1006.tres" id="5_buff"]
 
 [node name="FinalHour" type="Node" unique_id=751021635]
 script = ExtResource("1_ability")

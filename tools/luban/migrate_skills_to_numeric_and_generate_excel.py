@@ -254,7 +254,7 @@ def main() -> int:
     _write_luban_sheet(skills_dir / "skill_base.xlsx", BASE_COLUMNS, BASE_TYPES, BASE_COMMENTS, base_rows)
     _write_luban_sheet(skills_dir / "skill_bindings.xlsx", BIND_COLUMNS, BIND_TYPES, BIND_COMMENTS, binding_rows)
 
-    print("[DONE] migrated skills to numeric IDs and generated config/skills excels.")
+    print("[DONE] migrated skills to numeric IDs and generated config/abilities excels.")
     return 0
 
 

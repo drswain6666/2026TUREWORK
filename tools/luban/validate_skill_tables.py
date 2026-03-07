@@ -174,8 +174,8 @@ def validate_skill_bindings(bindings_path: Path, skill_ids: set[str]) -> list[st
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
-    base_path = repo_root / "config" / "skills" / "skill_base.xlsx"
-    bindings_path = repo_root / "config" / "skills" / "skill_bindings.xlsx"
+    base_path = repo_root / "config" / "abilities" / "skill_base.xlsx"
+    bindings_path = repo_root / "config" / "abilities" / "skill_bindings.xlsx"
 
     if not base_path.exists():
         print(f"[ERROR] missing file: {base_path.as_posix()}")

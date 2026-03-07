@@ -4,5 +4,19 @@
 
 [resource]
 script = ExtResource("1_stats")
-max_health = 5000.0
-speed = 30.0
+monster_id = 40001
+enemy_scene_path = "res://src/content/entities/enemies/skeleton/skeleton.tscn"
+max_health = 9999
+speed = 50
+
+attack_power = 10
+
+attack_speed = 1
+
+defense = 0
+
+crit_rate = 0
+
+crit_damage = 1.5
+
+gold_reward = 5

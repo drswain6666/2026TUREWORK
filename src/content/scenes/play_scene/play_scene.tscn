@@ -6,9 +6,9 @@
 [ext_resource type="PackedScene" path="res://src/ui/hero_select/hero_select.tscn" id="18_hero_select"]
 [ext_resource type="PackedScene" uid="uid://cxatvbp4snomm" path="res://src/content/entities/vayne/vayne.tscn" id="19_vayne"]
 [ext_resource type="PackedScene" uid="uid://dervl6rpudb5q" path="res://src/ui/hud/battle_hud.tscn" id="20_battle_hud"]
-[ext_resource type="Script" uid="uid://xr56x4pcgnxs" path="res://src/content/scenes/play_scene/wave_system/enemy_wave_manager.gd" id="21_wave_manager"]
-[ext_resource type="Resource" uid="uid://pesaqypa406m" path="res://resources/wave_system/demo_level_10_waves.tres" id="22_level_cfg"]
-[ext_resource type="Script" uid="uid://ourg48q38a82" path="res://src/content/scenes/play_scene/wave_system/spawn_points_preview.gd" id="24_spawn_preview"]
+[ext_resource type="Script" uid="uid://xr56x4pcgnxs" path="res://src/content/scenes/play_scene/levels/enemy_level_manager.gd" id="21_wave_manager"]
+[ext_resource type="Resource" uid="uid://pesaqypa406m" path="res://resources/stats/levels/50001.tres" id="22_level_cfg"]
+[ext_resource type="Script" uid="uid://ourg48q38a82" path="res://src/content/scenes/play_scene/levels/spawn_points_preview.gd" id="24_spawn_preview"]
 [ext_resource type="PackedScene" uid="uid://cdbyg6pdnxmbb" path="res://src/content/scenes/play_scene/map/map_root.scn" id="99_map_root"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y8go1"]
@@ -33,9 +33,9 @@ y_sort_enabled = true
 
 [node name="BattleHUD" parent="." unique_id=1495522393 instance=ExtResource("20_battle_hud")]
 
-[node name="EnemyWaveManager" type="Node" parent="." unique_id=1976312354]
+[node name="EnemyLevelManager" type="Node" parent="." unique_id=1976312354]
 script = ExtResource("21_wave_manager")
-level_wave_config = ExtResource("22_level_cfg")
+level_config = ExtResource("22_level_cfg")
 
 [node name="SpawnPointsPreview" type="Node2D" parent="." unique_id=1204112258]
 script = ExtResource("24_spawn_preview")

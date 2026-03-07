@@ -1,0 +1,50 @@
+[
+  {
+    "level_id": 50001,
+    "point_id": "top",
+    "x": 0,
+    "y": -420
+  },
+  {
+    "level_id": 50001,
+    "point_id": "bottom",
+    "x": 0,
+    "y": 420
+  },
+  {
+    "level_id": 50001,
+    "point_id": "left",
+    "x": -420,
+    "y": 0
+  },
+  {
+    "level_id": 50001,
+    "point_id": "right",
+    "x": 420,
+    "y": 0
+  },
+  {
+    "level_id": 50001,
+    "point_id": "top_left",
+    "x": -420,
+    "y": -420
+  },
+  {
+    "level_id": 50001,
+    "point_id": "top_right",
+    "x": 420,
+    "y": -420
+  },
+  {
+    "level_id": 50001,
+    "point_id": "bottom_left",
+    "x": -420,
+    "y": 420
+  },
+  {
+    "level_id": 50001,
+    "point_id": "bottom_right",
+    "x": 420,
+    "y": 420
+  }
+]

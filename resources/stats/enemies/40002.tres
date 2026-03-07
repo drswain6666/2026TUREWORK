@@ -1,9 +1,23 @@
-[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3 uid="uid://ohscp1bsb8if"]
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://ohscp1bsb8if"]
 
 [ext_resource type="Script" uid="uid://biw5jtfjtac2i" path="res://src/framework/stats/enemy_stats.gd" id="1_stats"]
 
 [resource]
 script = ExtResource("1_stats")
-max_health = 300.0
-speed = 35.0
-attack_speed = 1.0
+max_health = 300
+speed = 35
+attack_speed = 1
+
+attack_power = 10
+
+defense = 0
+
+crit_rate = 0
+
+crit_damage = 1.5
+
+gold_reward = 5
+
+monster_id = 40002
+
+enemy_scene_path = "res://src/content/entities/enemies/demon/demon.tscn"

@@ -27,7 +27,7 @@
 
 流程：
 
-1. 读取 `git status`，自动识别变更的 Excel 所属系统（buff/skill/后续系统）
+1. 读取 `git status`，自动识别变更的 Excel 所属系统（buff/skill/stats）
 2. 按识别结果自动执行对应系统导表脚本（支持一次执行多个系统）
 3. 每个系统内部仍执行预检、Luban 导出、合并 JSON、Excel->`.tres` 同步
 
@@ -47,7 +47,8 @@
 流程：
 - 读取 `git status` 自动识别变更 `.tres` 所属系统
 - buff 系统：回写 `config/buffs/buff_base.xlsx`
-- skill 系统：回写 `config/skills/skill_base.xlsx`
+- skill 系统：回写 `config/abilities/skill_base.xlsx`
+- stats 系统：回写 `config/characters/characters_base.xlsx`、`config/enemies/monster_base.xlsx`
 
 ## 系统流程文档
 
@@ -55,4 +56,5 @@
 
 - `学习报告/系统指南/Buff配置数据流程文档.md`
 - `学习报告/系统指南/Skill配置数据流程文档.md`
+- `学习报告/系统指南/Stats配置数据流程文档.md`
 - `学习报告/系统指南/统一导表与回写说明.md`

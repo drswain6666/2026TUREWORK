@@ -12,8 +12,23 @@ SYSTEM_RULES = [
     },
     {
         "name": "skill",
-        "excel_prefixes": ["config/skills/"],
+        "excel_prefixes": ["config/abilities/"],
         "command": ["cmd", "/c", "tools\\luban\\gen_skill.bat"],
+    },
+    {
+        "name": "levels",
+        "excel_prefixes": ["config/levels/"],
+        "command": ["cmd", "/c", "tools\\luban\\gen_stats.bat"],
+    },
+    {
+        "name": "characters",
+        "excel_prefixes": ["config/characters/"],
+        "command": ["cmd", "/c", "tools\\luban\\gen_stats.bat"],
+    },
+    {
+        "name": "enemies",
+        "excel_prefixes": ["config/enemies/"],
+        "command": ["cmd", "/c", "tools\\luban\\gen_stats.bat"],
     },
 ]
 
@@ -119,10 +134,15 @@ def main() -> int:
         return 0
 
     print("[INFO] changed systems: %s" % ", ".join(rule["name"] for rule in matched))
+    executed_commands: set[tuple[str, ...]] = set()
     for rule in matched:
+        command_key = tuple(rule["command"])
+        if command_key in executed_commands:
+            continue
         code = _run_one(repo_root, rule)
         if code != 0:
             return code
+        executed_commands.add(command_key)
     print("[DONE] unified export completed.")
     return 0
 

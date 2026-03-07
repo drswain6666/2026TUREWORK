@@ -1,0 +1,19 @@
+[
+  {
+    "level_id": 50001,
+    "level_name": "demo_10_levels",
+    "level_config_path": "res://resources/stats/levels/50001.tres",
+    "map_scene": "res://src/content/scenes/play_scene/map/map_root.scn",
+    "x_min": -500,
+    "x_max": 500,
+    "y_min": -500,
+    "y_max": 500,
+    "global_screen_hard_limit": 60,
+    "global_spawn_warning_seconds": 1.2,
+    "global_min_face_distance": 320,
+    "global_min_monster_spacing": 48,
+    "global_safe_zone_radius": 110,
+    "global_face_adjust_range": 160,
+    "global_spawn_timeout_seconds": 0.06
+  }
+]

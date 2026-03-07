@@ -8,7 +8,7 @@
 - 导表产物：
   - 中间数据：`tools/luban/generated/tb_buff_base.json`、`tools/luban/generated/tb_buff_effects.json`
   - 运行时总表：`resources/config/buff_db.json`
-- 调试资源：`resources/buffs/*.tres`（用于可视化调试，非权威）
+- 调试资源：`resources/stats/buffs/*.tres`（用于可视化调试，非权威）
 - 运行时读取：`src/core/autoload/buff_repository.gd` 从 `buff_db.json` 构建 `BuffData`
 
 ## 2. 一次导表完整链路
@@ -22,7 +22,7 @@
 2. Luban 读取 Excel 和 `tools/luban/schema/buff_schema.xml`，导出中间 JSON。
 3. 执行 Excel 与 `.tres` 冲突检查（仅检查并提示）。
 4. 合并中间 JSON，生成 `resources/config/buff_db.json`。
-5. 把基础字段从 `buff_db.json` 回写到 `resources/buffs/*.tres`。
+5. 把基础字段从 `buff_db.json` 回写到 `resources/stats/buffs/*.tres`。
 
 预检入口：
 - 双击 `tools/luban/预检Excel配置.bat`
@@ -38,7 +38,7 @@
    - 有参数时填写 `param_key/param_type/param_value`
 3. 先运行预检（建议养成固定习惯）。
 4. 运行 `tools/luban/gen.bat`。
-5. 进游戏验证效果；如需调试 `.tres`，检查 `resources/buffs/<buff_id>.tres`。
+5. 进游戏验证效果；如需调试 `.tres`，检查 `resources/stats/buffs/<buff_id>.tres`。
 
 ### 3.2 修改 Buff（修改已有数据）
 

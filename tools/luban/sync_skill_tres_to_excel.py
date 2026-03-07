@@ -134,7 +134,7 @@ def parse_tres_skill(path: Path) -> dict | None:
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
-    excel_path = repo_root / "config" / "skills" / "skill_base.xlsx"
+    excel_path = repo_root / "config" / "abilities" / "skill_base.xlsx"
     tres_root = repo_root / "resources" / "stats" / "abilities"
 
     wb = load_workbook(excel_path)

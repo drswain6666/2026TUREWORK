@@ -1,12 +1,11 @@
 ## 刷怪点预览 (Editor Only)
 ##
-## 在编辑器中可视化 LevelWaveConfig 里的手动刷怪点。
+## 在编辑器中可视化 LevelConfig 里的手动刷怪点。
 @tool
-class_name SpawnPointsPreview
 extends Node2D
 
-## EnemyWaveManager 节点路径（用于读取 level_wave_config）
-@export var wave_manager_path: NodePath = NodePath("../EnemyWaveManager")
+## EnemyLevelManager 节点路径（用于读取 level_config）
+@export var level_manager_path: NodePath = NodePath("../EnemyLevelManager")
 ## 预览圆点半径
 @export var point_radius: float = 14.0
 ## 圆点颜色
@@ -35,15 +34,15 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
-## 从 level_wave_config 读取 configured_spawn_points 并缓存。
+## 从 level_config 读取 configured_spawn_points 并缓存。
 func _refresh_cached_points() -> void:
 	_cached_points.clear()
 	_cached_ids.clear()
 
-	var wm: Node = get_node_or_null(wave_manager_path)
-	if not wm or not ("level_wave_config" in wm):
+	var wm: Node = get_node_or_null(level_manager_path)
+	if not wm or not ("level_config" in wm):
 		return
-	var level_cfg: Resource = wm.level_wave_config
+	var level_cfg: Resource = wm.level_config
 	if not level_cfg:
 		return
 	if not ("configured_spawn_points" in level_cfg):

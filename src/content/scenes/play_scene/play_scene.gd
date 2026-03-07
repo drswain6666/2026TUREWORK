@@ -21,7 +21,7 @@ var _current_character: Node = null
 var _hero_select_ui: Control = null
 var _screen_transition: ColorRect = null
 var _battle_hud: BattleHUD = null
-var _wave_manager: Node = null
+var _level_manager: Node = null
 var _entity_layer: Node2D = null
 var _level_started: bool = false
 var _level_ended: bool = false
@@ -41,8 +41,8 @@ func _ready() -> void:
 		if not _battle_hud.next_wave_confirmed.is_connected(_on_next_wave_confirmed):
 			_battle_hud.next_wave_confirmed.connect(_on_next_wave_confirmed)
 
-	var wave_manager_node: Node = get_node_or_null("EnemyWaveManager")
-	_wave_manager = wave_manager_node
+	var level_manager_node: Node = get_node_or_null("EnemyLevelManager")
+	_level_manager = level_manager_node
 	_apply_configured_map_scene_if_needed()
 	_entity_layer = get_node_or_null("EntityLayer") as Node2D
 	
@@ -132,13 +132,13 @@ func handle_game_over(character: Entity) -> void:
 func _begin_level() -> void:
 	_level_started = true
 	_level_ended = false
-	if _wave_manager:
-		_bind_wave_manager_signals()
-		var started: bool = _wave_manager.start_level()
+	if _level_manager:
+		_bind_level_manager_signals()
+		var started: bool = _level_manager.start_level()
 		if not started:
 			push_warning("[PlayScene] 波次系统启动失败")
 	else:
-		push_warning("[PlayScene] 缺少 EnemyWaveManager 节点")
+		push_warning("[PlayScene] 缺少 EnemyLevelManager 节点")
 	if get_node_or_null("/root/GameFlow"):
 		GameFlow.on_level_started()
 
@@ -175,15 +175,15 @@ func _notify_level_result(is_win: bool) -> void:
 		ResourceLocator.go_to_home_scene()
 
 
-func _bind_wave_manager_signals() -> void:
-	if not _wave_manager:
+func _bind_level_manager_signals() -> void:
+	if not _level_manager:
 		return
-	if not _wave_manager.wave_timer_updated.is_connected(_on_wave_timer_updated):
-		_wave_manager.wave_timer_updated.connect(_on_wave_timer_updated)
-	if not _wave_manager.next_wave_confirmation_requested.is_connected(_on_next_wave_confirmation_requested):
-		_wave_manager.next_wave_confirmation_requested.connect(_on_next_wave_confirmation_requested)
-	if not _wave_manager.all_waves_finished.is_connected(_on_all_waves_finished):
-		_wave_manager.all_waves_finished.connect(_on_all_waves_finished)
+	if not _level_manager.wave_timer_updated.is_connected(_on_wave_timer_updated):
+		_level_manager.wave_timer_updated.connect(_on_wave_timer_updated)
+	if not _level_manager.next_wave_confirmation_requested.is_connected(_on_next_wave_confirmation_requested):
+		_level_manager.next_wave_confirmation_requested.connect(_on_next_wave_confirmation_requested)
+	if not _level_manager.all_waves_finished.is_connected(_on_all_waves_finished):
+		_level_manager.all_waves_finished.connect(_on_all_waves_finished)
 
 
 func _on_wave_timer_updated(_wave_index: int, remaining_seconds: float) -> void:
@@ -198,8 +198,8 @@ func _on_next_wave_confirmation_requested(next_wave_index: int) -> void:
 
 func _on_next_wave_confirmed() -> void:
 	_reset_character_for_new_wave()
-	if _wave_manager and _wave_manager.get_state() == WAVE_STATE_WAITING_CONFIRM:
-		_wave_manager.confirm_start_next_wave()
+	if _level_manager and _level_manager.get_state() == WAVE_STATE_WAITING_CONFIRM:
+		_level_manager.confirm_start_next_wave()
 
 
 func _on_all_waves_finished() -> void:
@@ -225,11 +225,11 @@ func _reset_character_for_new_wave() -> void:
 
 
 func _apply_configured_map_scene_if_needed() -> void:
-	if not _wave_manager:
+	if not _level_manager:
 		return
-	if not ("level_wave_config" in _wave_manager):
+	if not ("level_config" in _level_manager):
 		return
-	var level_cfg: Resource = _wave_manager.level_wave_config
+	var level_cfg: Resource = _level_manager.level_config
 	if not level_cfg:
 		return
 	if not ("map_scene" in level_cfg):

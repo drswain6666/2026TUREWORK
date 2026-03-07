@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-03-07T04:00:46.486092+00:00",
+  "monsters": {
+    "40001": {
+      "monster_id": 40001,
+      "monster_name": "skeleton_basic",
+      "stats_path": "res://resources/stats/enemies/40001.tres",
+      "enemy_scene_path": "res://src/content/entities/enemies/skeleton/skeleton.tscn",
+      "max_health": 9999,
+      "speed": 50,
+      "attack_power": 10,
+      "attack_speed": 1,
+      "defense": 0,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "gold_reward": 5
+    },
+    "40002": {
+      "monster_id": 40002,
+      "monster_name": "demon_basic",
+      "stats_path": "res://resources/stats/enemies/40002.tres",
+      "enemy_scene_path": "res://src/content/entities/enemies/demon/demon.tscn",
+      "max_health": 300,
+      "speed": 35,
+      "attack_power": 10,
+      "attack_speed": 1,
+      "defense": 0,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "gold_reward": 5
+    }
+  }
+}

@@ -1,0 +1,191 @@
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from openpyxl import load_workbook
+
+
+def _pick(text: str, pattern: str, default: str = "") -> str:
+    m = re.search(pattern, text, re.MULTILINE)
+    return m.group(1) if m else default
+
+
+def _header_map(ws) -> dict[str, int]:
+    return {
+        str(ws.cell(row=1, column=col).value): col
+        for col in range(2, ws.max_column + 1)
+        if ws.cell(row=1, column=col).value
+    }
+
+
+def _safe_float(value: str, default: float = 0.0) -> float:
+    try:
+        return float(value)
+    except Exception:
+        return default
+
+
+def _safe_int(value: object, default: int = 0) -> int:
+    try:
+        return int(float(value))
+    except Exception:
+        return default
+
+
+def _sync_table_by_path(excel_path: Path, id_col: str, path_col: str, parser) -> int:
+    wb = load_workbook(excel_path)
+    ws = wb.active
+    cols = _header_map(ws)
+    updated = 0
+    for row in range(5, ws.max_row + 1):
+        path_val = ws.cell(row=row, column=cols[path_col]).value
+        if not path_val:
+            continue
+        tres_path = Path(str(path_val).replace("res://", str(excel_path.parents[2]) + "/"))
+        if not tres_path.exists():
+            continue
+        data = parser(tres_path.read_text(encoding="utf-8", errors="ignore"))
+        for k, v in data.items():
+            if k in cols:
+                ws.cell(row=row, column=cols[k], value=v)
+        updated += 1
+    wb.save(excel_path)
+    return updated
+
+
+def _parse_character(text: str) -> dict:
+    return {
+        "max_health": _safe_float(_pick(text, r"max_health\s*=\s*([-\d.]+)", "100.0")),
+        "speed": _safe_float(_pick(text, r"speed\s*=\s*([-\d.]+)", "300.0")),
+        "attack_power": _safe_float(_pick(text, r"attack_power\s*=\s*([-\d.]+)", "10.0")),
+        "attack_speed": _safe_float(_pick(text, r"attack_speed\s*=\s*([-\d.]+)", "1.0")),
+        "defense": _safe_float(_pick(text, r"defense\s*=\s*([-\d.]+)", "0.0")),
+        "crit_rate": _safe_float(_pick(text, r"crit_rate\s*=\s*([-\d.]+)", "0.0")),
+        "crit_damage": _safe_float(_pick(text, r"crit_damage\s*=\s*([-\d.]+)", "1.5")),
+        "footstep_interval": _safe_float(_pick(text, r"footstep_interval\s*=\s*([-\d.]+)", "0.3")),
+    }
+
+
+def _parse_enemy(text: str) -> dict:
+    return {
+        "max_health": _safe_float(_pick(text, r"max_health\s*=\s*([-\d.]+)", "100.0")),
+        "speed": _safe_float(_pick(text, r"speed\s*=\s*([-\d.]+)", "300.0")),
+        "attack_power": _safe_float(_pick(text, r"attack_power\s*=\s*([-\d.]+)", "10.0")),
+        "attack_speed": _safe_float(_pick(text, r"attack_speed\s*=\s*([-\d.]+)", "1.0")),
+        "defense": _safe_float(_pick(text, r"defense\s*=\s*([-\d.]+)", "0.0")),
+        "crit_rate": _safe_float(_pick(text, r"crit_rate\s*=\s*([-\d.]+)", "0.0")),
+        "crit_damage": _safe_float(_pick(text, r"crit_damage\s*=\s*([-\d.]+)", "1.5")),
+        "gold_reward": int(_safe_float(_pick(text, r"gold_reward\s*=\s*([-\d.]+)", "5"), 5.0)),
+    }
+
+
+def _parse_level_waves(text: str) -> dict[int, dict]:
+    lines = text.splitlines()
+    wave_map: dict[int, dict] = {}
+    i = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        m = re.match(r'^\[sub_resource type="Resource" id="Wave(\d+)"\]$', line)
+        if not m:
+            i += 1
+            continue
+        wave_index = int(m.group(1))
+        start = i + 1
+        end = start
+        while end < len(lines) and not lines[end].startswith("["):
+            end += 1
+        block = "\n".join(lines[start:end])
+        parsed_wave_index = _safe_int(_pick(block, r"wave_index\s*=\s*(\d+)", str(wave_index)), wave_index)
+        wave_map[parsed_wave_index] = {
+            "survival_duration_seconds": _safe_float(
+                _pick(block, r"survival_duration_seconds\s*=\s*([-\d.]+)", "30.0"),
+                30.0,
+            ),
+            "fixed_interval_seconds": _safe_float(
+                _pick(block, r"fixed_interval_seconds\s*=\s*([-\d.]+)", "5.0"),
+                5.0,
+            ),
+            "fixed_interval_spawn_count": _safe_int(
+                _pick(block, r"fixed_interval_spawn_count\s*=\s*([-\d.]+)", "-1"),
+                -1,
+            ),
+        }
+        i = end
+    return wave_map
+
+
+def _sync_level_wave_from_tres(level_base_excel: Path, level_wave_excel: Path) -> int:
+    wb_level_base = load_workbook(level_base_excel)
+    ws_level_base = wb_level_base.active
+    base_cols = _header_map(ws_level_base)
+
+    level_to_tres_path: dict[int, Path] = {}
+    for row in range(5, ws_level_base.max_row + 1):
+        level_id_raw = ws_level_base.cell(row=row, column=base_cols["level_id"]).value
+        cfg_path_raw = ws_level_base.cell(row=row, column=base_cols["level_config_path"]).value
+        level_id = _safe_int(level_id_raw, 0)
+        if level_id <= 0 or not cfg_path_raw:
+            continue
+        cfg_text = str(cfg_path_raw)
+        if not cfg_text.startswith("res://"):
+            continue
+        cfg_path = Path(cfg_text.replace("res://", str(level_base_excel.parents[2]) + "/"))
+        if cfg_path.exists():
+            level_to_tres_path[level_id] = cfg_path
+
+    wb_wave = load_workbook(level_wave_excel)
+    ws_wave = wb_wave.active
+    wave_cols = _header_map(ws_wave)
+
+    cached_wave_data: dict[Path, dict[int, dict]] = {}
+    updated_rows = 0
+    has_changes = False
+    for row in range(5, ws_wave.max_row + 1):
+        level_id = _safe_int(ws_wave.cell(row=row, column=wave_cols["level_id"]).value, 0)
+        wave_index = _safe_int(ws_wave.cell(row=row, column=wave_cols["wave_index"]).value, 0)
+        cfg_path = level_to_tres_path.get(level_id)
+        if not cfg_path or wave_index <= 0:
+            continue
+        if cfg_path not in cached_wave_data:
+            text = cfg_path.read_text(encoding="utf-8", errors="ignore")
+            cached_wave_data[cfg_path] = _parse_level_waves(text)
+        wave_data = cached_wave_data[cfg_path].get(wave_index)
+        if not wave_data:
+            continue
+
+        row_changed = False
+        for key in ["survival_duration_seconds", "fixed_interval_seconds", "fixed_interval_spawn_count"]:
+            if key not in wave_cols:
+                continue
+            cell = ws_wave.cell(row=row, column=wave_cols[key])
+            old_val = cell.value
+            new_val = wave_data[key]
+            if old_val != new_val:
+                cell.value = new_val
+                row_changed = True
+        if row_changed:
+            has_changes = True
+            updated_rows += 1
+
+    if has_changes:
+        wb_wave.save(level_wave_excel)
+    return updated_rows
+
+
+def main() -> int:
+    repo_root = Path(__file__).resolve().parents[2]
+    characters_dir = repo_root / "config" / "characters"
+    enemies_dir = repo_root / "config" / "enemies"
+    levels_dir = repo_root / "config" / "levels"
+    p_updated = _sync_table_by_path(characters_dir / "characters_base.xlsx", "profession_id", "stats_path", _parse_character)
+    m_updated = _sync_table_by_path(enemies_dir / "monster_base.xlsx", "monster_id", "stats_path", _parse_enemy)
+    l_updated = _sync_level_wave_from_tres(levels_dir / "level_base.xlsx", levels_dir / "level_wave.xlsx")
+    print(
+        f"[DONE] synced stats .tres to excel: profession_rows={p_updated}, monster_rows={m_updated}, level_wave_rows={l_updated}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

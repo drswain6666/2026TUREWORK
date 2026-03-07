@@ -24,7 +24,7 @@ BuffComponent.apply_buff(buff_data, source)
 
 ### 步骤一：创建 Buff 配置资源
 
-1. 在 `resources/buffs/` 目录创建 `.tres` 文件
+1. 在 `resources/stats/buffs/` 目录创建 `.tres` 文件
 2. 资源类型选择 `BuffData`
 3. 配置基础属性（见下方表格）
 
@@ -69,7 +69,7 @@ StatModifierEffect
 var buff_comp = target.get_component(BuffComponent)
 if buff_comp:
     # 加载 Buff 配置
-    var buff_data = load("res://resources/buffs/1002.tres")
+    var buff_data = load("res://resources/stats/buffs/1002.tres")
     # 应用 Buff（source 为来源实体）
     buff_comp.apply_buff(buff_data, source)
 ```
@@ -282,13 +282,13 @@ func tick(context: BuffContext, delta: float) -> void:
 | `src/framework/buffs/buff_component.gd` | 实体 Buff 管理器（运行时组件） |
 | `src/framework/buffs/buff_effect.gd` | 效果基类（扩展点） |
 | `src/framework/buffs/effects/stat_modifier_effect.gd` | 属性修改效果（常用） |
-| `resources/buffs/` | Buff 配置资源目录 |
+| `resources/stats/buffs/` | Buff 配置资源目录 |
 
 ## 10. 配置速查表
 
 ### 新建 Buff 检查项
 
-- [ ] 在 `resources/buffs/` 创建 `.tres` 文件
+- [ ] 在 `resources/stats/buffs/` 创建 `.tres` 文件
 - [ ] 资源类型为 `BuffData`
 - [ ] 配置 `buff_id`（唯一标识）
 - [ ] 配置 `duration`（-1 为永久）

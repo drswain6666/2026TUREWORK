@@ -5,7 +5,7 @@
 ## [br]2) 全局刷新约束（防脸刷、同屏上限、安全区半径）
 ## [br]3) 波次顺序列表
 ## [br]4) 手动刷怪点总表
-class_name LevelWaveConfig
+class_name LevelConfig
 extends Resource
 
 ## 关卡唯一标识

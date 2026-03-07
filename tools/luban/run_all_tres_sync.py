@@ -8,7 +8,7 @@ from pathlib import Path
 SYSTEM_RULES = [
     {
         "name": "buff",
-        "tres_prefixes": ["resources/buffs/"],
+        "tres_prefixes": ["resources/stats/buffs/"],
         "command_type": "python",
         "script": "tools/luban/sync_tres_to_excel.py",
     },
@@ -17,6 +17,24 @@ SYSTEM_RULES = [
         "tres_prefixes": ["resources/stats/abilities/"],
         "command_type": "python",
         "script": "tools/luban/sync_skill_tres_to_excel.py",
+    },
+    {
+        "name": "characters",
+        "tres_prefixes": ["resources/stats/characters/"],
+        "command_type": "python",
+        "script": "tools/luban/sync_stats_tres_to_excel.py",
+    },
+    {
+        "name": "enemies",
+        "tres_prefixes": ["resources/stats/enemies/"],
+        "command_type": "python",
+        "script": "tools/luban/sync_stats_tres_to_excel.py",
+    },
+    {
+        "name": "levels",
+        "tres_prefixes": ["resources/stats/levels/"],
+        "command_type": "python",
+        "script": "tools/luban/sync_stats_tres_to_excel.py",
     },
 ]
 
@@ -124,10 +142,15 @@ def main() -> int:
         return 0
 
     print("[INFO] changed systems: %s" % ", ".join(rule["name"] for rule in matched))
+    executed_commands: set[tuple[str, str]] = set()
     for rule in matched:
+        command_key = (rule["command_type"], rule["script"])
+        if command_key in executed_commands:
+            continue
         code = _run_one(repo_root, python_exe, rule)
         if code != 0:
             return code
+        executed_commands.add(command_key)
     print("[DONE] unified .tres sync completed.")
     return 0
 

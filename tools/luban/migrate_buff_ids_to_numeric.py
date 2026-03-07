@@ -19,29 +19,29 @@ ID_MAP = {
 }
 
 PATH_MAP = {
-    "res://resources/buffs/1001.tres": "res://resources/buffs/1001.tres",
-    "res://resources/buffs/1002.tres": "res://resources/buffs/1002.tres",
-    "res://resources/buffs/1003.tres": "res://resources/buffs/1003.tres",
-    "res://resources/buffs/1004.tres": "res://resources/buffs/1004.tres",
-    "res://resources/buffs/1005.tres": "res://resources/buffs/1005.tres",
-    "res://resources/buffs/1006.tres": "res://resources/buffs/1006.tres",
-    "res://resources/buffs/1007.tres": "res://resources/buffs/1007.tres",
-    "res://resources/buffs/1008.tres": "res://resources/buffs/1008.tres",
-    "res://resources/buffs/1009.tres": "res://resources/buffs/1009.tres",
-    "res://resources/buffs/1010.tres": "res://resources/buffs/1010.tres",
+    "res://resources/stats/buffs/1001.tres": "res://resources/stats/buffs/1001.tres",
+    "res://resources/stats/buffs/1002.tres": "res://resources/stats/buffs/1002.tres",
+    "res://resources/stats/buffs/1003.tres": "res://resources/stats/buffs/1003.tres",
+    "res://resources/stats/buffs/1004.tres": "res://resources/stats/buffs/1004.tres",
+    "res://resources/stats/buffs/1005.tres": "res://resources/stats/buffs/1005.tres",
+    "res://resources/stats/buffs/1006.tres": "res://resources/stats/buffs/1006.tres",
+    "res://resources/stats/buffs/1007.tres": "res://resources/stats/buffs/1007.tres",
+    "res://resources/stats/buffs/1008.tres": "res://resources/stats/buffs/1008.tres",
+    "res://resources/stats/buffs/1009.tres": "res://resources/stats/buffs/1009.tres",
+    "res://resources/stats/buffs/1010.tres": "res://resources/stats/buffs/1010.tres",
 }
 
 FILE_MOVE_MAP = {
-    "resources/buffs/debuffs/poison.tres": "resources/buffs/1001.tres",
-    "resources/buffs/debuffs/slow.tres": "resources/buffs/1002.tres",
-    "resources/buffs/garen/courage.tres": "resources/buffs/1003.tres",
-    "resources/buffs/garen/decisive_strike.tres": "resources/buffs/1004.tres",
-    "resources/buffs/garen/perseverance.tres": "resources/buffs/1005.tres",
-    "resources/buffs/vayne/final_hour.tres": "resources/buffs/1006.tres",
-    "resources/buffs/vayne/night_hunter.tres": "resources/buffs/1007.tres",
-    "resources/buffs/vayne/silver_bolts_mark.tres": "resources/buffs/1008.tres",
-    "resources/buffs/vayne/tumble_empower.tres": "resources/buffs/1009.tres",
-    "resources/buffs/speed_boost.tres": "resources/buffs/1010.tres",
+    "resources/stats/buffs/debuffs/poison.tres": "resources/stats/buffs/1001.tres",
+    "resources/stats/buffs/debuffs/slow.tres": "resources/stats/buffs/1002.tres",
+    "resources/stats/buffs/garen/courage.tres": "resources/stats/buffs/1003.tres",
+    "resources/stats/buffs/garen/decisive_strike.tres": "resources/stats/buffs/1004.tres",
+    "resources/stats/buffs/garen/perseverance.tres": "resources/stats/buffs/1005.tres",
+    "resources/stats/buffs/vayne/final_hour.tres": "resources/stats/buffs/1006.tres",
+    "resources/stats/buffs/vayne/night_hunter.tres": "resources/stats/buffs/1007.tres",
+    "resources/stats/buffs/vayne/silver_bolts_mark.tres": "resources/stats/buffs/1008.tres",
+    "resources/stats/buffs/vayne/tumble_empower.tres": "resources/stats/buffs/1009.tres",
+    "resources/stats/buffs/speed_boost.tres": "resources/stats/buffs/1010.tres",
 }
 
 
@@ -104,7 +104,7 @@ def move_tres_files(repo_root: Path) -> None:
         new_path.parent.mkdir(parents=True, exist_ok=True)
         old_path.replace(new_path)
 
-    for empty_dir in ["resources/buffs/debuffs", "resources/buffs/garen", "resources/buffs/vayne"]:
+    for empty_dir in ["resources/stats/buffs/debuffs", "resources/stats/buffs/garen", "resources/stats/buffs/vayne"]:
         p = repo_root / empty_dir
         if p.exists() and p.is_dir():
             try:
