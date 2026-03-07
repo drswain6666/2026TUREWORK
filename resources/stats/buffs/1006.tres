@@ -5,7 +5,6 @@
 [ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3_stat_effect"]
 [ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/stat_modifier.gd" id="4_modifier"]
 [ext_resource type="Script" uid="uid://cv4046td28hqk" path="res://src/framework/buffs/effects/duration_vfx_effect.gd" id="6_effect_vfx"]
-[ext_resource type="PackedScene" uid="uid://beosk4se1e41q" path="res://src/content/vfx/final_hour_vfx.tscn" id="7_vfx_scene"]
 [ext_resource type="Script" uid="uid://dxp7k8nan5q2w" path="res://src/framework/buffs/effects/trail_effect.gd" id="8_trail_effect"]
 
 [sub_resource type="Resource" id="mod_attack"]

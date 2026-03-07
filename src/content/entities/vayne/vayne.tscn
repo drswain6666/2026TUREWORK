@@ -23,6 +23,7 @@
 [ext_resource type="Script" uid="uid://bvgusx1moecax" path="res://src/framework/components/range_indicator.gd" id="26_range"]
 [ext_resource type="Script" uid="uid://dxrpi2hjaj7tl" path="res://src/framework/components/pathfinding.gd" id="27_path"]
 [ext_resource type="PackedScene" uid="uid://df7mjlhl8x386" path="res://src/content/vfx/hit_particles.tscn" id="28_hit_vfx"]
+[ext_resource type="Script" uid="uid://cr4aa6ueqcrpw" path="res://src/framework/components/overhead_health_bar_component.gd" id="29_overhead_bar_comp"]
 [ext_resource type="Script" uid="uid://dxe6yvkhcqq17" path="res://src/framework/components/shadow_component.gd" id="29_shadow"]
 [ext_resource type="Texture2D" uid="uid://b4ek7u5pmt136" path="res://assets/character/vayne/alchemist_11_16.png" id="29_wye57"]
 [ext_resource type="Texture2D" uid="uid://4bku124fxwag" path="res://assets/character/vayne/alchemist_11_0.png" id="30_nypux"]
@@ -216,6 +217,10 @@ script = ExtResource("26_range")
 script = ExtResource("29_shadow")
 shadow_width_ratio = 1.0
 height_offset = -1.0
+
+[node name="OverheadHealthBarComponent" type="Node" parent="Components" unique_id=1345701280]
+script = ExtResource("29_overhead_bar_comp")
+bar_offset = Vector2(0, -30)
 
 [node name="PhysicsCollision" type="CollisionShape2D" parent="." unique_id=16522610]
 position = Vector2(0, 7)

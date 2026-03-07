@@ -18,6 +18,7 @@ scalings = Array[ExtResource("2_scaling")]([SubResource("DamageScaling_1"), SubR
 
 [resource]
 script = ExtResource("1_ub5d2")
+skill_id = &"20009"
 ability_name = "挥砍"
 description = "近身范围攻击"
 cooldown = 0.5
@@ -25,9 +26,3 @@ tracking_range = 50.0
 ability_range = 50.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {}
-
-skill_id = &"20009"
-
-is_passive = false
-
-mana_cost = 0.0

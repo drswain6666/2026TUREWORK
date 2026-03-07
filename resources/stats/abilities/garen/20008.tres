@@ -21,20 +21,9 @@ scalings = Array[ExtResource("2_scaling")]([SubResource("DamageScaling_1"), SubR
 
 [resource]
 script = ExtResource("1_stats")
+skill_id = &"20008"
 ability_name = "德玛西亚正义"
 icon = ExtResource("1_o5kh1")
 description = "对目标造成基于已损失生命值的伤害"
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {}
-
-skill_id = &"20008"
-
-is_passive = false
-
-cooldown = 1.0
-
-mana_cost = 0.0
-
-tracking_range = 300.0
-
-ability_range = 100.0

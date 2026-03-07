@@ -1,0 +1,151 @@
+[gd_scene load_steps=3 format=3 uid="uid://dev0fkyn4mtjh"]
+
+[ext_resource type="Script" uid="uid://bi0lc4dlw5x6u" path="res://src/ui/battle_hud/components/debug_panel/debug_stat_panel.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.08, 0.08, 0.1, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3, 0.3, 0.35, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="DebugStatPanel" type="PanelContainer" node_paths=PackedStringArray("hp_label", "speed_label", "attack_label", "defense_label", "crit_rate_label", "crit_damage_label")]
+custom_minimum_size = Vector2(180, 220)
+offset_right = 333.0
+offset_bottom = 326.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+script = ExtResource("1_script")
+hp_label = NodePath("MarginContainer/VBoxContainer/HPRow/HPValue")
+speed_label = NodePath("MarginContainer/VBoxContainer/SpeedRow/SpeedValue")
+attack_label = NodePath("MarginContainer/VBoxContainer/AttackRow/AttackValue")
+defense_label = NodePath("MarginContainer/VBoxContainer/DefenseRow/DefenseValue")
+crit_rate_label = NodePath("MarginContainer/VBoxContainer/CritRateRow/CritRateValue")
+crit_damage_label = NodePath("MarginContainer/VBoxContainer/CritDmgRow/CritDmgValue")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.85, 0.6, 1)
+theme_override_font_sizes/font_size = 30
+text = "英雄属性"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="HPRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="HPName" type="Label" parent="MarginContainer/VBoxContainer/HPRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 26
+text = "生命值"
+
+[node name="HPValue" type="Label" parent="MarginContainer/VBoxContainer/HPRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.9, 0.4, 1)
+theme_override_font_sizes/font_size = 26
+text = "--- / ---"
+horizontal_alignment = 2
+
+[node name="SpeedRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="SpeedName" type="Label" parent="MarginContainer/VBoxContainer/SpeedRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 26
+text = "移速"
+
+[node name="SpeedValue" type="Label" parent="MarginContainer/VBoxContainer/SpeedRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "---"
+horizontal_alignment = 2
+
+[node name="AttackRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="AttackName" type="Label" parent="MarginContainer/VBoxContainer/AttackRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 26
+text = "攻击力"
+
+[node name="AttackValue" type="Label" parent="MarginContainer/VBoxContainer/AttackRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.4, 1)
+theme_override_font_sizes/font_size = 26
+text = "---"
+horizontal_alignment = 2
+
+[node name="DefenseRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="DefenseName" type="Label" parent="MarginContainer/VBoxContainer/DefenseRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 26
+text = "防御"
+
+[node name="DefenseValue" type="Label" parent="MarginContainer/VBoxContainer/DefenseRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.8, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "---"
+horizontal_alignment = 2
+
+[node name="CritRateRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="CritRateName" type="Label" parent="MarginContainer/VBoxContainer/CritRateRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 26
+text = "暴击率"
+
+[node name="CritRateValue" type="Label" parent="MarginContainer/VBoxContainer/CritRateRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
+theme_override_font_sizes/font_size = 26
+text = "---"
+horizontal_alignment = 2
+
+[node name="CritDmgRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="CritDmgName" type="Label" parent="MarginContainer/VBoxContainer/CritDmgRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 26
+text = "暴击伤害"
+
+[node name="CritDmgValue" type="Label" parent="MarginContainer/VBoxContainer/CritDmgRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
+theme_override_font_sizes/font_size = 26
+text = "---"
+horizontal_alignment = 2

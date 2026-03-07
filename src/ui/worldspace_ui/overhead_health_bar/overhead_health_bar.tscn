@@ -1,0 +1,87 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/ui/worldspace_ui/overhead_health_bar/overhead_health_bar.gd" id="1_script"]
+
+[node name="OverheadHealthBar" type="Control" node_paths=PackedStringArray("health_fill", "delayed_fill", "health_label", "segment_overlay")]
+custom_minimum_size = Vector2(180, 20)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 180.0
+offset_bottom = 20.0
+mouse_filter = 2
+script = ExtResource("1_script")
+health_fill = NodePath("Border/Background/HealthFill")
+delayed_fill = NodePath("Border/Background/DelayedFill")
+health_label = NodePath("HealthLabel")
+segment_overlay = NodePath("Border/Background/SegmentOverlay")
+delay_time = 0.2
+delay_speed = 1.2
+segment_line_color = Color(0, 0, 0, 0.7)
+segment_line_width = 1.0
+color_green = Color(0.2, 0.8, 0.2, 1)
+color_yellow = Color(0.9, 0.8, 0.2, 1)
+color_brown = Color(0.56, 0.38, 0.22, 1)
+color_red = Color(0.85, 0.2, 0.2, 1)
+
+[node name="Border" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.08, 0.08, 1)
+
+[node name="Background" type="ColorRect" parent="Border"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.18, 0.18, 0.18, 1)
+
+[node name="DelayedFill" type="ColorRect" parent="Border/Background"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 176.0
+grow_vertical = 2
+color = Color(1, 1, 1, 0.45)
+
+[node name="HealthFill" type="ColorRect" parent="Border/Background"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 176.0
+grow_vertical = 2
+color = Color(0.2, 0.8, 0.2, 1)
+
+[node name="SegmentOverlay" type="Control" parent="Border/Background"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HealthLabel" type="Label" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 10
+text = "100 / 100"
+horizontal_alignment = 1
+vertical_alignment = 1

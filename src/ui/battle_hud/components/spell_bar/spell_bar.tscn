@@ -1,0 +1,75 @@
+[gd_scene load_steps=10 format=3 uid="uid://spell_bar_scene"]
+
+[ext_resource type="Script" uid="uid://d3iisk73kl5py" path="res://src/ui/battle_hud/components/spell_bar/spell_bar.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://df8ks0sgvfok0" path="res://src/ui/battle_hud/components/spell_button/spell_button.tscn" id="2_spell_button"]
+
+[sub_resource type="InputEventKey" id="InputEventKey_q"]
+device = -1
+keycode = 81
+unicode = 113
+
+[sub_resource type="Shortcut" id="Shortcut_q"]
+events = [SubResource("InputEventKey_q")]
+
+[sub_resource type="InputEventKey" id="InputEventKey_w"]
+device = -1
+keycode = 87
+unicode = 119
+
+[sub_resource type="Shortcut" id="Shortcut_w"]
+events = [SubResource("InputEventKey_w")]
+
+[sub_resource type="InputEventKey" id="InputEventKey_e"]
+device = -1
+keycode = 69
+unicode = 101
+
+[sub_resource type="Shortcut" id="Shortcut_e"]
+events = [SubResource("InputEventKey_e")]
+
+[sub_resource type="InputEventKey" id="InputEventKey_r"]
+device = -1
+keycode = 82
+unicode = 114
+
+[sub_resource type="Shortcut" id="Shortcut_r"]
+events = [SubResource("InputEventKey_r")]
+
+[node name="SpellBar" type="PanelContainer" node_paths=PackedStringArray("passive_button", "spell_buttons")]
+custom_minimum_size = Vector2(620, 150)
+script = ExtResource("1_script")
+passive_button = NodePath("MarginContainer/HBoxContainer/PassiveButton")
+spell_buttons = [NodePath("MarginContainer/HBoxContainer/SpellButton1"), NodePath("MarginContainer/HBoxContainer/SpellButton2"), NodePath("MarginContainer/HBoxContainer/SpellButton3"), NodePath("MarginContainer/HBoxContainer/SpellButton4")]
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PassiveButton" parent="MarginContainer/HBoxContainer" instance=ExtResource("2_spell_button")]
+layout_mode = 2
+
+[node name="VSeparator" type="VSeparator" parent="MarginContainer/HBoxContainer"]
+layout_mode = 2
+
+[node name="SpellButton1" parent="MarginContainer/HBoxContainer" instance=ExtResource("2_spell_button")]
+layout_mode = 2
+shortcut = SubResource("Shortcut_q")
+
+[node name="SpellButton2" parent="MarginContainer/HBoxContainer" instance=ExtResource("2_spell_button")]
+layout_mode = 2
+shortcut = SubResource("Shortcut_w")
+
+[node name="SpellButton3" parent="MarginContainer/HBoxContainer" instance=ExtResource("2_spell_button")]
+layout_mode = 2
+shortcut = SubResource("Shortcut_e")
+
+[node name="SpellButton4" parent="MarginContainer/HBoxContainer" instance=ExtResource("2_spell_button")]
+layout_mode = 2
+shortcut = SubResource("Shortcut_r")

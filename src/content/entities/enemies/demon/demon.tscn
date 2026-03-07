@@ -21,6 +21,7 @@
 [ext_resource type="Script" uid="uid://bgq0ja7443jo" path="res://src/framework/components/combat/hurtbox.gd" id="19_hurtbox"]
 [ext_resource type="Script" uid="uid://ci61dn7b6vkfu" path="res://src/framework/components/interactable_component.gd" id="20_interact"]
 [ext_resource type="Script" path="res://src/framework/components/shadow_component.gd" id="21_shadow"]
+[ext_resource type="Script" uid="uid://cr4aa6ueqcrpw" path="res://src/framework/components/overhead_health_bar_component.gd" id="22_overhead_bar_comp"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pdsyd"]
 radius = 16.0
@@ -271,6 +272,10 @@ shape = SubResource("CircleShape2D_pdsyd")
 script = ExtResource("21_shadow")
 shadow_width_ratio = 1.3
 height_offset = 20.0
+
+[node name="OverheadHealthBarComponent" type="Node" parent="Components"]
+script = ExtResource("22_overhead_bar_comp")
+bar_offset = Vector2(0, -108)
 
 [node name="FSM" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("15_fsm")
