@@ -23,5 +23,8 @@ shield_unbroken_recovery_delay = 3
 shield_broken_recovery_delay = 5
 shield_type = 0
 shield_priority = 0
+energy_max = 120
+energy_current = 120
+energy_regen_per_second = 15
 
 footstep_interval = 0.3

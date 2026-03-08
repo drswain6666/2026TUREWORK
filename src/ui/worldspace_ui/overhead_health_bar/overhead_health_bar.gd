@@ -8,6 +8,8 @@ extends HealthBar
 @export var segment_overlay: Control
 ## 护盾分格覆盖层（放在 Shield Background 下）
 @export var shield_segment_overlay: Control
+## 能量分格覆盖层（放在 Energy Background 下）
+@export var energy_segment_overlay: Control
 ## 分割线颜色
 @export var segment_line_color: Color = Color(0.05, 0.05, 0.05, 0.9)
 ## 分割线宽度
@@ -27,14 +29,22 @@ extends HealthBar
 var _segment_count: int = 1
 ## 当前护盾分格数
 var _shield_segment_count: int = 1
+## 当前能量分格数
+var _energy_segment_count: int = 1
 ## 缓存节点：护盾行容器
 var _shield_border: Control = null
 ## 缓存节点：生命行容器
 var _health_border: Control = null
+## 缓存节点：能量行容器
+var _energy_border: Control = null
 ## 缓存生命行默认上边距（双行模式）
 var _default_health_top: float = 0.0
 ## 缓存生命行默认下边距（双行模式）
 var _default_health_bottom: float = 0.0
+## 缓存能量行默认上边距（双行模式）
+var _default_energy_top: float = 0.0
+## 缓存能量行默认下边距（双行模式）
+var _default_energy_bottom: float = 0.0
 
 
 func _ready() -> void:
@@ -46,8 +56,10 @@ func _ready() -> void:
 	_update_health_color()
 	# 默认规则：护盾上限为 0 时，隐藏护盾行
 	_update_shield_row_visibility()
+	_update_energy_row_visibility()
 	_rebuild_segments()
 	_rebuild_shield_segments()
+	_rebuild_energy_segments()
 
 
 ## 设置分格数（最小为1）
@@ -68,6 +80,15 @@ func set_shield_segment_count(count: int) -> void:
 	_rebuild_shield_segments()
 
 
+## 设置能量分格数（最小为1）
+func set_energy_segment_count(count: int) -> void:
+	var next_count: int = maxi(1, count)
+	if _energy_segment_count == next_count:
+		return
+	_energy_segment_count = next_count
+	_rebuild_energy_segments()
+
+
 ## 重写：每次血量变化时同步更新颜色
 func set_health(current: float, max_hp: float = -1.0) -> void:
 	super.set_health(current, max_hp)
@@ -80,6 +101,12 @@ func set_shield(current_shield: float, reference_max: float = -1.0) -> void:
 	_update_shield_row_visibility()
 
 
+## 重写：能量变化时同步更新行显隐
+func set_energy(current_energy: float, reference_max: float = -1.0) -> void:
+	super.set_energy(current_energy, reference_max)
+	_update_energy_row_visibility()
+
+
 ## 重写：最大血量变化后同步更新颜色（例如重生/Buff）
 func set_max_health(value: float) -> void:
 	super.set_max_health(value)
@@ -90,6 +117,7 @@ func _on_resized() -> void:
 	super._on_resized()
 	_rebuild_segments()
 	_rebuild_shield_segments()
+	_rebuild_energy_segments()
 
 
 ## 手动设置护盾行是否显示（供组件层按需调用）
@@ -157,12 +185,39 @@ func _rebuild_shield_segments() -> void:
 		shield_segment_overlay.add_child(line)
 
 
+func _rebuild_energy_segments() -> void:
+	if not energy_segment_overlay:
+		return
+
+	for child in energy_segment_overlay.get_children():
+		child.queue_free()
+
+	if _energy_segment_count <= 1:
+		return
+
+	var total_width: float = energy_segment_overlay.size.x
+	if total_width <= 0.0:
+		return
+
+	for i in range(1, _energy_segment_count):
+		var line := ColorRect.new()
+		line.color = segment_line_color
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.position = Vector2((total_width * i) / _energy_segment_count - segment_line_width * 0.5, 0.0)
+		line.size = Vector2(segment_line_width, energy_segment_overlay.size.y)
+		energy_segment_overlay.add_child(line)
+
+
 func _cache_row_nodes() -> void:
 	_shield_border = get_node_or_null("ShieldBorder") as Control
 	_health_border = get_node_or_null("HealthBorder") as Control
+	_energy_border = get_node_or_null("EnergyBorder") as Control
 	if _health_border:
 		_default_health_top = _health_border.offset_top
 		_default_health_bottom = _health_border.offset_bottom
+	if _energy_border:
+		_default_energy_top = _energy_border.offset_top
+		_default_energy_bottom = _energy_border.offset_bottom
 
 
 func _update_shield_row_visibility() -> void:
@@ -171,17 +226,38 @@ func _update_shield_row_visibility() -> void:
 	_set_shield_row_visible(has_shield_capacity)
 
 
+func _update_energy_row_visibility() -> void:
+	# 仅在存在能量容量时显示能量行（怪物配置为 0 时不显示）。
+	var has_energy_capacity: bool = _energy_reference_max > 0.0 or _current_energy > 0.0
+	_set_energy_row_visible(has_energy_capacity)
+
+
 func _set_shield_row_visible(should_show: bool) -> void:
 	if not _health_border:
 		return
 	if _shield_border:
 		_shield_border.visible = should_show
 
-	if should_show:
-		_health_border.offset_top = _default_health_top
-		_health_border.offset_bottom = _default_health_bottom
+	_apply_row_layout()
+
+
+func _set_energy_row_visible(should_show: bool) -> void:
+	if _energy_border:
+		_energy_border.visible = should_show
+	_apply_row_layout()
+
+
+func _apply_row_layout() -> void:
+	if not _health_border:
 		return
 
-	# 护盾行隐藏时，让生命行顶到第一行位置，避免出现空白护盾槽。
-	_health_border.offset_top = 0.0
-	_health_border.offset_bottom = _default_health_bottom - _default_health_top
+	var shift_top: float = 0.0
+	if _shield_border and not _shield_border.visible:
+		# 护盾行隐藏时，生命与能量整体上移，避免顶部空槽。
+		shift_top = _default_health_top
+
+	_health_border.offset_top = _default_health_top - shift_top
+	_health_border.offset_bottom = _default_health_bottom - shift_top
+	if _energy_border:
+		_energy_border.offset_top = _default_energy_top - shift_top
+		_energy_border.offset_bottom = _default_energy_bottom - shift_top

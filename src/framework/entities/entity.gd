@@ -32,6 +32,7 @@ extends CharacterBody2D
 ## 默认传感器半径（会被 AbilityController 同步覆盖）
 const DEFAULT_SENSOR_RADIUS: float = 100.0
 const ShieldComponentScript = preload("res://src/framework/components/shield_component.gd")
+const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
 
 ## 默认击退阻力（决定推力衰减速度）
 const DEFAULT_KNOCKBACK_DRAG: float = 12.0
@@ -104,6 +105,10 @@ func get_stat(stat_type: int) -> float:
 		match stat_type:
 			StatType.Type.MAX_HEALTH:
 				return stats.max_health if "max_health" in stats else 0.0
+			StatType.Type.MAX_ENERGY:
+				return stats.energy_max if "energy_max" in stats else 0.0
+			StatType.Type.CURRENT_ENERGY:
+				return stats.energy_current if "energy_current" in stats else 0.0
 			StatType.Type.MOVE_SPEED:
 				return stats.speed if "speed" in stats else 0.0
 			StatType.Type.ATTACK_POWER:
@@ -117,6 +122,8 @@ func get_stat(stat_type: int) -> float:
 				return stats.crit_rate if "crit_rate" in stats else 0.0
 			StatType.Type.CRIT_DAMAGE:
 				return stats.crit_damage if "crit_damage" in stats else 1.5
+			StatType.Type.ENERGY_REGEN:
+				return stats.energy_regen_per_second if "energy_regen_per_second" in stats else 0.0
 	return 0.0
 
 
@@ -132,6 +139,7 @@ var current_health: float:
 
 signal health_changed(current_health: float, max_health: float)
 signal shield_changed(current_shield: float, max_shield: float)
+signal energy_changed(current_energy: float, max_energy: float)
 signal damaged(amount: float, damage_data: DamageData) # 传递受到的伤害数值及详细数据
 signal died(entity: Node)
 signal animation_requested(anim_name: String, is_high_priority: bool) # 旧的动画请求，建议逐渐弃用
@@ -159,6 +167,7 @@ func _ready() -> void:
 	_setup_combat_components()
 	_setup_buff_component()
 	_setup_shield_component()
+	_setup_energy_component()
 	
 	# 自动化配置：同步所有碰撞形状，减少手动维护开销
 	_sync_collision_shapes()
@@ -176,6 +185,9 @@ func _ready() -> void:
 	var shield_comp = get_component(ShieldComponentScript)
 	if shield_comp:
 		shield_comp.initialize_from_stats(stats)
+	var energy_comp = get_component(EnergyComponentScript)
+	if energy_comp:
+		energy_comp.initialize_from_stats(stats)
 
 ## 定义实体的物理身份标识
 func _setup_collision_identity() -> void:
@@ -282,6 +294,19 @@ func _setup_shield_component() -> void:
 	# 转发 Shield 信号给实体，维持中介身份
 	if not comp.shield_changed.is_connected(shield_changed.emit):
 		comp.shield_changed.connect(func(c, m): shield_changed.emit(c, m))
+
+
+func _setup_energy_component() -> void:
+	# 优先寻找预定义的子节点，没有则动态创建一个
+	var comp = get_component(EnergyComponentScript)
+	if not comp:
+		comp = EnergyComponentScript.new()
+		comp.name = "EnergyComponent"
+		add_child(comp)
+
+	# 转发能量变化信号给实体，维持中介身份
+	if not comp.energy_changed.is_connected(energy_changed.emit):
+		comp.energy_changed.connect(func(c, m): energy_changed.emit(c, m))
 
 func _physics_process(delta: float) -> void:
 	if is_dead: 
@@ -441,6 +466,10 @@ func die(entity_ref: Node = self) -> void:
 	var buff_comp = get_component(BuffComponent)
 	if buff_comp:
 		buff_comp.dispel(-1)
+
+	var energy_comp = get_component(EnergyComponentScript)
+	if energy_comp:
+		energy_comp.on_owner_died()
 	
 	# MOBA 核心机制：死亡瞬间立即剥离物理/交互层，防止尸体挡路
 	_disable_all_collisions()
@@ -465,6 +494,9 @@ func revive() -> void:
 	var shield_comp = get_component(ShieldComponentScript)
 	if shield_comp:
 		shield_comp.reset_to_initial()
+	var energy_comp = get_component(EnergyComponentScript)
+	if energy_comp:
+		energy_comp.on_owner_revived()
 	
 	# 恢复物理层与碰撞
 	_setup_collision_identity()

@@ -20,3 +20,6 @@ crit_rate = 0
 crit_damage = 1.5
 
 gold_reward = 5
+energy_max = 0
+energy_current = 0
+energy_regen_per_second = 0

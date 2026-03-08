@@ -25,5 +25,15 @@ skill_id = &"20008"
 ability_name = "德玛西亚正义"
 icon = ExtResource("1_o5kh1")
 description = "对目标造成基于已损失生命值的伤害"
+energy_cost = 80.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {}
+
+is_passive = false
+
+cooldown = 0.0
+
+
+tracking_range = 300.0
+
+ability_range = 100.0

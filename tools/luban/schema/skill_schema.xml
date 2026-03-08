@@ -5,7 +5,7 @@
     <var name="description" type="string" />
     <var name="is_passive" type="bool" />
     <var name="cooldown" type="float" />
-    <var name="mana_cost" type="float" />
+    <var name="energy_cost" type="float" />
     <var name="tracking_range" type="float" />
     <var name="ability_range" type="float" />
     <var name="icon_path" type="string" />

@@ -25,7 +25,6 @@ var _level_manager: Node = null
 var _entity_layer: Node2D = null
 var _level_started: bool = false
 var _level_ended: bool = false
-const WAVE_STATE_WAITING_CONFIRM: int = 2
 
 
 func _ready() -> void:
@@ -193,7 +192,7 @@ func _on_next_wave_confirmation_requested(next_wave_index: int) -> void:
 
 func _on_next_wave_confirmed() -> void:
 	_reset_character_for_new_wave()
-	if _level_manager and _level_manager.get_state() == WAVE_STATE_WAITING_CONFIRM:
+	if _level_manager and _level_manager.get_state() == EnemyLevelManager.ManagerState.WAITING_CONFIRM:
 		_level_manager.confirm_start_next_wave()
 
 

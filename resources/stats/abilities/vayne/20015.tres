@@ -5,17 +5,16 @@
 
 [resource]
 script = ExtResource("1_stats")
+skill_id = &"20015"
 ability_name = "终极时刻"
 icon = ExtResource("1_k4xj0")
 description = "获得攻击力加成，持续8秒"
 cooldown = 2.0
+energy_cost = 20.0
 parameters = {}
-
-skill_id = &"20015"
 
 is_passive = false
 
-mana_cost = 0.0
 
 tracking_range = 300.0
 

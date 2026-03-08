@@ -41,6 +41,9 @@ def _sync_stats_tres(path: Path, row: dict, extra_int_fields: list[str] | None =
         "shield_regen_per_second",
         "shield_unbroken_recovery_delay",
         "shield_broken_recovery_delay",
+        "energy_max",
+        "energy_current",
+        "energy_regen_per_second",
     ]
     for key in float_fields:
         if key in row:

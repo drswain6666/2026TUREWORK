@@ -124,12 +124,23 @@ def parse_tres_skill(path: Path) -> dict | None:
         "description": _pick(text, r'description\s*=\s*"([^"]*)"', ""),
         "is_passive": _pick(text, r"is_passive\s*=\s*(true|false)", "false").lower() == "true",
         "cooldown": float(_pick(text, r"cooldown\s*=\s*([-\d.]+)", "0")),
-        "mana_cost": float(_pick(text, r"mana_cost\s*=\s*([-\d.]+)", "0")),
+        "energy_cost": float(_pick(text, r"energy_cost\s*=\s*([-\d.]+)", "0")),
         "tracking_range": float(_pick(text, r"tracking_range\s*=\s*([-\d.]+)", "300")),
         "ability_range": float(_pick(text, r"ability_range\s*=\s*([-\d.]+)", "100")),
         "parameters_json": _parse_parameters_json(text),
         "damage_strategy_json": _parse_damage_strategy_json(text),
     }
+
+
+def _ensure_column(ws, col_map: dict[str, int], column_name: str) -> None:
+    if column_name in col_map:
+        return
+    col_idx = ws.max_column + 1
+    ws.cell(row=1, column=col_idx, value=column_name)
+    ws.cell(row=2, column=col_idx, value="float")
+    ws.cell(row=3, column=col_idx, value="")
+    ws.cell(row=4, column=col_idx, value="技能能量消耗。")
+    col_map[column_name] = col_idx
 
 
 def main() -> int:
@@ -142,6 +153,7 @@ def main() -> int:
 
     headers = [ws.cell(row=1, column=col).value for col in range(2, ws.max_column + 1)]
     col_map = {str(name): idx + 2 for idx, name in enumerate(headers) if name}
+    _ensure_column(ws, col_map, "energy_cost")
 
     row_by_skill_id: dict[str, int] = {}
     for row in range(5, ws.max_row + 1):
@@ -161,7 +173,7 @@ def main() -> int:
         "description",
         "is_passive",
         "cooldown",
-        "mana_cost",
+        "energy_cost",
         "tracking_range",
         "ability_range",
         "parameters_json",
@@ -187,7 +199,7 @@ def main() -> int:
         for field in fields:
             old_val = ws.cell(row=row, column=col_map[field]).value
             new_val = data[field]
-            if field in {"cooldown", "mana_cost", "tracking_range", "ability_range"}:
+            if field in {"cooldown", "energy_cost", "tracking_range", "ability_range"}:
                 if abs(_safe_float(old_val, 0.0) - float(new_val)) > 1e-6:
                     changed_fields.append(field)
             elif field == "is_passive":

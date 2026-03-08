@@ -41,8 +41,8 @@ static func calculate_damage_detailed(
 	# 1. 记录技能固定伤害
 	result.skill_damage = skill_damage
 	
-	# 2. 获取攻击者攻击力 (StatType.Type.ATTACK_POWER = 4)
-	var atk: float = _get_stat_from_node(attacker, 4)
+	# 2. 获取攻击者攻击力
+	var atk: float = _get_stat_from_node(attacker, StatType.Type.ATTACK_POWER)
 	
 	# 3. 获取攻击力系数（默认 1.0）
 	var scaling: float = 1.0
@@ -72,7 +72,7 @@ static func _get_stat_from_node(node: Node, stat_type: int) -> float:
 	if "stats" in node and node.stats != null:
 		var stats = node.stats
 		match stat_type:
-			4:  # ATTACK_POWER
+			StatType.Type.ATTACK_POWER:
 				return stats.attack_power if "attack_power" in stats else 10.0
 	
 	return 0.0

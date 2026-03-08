@@ -9,12 +9,13 @@ skill_id = &"20012"
 ability_name = "翻滚突袭"
 icon = ExtResource("1_qxpgc")
 description = "向鼠标方向翻滚，强化下次攻击"
-cooldown = 1.0
+energy_cost = 60.0
 parameters = {}
 
 is_passive = false
 
-mana_cost = 0.0
+cooldown = 0.0
+
 
 tracking_range = 300.0
 

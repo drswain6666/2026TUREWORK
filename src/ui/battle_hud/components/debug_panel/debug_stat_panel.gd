@@ -82,22 +82,22 @@ func _update_all() -> void:
 	if _health_component and hp_label:
 		hp_label.text = "%d / %d" % [int(_health_component.current_health), int(_health_component.max_health)]
 
-	# 移动速度 (StatType.Type.MOVE_SPEED = 2)
+	# 移动速度
 	if speed_label:
 		speed_label.text = "%.0f" % _stat_container.get_stat(StatType.Type.MOVE_SPEED)
 
-	# 攻击力 (StatType.Type.ATTACK_POWER = 3)
+	# 攻击力
 	if attack_label:
 		attack_label.text = "%.0f" % _stat_container.get_stat(StatType.Type.ATTACK_POWER)
 
-	# 防御 (StatType.Type.DEFENSE = 5)
+	# 防御
 	if defense_label:
 		defense_label.text = "%.0f" % _stat_container.get_stat(StatType.Type.DEFENSE)
 
-	# 暴击率 (StatType.Type.CRIT_RATE = 6)
+	# 暴击率
 	if crit_rate_label:
 		crit_rate_label.text = "%.0f%%" % (_stat_container.get_stat(StatType.Type.CRIT_RATE) * 100)
 
-	# 暴击伤害 (StatType.Type.CRIT_DAMAGE = 7)
+	# 暴击伤害
 	if crit_damage_label:
 		crit_damage_label.text = "%.0f%%" % (_stat_container.get_stat(StatType.Type.CRIT_DAMAGE) * 100)

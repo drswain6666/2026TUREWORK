@@ -22,16 +22,16 @@
 ## [b]示例配置（移速+30%）：[/b]
 ## [codeblock]
 ## StatModifier:
-##   stat_type: MOVE_SPEED (2)
-##   layer: PERCENT_ADD (1)
+##   stat_type: StatType.Type.MOVE_SPEED
+##   layer: StatModifier.ModifyLayer.PERCENT_ADD
 ##   value: 0.3
 ## [/codeblock]
 ## [br]
 ## [b]示例配置（攻击力+50）：[/b]
 ## [codeblock]
 ## StatModifier:
-##   stat_type: ATTACK_POWER (4)
-##   layer: FLAT_ADD (0)
+##   stat_type: StatType.Type.ATTACK_POWER
+##   layer: StatModifier.ModifyLayer.FLAT_ADD
 ##   value: 50.0
 ## [/codeblock]
 ## @tutorial(属性修饰器系统): res://学习报告/系统指南/属性修饰器系统.md
@@ -42,11 +42,11 @@ extends BuffEffect
 ## [br]每个修饰器定义一个属性修改：类型、层级、数值。
 ## [br][br]
 ## [b]可用属性类型：[/b]
-## [br]• MAX_HEALTH (0) - 最大生命值
-## [br]• ATTACK_SPEED (1) - 攻击速度
-## [br]• MOVE_SPEED (2) - 移动速度
-## [br]• DEFENSE (3) - 防御力
-## [br]• ATTACK_POWER (4) - 攻击力
+## [br]• StatType.Type.MAX_HEALTH - 最大生命值
+## [br]• StatType.Type.ATTACK_SPEED - 攻击速度
+## [br]• StatType.Type.MOVE_SPEED - 移动速度
+## [br]• StatType.Type.DEFENSE - 防御力
+## [br]• StatType.Type.ATTACK_POWER - 攻击力
 @export var modifiers: Array[StatModifier] = []
 
 

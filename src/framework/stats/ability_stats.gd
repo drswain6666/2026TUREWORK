@@ -18,8 +18,8 @@ extends Resource
 @export_group("通用参数")
 ## 冷却时间：技能释放后的基础冷却时间（秒）。
 @export var cooldown: float = 1.0
-## 魔法消耗：释放技能所需消耗的法力值/能量值。
-@export var mana_cost: float = 0.0
+## 能量消耗：释放技能所需消耗的能量值。
+@export var energy_cost: float = 0.0
 ## 追踪范围：传感器发现敌人的距离，决定了角色开始追踪/产生反应的半径。
 ## [br][b]注意：[/b]此属性仅用于普攻技能，其他技能配置此值无效。
 @export var tracking_range: float = 300.0

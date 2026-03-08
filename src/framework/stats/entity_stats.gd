@@ -43,6 +43,14 @@ extends Resource
 ## 护盾扣除优先级（数值越大优先级越高）。
 @export var shield_priority: int = 0
 
+@export_group("能量属性")
+## 基础能量上限值。
+@export var energy_max: float = 0.0
+## 基础能量初始当前值（初始化时会 clamp 到 [0, energy_max]）。
+@export var energy_current: float = 0.0
+## 基础能量每秒恢复值。
+@export var energy_regen_per_second: float = 0.0
+
 @export_group("护盾预留接口")
 ## 特殊效果键（预留，不参与当前逻辑）。
 @export var shield_special_effect_key: String = ""

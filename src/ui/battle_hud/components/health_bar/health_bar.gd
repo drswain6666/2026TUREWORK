@@ -16,6 +16,8 @@ signal health_changed(current: float, max_hp: float)
 @export var delayed_fill: ColorRect
 ## 护盾条（可选）
 @export var shield_fill: ColorRect
+## 能量条（可选）
+@export var energy_fill: ColorRect
 ## 血量文字
 @export var health_label: Label
 
@@ -28,6 +30,8 @@ signal health_changed(current: float, max_hp: float)
 @export var delay_speed: float = 0.5
 ## 护盾条颜色（可在 Inspector 配置）
 @export var shield_color: Color = Color(0.25, 0.62, 1.0, 0.9)
+## 能量条颜色（可在 Inspector 配置）
+@export var energy_color: Color = Color(0.65, 0.35, 0.95, 0.95)
 
 # ========== 内部变量 ==========
 
@@ -36,10 +40,13 @@ var _current_health: float = 100.0
 var _delayed_health: float = 100.0
 var _current_shield: float = 0.0
 var _shield_reference_max: float = 0.0
+var _current_energy: float = 0.0
+var _energy_reference_max: float = 0.0
 var _delay_timer: float = 0.0
 var _waiting_delay: bool = false
 var _last_health_label_text: String = ""
 var _last_shield_width: float = -1.0
+var _last_energy_width: float = -1.0
 
 
 func _ready() -> void:
@@ -84,6 +91,13 @@ func _get_shield_bar_width() -> float:
 	return _get_bar_width()
 
 
+## 获取能量条容器宽度（与血条分离时使用）
+func _get_energy_bar_width() -> float:
+	if energy_fill and energy_fill.get_parent():
+		return energy_fill.get_parent().size.x
+	return _get_bar_width()
+
+
 ## 设置血量值
 func set_health(current: float, max_hp: float = -1.0) -> void:
 	if max_hp > 0:
@@ -125,6 +139,7 @@ func _update_display() -> void:
 	_update_health_bar()
 	_update_delayed_bar()
 	_update_shield_bar()
+	_update_energy_bar()
 	_update_label()
 
 
@@ -160,6 +175,20 @@ func _update_shield_bar() -> void:
 		shield_fill.offset_right = next_width
 
 
+func _update_energy_bar() -> void:
+	if not energy_fill:
+		return
+	energy_fill.color = energy_color
+	var bar_width: float = _get_energy_bar_width()
+	var reference_max := maxf(1.0, _energy_reference_max)
+	var ratio: float = clampf(_current_energy / reference_max, 0.0, 1.0)
+	energy_fill.visible = _current_energy > 0.0
+	var next_width: float = bar_width * ratio
+	if not is_equal_approx(_last_energy_width, next_width):
+		_last_energy_width = next_width
+		energy_fill.offset_right = next_width
+
+
 func _update_label() -> void:
 	if not health_label:
 		return
@@ -185,3 +214,11 @@ func set_shield(current_shield: float, reference_max: float = -1.0) -> void:
 		_shield_reference_max = maxf(0.0, reference_max)
 	_current_shield = maxf(0.0, current_shield)
 	_update_shield_bar()
+
+
+## 设置能量值（参考上限一般传 max_energy）
+func set_energy(current_energy: float, reference_max: float = -1.0) -> void:
+	if reference_max >= 0.0:
+		_energy_reference_max = maxf(0.0, reference_max)
+	_current_energy = maxf(0.0, current_energy)
+	_update_energy_bar()

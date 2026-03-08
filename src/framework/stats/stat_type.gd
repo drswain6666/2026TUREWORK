@@ -8,6 +8,10 @@ enum Type {
 	MAX_HEALTH,
 	## 当前生命值（通常不被修饰器直接修改）
 	CURRENT_HEALTH,
+	## 最大能量值
+	MAX_ENERGY,
+	## 当前能量值（通常不被修饰器直接修改）
+	CURRENT_ENERGY,
 	## 移动速度
 	MOVE_SPEED,
 	
@@ -22,6 +26,8 @@ enum Type {
 	CRIT_RATE,
 	## 暴击伤害倍率：默认 1.5 倍
 	CRIT_DAMAGE,
+	## 能量每秒恢复值
+	ENERGY_REGEN,
 	
 	# ========== 技能属性 ==========
 	## 技能范围加成：百分比形式

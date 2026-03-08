@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://df8ks0sgvfok0"]
+[gd_scene format=3 uid="uid://df8ks0sgvfok0"]
 
 [ext_resource type="Texture2D" uid="uid://b316pah8b8ul7" path="res://assets/ui/Hearts/Stone_UI_Sprite_Sheet.png" id="1_stfrp"]
 [ext_resource type="Script" uid="uid://dy72ixgmeu7pt" path="res://src/ui/battle_hud/components/spell_button/spell_button.gd" id="2_7lo0i"]
@@ -16,7 +16,14 @@ font_size = 28
 font = ExtResource("3_j57iu")
 font_size = 30
 
-[node name="SpellButton" type="TextureButton" node_paths=PackedStringArray("icon", "progress_bar", "cooldownlabel", "keybind_label", "passive_label")]
+[sub_resource type="LabelSettings" id="LabelSettings_energy_cost"]
+font = ExtResource("3_j57iu")
+font_size = 24
+font_color = Color(0.690196, 0.470588, 1, 1)
+outline_size = 10
+outline_color = Color(1, 1, 1, 0.95)
+
+[node name="SpellButton" type="TextureButton" unique_id=960449118 node_paths=PackedStringArray("icon", "progress_bar", "cooldownlabel", "keybind_label", "passive_label", "energy_cost_label")]
 texture_filter = 1
 custom_minimum_size = Vector2(128, 128)
 offset_top = -1.0
@@ -30,8 +37,9 @@ progress_bar = NodePath("TextureProgressBar")
 cooldownlabel = NodePath("CooldownLabel")
 keybind_label = NodePath("KeybindLabel")
 passive_label = NodePath("PassiveLabel")
+energy_cost_label = NodePath("EnergyCostLabel")
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=85143111]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -43,11 +51,11 @@ theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 20
 
-[node name="TextureRect" type="TextureRect" parent="MarginContainer"]
+[node name="TextureRect" type="TextureRect" parent="MarginContainer" unique_id=419490714]
 texture_filter = 1
 layout_mode = 2
 
-[node name="TextureProgressBar" type="TextureProgressBar" parent="."]
+[node name="TextureProgressBar" type="TextureProgressBar" parent="." unique_id=792588725]
 layout_mode = 0
 offset_right = 128.0
 offset_bottom = 128.0
@@ -57,7 +65,7 @@ nine_patch_stretch = true
 texture_progress = SubResource("AtlasTexture_22d1p")
 tint_progress = Color(0, 0, 0, 0.78039217)
 
-[node name="CooldownLabel" type="Label" parent="."]
+[node name="CooldownLabel" type="Label" parent="." unique_id=1045518492]
 texture_filter = 1
 layout_mode = 1
 anchors_preset = 3
@@ -75,7 +83,7 @@ label_settings = SubResource("LabelSettings_stfrp")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="KeybindLabel" type="Label" parent="."]
+[node name="KeybindLabel" type="Label" parent="." unique_id=1889393252]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 16.0
@@ -85,8 +93,7 @@ label_settings = SubResource("LabelSettings_j57iu")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="PassiveLabel" type="Label" parent="."]
-visible = false
+[node name="PassiveLabel" type="Label" parent="." unique_id=782963438]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -99,6 +106,21 @@ grow_vertical = 0
 text = "被动"
 label_settings = SubResource("LabelSettings_stfrp")
 horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EnergyCostLabel" type="Label" parent="." unique_id=2072447954]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -69.0
+offset_top = 19.0
+offset_right = -19.0
+offset_bottom = 47.0
+grow_horizontal = 0
+text = "0"
+label_settings = SubResource("LabelSettings_energy_cost")
+horizontal_alignment = 2
 vertical_alignment = 1
 
 [connection signal="pressed" from="." to="." method="_on_pressed"]

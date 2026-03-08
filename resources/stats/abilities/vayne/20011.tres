@@ -22,8 +22,14 @@ skill_id = &"20011"
 ability_name = "弩箭射击"
 description = "远程普通攻击"
 cooldown = 0.8
-tracking_range = 100.0
+tracking_range = 200.0
+ability_range = 200.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {
 "speed": 400.0
 }
+
+is_passive = false
+
+
+energy_cost = 0.0

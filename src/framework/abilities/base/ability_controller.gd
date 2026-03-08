@@ -12,6 +12,9 @@
 class_name AbilityController
 extends Node
 
+const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
+const NO_TARGET_TYPE: int = AbilityTargetSearcher.TargetType.NONE
+
 ## 技能槽位枚举（中性编号，与键位解耦）
 enum Slot {
 	PASSIVE,  ## 被动技能槽
@@ -311,12 +314,40 @@ func trigger_ability(ability: Ability) -> void:
 			_show_no_target_message(searcher.target_type)
 			return
 
+	if not _try_consume_energy_for_ability(ability):
+		_show_energy_not_enough_message()
+		return
+
 	ability.activate(entity)
 	
 	# 延迟冷却时间：等待技能结束信号
 	# 如果技能有持续时间（如Buff持续时间、Manifest持续时间），会在持续时间结束后发出 ability_finished 信号
 	# 如果没有持续时间，立即设置冷却时间
 	_set_cooldown_on_finish(ability)
+
+
+func _try_consume_energy_for_ability(ability: Ability) -> bool:
+	if not entity or not ability:
+		return true
+
+	if not entity.has_method("get_component"):
+		return true
+
+	var energy_comp = entity.get_component(EnergyComponentScript)
+	if not energy_comp:
+		return true
+
+	# 右键普攻保持与旧版本一致：不走能量扣除，避免影响基础移动/攻击手感。
+	if ability == basic_attack:
+		energy_comp.set_reference_cost(0.0)
+		return true
+
+	var energy_cost: float = 0.0
+	if ability.stats:
+		energy_cost = float(ability.stats.energy_cost)
+
+	energy_comp.set_reference_cost(energy_cost)
+	return energy_comp.try_consume(energy_cost)
 
 
 ## 设置冷却时间（延迟到技能结束）
@@ -394,7 +425,7 @@ func _is_target_unit_ability(ability: Ability) -> bool:
 ## [br]根据目标类型显示不同的提示信息
 ## [br][br]
 ## @param target_type 目标类型（AbilityTargetSearcher.TargetType）
-func _show_no_target_message(target_type: int = -1) -> void:
+func _show_no_target_message(target_type: int = NO_TARGET_TYPE) -> void:
 	if not entity or not (entity is Node2D):
 		return
 	
@@ -431,3 +462,11 @@ func _show_target_out_of_range_message() -> void:
 	
 	var entity_pos = (entity as Node2D).global_position
 	FloatText.show("目标超出范围", entity_pos, Color.ORANGE)
+
+
+func _show_energy_not_enough_message() -> void:
+	if not entity or not (entity is Node2D):
+		return
+
+	var entity_pos = (entity as Node2D).global_position
+	FloatText.show("能量不足", entity_pos, Color.CORAL)

@@ -13,7 +13,8 @@ is_passive = true
 cooldown = 0.0
 parameters = {}
 
-mana_cost = 0.0
+
+energy_cost = 0.0
 
 tracking_range = 300.0
 

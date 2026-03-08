@@ -30,4 +30,5 @@ skill_id = &"20001"
 
 is_passive = false
 
-mana_cost = 0.0
+
+energy_cost = 0.0

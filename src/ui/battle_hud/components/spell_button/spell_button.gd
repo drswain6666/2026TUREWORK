@@ -27,6 +27,9 @@ var ability: Ability = null
 ## 被动技能标签
 @export var passive_label: Label
 
+## 能量消耗标签（右上角）
+@export var energy_cost_label: Label
+
 
 # 在 GDScript 中，普通变量赋值只是简单的数值替换
 # 但通过set(参数名):定义 setter 后，每次给该变量赋值时，都会先执行 setter 里的代码，再完成赋值
@@ -76,10 +79,13 @@ func _process(_delta: float):
 		return
 
 	# 检查冷却和施放状态
-	var is_on_cooldown = ability.current_cooldown > 0.0
+	var has_cooldown: bool = progress_bar != null and progress_bar.visible and progress_bar.max_value > 0.0
+	var is_on_cooldown = has_cooldown and ability.current_cooldown > 0.0
 	var is_casting = ability.is_casting
 
-	var should_disable: bool = is_on_cooldown or is_casting
+	# 仅在冷却中使用 disabled，避免 Godot disabled 样式把图标压暗成“黑掉”。
+	# 施放中仅通过文字/颜色提示，不走 disabled。
+	var should_disable: bool = is_on_cooldown
 	if disabled != should_disable:
 		disabled = should_disable
 	# 3.1f中，f是浮点数类型标识，.1表示保留 1 位小数，3表示字符串最小宽度为 3（不足补空格），让字符串大小保持一致；
@@ -88,12 +94,12 @@ func _process(_delta: float):
 	if should_update_cooldown:
 		_cooldown_update_timer = _cooldown_update_interval
 		var next_progress: float = ability.current_cooldown
-		if not is_equal_approx(_last_progress, next_progress):
+		if has_cooldown and not is_equal_approx(_last_progress, next_progress):
 			_last_progress = next_progress
 			progress_bar.value = next_progress
 
 		var next_text: String = ""
-		if disabled:
+		if is_on_cooldown or is_casting:
 			if is_casting:
 				next_text = "施放中"
 			else:
@@ -123,17 +129,20 @@ func set_ability(_ability: Ability) -> void:
 
 	# 自带的禁用技能按钮功能，disabled=false表示启用按钮
 	disabled = false
+	modulate = Color.WHITE
 	ability = _ability
 
 	# 数据驱动：从 stats 获取图标和冷却上限
 	var cd = 1.0
 	var tex: Texture2D = null
 	var is_passive = false
+	var energy_cost: float = 0.0
 
 	if _ability.stats:
 		cd = _ability.stats.cooldown
 		is_passive = _ability.stats.is_passive
 		tex = _ability.stats.icon
+		energy_cost = float(_ability.stats.energy_cost)
 	else:
 		push_error("Ability %s is missing its stats resource!" % _ability.name)
 
@@ -141,8 +150,16 @@ func set_ability(_ability: Ability) -> void:
 		push_warning("Ability %s has no icon configured in stats!" % _ability.name)
 
 	icon.texture = tex
-	progress_bar.max_value = cd
+	var normalized_cd: float = maxf(0.0, cd)
+	progress_bar.visible = normalized_cd > 0.0
+	# max_value 不能为 0，否则黑色遮罩可能异常覆盖整张图标。
+	progress_bar.max_value = maxf(normalized_cd, 0.001)
+	progress_bar.value = 0.0
 	cooldownlabel.text = ""
+	_last_disabled = false
+	_last_progress = -1.0
+	_last_label_text = ""
+	_last_modulate = Color.WHITE
 	_cooldown_update_timer = randf_range(0.0, _cooldown_update_interval)
 
 	# 被动技能显示"被动"标签，隐藏快捷键
@@ -150,6 +167,15 @@ func set_ability(_ability: Ability) -> void:
 		passive_label.visible = is_passive
 	if is_passive and keybind_label:
 		keybind_label.visible = false
+	elif keybind_label:
+		keybind_label.visible = true
+
+	# 仅展示有实际消耗的技能；被动技能和 0 消耗技能隐藏
+	if energy_cost_label:
+		var show_energy_cost: bool = (not is_passive) and energy_cost > 0.0
+		energy_cost_label.visible = show_energy_cost
+		if show_energy_cost:
+			energy_cost_label.text = str(int(round(energy_cost)))
 	set_process(not is_passive)
 
 func _on_pressed() -> void:
@@ -160,9 +186,7 @@ func _on_pressed() -> void:
 	if ability.stats and ability.stats.is_passive:
 		return
 
-	if disabled:
+	if ability.current_cooldown > 0.0 or ability.is_casting:
 		return
-
-	disabled = true
 
 	EventBus.play_cast_ability.emit(ability)

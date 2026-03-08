@@ -22,6 +22,7 @@ enum ShieldSegmentMode {
 }
 
 const ShieldComponentScript = preload("res://src/framework/components/shield_component.gd")
+const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
 
 @export_group("资源")
 ## 头顶状态条场景（同时包含生命与护盾）
@@ -33,7 +34,7 @@ const ShieldComponentScript = preload("res://src/framework/components/shield_com
 ## 状态条相对实体的世界坐标偏移
 @export var bar_offset: Vector2 = Vector2(0.0, -56.0)
 ## 状态条尺寸（宽，高）
-@export var bar_size: Vector2 = Vector2(180.0, 34.0)
+@export var bar_size: Vector2 = Vector2(180.0, 52.0)
 ## 屏幕内时的位置刷新间隔（秒）
 @export var onscreen_position_update_interval: float = 0.033
 ## 屏幕外时的刷新间隔（秒）
@@ -64,6 +65,7 @@ const ShieldComponentScript = preload("res://src/framework/components/shield_com
 var _entity: Node2D = null
 var _health_comp: HealthComponent = null
 var _shield_comp: Node = null
+var _energy_comp: Node = null
 var _bar_instance: Control = null
 var _bars_root: Control = null
 var _shield_refresh_interval: float = 0.25
@@ -73,6 +75,8 @@ var _bar_is_visible: bool = true
 var _last_shield_current: float = -1.0
 var _last_shield_max: float = -1.0
 var _last_shield_segment_count: int = -1
+var _last_energy_current: float = -1.0
+var _last_energy_max: float = -1.0
 static var _shared_canvas_layer: CanvasLayer = null
 static var _shared_bars_root: Control = null
 
@@ -90,6 +94,7 @@ func _ready() -> void:
 	if not _health_comp:
 		return
 	_shield_comp = _entity.get_component(ShieldComponentScript)
+	_energy_comp = _entity.get_component(EnergyComponentScript)
 	
 	_bars_root = _resolve_bars_root()
 	if not _bars_root:
@@ -106,11 +111,12 @@ func _process(delta: float) -> void:
 		return
 
 	_update_bar_transform(delta)
-	if _shield_comp == null:
+	if _shield_comp == null or _energy_comp == null:
 		_shield_refresh_timer -= delta
 		if _shield_refresh_timer <= 0.0:
 			_shield_refresh_timer = _shield_refresh_interval
 			_refresh_shield_display()
+			_refresh_energy_display()
 
 
 func _exit_tree() -> void:
@@ -140,6 +146,7 @@ func _create_bar() -> void:
 	_shield_refresh_timer = 0.0
 	_position_update_timer = 0.0
 	_refresh_shield_display()
+	_refresh_energy_display()
 	if _bar_instance.has_method("snap"):
 		_bar_instance.call("snap")
 
@@ -151,6 +158,8 @@ func _bind_signals() -> void:
 		_entity.health_changed.connect(_on_entity_health_changed)
 	if _entity.has_signal("shield_changed") and not _entity.shield_changed.is_connected(_on_entity_shield_changed):
 		_entity.shield_changed.connect(_on_entity_shield_changed)
+	if _entity.has_signal("energy_changed") and not _entity.energy_changed.is_connected(_on_entity_energy_changed):
+		_entity.energy_changed.connect(_on_entity_energy_changed)
 	if _entity.has_signal("died") and not _entity.died.is_connected(_on_entity_died):
 		_entity.died.connect(_on_entity_died)
 
@@ -162,6 +171,8 @@ func _unbind_signals() -> void:
 		_entity.health_changed.disconnect(_on_entity_health_changed)
 	if _entity.has_signal("shield_changed") and _entity.shield_changed.is_connected(_on_entity_shield_changed):
 		_entity.shield_changed.disconnect(_on_entity_shield_changed)
+	if _entity.has_signal("energy_changed") and _entity.energy_changed.is_connected(_on_entity_energy_changed):
+		_entity.energy_changed.disconnect(_on_entity_energy_changed)
 	if _entity.has_signal("died") and _entity.died.is_connected(_on_entity_died):
 		_entity.died.disconnect(_on_entity_died)
 
@@ -179,6 +190,12 @@ func _on_entity_shield_changed(current_shield: float, _max_shield: float) -> voi
 	if not is_instance_valid(_bar_instance):
 		return
 	_update_shield_display(current_shield, _max_shield)
+
+
+func _on_entity_energy_changed(current_energy: float, max_energy: float) -> void:
+	if not is_instance_valid(_bar_instance):
+		return
+	_update_energy_display(current_energy, max_energy)
 
 
 func _refresh_shield_display() -> void:
@@ -201,6 +218,28 @@ func _refresh_shield_display() -> void:
 	var current_shield: float = _shield_comp.get_total_current()
 	var max_shield: float = _shield_comp.get_total_max()
 	_update_shield_display(current_shield, max_shield)
+
+
+func _refresh_energy_display() -> void:
+	if not is_instance_valid(_bar_instance):
+		return
+	if not _bar_instance.has_method("set_energy"):
+		return
+	if not is_instance_valid(_entity):
+		return
+
+	if _energy_comp == null and _entity.has_method("get_component"):
+		_energy_comp = _entity.get_component(EnergyComponentScript)
+		if _energy_comp == null:
+			_energy_comp = _entity.get_node_or_null("EnergyComponent")
+
+	if _energy_comp == null:
+		_update_energy_display(0.0, 0.0)
+		return
+
+	var current_energy: float = _energy_comp.get_current_energy()
+	var max_energy: float = _energy_comp.get_max_energy()
+	_update_energy_display(current_energy, max_energy)
 
 
 func _on_entity_died(_dead_entity: Node) -> void:
@@ -262,6 +301,18 @@ func _update_shield_display(current_shield: float, max_shield: float) -> void:
 	_last_shield_current = current_shield
 	_last_shield_max = max_shield
 	_bar_instance.call("set_shield", current_shield, max_shield)
+
+
+func _update_energy_display(current_energy: float, max_energy: float) -> void:
+	if not is_instance_valid(_bar_instance):
+		return
+	if not _bar_instance.has_method("set_energy"):
+		return
+	if is_equal_approx(_last_energy_current, current_energy) and is_equal_approx(_last_energy_max, max_energy):
+		return
+	_last_energy_current = current_energy
+	_last_energy_max = max_energy
+	_bar_instance.call("set_energy", current_energy, max_energy)
 
 
 func _find_entity() -> Node2D:

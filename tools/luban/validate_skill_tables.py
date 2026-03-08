@@ -13,7 +13,7 @@ REQUIRED_BASE_COLUMNS = [
     "description",
     "is_passive",
     "cooldown",
-    "mana_cost",
+    "energy_cost",
     "tracking_range",
     "ability_range",
     "stats_path",
@@ -117,7 +117,7 @@ def validate_skill_base(base_path: Path) -> tuple[set[str], list[str]]:
         except Exception as exc:
             _err(errors, "skill_base.xlsx", row, "is_passive", str(exc))
 
-        for field in ("cooldown", "mana_cost", "tracking_range", "ability_range"):
+        for field in ("cooldown", "energy_cost", "tracking_range", "ability_range"):
             try:
                 _parse_float(ws.cell(row=row, column=cols[field]).value)
             except Exception as exc:

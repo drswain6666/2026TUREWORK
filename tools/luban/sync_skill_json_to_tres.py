@@ -27,7 +27,8 @@ def _sync_one_stats_tres(stats_path: Path, skill: dict) -> bool:
     updated = _replace_line(updated, "description", f"\"{_escape_gd_string(str(skill.get('description', '')))}\"")
     updated = _replace_line(updated, "is_passive", "true" if bool(skill.get("is_passive", False)) else "false")
     updated = _replace_line(updated, "cooldown", str(float(skill.get("cooldown", 0.0))))
-    updated = _replace_line(updated, "mana_cost", str(float(skill.get("mana_cost", 0.0))))
+    energy_cost: float = float(skill.get("energy_cost", 0.0))
+    updated = _replace_line(updated, "energy_cost", str(energy_cost))
     updated = _replace_line(updated, "tracking_range", str(float(skill.get("tracking_range", 0.0))))
     updated = _replace_line(updated, "ability_range", str(float(skill.get("ability_range", 0.0))))
     if updated != original:

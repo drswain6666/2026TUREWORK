@@ -16,6 +16,12 @@ signal character_ready(character: Node)
 
 ## 角色生命值变化
 signal character_health_changed(current_health: float, max_health: float)
+## 角色能量值变化
+signal character_energy_changed(current_energy: float, max_energy: float)
+## 角色能量耗尽
+signal character_energy_empty()
+## 角色能量回满
+signal character_energy_full()
 
 ## 角色属性变化（用于调试面板）
 signal character_stat_changed(stat_type: int, old_value: float, new_value: float)

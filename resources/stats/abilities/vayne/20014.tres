@@ -5,10 +5,12 @@
 
 [resource]
 script = ExtResource("1_stats")
+skill_id = &"20014"
 ability_name = "恶魔审判"
 icon = ExtResource("1_7r0dl")
 description = "击退最近的敌人"
 cooldown = 2.0
+energy_cost = 45.0
 tracking_range = 100.0
 parameters = {
 "damage": 50.0,
@@ -16,10 +18,7 @@ parameters = {
 "speed": 400.0
 }
 
-skill_id = &"20014"
-
 is_passive = false
 
-mana_cost = 0.0
 
 ability_range = 100.0

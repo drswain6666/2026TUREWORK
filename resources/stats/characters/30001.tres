@@ -12,3 +12,20 @@ shield_current = 180
 shield_regen_per_second = 18
 shield_unbroken_recovery_delay = 3
 shield_broken_recovery_delay = 5
+energy_max = 100
+energy_current = 100
+energy_regen_per_second = 12
+
+attack_power = 10
+
+defense = 0
+
+crit_rate = 0
+
+crit_damage = 1.5
+
+footstep_interval = 0.3
+
+shield_type = 0
+
+shield_priority = 0

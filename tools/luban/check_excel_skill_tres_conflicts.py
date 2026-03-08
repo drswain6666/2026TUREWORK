@@ -11,7 +11,7 @@ FIELD_KEYS = [
     "description",
     "is_passive",
     "cooldown",
-    "mana_cost",
+    "energy_cost",
     "tracking_range",
     "ability_range",
 ]
@@ -33,7 +33,7 @@ def parse_stats_tres(path: Path) -> dict | None:
         "description": _pick(text, r'description\s*=\s*"([^"]*)"', ""),
         "is_passive": _pick(text, r"is_passive\s*=\s*(true|false)", "false").lower() == "true",
         "cooldown": float(_pick(text, r"cooldown\s*=\s*([-\d.]+)", "1")),
-        "mana_cost": float(_pick(text, r"mana_cost\s*=\s*([-\d.]+)", "0")),
+        "energy_cost": float(_pick(text, r"energy_cost\s*=\s*([-\d.]+)", "0")),
         "tracking_range": float(_pick(text, r"tracking_range\s*=\s*([-\d.]+)", "300")),
         "ability_range": float(_pick(text, r"ability_range\s*=\s*([-\d.]+)", "100")),
     }
@@ -55,7 +55,7 @@ def load_excel_base(path: Path) -> dict[str, dict]:
             "description": str(ws.cell(row=row, column=col_map["description"]).value or ""),
             "is_passive": bool(ws.cell(row=row, column=col_map["is_passive"]).value),
             "cooldown": float(ws.cell(row=row, column=col_map["cooldown"]).value or 0.0),
-            "mana_cost": float(ws.cell(row=row, column=col_map["mana_cost"]).value or 0.0),
+            "energy_cost": float(ws.cell(row=row, column=col_map["energy_cost"]).value or 0.0),
             "tracking_range": float(ws.cell(row=row, column=col_map["tracking_range"]).value or 0.0),
             "ability_range": float(ws.cell(row=row, column=col_map["ability_range"]).value or 0.0),
             "stats_path": str(ws.cell(row=row, column=col_map["stats_path"]).value or ""),

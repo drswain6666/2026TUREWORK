@@ -27,13 +27,14 @@ def main() -> int:
     skills: dict[str, dict] = {}
     for row in base_rows:
         skill_id = str(row["skill_id"])
+        energy_cost: float = float(row.get("energy_cost", 0.0))
         skills[skill_id] = {
             "skill_id": skill_id,
             "skill_name": str(row.get("skill_name", "")),
             "description": str(row.get("description", "")),
             "is_passive": bool(row.get("is_passive", False)),
             "cooldown": float(row.get("cooldown", 0.0)),
-            "mana_cost": float(row.get("mana_cost", 0.0)),
+            "energy_cost": energy_cost,
             "tracking_range": float(row.get("tracking_range", 0.0)),
             "ability_range": float(row.get("ability_range", 0.0)),
             "icon_path": str(row.get("icon_path", "")),
