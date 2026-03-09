@@ -70,6 +70,105 @@ def _sync_table_by_path(excel_path: Path, id_col: str, path_col: str, parser) ->
     return updated
 
 
+def _parse_character_all_levels(text: str) -> dict[int, dict]:
+    entry_blocks = _parse_level_entry_blocks(text)
+    out: dict[int, dict] = {}
+    if entry_blocks:
+        for level, block in entry_blocks.items():
+            out[level] = {
+                "level": level,
+                **_parse_stat_values(block),
+                "footstep_interval": _safe_float(_pick(text, r"footstep_interval\s*=\s*([-\d.]+)", "0.3")),
+            }
+        return out
+    level = _safe_int(_pick(text, r"level\s*=\s*([-\d.]+)", "1"), 1)
+    out[level] = _parse_character(text, level)
+    return out
+
+
+def _parse_enemy_all_levels(text: str) -> dict[int, dict]:
+    entry_blocks = _parse_level_entry_blocks(text)
+    out: dict[int, dict] = {}
+    if entry_blocks:
+        for level, block in entry_blocks.items():
+            out[level] = {
+                "monster_level": level,
+                "level": level,
+                **_parse_stat_values(block),
+                "gold_reward": int(_safe_float(_pick(text, r"gold_reward\s*=\s*([-\d.]+)", "5"), 5.0)),
+            }
+        return out
+    level = _safe_int(_pick(text, r"monster_level\s*=\s*([-\d.]+)", "1"), 1)
+    out[level] = _parse_enemy(text, level)
+    return out
+
+
+def _sync_level_rows_from_tres_with_append(
+    excel_path: Path,
+    path_col: str,
+    level_col_name: str,
+    parser,
+    parse_all_levels,
+) -> int:
+    wb = load_workbook(excel_path)
+    ws = wb.active
+    cols = _header_map(ws)
+    if path_col not in cols or level_col_name not in cols:
+        return 0
+
+    rows_by_path_level: dict[tuple[str, int], int] = {}
+    template_row_by_path: dict[str, int] = {}
+    max_row_seen = ws.max_row
+    for row in range(5, ws.max_row + 1):
+        path_val = ws.cell(row=row, column=cols[path_col]).value
+        if not path_val:
+            continue
+        path_res = str(path_val).strip()
+        level = _safe_int(ws.cell(row=row, column=cols[level_col_name]).value, 0)
+        if level > 0:
+            rows_by_path_level[(path_res, level)] = row
+        if path_res not in template_row_by_path:
+            template_row_by_path[path_res] = row
+
+    updated = 0
+    has_changes = False
+    next_row = max(5, max_row_seen + 1)
+    for path_res, template_row in template_row_by_path.items():
+        if not path_res.startswith("res://"):
+            continue
+        tres_path = Path(path_res.replace("res://", str(excel_path.parents[2]) + "/"))
+        if not tres_path.exists():
+            continue
+        text = tres_path.read_text(encoding="utf-8", errors="ignore")
+        all_levels = parse_all_levels(text)
+        for level, data in sorted(all_levels.items(), key=lambda item: item[0]):
+            target_row = rows_by_path_level.get((path_res, level))
+            if target_row is None:
+                target_row = next_row
+                next_row += 1
+                # 复制模板行（保留 profession_id/profession_name/stats_path 等列）
+                for col in range(2, ws.max_column + 1):
+                    ws.cell(row=target_row, column=col, value=ws.cell(row=template_row, column=col).value)
+                ws.cell(row=target_row, column=cols[path_col], value=path_res)
+                ws.cell(row=target_row, column=cols[level_col_name], value=level)
+                rows_by_path_level[(path_res, level)] = target_row
+                has_changes = True
+                updated += 1
+
+            row_data = parser(text, level)
+            for key, value in row_data.items():
+                if key in cols:
+                    cell = ws.cell(row=target_row, column=cols[key])
+                    if cell.value != value:
+                        cell.value = value
+                        has_changes = True
+            updated += 1
+
+    if has_changes:
+        wb.save(excel_path)
+    return updated
+
+
 def _parse_level_entry_blocks(text: str) -> dict[int, str]:
     out: dict[int, str] = {}
     lines = text.splitlines()
@@ -274,8 +373,11 @@ def _sync_character_level_exp_from_tres(characters_base_excel: Path, characters_
     cache_required_exp: dict[Path, dict[int, int]] = {}
     updated_rows = 0
     has_changes = False
+    template_by_profession: dict[int, int] = {}
     for row in range(5, ws_exp.max_row + 1):
         profession_id = _safe_int(ws_exp.cell(row=row, column=exp_cols.get("profession_id", 0)).value, 0)
+        if profession_id > 0 and profession_id not in template_by_profession:
+            template_by_profession[profession_id] = row
         level = _safe_int(ws_exp.cell(row=row, column=exp_cols.get("level", 0)).value, 0)
         if profession_id <= 0 or level <= 0:
             continue
@@ -294,6 +396,48 @@ def _sync_character_level_exp_from_tres(characters_base_excel: Path, characters_
             has_changes = True
             updated_rows += 1
 
+    # 若 .tres 里新增了等级条目，自动补到 characters_level_exp.xlsx
+    next_row = max(5, ws_exp.max_row + 1)
+    existing_keys: set[tuple[int, int]] = set()
+    for row in range(5, ws_exp.max_row + 1):
+        pid = _safe_int(ws_exp.cell(row=row, column=exp_cols.get("profession_id", 0)).value, 0)
+        lv = _safe_int(ws_exp.cell(row=row, column=exp_cols.get("level", 0)).value, 0)
+        if pid > 0 and lv > 0:
+            existing_keys.add((pid, lv))
+
+    profession_name_by_id: dict[int, str] = {}
+    for row in range(5, ws_base.max_row + 1):
+        pid = _safe_int(ws_base.cell(row=row, column=base_cols.get("profession_id", 0)).value, 0)
+        pname = str(ws_base.cell(row=row, column=base_cols.get("profession_name", 0)).value or "").strip()
+        if pid > 0 and pname and pid not in profession_name_by_id:
+            profession_name_by_id[pid] = pname
+
+    for profession_id, tres_path in path_by_profession.items():
+        if tres_path not in cache_required_exp:
+            text = tres_path.read_text(encoding="utf-8", errors="ignore")
+            cache_required_exp[tres_path] = _parse_level_entry_required_exp(text)
+        for level, required_exp in sorted(cache_required_exp[tres_path].items(), key=lambda item: item[0]):
+            if (profession_id, level) in existing_keys:
+                continue
+            template_row = template_by_profession.get(profession_id)
+            if template_row is not None:
+                for col in range(2, ws_exp.max_column + 1):
+                    ws_exp.cell(row=next_row, column=col, value=ws_exp.cell(row=template_row, column=col).value)
+            if "profession_id" in exp_cols:
+                ws_exp.cell(row=next_row, column=exp_cols["profession_id"], value=profession_id)
+            if "profession_name" in exp_cols:
+                ws_exp.cell(
+                    row=next_row,
+                    column=exp_cols["profession_name"],
+                    value=profession_name_by_id.get(profession_id, ""),
+                )
+            ws_exp.cell(row=next_row, column=exp_cols["level"], value=level)
+            ws_exp.cell(row=next_row, column=exp_cols["required_exp"], value=required_exp)
+            existing_keys.add((profession_id, level))
+            next_row += 1
+            has_changes = True
+            updated_rows += 1
+
     if has_changes:
         wb_exp.save(characters_exp_excel)
     return updated_rows
@@ -304,12 +448,24 @@ def main() -> int:
     characters_dir = repo_root / "config" / "characters"
     enemies_dir = repo_root / "config" / "enemies"
     levels_dir = repo_root / "config" / "levels"
-    p_updated = _sync_table_by_path(characters_dir / "characters_base.xlsx", "profession_id", "stats_path", _parse_character)
+    p_updated = _sync_level_rows_from_tres_with_append(
+        characters_dir / "characters_base.xlsx",
+        "stats_path",
+        "level",
+        _parse_character,
+        _parse_character_all_levels,
+    )
     e_updated = _sync_character_level_exp_from_tres(
         characters_dir / "characters_base.xlsx",
         characters_dir / "characters_level_exp.xlsx",
     )
-    m_updated = _sync_table_by_path(enemies_dir / "monster_base.xlsx", "monster_id", "stats_path", _parse_enemy)
+    m_updated = _sync_level_rows_from_tres_with_append(
+        enemies_dir / "monster_base.xlsx",
+        "stats_path",
+        "monster_level",
+        _parse_enemy,
+        _parse_enemy_all_levels,
+    )
     l_updated = _sync_level_wave_from_tres(levels_dir / "level_base.xlsx", levels_dir / "level_wave.xlsx")
     print(
         f"[DONE] synced stats .tres to excel: profession_rows={p_updated}, exp_rows={e_updated}, "

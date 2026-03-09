@@ -71,6 +71,15 @@ def _derive_level_stats_res_path(base_stats_res_path: str, skill_id: str, level:
     return f"res://resources/stats/abilities/levels/{skill_id}_lv{level}.tres"
 
 
+def _resolve_level_stats_res_path(base_stats_res_path: str, skill_id: str, level: int, raw_stats_path: str) -> str:
+    stats_path_text = str(raw_stats_path or "").strip()
+    if level == 1:
+        return _derive_level_stats_res_path(base_stats_res_path, skill_id, 1)
+    if stats_path_text.startswith("res://"):
+        return stats_path_text
+    return _derive_level_stats_res_path(base_stats_res_path, skill_id, level)
+
+
 def _copy_file_if_missing(repo_root: Path, src_res_path: str, dst_res_path: str) -> bool:
     src_path = repo_root / src_res_path.replace("res://", "")
     dst_path = repo_root / dst_res_path.replace("res://", "")
@@ -130,9 +139,9 @@ def _sync_base_growth_mapping(
     skill_id = str(rows_sorted[0].get("skill_id", ""))
     for row in rows_sorted:
         level = int(row.get("level", 1))
-        stats_path_text = str(row.get("stats_path", "")).strip()
-        if level == 1:
-            stats_path_text = _derive_level_stats_res_path(base_stats_res_path, skill_id, 1)
+        stats_path_text = _resolve_level_stats_res_path(
+            base_stats_res_path, skill_id, level, str(row.get("stats_path", ""))
+        )
         if stats_path_text.startswith("res://"):
             level_paths.append(stats_path_text)
     if level_paths:
@@ -155,9 +164,9 @@ def _sync_base_growth_mapping(
     ext_lines: list[str] = []
     for row in rows_sorted:
         level = int(row.get("level", 1))
-        stats_path_text = str(row.get("stats_path", "")).strip()
-        if level == 1:
-            stats_path_text = _derive_level_stats_res_path(base_stats_res_path, skill_id, 1)
+        stats_path_text = _resolve_level_stats_res_path(
+            base_stats_res_path, skill_id, level, str(row.get("stats_path", ""))
+        )
         if not stats_path_text.startswith("res://"):
             continue
         ext_id = f"lvl_sync_{level}"
@@ -211,12 +220,16 @@ def main() -> int:
         lv1_res_path = _derive_level_stats_res_path(base_stats_path_text, skill_id, 1)
         _copy_file_if_missing(repo_root, base_stats_path_text, lv1_res_path)
         for row in rows_sorted:
-            stats_path_text = str(row.get("stats_path", "")).strip()
             row_level = int(row.get("level", 1))
-            target_stats_res_path = stats_path_text
+            target_stats_res_path = _resolve_level_stats_res_path(
+                base_stats_path_text, skill_id, row_level, str(row.get("stats_path", ""))
+            )
             if row_level == 1:
-                target_stats_res_path = lv1_res_path
                 _copy_file_if_missing(repo_root, base_stats_path_text, target_stats_res_path)
+            else:
+                # 非1级缺文件时，优先从lv1复制，确保“Excel 新增等级”可自动落地为新 .tres。
+                if not _copy_file_if_missing(repo_root, lv1_res_path, target_stats_res_path):
+                    _copy_file_if_missing(repo_root, base_stats_path_text, target_stats_res_path)
             if not target_stats_res_path.startswith("res://"):
                 continue
             stats_path = repo_root / target_stats_res_path.replace("res://", "")
