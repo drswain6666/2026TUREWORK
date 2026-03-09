@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://bm7wm7nrxuraq" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1264.png" id="1_p8j3b"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/garen_20004_lv1.tres" id="lvl_sync_1"]
 
 [resource]
 script = ExtResource("1_stats")
@@ -12,3 +13,17 @@ description = "被动：每2秒回复5点生命"
 is_passive = true
 cooldown = 0.0
 parameters = {}
+
+energy_cost = 0.0
+
+tracking_range = 300.0
+
+ability_range = 100.0
+
+initial_level = 1
+
+max_level = 1
+
+level_stats = {1: ExtResource("lvl_sync_1")}
+
+inspector_growth_mode = true

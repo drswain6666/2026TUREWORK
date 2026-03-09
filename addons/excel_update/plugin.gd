@@ -105,6 +105,9 @@ func _show_dialog(message: String) -> void:
 		_output_view.set_caret_column(0)
 		_output_view.scroll_vertical = 0
 		_output_view.scroll_horizontal = 0
+	if not (_dialog and is_instance_valid(_dialog)):
+		OS.alert(message, "Luban工具结果")
+		return
 	# 避免与 TextEdit 内容重叠导致“重影”。
 	_dialog.dialog_text = ""
 	_dialog.popup_centered(DIALOG_MIN_SIZE)

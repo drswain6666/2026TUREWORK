@@ -8,10 +8,14 @@ script = ExtResource("1_stats")
 skill_id = &"20015"
 ability_name = "终极时刻"
 icon = ExtResource("1_icon")
-description = "终极状态增强"
-cooldown = 1.5
-energy_cost = 15.0
+description = "获得攻击力加成，持续8秒"
+cooldown = 2.0
+energy_cost = 20.0
 parameters = {}
 is_passive = false
 tracking_range = 300.0
 ability_range = 100.0
+
+inspector_growth_mode = false
+
+skill_type = &"active_skill"

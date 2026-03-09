@@ -2,6 +2,11 @@
 
 [ext_resource type="Texture2D" uid="uid://d0bigd66w60ko" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1183.png" id="1_k4xj0"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20015_lv1.tres" id="lvl_sync_1"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20015_lv2.tres" id="lvl_sync_2"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20015_lv3.tres" id="lvl_sync_3"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20015_lv4.tres" id="lvl_sync_4"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20015_lv5.tres" id="lvl_sync_5"]
 
 [resource]
 script = ExtResource("1_stats")
@@ -12,3 +17,14 @@ description = "获得攻击力加成，持续8秒"
 cooldown = 2.0
 energy_cost = 20.0
 parameters = {}
+initial_level = 1
+max_level = 5
+level_stats = {1: ExtResource("lvl_sync_1"), 2: ExtResource("lvl_sync_2"), 3: ExtResource("lvl_sync_3"), 4: ExtResource("lvl_sync_4"), 5: ExtResource("lvl_sync_5")}
+
+is_passive = false
+
+tracking_range = 300.0
+
+ability_range = 100.0
+
+inspector_growth_mode = true

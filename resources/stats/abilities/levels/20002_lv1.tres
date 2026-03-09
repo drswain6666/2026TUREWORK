@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://7v00k8bv7738"]
+
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
+[ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage_scaling.gd" id="2_scaling"]
+[ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage_calculation_strategy.gd" id="3_strategy"]
+
+[sub_resource type="Resource" id="DamageScaling_1"]
+script = ExtResource("2_scaling")
+coefficient = 5.0
+
+[sub_resource type="Resource" id="DamageScaling_2"]
+script = ExtResource("2_scaling")
+source = 1
+
+[sub_resource type="Resource" id="DamageCalculationStrategy_1"]
+script = ExtResource("3_strategy")
+scalings = Array[ExtResource("2_scaling")]([SubResource("DamageScaling_1"), SubResource("DamageScaling_2")])
+
+[resource]
+script = ExtResource("1_stats")
+skill_id = &"20002"
+ability_name = "骨簇攻击"
+description = "骷髅投掷骨簇"
+cooldown = 1.2
+tracking_range = 1000.0
+ability_range = 40.0
+damage_strategy = SubResource("DamageCalculationStrategy_1")
+parameters = {}
+
+is_passive = false
+
+energy_cost = 0.0
+
+inspector_growth_mode = false
+
+skill_type = &"active_skill"

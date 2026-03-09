@@ -101,7 +101,8 @@ func _get_energy_bar_width() -> float:
 ## 设置血量值
 func set_health(current: float, max_hp: float = -1.0) -> void:
 	if max_hp > 0:
-		_max_health = max_hp
+		_max_health = maxf(1.0, max_hp)
+		_delayed_health = minf(_delayed_health, _max_health)
 
 	var old_health: float = _current_health
 	_current_health = clamp(current, 0.0, _max_health)
@@ -148,6 +149,7 @@ func _update_health_bar() -> void:
 		return
 	var bar_width: float = _get_bar_width()
 	var ratio: float = _current_health / _max_health if _max_health > 0 else 0.0
+	ratio = clampf(ratio, 0.0, 1.0)
 	# 使用 offset 而不是直接写 size，避免锚点布局覆盖导致警告
 	health_fill.offset_right = bar_width * ratio
 
@@ -157,6 +159,7 @@ func _update_delayed_bar() -> void:
 		return
 	var bar_width: float = _get_bar_width()
 	var ratio: float = _delayed_health / _max_health if _max_health > 0 else 0.0
+	ratio = clampf(ratio, 0.0, 1.0)
 	# 同上，保持与锚点布局兼容
 	delayed_fill.offset_right = bar_width * ratio
 

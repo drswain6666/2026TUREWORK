@@ -1,13 +1,13 @@
 [gd_resource type="Resource" script_class="CharacterStats" format=3 uid="uid://dnybrw0b75uq7"]
 
 [ext_resource type="Script" uid="uid://b4noihxhrlpvq" path="res://src/framework/stats/character_stats.gd" id="1_stats"]
-[ext_resource type="Script" path="res://src/framework/progression/level_base_stats_entry.gd" id="2_level_entry"]
+[ext_resource type="Script" path="res://src/framework/stats/level_base_stats_entry.gd" id="2_level_entry"]
 
 
 [sub_resource type="Resource" id="LevelEntry_1"]
 script = ExtResource("2_level_entry")
 level = 1
-required_exp = 0
+required_exp = 300
 max_health = 10000
 speed = 50
 attack_power = 10
@@ -29,7 +29,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_2"]
 script = ExtResource("2_level_entry")
 level = 2
-required_exp = 0
+required_exp = 420
 max_health = 10120
 speed = 50.5
 attack_power = 13
@@ -51,7 +51,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_3"]
 script = ExtResource("2_level_entry")
 level = 3
-required_exp = 0
+required_exp = 540
 max_health = 10240
 speed = 51
 attack_power = 16
@@ -73,7 +73,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_4"]
 script = ExtResource("2_level_entry")
 level = 4
-required_exp = 0
+required_exp = 660
 max_health = 10360
 speed = 51.5
 attack_power = 19
@@ -95,7 +95,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_5"]
 script = ExtResource("2_level_entry")
 level = 5
-required_exp = 0
+required_exp = 780
 max_health = 10480
 speed = 52
 attack_power = 22
@@ -117,7 +117,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_6"]
 script = ExtResource("2_level_entry")
 level = 6
-required_exp = 0
+required_exp = 900
 max_health = 10600
 speed = 52.5
 attack_power = 25
@@ -139,7 +139,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_7"]
 script = ExtResource("2_level_entry")
 level = 7
-required_exp = 0
+required_exp = 1020
 max_health = 10720
 speed = 53
 attack_power = 28
@@ -161,7 +161,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_8"]
 script = ExtResource("2_level_entry")
 level = 8
-required_exp = 0
+required_exp = 1140
 max_health = 10840
 speed = 53.5
 attack_power = 31
@@ -183,7 +183,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_9"]
 script = ExtResource("2_level_entry")
 level = 9
-required_exp = 0
+required_exp = 1260
 max_health = 10960
 speed = 54
 attack_power = 34
@@ -205,7 +205,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_10"]
 script = ExtResource("2_level_entry")
 level = 10
-required_exp = 0
+required_exp = 1380
 max_health = 11080
 speed = 54.5
 attack_power = 37
@@ -227,7 +227,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_11"]
 script = ExtResource("2_level_entry")
 level = 11
-required_exp = 0
+required_exp = 1500
 max_health = 11200
 speed = 55
 attack_power = 40
@@ -249,7 +249,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_12"]
 script = ExtResource("2_level_entry")
 level = 12
-required_exp = 0
+required_exp = 1620
 max_health = 11320
 speed = 55.5
 attack_power = 43
@@ -271,7 +271,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_13"]
 script = ExtResource("2_level_entry")
 level = 13
-required_exp = 0
+required_exp = 1740
 max_health = 11440
 speed = 56
 attack_power = 46
@@ -293,7 +293,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_14"]
 script = ExtResource("2_level_entry")
 level = 14
-required_exp = 0
+required_exp = 1860
 max_health = 11560
 speed = 56.5
 attack_power = 49
@@ -315,7 +315,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_15"]
 script = ExtResource("2_level_entry")
 level = 15
-required_exp = 0
+required_exp = 1980
 max_health = 11680
 speed = 57
 attack_power = 52
@@ -337,7 +337,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_16"]
 script = ExtResource("2_level_entry")
 level = 16
-required_exp = 0
+required_exp = 2100
 max_health = 11800
 speed = 57.5
 attack_power = 55
@@ -359,7 +359,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_17"]
 script = ExtResource("2_level_entry")
 level = 17
-required_exp = 0
+required_exp = 2220
 max_health = 11920
 speed = 58
 attack_power = 58
@@ -381,7 +381,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_18"]
 script = ExtResource("2_level_entry")
 level = 18
-required_exp = 0
+required_exp = 2340
 max_health = 12040
 speed = 58.5
 attack_power = 61
@@ -403,7 +403,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_19"]
 script = ExtResource("2_level_entry")
 level = 19
-required_exp = 0
+required_exp = 2460
 max_health = 12160
 speed = 59
 attack_power = 64
@@ -425,7 +425,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_20"]
 script = ExtResource("2_level_entry")
 level = 20
-required_exp = 0
+required_exp = 2580
 max_health = 12280
 speed = 59.5
 attack_power = 67
@@ -447,7 +447,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_21"]
 script = ExtResource("2_level_entry")
 level = 21
-required_exp = 0
+required_exp = 2700
 max_health = 12400
 speed = 60
 attack_power = 70
@@ -469,7 +469,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_22"]
 script = ExtResource("2_level_entry")
 level = 22
-required_exp = 0
+required_exp = 2820
 max_health = 12520
 speed = 60.5
 attack_power = 73
@@ -491,7 +491,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_23"]
 script = ExtResource("2_level_entry")
 level = 23
-required_exp = 0
+required_exp = 2940
 max_health = 12640
 speed = 61
 attack_power = 76
@@ -513,7 +513,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_24"]
 script = ExtResource("2_level_entry")
 level = 24
-required_exp = 0
+required_exp = 3060
 max_health = 12760
 speed = 61.5
 attack_power = 79
@@ -535,7 +535,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_25"]
 script = ExtResource("2_level_entry")
 level = 25
-required_exp = 0
+required_exp = 3180
 max_health = 12880
 speed = 62
 attack_power = 82
@@ -557,7 +557,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_26"]
 script = ExtResource("2_level_entry")
 level = 26
-required_exp = 0
+required_exp = 3300
 max_health = 13000
 speed = 62.5
 attack_power = 85
@@ -579,7 +579,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_27"]
 script = ExtResource("2_level_entry")
 level = 27
-required_exp = 0
+required_exp = 3420
 max_health = 13120
 speed = 63
 attack_power = 88
@@ -601,7 +601,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_28"]
 script = ExtResource("2_level_entry")
 level = 28
-required_exp = 0
+required_exp = 3540
 max_health = 13240
 speed = 63.5
 attack_power = 91
@@ -623,7 +623,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_29"]
 script = ExtResource("2_level_entry")
 level = 29
-required_exp = 0
+required_exp = 3660
 max_health = 13360
 speed = 64
 attack_power = 94
@@ -645,7 +645,7 @@ shield_priority = 0
 [sub_resource type="Resource" id="LevelEntry_30"]
 script = ExtResource("2_level_entry")
 level = 30
-required_exp = 0
+required_exp = 3780
 max_health = 13480
 speed = 64.5
 attack_power = 97

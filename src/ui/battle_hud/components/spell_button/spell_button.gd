@@ -82,6 +82,8 @@ var _last_label_text: String = ""
 var _last_modulate: Color = Color.WHITE
 var _passive_ring_angle_deg: float = 0.0
 var _passive_ring_speed_deg: float = 180.0
+var _is_skill_unactivated: bool = false
+var _is_passive_skill: bool = false
 
 
 func _ready() -> void:
@@ -94,8 +96,17 @@ func _process(_delta: float):
 	if ability == null:
 		return
 
+	if _is_skill_unactivated:
+		if passive_ring:
+			passive_ring.visible = false
+		var locked_modulate := Color(0.45, 0.45, 0.45, 1.0)
+		if _last_modulate != locked_modulate:
+			_last_modulate = locked_modulate
+			modulate = locked_modulate
+		return
+
 	# 被动技能显示环绕旋转线条，不处理冷却显示。
-	if ability.stats and ability.stats.is_passive:
+	if _is_passive_skill:
 		_update_passive_ring(_delta)
 		return
 
@@ -153,16 +164,22 @@ func set_ability(_ability: Ability) -> void:
 	modulate = Color.WHITE
 	ability = _ability
 	_skill_id = &""
+	_is_skill_unactivated = false
+	_is_passive_skill = false
 
 	# 数据驱动：从 stats 获取图标和冷却上限
 	var cd = 1.0
 	var tex: Texture2D = null
 	var is_passive = false
+	var skill_type: StringName = &"active_skill"
 	var energy_cost: float = 0.0
 
 	if _ability.stats:
 		cd = _ability.stats.cooldown
-		is_passive = _ability.stats.is_passive
+		if _ability.stats.has_method("get_skill_type"):
+			skill_type = _ability.stats.get_skill_type()
+		is_passive = (skill_type == &"passive_ability" or skill_type == &"passive_skill")
+		_is_passive_skill = is_passive
 		tex = _ability.stats.icon
 		energy_cost = float(_ability.stats.energy_cost)
 		_skill_id = _ability.stats.skill_id
@@ -209,12 +226,20 @@ func set_ability(_ability: Ability) -> void:
 
 func set_upgrade_state(current_level: int, max_level: int, can_upgrade: bool) -> void:
 	var safe_max: int = maxi(1, max_level)
-	var safe_current: int = clampi(current_level, 1, safe_max)
+	var safe_current: int = clampi(current_level, 0, safe_max)
+	_is_skill_unactivated = safe_current <= 0
 	if level_dots_label:
 		level_dots_label.text = _build_level_dots(safe_current, safe_max)
+	if passive_ring:
+		passive_ring.visible = _is_passive_skill and enable_passive_ring and not _is_skill_unactivated
 	if upgrade_button:
-		upgrade_button.visible = can_upgrade and safe_current < safe_max and ability != null and (ability.stats == null or not ability.stats.is_passive)
+		upgrade_button.visible = can_upgrade and safe_current < safe_max and ability != null
 		upgrade_button.disabled = not can_upgrade
+	if _is_skill_unactivated:
+		var locked_modulate := Color(0.45, 0.45, 0.45, 1.0)
+		if _last_modulate != locked_modulate:
+			_last_modulate = locked_modulate
+			modulate = locked_modulate
 
 
 func _build_level_dots(current_level: int, max_level: int) -> String:
@@ -228,10 +253,6 @@ func _build_level_dots(current_level: int, max_level: int) -> String:
 
 func _on_pressed() -> void:
 	if ability == null:
-		return
-
-	# 被动技能不可点击释放
-	if ability.stats and ability.stats.is_passive:
 		return
 
 	if ability.current_cooldown > 0.0 or ability.is_casting:

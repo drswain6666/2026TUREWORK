@@ -1,7 +1,24 @@
+@tool
 ## 技能基础配置资源 (Ability Configuration Resource)
 ## 定义技能的基础数值（施法距离、冷却、消耗等），作为数据驱动架构的核心资源。
 class_name AbilityStats
 extends Resource
+
+const SKILL_TYPE_BASIC_ATTACK: StringName = &"basic_attack"
+const SKILL_TYPE_PASSIVE_ABILITY: StringName = &"passive_ability"
+const SKILL_TYPE_ACTIVE_SKILL: StringName = &"active_skill"
+const SKILL_TYPE_PASSIVE_SKILL: StringName = &"passive_skill"
+
+var _inspector_growth_mode: bool = false
+
+@export_storage var inspector_growth_mode: bool:
+	get:
+		return _inspector_growth_mode
+	set(value):
+		if _inspector_growth_mode == value:
+			return
+		_inspector_growth_mode = value
+		notify_property_list_changed()
 
 @export_group("基础信息")
 ## 技能主ID：配置系统中的唯一标识（推荐数值ID字符串，如 20001）。
@@ -12,8 +29,10 @@ extends Resource
 @export var icon: Texture2D
 ## 技能描述：对技能效果的文字说明，支持多行文本。
 @export_multiline var description: String = ""
-## 是否为被动技能：被动技能不可主动释放，在UI上有特殊表现（图标变暗+显示"被动"标签）
+## 兼容字段：运行时逻辑优先使用 skill_type；该字段由同步脚本自动维护。
 @export var is_passive: bool = false
+## 技能类型：用于区分普攻、初始被动、技能栏主动、技能栏被动。
+@export var skill_type: StringName = SKILL_TYPE_ACTIVE_SKILL
 
 @export_group("通用参数")
 ## 冷却时间：技能释放后的基础冷却时间（秒）。
@@ -50,3 +69,80 @@ extends Resource
 	"speed": 100.0,
 	"duration": 0.5
 }
+
+@export_group("成长配置")
+## 技能初始等级（由 skill_base 配置驱动）
+@export var initial_level: int = 1
+## 技能最大等级（由 skill_base 配置驱动）
+@export var max_level: int = 1
+## 技能等级数值映射：key=技能等级，value=该等级使用的 AbilityStats 资源
+@export var level_stats: Dictionary = {}
+
+
+func _validate_property(property: Dictionary) -> void:
+	if not _inspector_growth_mode:
+		return
+	var prop_name: String = String(property.get("name", ""))
+	if prop_name in [
+		"skill_id",
+		"ability_name",
+		"icon",
+		"description",
+		"is_passive",
+		"skill_type",
+		"cooldown",
+		"energy_cost",
+		"tracking_range",
+		"ability_range",
+		"damage_strategy",
+		"parameters",
+	]:
+		property["usage"] = PROPERTY_USAGE_STORAGE
+
+
+func get_initial_level() -> int:
+	return clampi(initial_level, 1, get_max_level())
+
+
+func get_max_level() -> int:
+	return maxi(1, max_level)
+
+
+func get_stats_for_level(level: int) -> AbilityStats:
+	var target_level: int = clampi(level, get_initial_level(), get_max_level())
+	var exact = level_stats.get(target_level, null)
+	var exact_stats := exact as AbilityStats
+	if exact_stats:
+		return exact_stats
+	if target_level == get_initial_level():
+		return self
+	var fallback_level: int = -1
+	for key in level_stats.keys():
+		var lv: int = int(key)
+		if lv <= target_level and lv > fallback_level:
+			fallback_level = lv
+	if fallback_level > 0:
+		var fallback_variant = level_stats.get(fallback_level, null)
+		var fallback_stats := fallback_variant as AbilityStats
+		if fallback_stats:
+			return fallback_stats
+	return null
+
+
+func get_skill_type() -> StringName:
+	if skill_type.is_empty():
+		return SKILL_TYPE_ACTIVE_SKILL
+	return skill_type
+
+
+func is_basic_attack_skill() -> bool:
+	return get_skill_type() == SKILL_TYPE_BASIC_ATTACK
+
+
+func is_initial_passive_ability() -> bool:
+	return get_skill_type() == SKILL_TYPE_PASSIVE_ABILITY
+
+
+func is_passive_skill_type() -> bool:
+	var t := get_skill_type()
+	return t == SKILL_TYPE_PASSIVE_ABILITY or t == SKILL_TYPE_PASSIVE_SKILL

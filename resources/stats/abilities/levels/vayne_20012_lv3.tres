@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://cjyx37ahv2ijv"]
+
+[ext_resource type="Texture2D" uid="uid://cmg54ddxgjkf4" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1234.png" id="1_icon"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+skill_id = &"20012"
+ability_name = "翻滚突袭"
+icon = ExtResource("1_icon")
+description = "向鼠标方向翻滚，强化下次攻击"
+cooldown = 30.0
+energy_cost = 60.0
+parameters = {}
+
+is_passive = false
+
+tracking_range = 300.0
+
+ability_range = 100.0
+
+inspector_growth_mode = false
+
+skill_type = &"active_skill"

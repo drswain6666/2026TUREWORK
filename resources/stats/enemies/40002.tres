@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://ohscp1bsb8if"]
 
 [ext_resource type="Script" uid="uid://biw5jtfjtac2i" path="res://src/framework/stats/enemy_stats.gd" id="1_stats"]
-[ext_resource type="Script" path="res://src/framework/progression/level_base_stats_entry.gd" id="2_level_entry"]
+[ext_resource type="Script" path="res://src/framework/stats/level_base_stats_entry.gd" id="2_level_entry"]
 
 
 [sub_resource type="Resource" id="LevelEntry_1"]

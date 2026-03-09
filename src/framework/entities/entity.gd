@@ -33,7 +33,7 @@ extends CharacterBody2D
 const DEFAULT_SENSOR_RADIUS: float = 100.0
 const ShieldComponentScript = preload("res://src/framework/components/shield_component.gd")
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
-const ProgressionComponentScript = preload("res://src/framework/components/progression_component.gd")
+const AbilityControllerScript = preload("res://src/framework/abilities/base/ability_controller.gd")
 
 ## 默认击退阻力（决定推力衰减速度）
 const DEFAULT_KNOCKBACK_DRAG: float = 12.0
@@ -68,6 +68,12 @@ var _last_damage_source: Node = null
 
 ## 僵直计时器
 var stun_timer: float = 0.0
+var current_level: int = 1
+var max_level: int = 1
+var current_exp: int = 0
+var required_exp: int = 0
+var _profession_id: StringName = &""
+var _carry_overflow_exp: bool = false
 
 ## 通用组件获取方法
 func get_component(type) -> Node:
@@ -163,7 +169,6 @@ func _ready() -> void:
 		child_exiting_tree.connect(_on_component_tree_changed)
 	
 	_setup_stat_container()
-	_setup_progression_component()
 	_setup_health_component()
 	_setup_mover_component()
 	_setup_fsm()
@@ -191,6 +196,13 @@ func _ready() -> void:
 	var energy_comp = get_component(EnergyComponentScript)
 	if energy_comp:
 		energy_comp.initialize_from_stats(stats)
+	var spawn_level_override: int = -1
+	if has_meta("spawn_level_override"):
+		spawn_level_override = int(get_meta("spawn_level_override"))
+		remove_meta("spawn_level_override")
+	initialize_progression_from_entity(spawn_level_override)
+	if is_in_group("character"):
+		EventBus.character_ready.emit(self)
 
 ## 定义实体的物理身份标识
 func _setup_collision_identity() -> void:
@@ -312,14 +324,243 @@ func _setup_energy_component() -> void:
 		comp.energy_changed.connect(func(c, m): energy_changed.emit(c, m))
 
 
-func _setup_progression_component() -> void:
-	var comp = get_component(ProgressionComponentScript)
-	if not comp:
-		comp = ProgressionComponentScript.new()
-		comp.name = "ProgressionComponent"
-		add_child(comp)
-	if comp and comp.has_method("initialize_from_entity"):
-		comp.initialize_from_entity()
+func initialize_progression_from_entity(level_override: int = -1) -> void:
+	if stats == null or not ("profession_id" in stats):
+		return
+	_profession_id = stats.profession_id
+	if _profession_id.is_empty():
+		return
+	var entries := _get_stats_level_entries()
+	if entries.is_empty():
+		return
+	current_level = _resolve_initial_level_from_entries(entries)
+	max_level = _resolve_max_level_from_entries(entries)
+	if level_override < 1 and ("level" in stats):
+		level_override = maxi(1, int(stats.level))
+	if level_override >= 1:
+		current_level = clampi(level_override, 1, max_level)
+	current_exp = 0
+	required_exp = _get_required_exp_for_level(current_level)
+	var initial_skill_points: int = 0
+	var upgrade_cost_constant: int = 1
+	var skill_repo = _get_skill_repository()
+	if skill_repo:
+		initial_skill_points = skill_repo.get_initial_skill_points()
+		upgrade_cost_constant = skill_repo.get_upgrade_cost_constant()
+	_apply_level_stats(current_level)
+	var ac = get_component(AbilityControllerScript)
+	if ac and ac.has_method("initialize_skill_progression"):
+		ac.initialize_skill_progression(initial_skill_points, upgrade_cost_constant)
+	EventBus.progression_initialized.emit(self, current_level, max_level, current_exp, required_exp)
+	EventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
+	if ac == null:
+		EventBus.skill_points_changed.emit(self, initial_skill_points)
+
+
+func add_experience(amount: int) -> void:
+	if amount <= 0 or current_level >= max_level:
+		return
+	current_exp = maxi(0, current_exp + amount)
+	EventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
+	while current_level < max_level and required_exp > 0 and current_exp >= required_exp:
+		var old_level := current_level
+		current_exp = maxi(0, current_exp - required_exp) if _carry_overflow_exp else 0
+		current_level = mini(max_level, current_level + 1)
+		_apply_level_stats(current_level)
+		_grant_level_skill_points()
+		required_exp = _get_required_exp_for_level(current_level)
+		EventBus.level_up.emit(self, old_level, current_level)
+		EventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
+		if current_level >= max_level:
+			current_exp = 0
+			required_exp = 0
+			EventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
+			break
+func try_upgrade_skill(skill_id: StringName) -> bool:
+	var ac = get_component(AbilityControllerScript)
+	if ac == null or not ac.has_method("try_upgrade_skill"):
+		return false
+	return ac.try_upgrade_skill(skill_id)
+
+
+func get_all_skill_states() -> Dictionary:
+	var ac = get_component(AbilityControllerScript)
+	if ac and ac.has_method("get_all_skill_states"):
+		return ac.get_all_skill_states()
+	return {}
+
+
+func get_skill_state(skill_id: StringName) -> Dictionary:
+	var all_states: Dictionary = get_all_skill_states()
+	return all_states.get(skill_id, {})
+
+
+func get_skill_level(skill_id: StringName) -> int:
+	var ac = get_component(AbilityControllerScript)
+	if ac and ac.has_method("get_skill_level"):
+		return maxi(0, int(ac.get_skill_level(skill_id)))
+	return 0
+
+
+func get_exp_fill_ratio() -> float:
+	if required_exp <= 0:
+		return 0.0
+	return clampf(float(current_exp) / float(required_exp), 0.0, 1.0)
+
+
+func get_available_skill_points() -> int:
+	var ac = get_component(AbilityControllerScript)
+	if ac != null:
+		return maxi(0, int(ac.available_skill_points))
+	return 0
+
+
+func get_global_can_upgrade() -> bool:
+	var ac = get_component(AbilityControllerScript)
+	if ac != null:
+		return bool(ac.global_can_upgrade)
+	return false
+
+
+func _grant_level_skill_points() -> void:
+	var gain: int = 0
+	var skill_repo = _get_skill_repository()
+	if skill_repo:
+		gain = skill_repo.get_skill_points_per_level()
+	if gain <= 0:
+		return
+	var ac = get_component(AbilityControllerScript)
+	if ac and ac.has_method("grant_skill_points"):
+		ac.grant_skill_points(gain)
+
+
+func _apply_level_stats(level: int) -> void:
+	var stats_entry := _get_level_entry_from_stats(level)
+	if stats_entry == null:
+		return
+	_sync_stats_resource(stats_entry)
+	var stat_container = get_component(StatContainer)
+	if stat_container:
+		stat_container.set_base_stat(StatType.Type.MAX_HEALTH, stats_entry.max_health)
+		stat_container.set_base_stat(StatType.Type.MAX_ENERGY, stats_entry.energy_max)
+		stat_container.set_base_stat(StatType.Type.CURRENT_ENERGY, stats_entry.energy_current)
+		stat_container.set_base_stat(StatType.Type.ENERGY_REGEN, stats_entry.energy_regen_per_second)
+		stat_container.set_base_stat(StatType.Type.MOVE_SPEED, stats_entry.speed)
+		stat_container.set_base_stat(StatType.Type.ATTACK_POWER, stats_entry.attack_power)
+		stat_container.set_base_stat(StatType.Type.ATTACK_SPEED, stats_entry.attack_speed)
+		stat_container.set_base_stat(StatType.Type.DEFENSE, stats_entry.defense)
+		stat_container.set_base_stat(StatType.Type.CRIT_RATE, stats_entry.crit_rate)
+		stat_container.set_base_stat(StatType.Type.CRIT_DAMAGE, stats_entry.crit_damage)
+		EventBus.character_stat_changed.emit(StatType.Type.MAX_HEALTH, 0.0, stats_entry.max_health)
+	var hp = get_component(HealthComponent)
+	if hp:
+		var ratio: float = 1.0
+		if hp.max_health > 0.0:
+			ratio = clampf(hp.current_health / hp.max_health, 0.0, 1.0)
+		hp.max_health = maxf(1.0, stats_entry.max_health)
+		hp.current_health = clampf(hp.max_health * ratio, 0.0, hp.max_health)
+		hp.health_changed.emit(hp.current_health, hp.max_health)
+	var shield = get_component(ShieldComponentScript)
+	if shield and stats:
+		shield.initialize_from_stats(stats)
+	var energy = get_component(EnergyComponentScript)
+	if energy and stats:
+		energy.initialize_from_stats(stats)
+
+
+func _sync_stats_resource(entry: Resource) -> void:
+	if stats == null:
+		return
+	stats.max_health = entry.max_health
+	stats.speed = entry.speed
+	stats.attack_power = entry.attack_power
+	stats.attack_speed = entry.attack_speed
+	stats.defense = entry.defense
+	stats.crit_rate = entry.crit_rate
+	stats.crit_damage = entry.crit_damage
+	stats.shield_max = entry.shield_max
+	stats.shield_current = entry.shield_current
+	stats.shield_regen_per_second = entry.shield_regen_per_second
+	stats.shield_unbroken_recovery_delay = entry.shield_unbroken_recovery_delay
+	stats.shield_broken_recovery_delay = entry.shield_broken_recovery_delay
+	stats.shield_type = entry.shield_type
+	stats.shield_priority = entry.shield_priority
+	stats.energy_max = entry.energy_max
+	stats.energy_current = entry.energy_current
+	stats.energy_regen_per_second = entry.energy_regen_per_second
+
+
+func _get_required_exp_for_level(level: int) -> int:
+	if current_level >= max_level:
+		return 0
+	var entry := _get_level_entry_from_stats(level)
+	if entry == null:
+		return 0
+	return maxi(0, int(entry.required_exp))
+
+
+func _resolve_initial_level_from_entries(entries: Array[LevelBaseStatsEntry]) -> int:
+	var min_level: int = 1
+	var has_positive_level: bool = false
+	for entry in entries:
+		if entry == null or entry.level <= 0:
+			continue
+		if not has_positive_level:
+			min_level = entry.level
+			has_positive_level = true
+		elif entry.level < min_level:
+			min_level = entry.level
+	if not has_positive_level:
+		return 1
+	return maxi(1, min_level)
+
+
+func _resolve_max_level_from_entries(entries: Array[LevelBaseStatsEntry]) -> int:
+	var max_from_entries: int = 1
+	for entry in entries:
+		if entry and entry.level > max_from_entries:
+			max_from_entries = entry.level
+	return max_from_entries
+
+
+func _get_stats_level_entries() -> Array[LevelBaseStatsEntry]:
+	if stats == null or not ("level_entries" in stats):
+		return []
+	var entries_variant = stats.level_entries
+	if typeof(entries_variant) != TYPE_ARRAY:
+		return []
+	var result: Array[LevelBaseStatsEntry] = []
+	for item in entries_variant:
+		var entry := item as LevelBaseStatsEntry
+		if entry:
+			result.append(entry)
+	return result
+
+
+func _get_level_entry_from_stats(level: int) -> LevelBaseStatsEntry:
+	var entries := _get_stats_level_entries()
+	if entries.is_empty():
+		return null
+	var exact: LevelBaseStatsEntry = null
+	var fallback: LevelBaseStatsEntry = null
+	for entry in entries:
+		if entry.level == level:
+			exact = entry
+			break
+		if entry.level <= level:
+			if fallback == null or entry.level > fallback.level:
+				fallback = entry
+	if exact:
+		return exact
+	return fallback
+
+
+func _get_skill_repository() -> Node:
+	var tree := get_tree()
+	if tree == null:
+		return null
+	return tree.root.get_node_or_null("SkillRepository")
+
 
 func _physics_process(delta: float) -> void:
 	if is_dead: 
@@ -505,11 +746,8 @@ func _try_grant_kill_exp() -> void:
 		return
 	if not is_instance_valid(_last_damage_source):
 		return
-	if not (_last_damage_source.has_method("get_component")):
-		return
-	var progress = _last_damage_source.get_component(ProgressionComponentScript)
-	if progress and progress.has_method("add_experience"):
-		progress.add_experience(exp_reward)
+	if _last_damage_source.has_method("add_experience"):
+		_last_damage_source.add_experience(exp_reward)
 
 ## 复活逻辑：恢复状态并重新开启物理层
 func revive() -> void:

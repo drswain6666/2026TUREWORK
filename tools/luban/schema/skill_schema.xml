@@ -1,8 +1,10 @@
 <module name="skill">
   <bean name="SkillBaseRow">
     <var name="skill_id" type="string" />
+    <var name="level" type="int" />
     <var name="skill_name" type="string" />
     <var name="description" type="string" />
+    <var name="skill_type" type="string" />
     <var name="is_passive" type="bool" />
     <var name="cooldown" type="float" />
     <var name="energy_cost" type="float" />
@@ -23,6 +25,13 @@
     <var name="skill_scene_path" type="string" />
   </bean>
 
-  <table name="TbSkillBase" value="SkillBaseRow" input="skill_base.xlsx" output="tb_skill_base" index="skill_id" mode="map" />
+  <bean name="SkillProgressionConstantsRow">
+    <var name="upgrade_cost_constant" type="int" />
+    <var name="initial_skill_points" type="int" />
+    <var name="skill_points_per_level" type="int" />
+  </bean>
+
+  <table name="TbSkillBase" value="SkillBaseRow" input="skill_base.xlsx" output="tb_skill_base" mode="list" />
   <table name="TbSkillBindings" value="SkillBindingRow" input="skill_bindings.xlsx" output="tb_skill_bindings" mode="list" />
+  <table name="TbSkillProgressionConstants" value="SkillProgressionConstantsRow" input="skill_progression_constants.xlsx" output="tb_skill_progression_constants" mode="list" />
 </module>

@@ -28,10 +28,10 @@ const MOVE_SPEED_THRESHOLD: float = 10.0
 func _ready() -> void:
 	# 英雄死亡后不执行自动销毁，以便后续实现复活逻辑
 	should_cleanup_on_death = false
+	# 需要在 super._ready 前入组，确保 Entity 在初始化后能正确发出 character_ready
+	add_to_group("character")
 	super._ready()
 
-	# 将角色实体添加到"character"组，以便敌人可以轻松找到角色实例
-	add_to_group("character")
 	spawn_location = position
 
 
@@ -64,8 +64,6 @@ func _setup_collision_identity() -> void:
 	
 	# 被动技能现在由 AbilityController 管理
 	
-	# 通知 UI 角色已就绪
-	EventBus.character_ready.emit(self)
 
 
 func _on_health_changed_bus_sync(curr: float, m: float) -> void:
@@ -96,6 +94,4 @@ func _handle_ability(ability: Ability) -> void:
 func _handle_upgrade_skill(target_entity: Node, skill_id: StringName) -> void:
 	if target_entity != self:
 		return
-	var progression = get_component(ProgressionComponentScript)
-	if progression and progression.has_method("try_upgrade_skill"):
-		progression.try_upgrade_skill(skill_id)
+	try_upgrade_skill(skill_id)

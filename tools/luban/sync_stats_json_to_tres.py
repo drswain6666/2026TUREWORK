@@ -72,6 +72,32 @@ def _load_rows_from_excel(excel_path: Path, level_key: str) -> dict[str, list[di
     return rows_by_path
 
 
+def _load_character_level_exp_from_excel(excel_path: Path) -> dict[str, dict[int, int]]:
+    if not excel_path.exists():
+        return {}
+    ws = load_workbook(excel_path).active
+    headers = [ws.cell(row=1, column=col).value for col in range(1, ws.max_column + 1)]
+    idx = {str(h): col for col, h in enumerate(headers, start=1) if h is not None}
+    if "profession_name" not in idx or "level" not in idx or "required_exp" not in idx:
+        return {}
+    exp_map: dict[str, dict[int, int]] = {}
+    for row_idx in range(5, ws.max_row + 1):
+        profession_name = ws.cell(row=row_idx, column=idx["profession_name"]).value
+        level_val = ws.cell(row=row_idx, column=idx["level"]).value
+        required_exp_val = ws.cell(row=row_idx, column=idx["required_exp"]).value
+        if profession_name in (None, "") or level_val is None:
+            continue
+        profession_key = str(profession_name).strip()
+        if profession_key == "":
+            continue
+        level = _safe_int(level_val, 0)
+        if level <= 0:
+            continue
+        required_exp = max(0, _safe_int(required_exp_val, 0))
+        exp_map.setdefault(profession_key, {})[level] = required_exp
+    return exp_map
+
+
 def _ensure_level_entry_ext_resource(text: str) -> tuple[str, str]:
     m = re.search(r'\[ext_resource type="Script"[^\n]*level_base_stats_entry\.gd[^\n]*id="([^"]+)"\]', text)
     if m:
@@ -80,7 +106,7 @@ def _ensure_level_entry_ext_resource(text: str) -> tuple[str, str]:
     insert_pos = ext_lines[-1].end() if ext_lines else 0
     ext_id = "2_level_entry"
     ext_line = (
-        f'\n[ext_resource type="Script" path="res://src/framework/progression/level_base_stats_entry.gd" '
+        f'\n[ext_resource type="Script" path="res://src/framework/stats/level_base_stats_entry.gd" '
         f'id="{ext_id}"]\n'
     )
     return text[:insert_pos] + ext_line + text[insert_pos:], ext_id
@@ -445,33 +471,15 @@ def main() -> int:
     enemies_db = _load_json(enemies_db_path)
     levels_db = _load_json(levels_db_path)
     character_rows_from_excel = _load_rows_from_excel(repo_root / "config" / "characters" / "characters_base.xlsx", "level")
+    character_exp_map_from_excel = _load_character_level_exp_from_excel(
+        repo_root / "config" / "characters" / "characters_level_exp.xlsx"
+    )
     enemy_rows_from_excel = _load_rows_from_excel(repo_root / "config" / "enemies" / "monster_base.xlsx", "monster_level")
 
     updated = 0
 
-    character_rows_by_path: dict[str, list[dict]] = {}
-    if isinstance(characters_db.get("professions_by_level", {}), dict):
-        for row in characters_db.get("professions_by_level", {}).values():
-            stats_path_text = str(row.get("stats_path", ""))
-            if stats_path_text.startswith("res://"):
-                character_rows_by_path.setdefault(stats_path_text, []).append(row)
-    if not character_rows_by_path and isinstance(characters_db.get("professions", {}), dict):
-        for row in characters_db.get("professions", {}).values():
-            stats_path_text = str(row.get("stats_path", ""))
-            if stats_path_text.startswith("res://"):
-                character_rows_by_path.setdefault(stats_path_text, []).append(row)
-    # Luban 有时会只产出职业 level=1，兜底改用 Excel 的全等级行。
-    for stats_path_text, excel_rows in character_rows_from_excel.items():
-        db_rows = character_rows_by_path.get(stats_path_text, [])
-        if len(db_rows) <= 1 and len(excel_rows) > 1:
-            character_rows_by_path[stats_path_text] = excel_rows
-    exp_map_by_profession: dict[str, dict[int, int]] = {}
-    for row in characters_db.get("level_exp_relations", []):
-        profession_name = str(row.get("profession_name", ""))
-        level = _safe_int(row.get("level", 0), 0)
-        required_exp = _safe_int(row.get("required_exp", 0), 0)
-        if profession_name and level > 0:
-            exp_map_by_profession.setdefault(profession_name, {})[level] = required_exp
+    character_rows_by_path: dict[str, list[dict]] = character_rows_from_excel
+    exp_map_by_profession: dict[str, dict[int, int]] = character_exp_map_from_excel
     for stats_path_text, rows in character_rows_by_path.items():
         stats_path = repo_root / stats_path_text.replace("res://", "")
         if not stats_path.exists():

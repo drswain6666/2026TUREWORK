@@ -105,34 +105,41 @@ def main() -> int:
     )
     errors.extend(e)
 
-    # 全局唯一ID：职业/怪物/关卡
-    global_ids: dict[int, str] = {}
-
+    profession_keys: set[tuple[int, int]] = set()
+    profession_ids: set[int] = set()
     for row in profession_rows:
         rid = row["__row"]
         try:
             pid = _as_int(row.get("profession_id"))
+            level = _as_int(row.get("level"))
             if pid <= 0:
                 _err(errors, "profession_base.xlsx", rid, "profession_id", "must be > 0")
-            if pid in global_ids:
-                _err(errors, "profession_base.xlsx", rid, "profession_id", f"global duplicate with {global_ids[pid]}")
-            else:
-                global_ids[pid] = "profession_base.xlsx"
+            if level <= 0:
+                _err(errors, "profession_base.xlsx", rid, "level", "must be > 0")
+            key = (pid, level)
+            if key in profession_keys:
+                _err(errors, "profession_base.xlsx", rid, "level", "duplicate profession_id+level")
+            profession_keys.add(key)
+            profession_ids.add(pid)
         except Exception as ex:
             _err(errors, "profession_base.xlsx", rid, "profession_id", str(ex))
 
+    monster_keys: set[tuple[int, int]] = set()
     monster_ids: set[int] = set()
     for row in monster_rows:
         rid = row["__row"]
         try:
             mid = _as_int(row.get("monster_id"))
-            monster_ids.add(mid)
+            mlevel = _as_int(row.get("monster_level"))
             if mid <= 0:
                 _err(errors, "monster_base.xlsx", rid, "monster_id", "must be > 0")
-            if mid in global_ids:
-                _err(errors, "monster_base.xlsx", rid, "monster_id", f"global duplicate with {global_ids[mid]}")
-            else:
-                global_ids[mid] = "monster_base.xlsx"
+            if mlevel <= 0:
+                _err(errors, "monster_base.xlsx", rid, "monster_level", "must be > 0")
+            key = (mid, mlevel)
+            if key in monster_keys:
+                _err(errors, "monster_base.xlsx", rid, "monster_level", "duplicate monster_id+monster_level")
+            monster_keys.add(key)
+            monster_ids.add(mid)
         except Exception as ex:
             _err(errors, "monster_base.xlsx", rid, "monster_id", str(ex))
 
@@ -141,13 +148,11 @@ def main() -> int:
         rid = row["__row"]
         try:
             lid = _as_int(row.get("level_id"))
-            level_ids.add(lid)
             if lid <= 0:
                 _err(errors, "level_base.xlsx", rid, "level_id", "must be > 0")
-            if lid in global_ids:
-                _err(errors, "level_base.xlsx", rid, "level_id", f"global duplicate with {global_ids[lid]}")
-            else:
-                global_ids[lid] = "level_base.xlsx"
+            if lid in level_ids:
+                _err(errors, "level_base.xlsx", rid, "level_id", "duplicate level_id")
+            level_ids.add(lid)
         except Exception as ex:
             _err(errors, "level_base.xlsx", rid, "level_id", str(ex))
 

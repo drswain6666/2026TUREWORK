@@ -4,8 +4,6 @@
 ## [br]使用场景中预置的按钮，从 AbilityController 读取槽位配置绑定技能。
 extends PanelContainer
 
-const ProgressionComponentScript = preload("res://src/framework/components/progression_component.gd")
-
 ## 被动技能按钮（单独显示在左侧）
 @export var passive_button: Control
 
@@ -135,10 +133,7 @@ func _on_skill_upgrade_state_changed(entity: Node, skill_id: StringName, can_upg
 func _refresh_all_upgrade_states(character: Entity) -> void:
 	if character == null:
 		return
-	var progression = character.get_component(ProgressionComponentScript)
-	if progression == null:
-		return
-	var all_states: Dictionary = progression.get_all_skill_states()
+	var all_states: Dictionary = character.get_all_skill_states()
 	for skill_id in all_states.keys():
 		if not _skill_to_button.has(skill_id):
 			continue

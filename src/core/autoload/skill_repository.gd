@@ -4,6 +4,7 @@ const SKILL_DB_PATH: String = "res://resources/config/skill_db.json"
 
 var _skill_rows: Dictionary = {}
 var _bindings: Array = []
+var _progression_constants: Dictionary = {}
 
 
 func _ready() -> void:
@@ -13,6 +14,7 @@ func _ready() -> void:
 func reload() -> void:
 	_skill_rows.clear()
 	_bindings.clear()
+	_progression_constants.clear()
 
 	if not FileAccess.file_exists(SKILL_DB_PATH):
 		push_warning("[SkillRepository] skill_db.json not found: %s" % SKILL_DB_PATH)
@@ -36,6 +38,9 @@ func reload() -> void:
 	var bindings_variant = root.get("bindings", [])
 	if typeof(bindings_variant) == TYPE_ARRAY:
 		_bindings = bindings_variant
+	var constants_variant = root.get("progression_constants", {})
+	if typeof(constants_variant) == TYPE_DICTIONARY:
+		_progression_constants = constants_variant
 
 
 func has_skill(skill_id: StringName) -> bool:
@@ -49,6 +54,19 @@ func get_skill_row(skill_id: StringName) -> Dictionary:
 	return row_variant
 
 
+func get_skill_type(skill_id: StringName) -> StringName:
+	var row: Dictionary = get_skill_row(skill_id)
+	var value: String = String(row.get("skill_type", "active_skill"))
+	if value.is_empty():
+		return &"active_skill"
+	return StringName(value)
+
+
+func is_passive_skill_type(skill_id: StringName) -> bool:
+	var t: StringName = get_skill_type(skill_id)
+	return t == &"passive_ability" or t == &"passive_skill"
+
+
 func get_binding(owner_id: String, slot_name: String) -> Dictionary:
 	for item in _bindings:
 		if typeof(item) != TYPE_DICTIONARY:
@@ -57,3 +75,27 @@ func get_binding(owner_id: String, slot_name: String) -> Dictionary:
 		if String(row.get("owner_id", "")) == owner_id and String(row.get("slot_name", "")) == slot_name:
 			return row
 	return {}
+
+
+func get_skill_initial_level(skill_id: StringName) -> int:
+	var row: Dictionary = get_skill_row(skill_id)
+	return maxi(1, int(row.get("initial_level", 1)))
+
+
+func get_skill_max_level(skill_id: StringName) -> int:
+	var row: Dictionary = get_skill_row(skill_id)
+	var initial_level: int = get_skill_initial_level(skill_id)
+	var max_level: int = int(row.get("max_level", initial_level))
+	return maxi(initial_level, max_level)
+
+
+func get_initial_skill_points() -> int:
+	return maxi(0, int(_progression_constants.get("initial_skill_points", 0)))
+
+
+func get_skill_points_per_level() -> int:
+	return maxi(0, int(_progression_constants.get("skill_points_per_level", 0)))
+
+
+func get_upgrade_cost_constant() -> int:
+	return maxi(0, int(_progression_constants.get("upgrade_cost_constant", 1)))

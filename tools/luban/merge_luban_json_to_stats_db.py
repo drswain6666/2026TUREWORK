@@ -55,7 +55,6 @@ def main() -> int:
     profession_rows = _load_json(generated_dir / "tb_profession_base.json")
     monster_rows = _load_json(generated_dir / "tb_monster_base.json")
     level_exp_rows = _load_json_or_default(generated_dir / "tb_character_level_exp.json", [])
-    level_const_rows = _load_json_or_default(generated_dir / "tb_character_level_constants.json", [])
     level_base_rows = _load_json(generated_dir / "tb_level_base.json")
     level_wave_rows = _load_json(generated_dir / "tb_level_wave.json")
     level_batch_rows = _load_json(generated_dir / "tb_level_batch.json")
@@ -66,7 +65,6 @@ def main() -> int:
     clean_profession_rows = [_sanitize_row(r) for r in profession_rows]
     clean_monster_rows = [_sanitize_row(r) for r in monster_rows]
     clean_level_exp_rows = [_sanitize_row(r) for r in level_exp_rows]
-    clean_level_const_rows = [_sanitize_row(r) for r in level_const_rows]
     clean_level_base_rows = [_sanitize_row(r) for r in level_base_rows]
     clean_level_wave_rows = [_sanitize_row(r) for r in level_wave_rows]
     clean_level_batch_rows = [_sanitize_row(r) for r in level_batch_rows]
@@ -79,7 +77,6 @@ def main() -> int:
         "professions": _to_keyed(clean_profession_rows, "profession_id"),
         "professions_by_level": _to_composite_keyed(clean_profession_rows, "profession_id", "level"),
         "level_exp_relations": clean_level_exp_rows,
-        "level_constants": _to_keyed(clean_level_const_rows, "profession_id"),
     }
     enemies_obj = {
         "schema_version": "1.0.0",

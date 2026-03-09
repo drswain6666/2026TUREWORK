@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="CharacterStats" format=3 uid="uid://c6egwairansv4"]
 
 [ext_resource type="Script" uid="uid://b4noihxhrlpvq" path="res://src/framework/stats/character_stats.gd" id="1_stats"]
-[ext_resource type="Script" uid="uid://cqdj42xirpshm" path="res://src/framework/progression/level_base_stats_entry.gd" id="2_level_entry"]
+[ext_resource type="Script" uid="uid://cqdj42xirpshm" path="res://src/framework/stats/level_base_stats_entry.gd" id="2_level_entry"]
 
 [sub_resource type="Resource" id="LevelEntry_1"]
 script = ExtResource("2_level_entry")
@@ -93,6 +93,7 @@ energy_regen_per_second = 14
 [sub_resource type="Resource" id="LevelEntry_6"]
 script = ExtResource("2_level_entry")
 level = 6
+required_exp = 300
 max_health = 1325
 speed = 105
 attack_power = 31
@@ -110,6 +111,7 @@ energy_regen_per_second = 14.5
 [sub_resource type="Resource" id="LevelEntry_7"]
 script = ExtResource("2_level_entry")
 level = 7
+required_exp = 340
 max_health = 1390
 speed = 106
 attack_power = 35.2
@@ -127,6 +129,7 @@ energy_regen_per_second = 15
 [sub_resource type="Resource" id="LevelEntry_8"]
 script = ExtResource("2_level_entry")
 level = 8
+required_exp = 380
 max_health = 1455
 speed = 107
 attack_power = 39.4
@@ -144,6 +147,7 @@ energy_regen_per_second = 15.5
 [sub_resource type="Resource" id="LevelEntry_9"]
 script = ExtResource("2_level_entry")
 level = 9
+required_exp = 420
 max_health = 1520
 speed = 108
 attack_power = 43.6
@@ -161,6 +165,7 @@ energy_regen_per_second = 16
 [sub_resource type="Resource" id="LevelEntry_10"]
 script = ExtResource("2_level_entry")
 level = 10
+required_exp = 460
 max_health = 1585
 speed = 109
 attack_power = 47.8
@@ -178,6 +183,7 @@ energy_regen_per_second = 16.5
 [sub_resource type="Resource" id="LevelEntry_11"]
 script = ExtResource("2_level_entry")
 level = 11
+required_exp = 500
 max_health = 1650
 speed = 110
 attack_power = 52
@@ -195,6 +201,7 @@ energy_regen_per_second = 17
 [sub_resource type="Resource" id="LevelEntry_12"]
 script = ExtResource("2_level_entry")
 level = 12
+required_exp = 540
 max_health = 1715
 speed = 111
 attack_power = 56.2
@@ -212,6 +219,7 @@ energy_regen_per_second = 17.5
 [sub_resource type="Resource" id="LevelEntry_13"]
 script = ExtResource("2_level_entry")
 level = 13
+required_exp = 580
 max_health = 1780
 speed = 112
 attack_power = 60.4
@@ -229,6 +237,7 @@ energy_regen_per_second = 18
 [sub_resource type="Resource" id="LevelEntry_14"]
 script = ExtResource("2_level_entry")
 level = 14
+required_exp = 620
 max_health = 1845
 speed = 113
 attack_power = 64.6
@@ -246,6 +255,7 @@ energy_regen_per_second = 18.5
 [sub_resource type="Resource" id="LevelEntry_15"]
 script = ExtResource("2_level_entry")
 level = 15
+required_exp = 660
 max_health = 1910
 speed = 114
 attack_power = 68.8
@@ -263,6 +273,7 @@ energy_regen_per_second = 19
 [sub_resource type="Resource" id="LevelEntry_16"]
 script = ExtResource("2_level_entry")
 level = 16
+required_exp = 700
 max_health = 1975
 speed = 115
 attack_power = 73
@@ -280,6 +291,7 @@ energy_regen_per_second = 19.5
 [sub_resource type="Resource" id="LevelEntry_17"]
 script = ExtResource("2_level_entry")
 level = 17
+required_exp = 740
 max_health = 2040
 speed = 116
 attack_power = 77.2
@@ -297,6 +309,7 @@ energy_regen_per_second = 20
 [sub_resource type="Resource" id="LevelEntry_18"]
 script = ExtResource("2_level_entry")
 level = 18
+required_exp = 780
 max_health = 2105
 speed = 117
 attack_power = 81.4

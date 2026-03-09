@@ -16,6 +16,15 @@ def _safe_float(value, default: float = 0.0) -> float:
         return default
 
 
+def _safe_int(value, default: int = 1) -> int:
+    try:
+        if value is None or value == "":
+            return default
+        return int(float(value))
+    except (TypeError, ValueError):
+        return default
+
+
 def _safe_bool(value, default: bool = False) -> bool:
     if isinstance(value, bool):
         return value
@@ -111,9 +120,16 @@ def _parse_damage_strategy_json(text: str) -> str:
     return json.dumps(strategy, ensure_ascii=False, separators=(",", ":"))
 
 
+def _infer_level_from_path(stats_path: str) -> int:
+    m = re.search(r"_lv(\d+)\.tres$", stats_path, re.IGNORECASE)
+    if m:
+        return max(1, int(m.group(1)))
+    return 1
+
+
 def parse_tres_skill(path: Path) -> dict | None:
     text = path.read_text(encoding="utf-8", errors="ignore")
-    if "script_class=\"AbilityStats\"" not in text:
+    if 'script_class="AbilityStats"' not in text:
         return None
     skill_id = _pick(text, r'skill_id\s*=\s*&"([^"]+)"', path.stem)
     if not skill_id:
@@ -122,6 +138,7 @@ def parse_tres_skill(path: Path) -> dict | None:
         "skill_id": str(skill_id),
         "skill_name": _pick(text, r'ability_name\s*=\s*"([^"]*)"', ""),
         "description": _pick(text, r'description\s*=\s*"([^"]*)"', ""),
+        "skill_type": _pick(text, r'skill_type\s*=\s*&"([^"]+)"', "active_skill"),
         "is_passive": _pick(text, r"is_passive\s*=\s*(true|false)", "false").lower() == "true",
         "cooldown": float(_pick(text, r"cooldown\s*=\s*([-\d.]+)", "0")),
         "energy_cost": float(_pick(text, r"energy_cost\s*=\s*([-\d.]+)", "0")),
@@ -129,37 +146,60 @@ def parse_tres_skill(path: Path) -> dict | None:
         "ability_range": float(_pick(text, r"ability_range\s*=\s*([-\d.]+)", "100")),
         "parameters_json": _parse_parameters_json(text),
         "damage_strategy_json": _parse_damage_strategy_json(text),
+        "inspector_growth_mode": _pick(text, r"inspector_growth_mode\s*=\s*(true|false)", "false").lower() == "true",
     }
 
 
-def _ensure_column(ws, col_map: dict[str, int], column_name: str) -> None:
+def _ensure_column(ws, col_map: dict[str, int], column_name: str, type_name: str = "string", comment: str = "") -> None:
     if column_name in col_map:
         return
     col_idx = ws.max_column + 1
     ws.cell(row=1, column=col_idx, value=column_name)
-    ws.cell(row=2, column=col_idx, value="float")
+    ws.cell(row=2, column=col_idx, value=type_name)
     ws.cell(row=3, column=col_idx, value="")
-    ws.cell(row=4, column=col_idx, value="技能能量消耗。")
+    ws.cell(row=4, column=col_idx, value=comment)
     col_map[column_name] = col_idx
+
+
+def _set_if_diff(ws, row: int, col: int, value, changed_fields: list[str], field: str) -> None:
+    old_val = ws.cell(row=row, column=col).value
+    diff = False
+    if isinstance(value, float):
+        diff = abs(_safe_float(old_val, 0.0) - value) > 1e-6
+    elif isinstance(value, bool):
+        diff = _safe_bool(old_val, False) != value
+    elif isinstance(value, int):
+        diff = _safe_int(old_val, 0) != value
+    else:
+        diff = str(old_val or "") != str(value)
+    if diff:
+        changed_fields.append(field)
+    ws.cell(row=row, column=col, value=value)
 
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     excel_path = repo_root / "config" / "abilities" / "skill_base.xlsx"
-    tres_root = repo_root / "resources" / "stats" / "abilities"
 
     wb = load_workbook(excel_path)
     ws = wb.active
 
     headers = [ws.cell(row=1, column=col).value for col in range(2, ws.max_column + 1)]
     col_map = {str(name): idx + 2 for idx, name in enumerate(headers) if name}
-    _ensure_column(ws, col_map, "energy_cost")
+    _ensure_column(ws, col_map, "level", "int", "技能等级。")
+    _ensure_column(ws, col_map, "skill_type", "string", "技能类型：basic_attack/passive_ability/active_skill/passive_skill")
+    _ensure_column(ws, col_map, "energy_cost", "float", "技能能量消耗。")
 
-    row_by_skill_id: dict[str, int] = {}
+    row_by_stats_path: dict[str, int] = {}
+    row_by_skill_level: dict[tuple[str, int], int] = {}
     for row in range(5, ws.max_row + 1):
-        skill_id = ws.cell(row=row, column=col_map["skill_id"]).value
+        skill_id = str(ws.cell(row=row, column=col_map["skill_id"]).value or "").strip()
+        stats_path = str(ws.cell(row=row, column=col_map["stats_path"]).value or "").strip()
+        level = _safe_int(ws.cell(row=row, column=col_map["level"]).value, 1)
         if skill_id:
-            row_by_skill_id[str(skill_id)] = row
+            row_by_skill_level[(skill_id, level)] = row
+        if stats_path:
+            row_by_stats_path[stats_path] = row
 
     synced = 0
     appended = 0
@@ -171,6 +211,7 @@ def main() -> int:
     fields = [
         "skill_name",
         "description",
+        "skill_type",
         "is_passive",
         "cooldown",
         "energy_cost",
@@ -180,12 +221,24 @@ def main() -> int:
         "damage_strategy_json",
     ]
 
-    for tres_file in sorted(tres_root.rglob("*.tres")):
-        data = parse_tres_skill(tres_file)
+    for stats_file in sorted((repo_root / "resources" / "stats" / "abilities").rglob("*.tres")):
+        stats_path_res = "res://" + stats_file.resolve().relative_to(repo_root.resolve()).as_posix()
+        data = parse_tres_skill(stats_file)
         if not data:
             continue
+        if bool(data.get("inspector_growth_mode", False)):
+            # 基础容器资源：仅保存成长映射，不回写为具体等级数值行。
+            continue
         skill_id = data["skill_id"]
-        row = row_by_skill_id.get(skill_id)
+        level = _infer_level_from_path(stats_path_res)
+
+        matched_by_stats_path = False
+        row = row_by_stats_path.get(stats_path_res)
+        if row is None:
+            row = row_by_skill_level.get((skill_id, level))
+        else:
+            matched_by_stats_path = True
+
         was_appended = False
         if row is None:
             row = next_row
@@ -193,33 +246,30 @@ def main() -> int:
             appended += 1
             was_appended = True
             ws.cell(row=row, column=col_map["skill_id"], value=skill_id)
-            row_by_skill_id[skill_id] = row
+            ws.cell(row=row, column=col_map["stats_path"], value=stats_path_res)
+            ws.cell(row=row, column=col_map["level"], value=level)
+            row_by_stats_path[stats_path_res] = row
+            row_by_skill_level[(skill_id, level)] = row
 
         changed_fields: list[str] = []
+        _set_if_diff(ws, row, col_map["skill_id"], skill_id, changed_fields, "skill_id")
+        _set_if_diff(ws, row, col_map["level"], level, changed_fields, "level")
+        if was_appended or matched_by_stats_path:
+            _set_if_diff(ws, row, col_map["stats_path"], stats_path_res, changed_fields, "stats_path")
         for field in fields:
-            old_val = ws.cell(row=row, column=col_map[field]).value
-            new_val = data[field]
-            if field in {"cooldown", "energy_cost", "tracking_range", "ability_range"}:
-                if abs(_safe_float(old_val, 0.0) - float(new_val)) > 1e-6:
-                    changed_fields.append(field)
-            elif field == "is_passive":
-                if _safe_bool(old_val, False) != bool(new_val):
-                    changed_fields.append(field)
-            else:
-                if str(old_val or "") != str(new_val):
-                    changed_fields.append(field)
-            ws.cell(row=row, column=col_map[field], value=new_val)
+            _set_if_diff(ws, row, col_map[field], data[field], changed_fields, field)
 
         synced += 1
         if changed_fields or was_appended:
             changed_rows += 1
             detail_lines.append(
-                f"[SYNC] {tres_file.as_posix()} -> {excel_path.as_posix()} (skill_id={skill_id}) fields={','.join(changed_fields) if changed_fields else 'new_row'}"
+                f"[SYNC] {stats_file.as_posix()} -> {excel_path.as_posix()} (skill_id={skill_id}, level={level}) "
+                f"fields={','.join(changed_fields) if changed_fields else 'new_row'}"
             )
         else:
             unchanged_rows += 1
             detail_lines.append(
-                f"[SKIP] {tres_file.as_posix()} -> {excel_path.as_posix()} (skill_id={skill_id}) fields=none"
+                f"[SKIP] {stats_file.as_posix()} -> {excel_path.as_posix()} (skill_id={skill_id}, level={level}) fields=none"
             )
 
     try:

@@ -79,6 +79,7 @@ var _last_energy_current: float = -1.0
 var _last_energy_max: float = -1.0
 static var _shared_canvas_layer: CanvasLayer = null
 static var _shared_bars_root: Control = null
+const OVERHEAD_UI_LAYER: int = 10
 
 
 func _ready() -> void:
@@ -339,8 +340,11 @@ func _resolve_bars_root() -> Control:
 		if not canvas:
 			canvas = CanvasLayer.new()
 			canvas.name = "OverheadBarCanvas"
-			canvas.layer = 80
+			# 场景内头顶条应位于战斗HUD之下，避免遮挡底部属性/技能UI。
+			canvas.layer = OVERHEAD_UI_LAYER
 			current_scene.add_child(canvas)
+		elif canvas.layer != OVERHEAD_UI_LAYER:
+			canvas.layer = OVERHEAD_UI_LAYER
 		
 		var bars := canvas.get_node_or_null("BarsRoot") as Control
 		if not bars:

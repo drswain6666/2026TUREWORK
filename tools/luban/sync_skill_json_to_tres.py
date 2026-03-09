@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+import uuid
 from pathlib import Path
 
 
@@ -13,53 +14,225 @@ def _replace_line(text: str, key: str, value: str) -> str:
     return text + f"\n{replacement}\n"
 
 
+def _remove_line(text: str, key: str) -> str:
+    pattern = rf"^\s*{re.escape(key)}\s*=.*$\n?"
+    return re.sub(pattern, "", text, flags=re.MULTILINE)
+
+
+def _replace_level_stats_block(text: str, value: str) -> str:
+    pattern = r"^level_stats\s*=\s*\{.*?^\}"
+    replacement = f"level_stats = {value}"
+    if re.search(pattern, text, flags=re.MULTILINE | re.DOTALL):
+        return re.sub(pattern, replacement, text, count=1, flags=re.MULTILINE | re.DOTALL)
+    return _replace_line(text, "level_stats", value)
+
+
+def _remove_level_stats_block(text: str) -> str:
+    pattern = r"^level_stats\s*=\s*\{.*?^\}\n?"
+    if re.search(pattern, text, flags=re.MULTILINE | re.DOTALL):
+        return re.sub(pattern, "", text, flags=re.MULTILINE | re.DOTALL)
+    return _remove_line(text, "level_stats")
+
+
 def _escape_gd_string(value: str) -> str:
     return value.replace("\\", "\\\\").replace('"', '\\"')
 
 
-def _sync_one_stats_tres(stats_path: Path, skill: dict) -> bool:
+def _ensure_gd_resource_uid(text: str) -> str:
+    first_line_match = re.search(r"^\[gd_resource[^\n]*\]$", text, flags=re.MULTILINE)
+    if not first_line_match:
+        return text
+    line = first_line_match.group(0)
+    if 'uid="' in line:
+        return text
+    if "format=3" not in line:
+        return text
+    uid_token = f"u{uuid.uuid4().hex[:12]}"
+    updated_line = line[:-1] + f' uid="uid://{uid_token}"]'
+    return text[: first_line_match.start()] + updated_line + text[first_line_match.end() :]
+
+
+def _normalize_skill_type(raw: str) -> str:
+    value = str(raw or "").strip()
+    if value in {"basic_attack", "passive_ability", "active_skill", "passive_skill"}:
+        return value
+    return "active_skill"
+
+
+def _is_passive_type(skill_type: str) -> bool:
+    return skill_type in {"passive_ability", "passive_skill"}
+
+
+def _derive_level_stats_res_path(base_stats_res_path: str, skill_id: str, level: int) -> str:
+    m = re.search(rf"^res://resources/stats/abilities/([^/]+)/{re.escape(skill_id)}\.tres$", base_stats_res_path)
+    if m:
+        owner = m.group(1)
+        return f"res://resources/stats/abilities/levels/{owner}_{skill_id}_lv{level}.tres"
+    return f"res://resources/stats/abilities/levels/{skill_id}_lv{level}.tres"
+
+
+def _copy_file_if_missing(repo_root: Path, src_res_path: str, dst_res_path: str) -> bool:
+    src_path = repo_root / src_res_path.replace("res://", "")
+    dst_path = repo_root / dst_res_path.replace("res://", "")
+    if dst_path.exists():
+        return True
+    if not src_path.exists():
+        return False
+    dst_path.parent.mkdir(parents=True, exist_ok=True)
+    dst_path.write_text(src_path.read_text(encoding="utf-8", errors="ignore"), encoding="utf-8")
+    return True
+
+
+def _sync_one_stats_tres(stats_path: Path, row: dict, inspector_growth_mode: bool) -> bool:
     original = stats_path.read_text(encoding="utf-8", errors="ignore")
-    if "script_class=\"AbilityStats\"" not in original:
+    if 'script_class="AbilityStats"' not in original:
         return False
     updated = original
-    updated = _replace_line(updated, "skill_id", f"&\"{_escape_gd_string(str(skill.get('skill_id', '')))}\"")
-    updated = _replace_line(updated, "ability_name", f"\"{_escape_gd_string(str(skill.get('skill_name', '')))}\"")
-    updated = _replace_line(updated, "description", f"\"{_escape_gd_string(str(skill.get('description', '')))}\"")
-    updated = _replace_line(updated, "is_passive", "true" if bool(skill.get("is_passive", False)) else "false")
-    updated = _replace_line(updated, "cooldown", str(float(skill.get("cooldown", 0.0))))
-    energy_cost: float = float(skill.get("energy_cost", 0.0))
-    updated = _replace_line(updated, "energy_cost", str(energy_cost))
-    updated = _replace_line(updated, "tracking_range", str(float(skill.get("tracking_range", 0.0))))
-    updated = _replace_line(updated, "ability_range", str(float(skill.get("ability_range", 0.0))))
+    updated = _ensure_gd_resource_uid(updated)
+    skill_type = _normalize_skill_type(row.get("skill_type", "active_skill"))
+    updated = _replace_line(updated, "skill_id", f"&\"{_escape_gd_string(str(row.get('skill_id', '')))}\"")
+    updated = _replace_line(updated, "ability_name", f"\"{_escape_gd_string(str(row.get('skill_name', '')))}\"")
+    updated = _replace_line(updated, "description", f"\"{_escape_gd_string(str(row.get('description', '')))}\"")
+    updated = _replace_line(updated, "skill_type", f"&\"{_escape_gd_string(skill_type)}\"")
+    updated = _replace_line(updated, "is_passive", "true" if _is_passive_type(skill_type) else "false")
+    updated = _replace_line(updated, "cooldown", str(float(row.get("cooldown", 0.0))))
+    updated = _replace_line(updated, "energy_cost", str(float(row.get("energy_cost", 0.0))))
+    updated = _replace_line(updated, "tracking_range", str(float(row.get("tracking_range", 0.0))))
+    updated = _replace_line(updated, "ability_range", str(float(row.get("ability_range", 0.0))))
+    updated = _replace_line(updated, "inspector_growth_mode", "true" if inspector_growth_mode else "false")
+    if not inspector_growth_mode:
+        # 等级资源只承载本级数据，不保留成长映射。
+        updated = _remove_line(updated, "initial_level")
+        updated = _remove_line(updated, "max_level")
+        updated = _remove_level_stats_block(updated)
+        updated = re.sub(
+            r"^\[ext_resource type=\"Resource\"(?: uid=\"[^\"]+\")? path=\"res://[^\n]*\" id=\"lvl_sync_\d+\"\]\n?",
+            "",
+            updated,
+            flags=re.MULTILINE,
+        )
     if updated != original:
         stats_path.write_text(updated, encoding="utf-8")
         return True
     return False
 
 
-def main() -> int:
-    repo_root = Path(__file__).resolve().parents[2]
-    db_path = repo_root / "resources" / "config" / "skill_db.json"
-    if not db_path.exists():
-        print(f"[ERROR] missing skill_db.json: {db_path.as_posix()}")
-        return 1
+def _sync_base_growth_mapping(
+    repo_root: Path, base_stats_path: Path, rows_sorted: list[dict]
+) -> bool:
+    original = base_stats_path.read_text(encoding="utf-8", errors="ignore")
+    text = original
 
-    db = json.loads(db_path.read_text(encoding="utf-8"))
-    skills: dict = db.get("skills", {})
-    checked = 0
-    updated = 0
-    for skill in skills.values():
-        stats_path_text = str(skill.get("stats_path", ""))
+    # reset level_stats ext resources managed by this sync
+    text = re.sub(r"^\[ext_resource type=\"Resource\" path=\"res://[^\n]*\" id=\"lvl_sync_\d+\"\]\n?", "", text, flags=re.MULTILINE)
+    level_paths: list[str] = []
+    base_stats_res_path = "res://" + base_stats_path.resolve().relative_to(repo_root.resolve()).as_posix()
+    skill_id = str(rows_sorted[0].get("skill_id", ""))
+    for row in rows_sorted:
+        level = int(row.get("level", 1))
+        stats_path_text = str(row.get("stats_path", "")).strip()
+        if level == 1:
+            stats_path_text = _derive_level_stats_res_path(base_stats_res_path, skill_id, 1)
+        if stats_path_text.startswith("res://"):
+            level_paths.append(stats_path_text)
+    if level_paths:
+        unique_paths = sorted(set(level_paths), key=len, reverse=True)
+        for one_path in unique_paths:
+            escaped = re.escape(one_path)
+            # remove legacy level ext_resource entries so only lvl_sync_* remains
+            text = re.sub(
+                rf"^\[ext_resource type=\"Resource\"(?: uid=\"[^\"]+\")? path=\"{escaped}\" id=\"[^\"]+\"\]\n?",
+                "",
+                text,
+                flags=re.MULTILINE,
+            )
+
+    # find highest ext_resource insertion point
+    ext_matches = list(re.finditer(r"^\[ext_resource .*\]$", text, flags=re.MULTILINE))
+    insert_pos = ext_matches[-1].end() if ext_matches else 0
+
+    level_stats_parts: list[str] = []
+    ext_lines: list[str] = []
+    for row in rows_sorted:
+        level = int(row.get("level", 1))
+        stats_path_text = str(row.get("stats_path", "")).strip()
+        if level == 1:
+            stats_path_text = _derive_level_stats_res_path(base_stats_res_path, skill_id, 1)
         if not stats_path_text.startswith("res://"):
             continue
-        stats_path = repo_root / stats_path_text.replace("res://", "")
-        if not stats_path.exists():
-            continue
-        checked += 1
-        if _sync_one_stats_tres(stats_path, skill):
-            updated += 1
+        ext_id = f"lvl_sync_{level}"
+        ext_lines.append(f'\n[ext_resource type="Resource" path="{stats_path_text}" id="{ext_id}"]')
+        level_stats_parts.append(f'{level}: ExtResource("{ext_id}")')
 
-    print(f"[DONE] synced skill stats .tres from excel/json. checked={checked}, updated={updated}")
+    if ext_lines:
+        text = text[:insert_pos] + "".join(ext_lines) + text[insert_pos:]
+
+    initial_level = int(rows_sorted[0].get("level", 1))
+    max_level = int(rows_sorted[-1].get("level", initial_level))
+    text = _replace_line(text, "initial_level", str(initial_level))
+    text = _replace_line(text, "max_level", str(max_level))
+    text = _replace_line(text, "inspector_growth_mode", "true")
+    map_text = "{%s}" % (", ".join(level_stats_parts)) if level_stats_parts else "{}"
+    text = _replace_level_stats_block(text, map_text)
+
+    if text != original:
+        base_stats_path.write_text(text, encoding="utf-8")
+        return True
+    return False
+
+
+def main() -> int:
+    repo_root = Path(__file__).resolve().parents[2]
+    generated_base_path = repo_root / "tools" / "luban" / "generated_skill" / "tb_skill_base.json"
+    if not generated_base_path.exists():
+        print(f"[ERROR] missing generated skill base: {generated_base_path.as_posix()}")
+        return 1
+
+    base_rows = json.loads(generated_base_path.read_text(encoding="utf-8"))
+    rows_by_skill: dict[str, list[dict]] = {}
+    for row in base_rows:
+        skill_id = str(row.get("skill_id", "")).strip()
+        if skill_id == "":
+            continue
+        rows_by_skill.setdefault(skill_id, []).append(row)
+
+    checked = 0
+    updated = 0
+    growth_updated = 0
+    for skill_id, rows in rows_by_skill.items():
+        rows_sorted = sorted(rows, key=lambda x: int(x.get("level", 1)))
+        base_row = rows_sorted[0]
+        base_stats_path_text = str(base_row.get("stats_path", "")).strip()
+        if not base_stats_path_text.startswith("res://"):
+            continue
+        base_stats_path = repo_root / base_stats_path_text.replace("res://", "")
+        if not base_stats_path.exists():
+            continue
+        lv1_res_path = _derive_level_stats_res_path(base_stats_path_text, skill_id, 1)
+        _copy_file_if_missing(repo_root, base_stats_path_text, lv1_res_path)
+        for row in rows_sorted:
+            stats_path_text = str(row.get("stats_path", "")).strip()
+            row_level = int(row.get("level", 1))
+            target_stats_res_path = stats_path_text
+            if row_level == 1:
+                target_stats_res_path = lv1_res_path
+                _copy_file_if_missing(repo_root, base_stats_path_text, target_stats_res_path)
+            if not target_stats_res_path.startswith("res://"):
+                continue
+            stats_path = repo_root / target_stats_res_path.replace("res://", "")
+            if not stats_path.exists():
+                continue
+            checked += 1
+            if _sync_one_stats_tres(stats_path, row, False):
+                updated += 1
+
+        if _sync_base_growth_mapping(repo_root, base_stats_path, rows_sorted):
+            growth_updated += 1
+
+    print(
+        "[DONE] synced skill stats .tres from excel/json. "
+        f"checked={checked}, stats_updated={updated}, growth_updated={growth_updated}"
+    )
     return 0
 
 

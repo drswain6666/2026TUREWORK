@@ -9,6 +9,7 @@ from openpyxl import load_workbook
 FIELD_KEYS = [
     "skill_name",
     "description",
+    "skill_type",
     "is_passive",
     "cooldown",
     "energy_cost",
@@ -31,12 +32,21 @@ def parse_stats_tres(path: Path) -> dict | None:
         "skill_id": skill_id,
         "skill_name": _pick(text, r'ability_name\s*=\s*"([^"]*)"', ""),
         "description": _pick(text, r'description\s*=\s*"([^"]*)"', ""),
+        "skill_type": _pick(text, r'skill_type\s*=\s*&"([^"]+)"', "active_skill"),
         "is_passive": _pick(text, r"is_passive\s*=\s*(true|false)", "false").lower() == "true",
         "cooldown": float(_pick(text, r"cooldown\s*=\s*([-\d.]+)", "1")),
         "energy_cost": float(_pick(text, r"energy_cost\s*=\s*([-\d.]+)", "0")),
         "tracking_range": float(_pick(text, r"tracking_range\s*=\s*([-\d.]+)", "300")),
         "ability_range": float(_pick(text, r"ability_range\s*=\s*([-\d.]+)", "100")),
     }
+
+
+def _derive_level_stats_res_path(base_stats_res_path: str, skill_id: str, level: int) -> str:
+    m = re.search(rf"^res://resources/stats/abilities/([^/]+)/{re.escape(skill_id)}\.tres$", base_stats_res_path)
+    if m:
+        owner = m.group(1)
+        return f"res://resources/stats/abilities/levels/{owner}_{skill_id}_lv{level}.tres"
+    return f"res://resources/stats/abilities/levels/{skill_id}_lv{level}.tres"
 
 
 def load_excel_base(path: Path) -> dict[str, dict]:
@@ -46,19 +56,30 @@ def load_excel_base(path: Path) -> dict[str, dict]:
     col_map = {str(name): idx + 2 for idx, name in enumerate(headers) if name}
 
     rows: dict[str, dict] = {}
+    level_col = col_map.get("level", None)
+    skill_type_col = col_map.get("skill_type", None)
     for row in range(5, ws.max_row + 1):
-        skill_id = ws.cell(row=row, column=col_map["skill_id"]).value
-        if not skill_id:
+        skill_id = str(ws.cell(row=row, column=col_map["skill_id"]).value or "").strip()
+        level = 1
+        if level_col is not None:
+            level = int(float(ws.cell(row=row, column=level_col).value or 1))
+        stats_path = str(ws.cell(row=row, column=col_map["stats_path"]).value or "").strip()
+        if not stats_path or not skill_id:
             continue
-        rows[str(skill_id)] = {
+        compare_stats_path = stats_path
+        if level == 1:
+            compare_stats_path = _derive_level_stats_res_path(stats_path, skill_id, 1)
+        rows[compare_stats_path] = {
+            "skill_id": skill_id,
             "skill_name": str(ws.cell(row=row, column=col_map["skill_name"]).value or ""),
             "description": str(ws.cell(row=row, column=col_map["description"]).value or ""),
+            "skill_type": str(ws.cell(row=row, column=skill_type_col).value or "active_skill") if skill_type_col else "active_skill",
             "is_passive": bool(ws.cell(row=row, column=col_map["is_passive"]).value),
             "cooldown": float(ws.cell(row=row, column=col_map["cooldown"]).value or 0.0),
             "energy_cost": float(ws.cell(row=row, column=col_map["energy_cost"]).value or 0.0),
             "tracking_range": float(ws.cell(row=row, column=col_map["tracking_range"]).value or 0.0),
             "ability_range": float(ws.cell(row=row, column=col_map["ability_range"]).value or 0.0),
-            "stats_path": str(ws.cell(row=row, column=col_map["stats_path"]).value or ""),
+            "stats_path": compare_stats_path,
         }
     return rows
 
@@ -69,8 +90,7 @@ def main() -> int:
     excel_rows = load_excel_base(excel_path)
     conflicts: list[str] = []
 
-    for skill_id, excel in excel_rows.items():
-        stats_path_text = excel.get("stats_path", "")
+    for stats_path_text, excel in excel_rows.items():
         if not stats_path_text.startswith("res://"):
             continue
         stats_path = repo_root / stats_path_text.replace("res://", "")
@@ -89,7 +109,7 @@ def main() -> int:
             elif str(excel_val) == str(tres_val):
                 continue
             conflicts.append(
-                f"[CONFLICT] skill_id={skill_id} field={field} excel={excel_val} tres={tres_val} file={stats_path.as_posix()}"
+                f"[CONFLICT] skill_id={excel.get('skill_id', '')} field={field} excel={excel_val} tres={tres_val} file={stats_path.as_posix()}"
             )
 
     if conflicts:

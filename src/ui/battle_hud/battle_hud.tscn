@@ -59,6 +59,7 @@ border_color = Color(0.3, 0.26, 0.17, 1)
 
 [node name="BattleHUD" type="CanvasLayer" unique_id=1642506468 node_paths=PackedStringArray("fps_label", "spell_bar", "screen_transition", "timer_label", "exp_bar", "level_inline_label", "exp_text_label", "stats_panel", "player_vitals_panel", "upgrade_hint_label", "next_wave_panel", "next_wave_label", "next_wave_button")]
 script = ExtResource("1_script")
+layer = 100
 fps_label = NodePath("Control/FPSLabel")
 spell_bar = NodePath("Control/BottomMainHud/BottomContent/RightPanel/VBox/SpellBar")
 screen_transition = NodePath("Control/ScreenTransition")

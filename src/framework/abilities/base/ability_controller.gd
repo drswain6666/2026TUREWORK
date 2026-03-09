@@ -27,11 +27,17 @@ enum Slot {
 var abilities: Array[Ability] = []
 var cooldowns: Dictionary = {}
 var entity: Node = null
+var available_skill_points: int = 0
+var upgrade_cost_constant: int = 1
+var global_can_upgrade: bool = false
+## key=skill_id, value={current_level,max_level,can_upgrade}
+var _skill_states: Dictionary = {}
 
 ## 防抖：记录上次显示"目标超出范围"提示的时间
 var _last_out_of_range_warning_time: int = 0
 ## 防抖时间间隔（毫秒）
 var _warning_debounce_ms: int = 500
+var _last_not_activated_warning_time: int = 0
 
 @export_group("键位配置")
 
@@ -91,6 +97,56 @@ func _ready() -> void:
 	call_deferred("activate_passive")
 
 
+func initialize_skill_progression(initial_skill_points: int, upgrade_cost: int) -> void:
+	available_skill_points = maxi(0, initial_skill_points)
+	upgrade_cost_constant = maxi(0, upgrade_cost)
+	_build_skill_states()
+	EventBus.skill_points_changed.emit(entity, available_skill_points)
+	_recompute_upgrade_states(true)
+
+
+func grant_skill_points(points: int) -> void:
+	if points <= 0:
+		return
+	available_skill_points = maxi(0, available_skill_points + points)
+	EventBus.skill_points_changed.emit(entity, available_skill_points)
+	_recompute_upgrade_states(true)
+
+
+func try_upgrade_skill(skill_id: StringName) -> bool:
+	if skill_id.is_empty() or not _skill_states.has(skill_id):
+		return false
+	var state: Dictionary = _skill_states[skill_id]
+	var current_skill_level: int = int(state.get("current_level", 0))
+	var skill_max_level: int = int(state.get("max_level", 1))
+	if current_skill_level >= skill_max_level:
+		return false
+	var cost: int = maxi(0, upgrade_cost_constant)
+	if available_skill_points < cost:
+		return false
+	available_skill_points = maxi(0, available_skill_points - cost)
+	var old_level: int = current_skill_level
+	var new_level: int = clampi(current_skill_level + 1, 1, skill_max_level)
+	state["current_level"] = new_level
+	_skill_states[skill_id] = state
+	apply_skill_level_stats(skill_id, new_level)
+	EventBus.skill_level_changed.emit(entity, skill_id, old_level, new_level)
+	EventBus.skill_points_changed.emit(entity, available_skill_points)
+	_recompute_upgrade_states(true)
+	return true
+
+
+func get_all_skill_states() -> Dictionary:
+	return _skill_states.duplicate(true)
+
+
+func get_skill_level(skill_id: StringName) -> int:
+	if skill_id.is_empty() or not _skill_states.has(skill_id):
+		return 0
+	var state: Dictionary = _skill_states[skill_id]
+	return maxi(0, int(state.get("current_level", 0)))
+
+
 ## 自动填充槽位（从子节点顺序推断，向后兼容）
 func _auto_fill_slots() -> void:
 	var available: Array[Ability] = []
@@ -111,6 +167,61 @@ func _auto_fill_slots() -> void:
 		idx += 1
 	if not slot_4 and idx < available.size():
 		slot_4 = available[idx]
+
+
+func _build_skill_states() -> void:
+	_skill_states.clear()
+	var skill_repo = _get_skill_repository()
+	if skill_repo == null:
+		return
+	var slot_data: Array[Dictionary] = get_ui_slot_data()
+	for item in slot_data:
+		var ability = item.get("ability", null)
+		if ability == null or ability.stats == null:
+			continue
+		var skill_id: StringName = ability.stats.skill_id
+		if skill_id.is_empty():
+			continue
+		var init_level: int = skill_repo.get_skill_initial_level(skill_id)
+		var max_skill_level: int = skill_repo.get_skill_max_level(skill_id)
+		var skill_type: StringName = _resolve_skill_type(ability.stats, skill_repo, skill_id)
+		var current_skill_level: int = init_level
+		# 技能类型驱动：
+		# - basic_attack: 不参与技能成长（UI槽位中通常也不会进入这里）
+		# - passive_ability: 英雄初始自带，且不升级
+		# - active_skill / passive_skill: 开局未激活，需要加点解锁
+		if skill_type == &"basic_attack":
+			continue
+		if skill_type == &"passive_ability":
+			current_skill_level = maxi(1, init_level)
+			max_skill_level = current_skill_level
+		else:
+			current_skill_level = 0
+		_skill_states[skill_id] = {
+			"current_level": current_skill_level,
+			"max_level": max_skill_level,
+			"can_upgrade": false
+		}
+		if current_skill_level > 0:
+			apply_skill_level_stats(skill_id, current_skill_level)
+
+
+func _recompute_upgrade_states(should_emit: bool) -> void:
+	var any_can_upgrade: bool = false
+	var need_cost: int = maxi(0, upgrade_cost_constant)
+	for skill_id in _skill_states.keys():
+		var state: Dictionary = _skill_states[skill_id]
+		var current_skill_level: int = int(state.get("current_level", 0))
+		var skill_max_level: int = int(state.get("max_level", 1))
+		var can_upgrade: bool = current_skill_level < skill_max_level and available_skill_points >= need_cost
+		state["can_upgrade"] = can_upgrade
+		_skill_states[skill_id] = state
+		any_can_upgrade = any_can_upgrade or can_upgrade
+		if should_emit:
+			EventBus.skill_upgrade_state_changed.emit(entity, skill_id, can_upgrade, current_skill_level, skill_max_level)
+	if global_can_upgrade != any_can_upgrade:
+		global_can_upgrade = any_can_upgrade
+		EventBus.global_skill_upgrade_state_changed.emit(entity, global_can_upgrade)
 
 
 ## 激活被动技能
@@ -183,23 +294,24 @@ func get_ui_slot_data() -> Array[Dictionary]:
 
 
 ## 按技能ID应用指定等级的数值资源（不改变原释放逻辑）
-func apply_skill_level_stats(skill_id: StringName, growth_table: Resource, level: int) -> void:
-	if skill_id.is_empty() or growth_table == null:
+func apply_skill_level_stats(skill_id: StringName, level: int) -> void:
+	if skill_id.is_empty():
 		return
-	var skill_cfg = growth_table.get_skill_config(skill_id)
-	if skill_cfg == null:
-		return
-	var stats_for_level: AbilityStats = skill_cfg.get_stats_for_level(level)
-	if stats_for_level == null:
-		return
-
-	var duplicated_stats: AbilityStats = stats_for_level.duplicate(true)
 	for ability in _get_all_abilities():
 		if ability == null or ability.stats == null:
 			continue
 		if ability.stats.skill_id != skill_id:
 			continue
-		ability.stats = duplicated_stats.duplicate(true)
+		var source_stats: AbilityStats = ability.stats
+		var stats_for_level: AbilityStats = source_stats.get_stats_for_level(level)
+		if stats_for_level == null:
+			continue
+		var duplicated_stats: AbilityStats = stats_for_level.duplicate(true)
+		# 保留成长元数据，避免切换到某级后丢失后续等级映射。
+		duplicated_stats.initial_level = source_stats.initial_level
+		duplicated_stats.max_level = source_stats.max_level
+		duplicated_stats.level_stats = source_stats.level_stats.duplicate(true)
+		ability.stats = duplicated_stats
 
 
 func _get_all_abilities() -> Array[Ability]:
@@ -319,8 +431,14 @@ func trigger_ability(ability: Ability) -> void:
 		push_warning("[AbilityController] Ability is null!")
 		return
 
+	if ability.stats:
+		var current_skill_level: int = get_skill_level(ability.stats.skill_id)
+		if current_skill_level <= 0 and not _is_basic_attack_ability(ability):
+			_show_skill_not_activated_message()
+			return
+
 	# 被动技能不能手动触发
-	if ability.stats and ability.stats.is_passive:
+	if _is_passive_ability(ability):
 		return
 
 	# 健壮性检查：使用字典 get 方法并提供默认值 0.0，避免空值导致比较报错
@@ -503,3 +621,48 @@ func _show_energy_not_enough_message() -> void:
 
 	var entity_pos = (entity as Node2D).global_position
 	FloatText.show("能量不足", entity_pos, Color.CORAL)
+
+
+func _get_skill_repository() -> Node:
+	var tree := get_tree()
+	if tree == null:
+		return null
+	return tree.root.get_node_or_null("SkillRepository")
+
+
+func _show_skill_not_activated_message() -> void:
+	var current_time = Time.get_ticks_msec()
+	if current_time - _last_not_activated_warning_time < _warning_debounce_ms:
+		return
+	_last_not_activated_warning_time = current_time
+	if not entity or not (entity is Node2D):
+		return
+	var entity_pos = (entity as Node2D).global_position
+	FloatText.show("技能未激活", entity_pos, Color.LIGHT_YELLOW)
+
+
+func _resolve_skill_type(stats: AbilityStats, skill_repo: Node, skill_id: StringName) -> StringName:
+	if stats != null and stats.has_method("get_skill_type"):
+		var from_stats: StringName = stats.get_skill_type()
+		if not from_stats.is_empty():
+			return from_stats
+	if skill_repo != null and skill_repo.has_method("get_skill_type"):
+		return skill_repo.get_skill_type(skill_id)
+	return &"active_skill"
+
+
+func _is_basic_attack_ability(ability: Ability) -> bool:
+	if ability == null:
+		return false
+	if ability == basic_attack:
+		return true
+	if ability.stats == null:
+		return false
+	return _resolve_skill_type(ability.stats, _get_skill_repository(), ability.stats.skill_id) == &"basic_attack"
+
+
+func _is_passive_ability(ability: Ability) -> bool:
+	if ability == null or ability.stats == null:
+		return false
+	var skill_type: StringName = _resolve_skill_type(ability.stats, _get_skill_repository(), ability.stats.skill_id)
+	return skill_type == &"passive_ability" or skill_type == &"passive_skill"

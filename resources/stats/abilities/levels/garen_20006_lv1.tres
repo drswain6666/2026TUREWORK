@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://fnx0gdnhvg34"]
+
+[ext_resource type="Texture2D" uid="uid://dks2dqgbuakr6" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1256.png" id="1_7g5rr"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+skill_id = &"20006"
+ability_name = "勇气"
+icon = ExtResource("1_7g5rr")
+description = "防御提升并获得更强生存"
+cooldown = 0.0
+energy_cost = 30.0
+parameters = {}
+
+is_passive = false
+
+tracking_range = 300.0
+
+ability_range = 100.0
+
+inspector_growth_mode = false
+
+skill_type = &"active_skill"

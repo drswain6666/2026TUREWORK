@@ -8,9 +8,9 @@ script = ExtResource("1_stats")
 skill_id = &"20014"
 ability_name = "恶魔审判"
 icon = ExtResource("1_icon")
-description = "击退更强并造成更高伤害"
-cooldown = 1.6
-energy_cost = 40.0
+description = "击退最近的敌人"
+cooldown = 2.0
+energy_cost = 45.0
 tracking_range = 100.0
 parameters = {
 "damage": 70.0,
@@ -19,3 +19,7 @@ parameters = {
 }
 is_passive = false
 ability_range = 100.0
+
+inspector_growth_mode = false
+
+skill_type = &"active_skill"

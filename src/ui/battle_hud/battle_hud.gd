@@ -5,8 +5,6 @@
 class_name BattleHUD
 extends CanvasLayer
 
-const ProgressionComponentScript = preload("res://src/framework/components/progression_component.gd")
-
 signal next_wave_confirmed()
 
 ## FPS 标签
@@ -190,21 +188,19 @@ func _on_character_ready(character: Node) -> void:
 	if not (character is Entity):
 		return
 	_tracked_character = character as Entity
-	var progression = _tracked_character.get_component(ProgressionComponentScript)
-	if progression:
-		_current_level = maxi(1, int(progression.current_level))
-		_current_exp = maxi(0, int(progression.current_exp))
-		_required_exp = maxi(0, int(progression.required_exp))
-		_refresh_exp_text()
-		_set_exp_ratio(progression.get_exp_fill_ratio())
-		_available_skill_points = int(progression.available_skill_points)
-		_can_upgrade_any = false
-		var all_states: Dictionary = progression.get_all_skill_states()
-		for skill_id in all_states.keys():
-			var state: Dictionary = all_states[skill_id]
-			if bool(state.get("can_upgrade", false)):
-				_can_upgrade_any = true
-				break
+	_current_level = maxi(1, int(_tracked_character.current_level))
+	_current_exp = maxi(0, int(_tracked_character.current_exp))
+	_required_exp = maxi(0, int(_tracked_character.required_exp))
+	_refresh_exp_text()
+	_set_exp_ratio(_tracked_character.get_exp_fill_ratio())
+	_available_skill_points = int(_tracked_character.get_available_skill_points())
+	_can_upgrade_any = false
+	var all_states: Dictionary = _tracked_character.get_all_skill_states()
+	for skill_id in all_states.keys():
+		var state: Dictionary = all_states[skill_id]
+		if bool(state.get("can_upgrade", false)):
+			_can_upgrade_any = true
+			break
 	_refresh_upgrade_hint()
 
 

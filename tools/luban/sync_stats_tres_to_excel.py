@@ -90,6 +90,14 @@ def _parse_level_entry_blocks(text: str) -> dict[int, str]:
     return out
 
 
+def _parse_level_entry_required_exp(text: str) -> dict[int, int]:
+    blocks = _parse_level_entry_blocks(text)
+    out: dict[int, int] = {}
+    for level, block in blocks.items():
+        out[level] = _safe_int(_pick(block, r"required_exp\s*=\s*([-\d.]+)", "0"), 0)
+    return out
+
+
 def _parse_stat_values(block: str) -> dict:
     return {
         "max_health": _safe_float(_pick(block, r"max_health\s*=\s*([-\d.]+)", "100.0")),
@@ -240,16 +248,72 @@ def _sync_level_wave_from_tres(level_base_excel: Path, level_wave_excel: Path) -
     return updated_rows
 
 
+def _sync_character_level_exp_from_tres(characters_base_excel: Path, characters_exp_excel: Path) -> int:
+    wb_base = load_workbook(characters_base_excel)
+    ws_base = wb_base.active
+    base_cols = _header_map(ws_base)
+
+    path_by_profession: dict[int, Path] = {}
+    for row in range(5, ws_base.max_row + 1):
+        profession_id = _safe_int(ws_base.cell(row=row, column=base_cols.get("profession_id", 0)).value, 0)
+        level = _safe_int(ws_base.cell(row=row, column=base_cols.get("level", 0)).value, 0)
+        path_raw = ws_base.cell(row=row, column=base_cols.get("stats_path", 0)).value
+        if profession_id <= 0 or level != 1 or not path_raw:
+            continue
+        path_text = str(path_raw)
+        if not path_text.startswith("res://"):
+            continue
+        tres_path = Path(path_text.replace("res://", str(characters_base_excel.parents[2]) + "/"))
+        if tres_path.exists():
+            path_by_profession[profession_id] = tres_path
+
+    wb_exp = load_workbook(characters_exp_excel)
+    ws_exp = wb_exp.active
+    exp_cols = _header_map(ws_exp)
+
+    cache_required_exp: dict[Path, dict[int, int]] = {}
+    updated_rows = 0
+    has_changes = False
+    for row in range(5, ws_exp.max_row + 1):
+        profession_id = _safe_int(ws_exp.cell(row=row, column=exp_cols.get("profession_id", 0)).value, 0)
+        level = _safe_int(ws_exp.cell(row=row, column=exp_cols.get("level", 0)).value, 0)
+        if profession_id <= 0 or level <= 0:
+            continue
+        tres_path = path_by_profession.get(profession_id, None)
+        if tres_path is None:
+            continue
+        if tres_path not in cache_required_exp:
+            text = tres_path.read_text(encoding="utf-8", errors="ignore")
+            cache_required_exp[tres_path] = _parse_level_entry_required_exp(text)
+        required_exp = cache_required_exp[tres_path].get(level, None)
+        if required_exp is None:
+            continue
+        cell = ws_exp.cell(row=row, column=exp_cols["required_exp"])
+        if _safe_int(cell.value, -1) != required_exp:
+            cell.value = required_exp
+            has_changes = True
+            updated_rows += 1
+
+    if has_changes:
+        wb_exp.save(characters_exp_excel)
+    return updated_rows
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     characters_dir = repo_root / "config" / "characters"
     enemies_dir = repo_root / "config" / "enemies"
     levels_dir = repo_root / "config" / "levels"
     p_updated = _sync_table_by_path(characters_dir / "characters_base.xlsx", "profession_id", "stats_path", _parse_character)
+    e_updated = _sync_character_level_exp_from_tres(
+        characters_dir / "characters_base.xlsx",
+        characters_dir / "characters_level_exp.xlsx",
+    )
     m_updated = _sync_table_by_path(enemies_dir / "monster_base.xlsx", "monster_id", "stats_path", _parse_enemy)
     l_updated = _sync_level_wave_from_tres(levels_dir / "level_base.xlsx", levels_dir / "level_wave.xlsx")
     print(
-        f"[DONE] synced stats .tres to excel: profession_rows={p_updated}, monster_rows={m_updated}, level_wave_rows={l_updated}"
+        f"[DONE] synced stats .tres to excel: profession_rows={p_updated}, exp_rows={e_updated}, "
+        f"monster_rows={m_updated}, level_wave_rows={l_updated}"
     )
     return 0
 

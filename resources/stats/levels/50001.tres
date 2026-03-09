@@ -63,6 +63,7 @@ fixed_interval_batches = Array[ExtResource("3_batch")]([SubResource("Batch52001"
 [sub_resource type="Resource" id="Group53002"]
 script = ExtResource("4_group")
 monster_type_id = 40001
+monster_level = 3
 
 [sub_resource type="Resource" id="Batch52002"]
 script = ExtResource("3_batch")
@@ -77,10 +78,12 @@ fixed_interval_batches = Array[ExtResource("3_batch")]([SubResource("Batch52002"
 [sub_resource type="Resource" id="Group53003"]
 script = ExtResource("4_group")
 monster_type_id = 40001
+monster_level = 5
 
 [sub_resource type="Resource" id="Group53004"]
 script = ExtResource("4_group")
 monster_type_id = 40001
+monster_level = 7
 
 [sub_resource type="Resource" id="Batch52003"]
 script = ExtResource("3_batch")

@@ -35,7 +35,6 @@ enum ManagerState {
 @export var spawn_solver_max_retries_per_attempt: int = 12
 
 const ENEMY_STATS_DIR: String = "res://resources/stats/enemies"
-const ProgressionComponentScript = preload("res://src/framework/components/progression_component.gd")
 
 var _state: ManagerState = ManagerState.IDLE
 var _enemy_scene_map: Dictionary = {}
@@ -423,11 +422,10 @@ func _spawn_enemy(enemy_type_id: int, spawn_position: Vector2, monster_level: in
 
 	instance.set_meta("wave_spawn_serial", _spawn_serial_counter)
 	_spawn_serial_counter += 1
+	if monster_level > 0:
+		# 由 Entity._ready 读取并执行一次性初始化，避免 add_child 后再二次初始化。
+		instance.set_meta("spawn_level_override", monster_level)
 	spawn_root.add_child(instance)
-	if monster_level > 0 and instance.has_method("get_component"):
-		var progression = instance.get_component(ProgressionComponentScript)
-		if progression and progression.has_method("initialize_from_entity"):
-			progression.initialize_from_entity(monster_level)
 	_alive_enemy_cache.append(instance)
 	if instance is Node2D:
 		# 兜底确保坐标绝对一致（当 spawn_root 非 Node2D 时仍可用）。
