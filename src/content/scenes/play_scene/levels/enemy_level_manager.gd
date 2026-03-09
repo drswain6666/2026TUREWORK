@@ -35,6 +35,7 @@ enum ManagerState {
 @export var spawn_solver_max_retries_per_attempt: int = 12
 
 const ENEMY_STATS_DIR: String = "res://resources/stats/enemies"
+const ProgressionComponentScript = preload("res://src/framework/components/progression_component.gd")
 
 var _state: ManagerState = ManagerState.IDLE
 var _enemy_scene_map: Dictionary = {}
@@ -151,7 +152,7 @@ func _prepare_runtime() -> bool:
 
 
 ## 从怪物表同步后的 EnemyStats 资源构建映射：
-## [br]monster_id -> enemy_scene_path -> PackedScene
+## [br]monster_id -> monster_level -> PackedScene
 func _build_enemy_scene_map_from_monster_table() -> Dictionary:
 	var map: Dictionary = {}
 	var dir := DirAccess.open(ENEMY_STATS_DIR)
@@ -184,11 +185,18 @@ func _build_enemy_scene_map_from_monster_table() -> Dictionary:
 			push_warning("[EnemyLevelManager] enemy_scene_path 无法加载: %s (source=%s)" % [stats.enemy_scene_path, full_path])
 			entry_name = dir.get_next()
 			continue
-		if map.has(stats.monster_id):
-			push_warning("[EnemyLevelManager] 重复 monster_id: %d (source=%s)" % [stats.monster_id, full_path])
+		var monster_level: int = 1
+		if "monster_level" in stats:
+			monster_level = maxi(1, int(stats.monster_level))
+		if not map.has(stats.monster_id):
+			map[stats.monster_id] = {}
+		var level_map: Dictionary = map[stats.monster_id]
+		if level_map.has(monster_level):
+			push_warning("[EnemyLevelManager] 重复 monster_id+level: %d:%d (source=%s)" % [stats.monster_id, monster_level, full_path])
 			entry_name = dir.get_next()
 			continue
-		map[stats.monster_id] = enemy_scene
+		level_map[monster_level] = enemy_scene
+		map[stats.monster_id] = level_map
 		entry_name = dir.get_next()
 	dir.list_dir_end()
 	return map
@@ -289,15 +297,18 @@ func _execute_batch(batch_config: BatchConfig) -> void:
 		push_warning("[EnemyLevelManager] 无效批次，跳过")
 		return
 
-	var monster_type_queue: Array[int] = []
+	var monster_spawn_queue: Array[Dictionary] = []
 	for group_config: MonsterGroupConfig in batch_config.monster_groups:
 		if not group_config:
 			continue
 		for _i: int in range(maxi(0, group_config.spawn_count)):
-			monster_type_queue.append(group_config.monster_type_id)
-	if monster_type_queue.is_empty():
+			monster_spawn_queue.append({
+				"monster_type_id": group_config.monster_type_id,
+				"monster_level": group_config.monster_level
+			})
+	if monster_spawn_queue.is_empty():
 		return
-	var requested_count: int = monster_type_queue.size()
+	var requested_count: int = monster_spawn_queue.size()
 
 	var min_face_distance: float = level_config.resolve_min_face_distance(_current_wave_config)
 	var min_spacing: float = level_config.resolve_min_monster_spacing(_current_wave_config, batch_config)
@@ -322,7 +333,7 @@ func _execute_batch(batch_config: BatchConfig) -> void:
 		return
 	var positions: Array[Vector2] = _spawn_solver.find_spawn_positions(
 		spawn_points,
-		monster_type_queue.size(),
+		monster_spawn_queue.size(),
 		player.global_position,
 		min_face_distance,
 		min_spacing,
@@ -338,9 +349,9 @@ func _execute_batch(batch_config: BatchConfig) -> void:
 			])
 		return
 
-	if positions.size() < monster_type_queue.size():
-		monster_type_queue.resize(positions.size())
-	var assigned_count: int = monster_type_queue.size()
+	if positions.size() < monster_spawn_queue.size():
+		monster_spawn_queue.resize(positions.size())
+	var assigned_count: int = monster_spawn_queue.size()
 
 	var final_positions: Array[Vector2] = _avoid_repeat_with_last_position(
 		positions,
@@ -352,8 +363,8 @@ func _execute_batch(batch_config: BatchConfig) -> void:
 		adjust_range,
 		timeout_seconds
 	)
-	if final_positions.size() < monster_type_queue.size():
-		monster_type_queue.resize(final_positions.size())
+	if final_positions.size() < monster_spawn_queue.size():
+		monster_spawn_queue.resize(final_positions.size())
 	if final_positions.is_empty():
 		if debug_spawn_logs:
 			print("[EnemyLevelManager][Batch] wave=%d 请求=%d 最终坐标为空，放弃=%d" % [
@@ -372,10 +383,13 @@ func _execute_batch(batch_config: BatchConfig) -> void:
 	if not _wave_is_running:
 		return
 
-	for i: int in range(monster_type_queue.size()):
-		_spawn_enemy(monster_type_queue[i], resolved_positions[i])
+	for i: int in range(monster_spawn_queue.size()):
+		var spawn_data: Dictionary = monster_spawn_queue[i]
+		var monster_type_id: int = int(spawn_data.get("monster_type_id", 0))
+		var monster_level: int = int(spawn_data.get("monster_level", 1))
+		_spawn_enemy(monster_type_id, resolved_positions[i], monster_level)
 	if debug_spawn_logs:
-		var final_count: int = monster_type_queue.size()
+		var final_count: int = monster_spawn_queue.size()
 		print("[EnemyLevelManager][Batch] wave=%d 请求=%d 候选点=%d 初始分配=%d 最终可生成=%d 放弃=%d" % [
 			_current_wave_index,
 			requested_count,
@@ -385,10 +399,16 @@ func _execute_batch(batch_config: BatchConfig) -> void:
 			maxi(0, requested_count - final_count)
 		])
 ## 实例化并生成单只怪物。
-func _spawn_enemy(enemy_type_id: int, spawn_position: Vector2) -> void:
-	var scene: PackedScene = _enemy_scene_map.get(enemy_type_id, null) as PackedScene
+func _spawn_enemy(enemy_type_id: int, spawn_position: Vector2, monster_level: int = 1) -> void:
+	var scene: PackedScene = null
+	var level_map_variant = _enemy_scene_map.get(enemy_type_id, {})
+	if typeof(level_map_variant) == TYPE_DICTIONARY:
+		var level_map: Dictionary = level_map_variant
+		scene = level_map.get(monster_level, null) as PackedScene
+		if scene == null:
+			scene = level_map.get(1, null) as PackedScene
 	if not scene:
-		push_warning("[EnemyLevelManager] 未配置怪物类型ID: %d" % enemy_type_id)
+		push_warning("[EnemyLevelManager] 未配置怪物类型ID+等级: %d:%d" % [enemy_type_id, monster_level])
 		return
 	var instance: Node = scene.instantiate()
 	if not instance:
@@ -404,6 +424,10 @@ func _spawn_enemy(enemy_type_id: int, spawn_position: Vector2) -> void:
 	instance.set_meta("wave_spawn_serial", _spawn_serial_counter)
 	_spawn_serial_counter += 1
 	spawn_root.add_child(instance)
+	if monster_level > 0 and instance.has_method("get_component"):
+		var progression = instance.get_component(ProgressionComponentScript)
+		if progression and progression.has_method("initialize_from_entity"):
+			progression.initialize_from_entity(monster_level)
 	_alive_enemy_cache.append(instance)
 	if instance is Node2D:
 		# 兜底确保坐标绝对一致（当 spawn_root 非 Node2D 时仍可用）。

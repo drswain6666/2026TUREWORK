@@ -1,0 +1,90 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/ui/battle_hud/components/player_vitals_panel/player_vitals_panel.gd" id="1_script"]
+[ext_resource type="FontVariation" uid="uid://cv0ka2ag52bmp" path="res://assets/fonts/damage_font.tres" id="2_font"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_vitals_text"]
+font = ExtResource("2_font")
+font_size = 16
+font_color = Color(1, 1, 1, 1)
+outline_size = 2
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_box"]
+bg_color = Color(0.07, 0.09, 0.11, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.35, 0.3, 0.2, 1)
+
+[node name="PlayerVitalsPanel" type="PanelContainer" node_paths=PackedStringArray("health_fill", "energy_fill", "health_label", "energy_label")]
+custom_minimum_size = Vector2(530, 54)
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud_box")
+mouse_filter = 2
+script = ExtResource("1_script")
+health_fill = NodePath("Margin/VBox/HealthRow/HealthFill")
+energy_fill = NodePath("Margin/VBox/EnergyRow/EnergyFill")
+health_label = NodePath("Margin/VBox/HealthRow/HealthLabel")
+energy_label = NodePath("Margin/VBox/EnergyRow/EnergyLabel")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="HealthRow" type="ColorRect" parent="Margin/VBox"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+color = Color(0.08, 0.08, 0.08, 1)
+
+[node name="HealthFill" type="ColorRect" parent="Margin/VBox/HealthRow"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 500.0
+grow_vertical = 2
+color = Color(0.23, 0.82, 0.29, 1)
+
+[node name="HealthLabel" type="Label" parent="Margin/VBox/HealthRow"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "0 / 0"
+label_settings = SubResource("LabelSettings_vitals_text")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EnergyRow" type="ColorRect" parent="Margin/VBox"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+color = Color(0.08, 0.08, 0.08, 1)
+
+[node name="EnergyFill" type="ColorRect" parent="Margin/VBox/EnergyRow"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 500.0
+grow_vertical = 2
+color = Color(0.24, 0.53, 0.95, 1)
+
+[node name="EnergyLabel" type="Label" parent="Margin/VBox/EnergyRow"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "0 / 0"
+label_settings = SubResource("LabelSettings_vitals_text")
+horizontal_alignment = 1
+vertical_alignment = 1

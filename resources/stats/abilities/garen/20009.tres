@@ -26,8 +26,3 @@ tracking_range = 50.0
 ability_range = 50.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {}
-
-is_passive = false
-
-
-energy_cost = 0.0

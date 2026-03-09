@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cjov8omkem1l5"]
 
-[ext_resource type="Script" path="res://src/ui/worldspace_ui/overhead_health_bar/overhead_health_bar.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://d25tyldgl744j" path="res://src/ui/worldspace_ui/overhead_health_bar/overhead_health_bar.gd" id="1_script"]
 
-[node name="OverheadHealthBar" type="Control" node_paths=PackedStringArray("health_fill", "delayed_fill", "shield_fill", "energy_fill", "health_label", "segment_overlay", "shield_segment_overlay", "energy_segment_overlay")]
+[node name="OverheadHealthBar" type="Control" unique_id=811103773 node_paths=PackedStringArray("segment_overlay", "shield_segment_overlay", "energy_segment_overlay", "health_fill", "delayed_fill", "shield_fill", "energy_fill", "health_label")]
 custom_minimum_size = Vector2(180, 52)
 layout_mode = 3
 anchors_preset = 0
@@ -10,25 +10,21 @@ offset_right = 180.0
 offset_bottom = 52.0
 mouse_filter = 2
 script = ExtResource("1_script")
+segment_overlay = NodePath("HealthBorder/Background/SegmentOverlay")
+shield_segment_overlay = NodePath("ShieldBorder/Background/ShieldSegmentOverlay")
+energy_segment_overlay = NodePath("EnergyBorder/Background/EnergySegmentOverlay")
+segment_line_color = Color(0, 0, 0, 0.7)
 health_fill = NodePath("HealthBorder/Background/HealthFill")
 delayed_fill = NodePath("HealthBorder/Background/DelayedFill")
 shield_fill = NodePath("ShieldBorder/Background/ShieldFill")
 energy_fill = NodePath("EnergyBorder/Background/EnergyFill")
 health_label = NodePath("HealthLabel")
-segment_overlay = NodePath("HealthBorder/Background/SegmentOverlay")
-shield_segment_overlay = NodePath("ShieldBorder/Background/ShieldSegmentOverlay")
-energy_segment_overlay = NodePath("EnergyBorder/Background/EnergySegmentOverlay")
 delay_time = 0.2
 delay_speed = 1.2
-segment_line_color = Color(0, 0, 0, 0.7)
-segment_line_width = 1.0
-color_green = Color(0.2, 0.8, 0.2, 1)
-color_yellow = Color(0.9, 0.8, 0.2, 1)
-color_brown = Color(0.56, 0.38, 0.22, 1)
-color_red = Color(0.85, 0.2, 0.2, 1)
-shield_color = Color(0.25, 0.62, 1, 0.9)
+shield_color = Color(1, 1, 1, 0.9019608)
+energy_color = Color(0.2509804, 0.61960787, 1, 0.9019608)
 
-[node name="ShieldBorder" type="ColorRect" parent="."]
+[node name="ShieldBorder" type="ColorRect" parent="." unique_id=323567904]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -36,7 +32,7 @@ offset_bottom = 12.0
 grow_horizontal = 2
 color = Color(0.08, 0.08, 0.08, 1)
 
-[node name="Background" type="ColorRect" parent="ShieldBorder"]
+[node name="Background" type="ColorRect" parent="ShieldBorder" unique_id=454868758]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -49,16 +45,15 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.18, 0.18, 0.18, 1)
 
-[node name="ShieldFill" type="ColorRect" parent="ShieldBorder/Background"]
+[node name="ShieldFill" type="ColorRect" parent="ShieldBorder/Background" unique_id=553858857]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_right = 0.0
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.25, 0.62, 1, 0.9)
+color = Color(1, 1, 1, 0.9019608)
 
-[node name="ShieldSegmentOverlay" type="Control" parent="ShieldBorder/Background"]
+[node name="ShieldSegmentOverlay" type="Control" parent="ShieldBorder/Background" unique_id=1079411972]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -67,7 +62,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="HealthBorder" type="ColorRect" parent="."]
+[node name="HealthBorder" type="ColorRect" parent="." unique_id=974065890]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -76,7 +71,7 @@ offset_bottom = 30.0
 grow_horizontal = 2
 color = Color(0.08, 0.08, 0.08, 1)
 
-[node name="Background" type="ColorRect" parent="HealthBorder"]
+[node name="Background" type="ColorRect" parent="HealthBorder" unique_id=513221829]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -89,7 +84,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.18, 0.18, 0.18, 1)
 
-[node name="DelayedFill" type="ColorRect" parent="HealthBorder/Background"]
+[node name="DelayedFill" type="ColorRect" parent="HealthBorder/Background" unique_id=1028762753]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
@@ -97,7 +92,7 @@ offset_right = 176.0
 grow_vertical = 2
 color = Color(1, 1, 1, 0.45)
 
-[node name="HealthFill" type="ColorRect" parent="HealthBorder/Background"]
+[node name="HealthFill" type="ColorRect" parent="HealthBorder/Background" unique_id=798547911]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
@@ -105,7 +100,7 @@ offset_right = 176.0
 grow_vertical = 2
 color = Color(0.2, 0.8, 0.2, 1)
 
-[node name="SegmentOverlay" type="Control" parent="HealthBorder/Background"]
+[node name="SegmentOverlay" type="Control" parent="HealthBorder/Background" unique_id=866735277]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -114,7 +109,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="EnergyBorder" type="ColorRect" parent="."]
+[node name="EnergyBorder" type="ColorRect" parent="." unique_id=376703161]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -123,7 +118,7 @@ offset_bottom = 48.0
 grow_horizontal = 2
 color = Color(0.08, 0.08, 0.08, 1)
 
-[node name="Background" type="ColorRect" parent="EnergyBorder"]
+[node name="Background" type="ColorRect" parent="EnergyBorder" unique_id=263881181]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -136,16 +131,15 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.18, 0.18, 0.18, 1)
 
-[node name="EnergyFill" type="ColorRect" parent="EnergyBorder/Background"]
+[node name="EnergyFill" type="ColorRect" parent="EnergyBorder/Background" unique_id=2038731282]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_right = 0.0
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.65, 0.35, 0.95, 0.95)
+color = Color(0.2509804, 0.61960787, 1, 0.9019608)
 
-[node name="EnergySegmentOverlay" type="Control" parent="EnergyBorder/Background"]
+[node name="EnergySegmentOverlay" type="Control" parent="EnergyBorder/Background" unique_id=1281568535]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -154,7 +148,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="HealthLabel" type="Label" parent="."]
+[node name="HealthLabel" type="Label" parent="." unique_id=93021917]
 visible = false
 layout_mode = 1
 anchors_preset = 15

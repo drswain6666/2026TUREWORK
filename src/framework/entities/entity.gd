@@ -33,6 +33,7 @@ extends CharacterBody2D
 const DEFAULT_SENSOR_RADIUS: float = 100.0
 const ShieldComponentScript = preload("res://src/framework/components/shield_component.gd")
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
+const ProgressionComponentScript = preload("res://src/framework/components/progression_component.gd")
 
 ## 默认击退阻力（决定推力衰减速度）
 const DEFAULT_KNOCKBACK_DRAG: float = 12.0
@@ -63,6 +64,7 @@ var knockback_velocity: Vector2 = Vector2.ZERO
 
 ## 击退阻力系数
 var knockback_drag: float = DEFAULT_KNOCKBACK_DRAG
+var _last_damage_source: Node = null
 
 ## 僵直计时器
 var stun_timer: float = 0.0
@@ -161,6 +163,7 @@ func _ready() -> void:
 		child_exiting_tree.connect(_on_component_tree_changed)
 	
 	_setup_stat_container()
+	_setup_progression_component()
 	_setup_health_component()
 	_setup_mover_component()
 	_setup_fsm()
@@ -308,6 +311,16 @@ func _setup_energy_component() -> void:
 	if not comp.energy_changed.is_connected(energy_changed.emit):
 		comp.energy_changed.connect(func(c, m): energy_changed.emit(c, m))
 
+
+func _setup_progression_component() -> void:
+	var comp = get_component(ProgressionComponentScript)
+	if not comp:
+		comp = ProgressionComponentScript.new()
+		comp.name = "ProgressionComponent"
+		add_child(comp)
+	if comp and comp.has_method("initialize_from_entity"):
+		comp.initialize_from_entity()
+
 func _physics_process(delta: float) -> void:
 	if is_dead: 
 		return
@@ -394,6 +407,8 @@ func apply_damage(damage: float, damage_data: DamageData = null) -> void:
 	# 处理僵直时间：仅当打击效果明确配置了 stun_duration 时才僵直，避免受击时默认顿一下
 	if damage_data and damage_data.hit_effect and damage_data.hit_effect.stun_duration > 0.0:
 		stun_timer = max(stun_timer, damage_data.hit_effect.stun_duration)
+	if damage_data and is_instance_valid(damage_data.source_node):
+		_last_damage_source = damage_data.source_node
 
 	# 应用击退（DamageData 的 knockback_force 来自 Hitbox/HitEffectData，此前未应用导致击退消失）
 	if damage_data and damage_data.knockback_force > 0.0 and damage_data.direction.length() > 0.01:
@@ -460,6 +475,7 @@ func die(entity_ref: Node = self) -> void:
 	
 	is_dead = true
 	died.emit(self)
+	_try_grant_kill_exp()
 	play_anim("die", true)
 	
 	# 清除所有可驱散的 Buff
@@ -476,6 +492,24 @@ func die(entity_ref: Node = self) -> void:
 	
 	if should_cleanup_on_death:
 		_cleanup_corpse()
+
+
+func _try_grant_kill_exp() -> void:
+	var enemy_stats = stats as EnemyStats
+	if enemy_stats == null:
+		return
+	var exp_reward: int = 0
+	if "exp_reward" in enemy_stats:
+		exp_reward = maxi(0, int(enemy_stats.exp_reward))
+	if exp_reward <= 0:
+		return
+	if not is_instance_valid(_last_damage_source):
+		return
+	if not (_last_damage_source.has_method("get_component")):
+		return
+	var progress = _last_damage_source.get_component(ProgressionComponentScript)
+	if progress and progress.has_method("add_experience"):
+		progress.add_experience(exp_reward)
 
 ## 复活逻辑：恢复状态并重新开启物理层
 func revive() -> void:

@@ -2,28 +2,78 @@
 
 [ext_resource type="Texture2D" uid="uid://b316pah8b8ul7" path="res://assets/ui/Hearts/Stone_UI_Sprite_Sheet.png" id="1_stfrp"]
 [ext_resource type="Script" uid="uid://dy72ixgmeu7pt" path="res://src/ui/battle_hud/components/spell_button/spell_button.gd" id="2_7lo0i"]
-[ext_resource type="FontVariation" uid="uid://cv0ka2ag52bmp" path="res://assets/fonts/damage_font.tres" id="3_j57iu"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_22d1p"]
 atlas = ExtResource("1_stfrp")
 region = Rect2(131.4626, 50.964317, 41.727234, 42.446663)
 
 [sub_resource type="LabelSettings" id="LabelSettings_stfrp"]
-font = ExtResource("3_j57iu")
-font_size = 28
+font_size = 20
 
 [sub_resource type="LabelSettings" id="LabelSettings_j57iu"]
-font = ExtResource("3_j57iu")
 font_size = 30
+font_color = Color(0.94509804, 1, 0.6745098, 1)
+outline_size = 15
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="Shader" id="Shader_passive_ring"]
+code = "shader_type canvas_item;
+
+uniform vec4 line_color : source_color = vec4(1.0, 0.86, 0.35, 0.95);
+uniform float angle_deg = 0.0;
+uniform float thickness = 0.065;
+uniform float softness = 0.008;
+uniform float segment_ratio = 0.22;
+uniform float segment_softness = 0.03;
+
+float perimeter_t(vec2 uv) {
+	float top_d = uv.y;
+	float right_d = 1.0 - uv.x;
+	float bottom_d = 1.0 - uv.y;
+	float left_d = uv.x;
+	float min_d = min(min(top_d, right_d), min(bottom_d, left_d));
+	if (min_d == top_d) {
+		return uv.x * 0.25;
+	}
+	if (min_d == right_d) {
+		return 0.25 + uv.y * 0.25;
+	}
+	if (min_d == bottom_d) {
+		return 0.5 + (1.0 - uv.x) * 0.25;
+	}
+	return 0.75 + (1.0 - uv.y) * 0.25;
+}
+
+void fragment() {
+	vec2 uv = UV;
+	float edge_dist = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
+	float border = 1.0 - smoothstep(thickness, thickness + softness, edge_dist);
+	float t = perimeter_t(uv);
+	float center = fract(angle_deg / 360.0);
+	float diff = abs(t - center);
+	diff = min(diff, 1.0 - diff);
+	float segment = 1.0 - smoothstep(segment_ratio * 0.5, segment_ratio * 0.5 + segment_softness, diff);
+	float alpha = border * segment * line_color.a;
+	COLOR = vec4(line_color.rgb, alpha);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_passive_ring"]
+shader = SubResource("Shader_passive_ring")
+shader_parameter/line_color = Color(1, 0.86, 0.35, 0.95)
+shader_parameter/angle_deg = 0.0
+shader_parameter/thickness = 0.1
+shader_parameter/softness = 0.01
+shader_parameter/segment_ratio = 0.22
+shader_parameter/segment_softness = 0.03
 
 [sub_resource type="LabelSettings" id="LabelSettings_energy_cost"]
-font = ExtResource("3_j57iu")
-font_size = 24
-font_color = Color(0.690196, 0.470588, 1, 1)
+font_size = 28
+font_color = Color(0.2509804, 0.8627451, 1, 0.9019608)
 outline_size = 10
-outline_color = Color(1, 1, 1, 0.95)
+outline_color = Color(0, 0, 0, 0.9490196)
 
-[node name="SpellButton" type="TextureButton" unique_id=960449118 node_paths=PackedStringArray("icon", "progress_bar", "cooldownlabel", "keybind_label", "passive_label", "energy_cost_label")]
+[node name="SpellButton" type="TextureButton" unique_id=960449118 node_paths=PackedStringArray("icon", "progress_bar", "cooldownlabel", "keybind_label", "keybind_container", "passive_ring", "energy_cost_label", "upgrade_button", "level_dots_label")]
 texture_filter = 1
 custom_minimum_size = Vector2(128, 128)
 offset_top = -1.0
@@ -35,9 +85,12 @@ script = ExtResource("2_7lo0i")
 icon = NodePath("MarginContainer/TextureRect")
 progress_bar = NodePath("TextureProgressBar")
 cooldownlabel = NodePath("CooldownLabel")
-keybind_label = NodePath("KeybindLabel")
-passive_label = NodePath("PassiveLabel")
+keybind_label = NodePath("KeybindContainer/KeybindLabel")
+keybind_container = NodePath("KeybindContainer")
+passive_ring = NodePath("PassiveRing")
 energy_cost_label = NodePath("EnergyCostLabel")
+upgrade_button = NodePath("UpgradeButton")
+level_dots_label = NodePath("LevelDotsLabel")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=85143111]
 layout_mode = 1
@@ -83,44 +136,84 @@ label_settings = SubResource("LabelSettings_stfrp")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="KeybindLabel" type="Label" parent="." unique_id=1889393252]
-layout_mode = 0
+[node name="KeybindContainer" type="Control" parent="." unique_id=1889393252]
+anchors_preset = 0
 offset_left = 8.0
 offset_top = 16.0
 offset_right = 48.0
 offset_bottom = 47.0
+mouse_filter = 2
+
+[node name="KeybindLabel" type="Label" parent="KeybindContainer" unique_id=560894596]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 57.0
+offset_bottom = 68.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Q"
 label_settings = SubResource("LabelSettings_j57iu")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="PassiveLabel" type="Label" parent="." unique_id=782963438]
+[node name="PassiveRing" type="ColorRect" parent="." unique_id=2081134567]
+material = SubResource("ShaderMaterial_passive_ring")
 layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 4.0
-offset_top = -28.0
-offset_right = 60.0
-offset_bottom = -4.0
-grow_vertical = 0
-text = "被动"
-label_settings = SubResource("LabelSettings_stfrp")
-horizontal_alignment = 1
-vertical_alignment = 1
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="EnergyCostLabel" type="Label" parent="." unique_id=2072447954]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -69.0
-offset_top = 19.0
-offset_right = -19.0
-offset_bottom = 47.0
+offset_left = -64.0
+offset_top = 9.0
+offset_right = -14.0
+offset_bottom = 43.0
 grow_horizontal = 0
 text = "0"
 label_settings = SubResource("LabelSettings_energy_cost")
 horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="UpgradeButton" type="Button" parent="." unique_id=120070611]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -32.0
+offset_top = -135.0
+offset_right = 28.0
+offset_bottom = -85.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 22
+text = "▲"
+
+[node name="LevelDotsLabel" type="Label" parent="." unique_id=448210632]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -7.0
+offset_right = -22.0
+offset_bottom = 16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 14
+text = "●●○○○"
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [connection signal="pressed" from="." to="." method="_on_pressed"]

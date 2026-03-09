@@ -175,10 +175,43 @@ func get_ui_slot_data() -> Array[Dictionary]:
 			result.append({
 				"slot": slot,
 				"ability": ability,
-				"key": get_key_for_slot(slot)
+				"key": get_key_for_slot(slot),
+				"skill_id": ability.stats.skill_id if ability.stats else &""
 			})
 	
 	return result
+
+
+## 按技能ID应用指定等级的数值资源（不改变原释放逻辑）
+func apply_skill_level_stats(skill_id: StringName, growth_table: Resource, level: int) -> void:
+	if skill_id.is_empty() or growth_table == null:
+		return
+	var skill_cfg = growth_table.get_skill_config(skill_id)
+	if skill_cfg == null:
+		return
+	var stats_for_level: AbilityStats = skill_cfg.get_stats_for_level(level)
+	if stats_for_level == null:
+		return
+
+	var duplicated_stats: AbilityStats = stats_for_level.duplicate(true)
+	for ability in _get_all_abilities():
+		if ability == null or ability.stats == null:
+			continue
+		if ability.stats.skill_id != skill_id:
+			continue
+		ability.stats = duplicated_stats.duplicate(true)
+
+
+func _get_all_abilities() -> Array[Ability]:
+	var list: Array[Ability] = []
+	for ability in abilities:
+		if ability:
+			list.append(ability)
+	for slot in [passive_ability, basic_attack, slot_1, slot_2, slot_3, slot_4]:
+		var a: Ability = slot
+		if a and not list.has(a):
+			list.append(a)
+	return list
 
 
 ## 获取用于在 UI（技能栏）中显示的技能列表（向后兼容）

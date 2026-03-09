@@ -17,8 +17,3 @@ parameters = {
 "knockback_force": 400.0,
 "speed": 400.0
 }
-
-is_passive = false
-
-
-ability_range = 100.0

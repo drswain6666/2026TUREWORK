@@ -1,6 +1,7 @@
 <module name="stats">
   <bean name="ProfessionBaseRow">
     <var name="profession_id" type="int" />
+    <var name="level" type="int" />
     <var name="profession_name" type="string" />
     <var name="stats_path" type="string" />
     <var name="character_scene_path" type="string" />
@@ -26,6 +27,7 @@
 
   <bean name="MonsterBaseRow">
     <var name="monster_id" type="int" />
+    <var name="monster_level" type="int" />
     <var name="monster_name" type="string" />
     <var name="stats_path" type="string" />
     <var name="enemy_scene_path" type="string" />
@@ -82,7 +84,22 @@
     <var name="batch_id" type="int" />
     <var name="group_id" type="int" />
     <var name="monster_id" type="int" />
+    <var name="monster_level" type="int" />
     <var name="spawn_count" type="int" />
+  </bean>
+
+  <bean name="CharacterLevelExpRow">
+    <var name="profession_id" type="int" />
+    <var name="profession_name" type="string" />
+    <var name="level" type="int" />
+    <var name="required_exp" type="int" />
+  </bean>
+
+  <bean name="CharacterLevelConstRow">
+    <var name="profession_id" type="int" />
+    <var name="profession_name" type="string" />
+    <var name="initial_level" type="int" />
+    <var name="max_level" type="int" />
   </bean>
 
   <bean name="LevelSpawnPointRow">
@@ -92,8 +109,10 @@
     <var name="y" type="float" />
   </bean>
 
-  <table name="TbProfessionBase" value="ProfessionBaseRow" input="characters/characters_base.xlsx" output="tb_profession_base" index="profession_id" mode="map" />
-  <table name="TbMonsterBase" value="MonsterBaseRow" input="enemies/monster_base.xlsx" output="tb_monster_base" index="monster_id" mode="map" />
+  <table name="TbProfessionBase" value="ProfessionBaseRow" input="characters/characters_base.xlsx" output="tb_profession_base" mode="list" />
+  <table name="TbMonsterBase" value="MonsterBaseRow" input="enemies/monster_base.xlsx" output="tb_monster_base" mode="list" />
+  <table name="TbCharacterLevelExp" value="CharacterLevelExpRow" input="characters/characters_level_exp.xlsx" output="tb_character_level_exp" mode="list" />
+  <table name="TbCharacterLevelConst" value="CharacterLevelConstRow" input="characters/characters_level_constants.xlsx" output="tb_character_level_constants" index="profession_id" mode="map" />
   <table name="TbLevelBase" value="LevelBaseRow" input="levels/level_base.xlsx" output="tb_level_base" index="level_id" mode="map" />
   <table name="TbLevelWave" value="LevelWaveRow" input="levels/level_wave.xlsx" output="tb_level_wave" mode="list" />
   <table name="TbLevelBatch" value="LevelBatchRow" input="levels/level_batch.xlsx" output="tb_level_batch" mode="list" />

@@ -1,6 +1,7 @@
 [
   {
     "profession_id": 30001,
+    "level": 1,
     "profession_name": "garen",
     "stats_path": "res://resources/stats/characters/30001.tres",
     "character_scene_path": "res://src/content/entities/garen/garen.tscn",
@@ -25,6 +26,7 @@
   },
   {
     "profession_id": 30002,
+    "level": 1,
     "profession_name": "vayne",
     "stats_path": "res://resources/stats/characters/30002.tres",
     "character_scene_path": "res://src/content/entities/vayne/vayne.tscn",
@@ -49,6 +51,7 @@
   },
   {
     "profession_id": 30003,
+    "level": 1,
     "profession_name": "player_basic",
     "stats_path": "res://resources/stats/characters/30003.tres",
     "character_scene_path": "",

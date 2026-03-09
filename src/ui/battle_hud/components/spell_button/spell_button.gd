@@ -9,8 +9,11 @@
 class_name SpellButton
 extends TextureButton
 
+signal upgrade_requested(skill_id: StringName)
+
 ## 绑定的技能实例
 var ability: Ability = null
+var _skill_id: StringName = &""
 
 ## 技能图标显示节点
 @export var icon: TextureRect
@@ -23,12 +26,24 @@ var ability: Ability = null
 
 ## 快捷键绑定标签
 @export var keybind_label: Label
+## 快捷键显示容器（用于在场景里自由调位置与样式）
+@export var keybind_container: Control
+## 是否强制隐藏键位显示（用于左侧专属被动槽）
+@export var hide_keybind: bool = false
+## 是否强制隐藏等级点（用于左侧专属被动槽）
+@export var hide_level_dots: bool = false
 
-## 被动技能标签
-@export var passive_label: Label
+## 被动技能旋转环效果
+@export var passive_ring: ColorRect
+## 是否允许被动技能显示环绕效果（最左侧被动槽可关闭）
+@export var enable_passive_ring: bool = true
 
 ## 能量消耗标签（右上角）
 @export var energy_cost_label: Label
+## 升级按钮（+）
+@export var upgrade_button: Button
+## 技能等级指示器（圆点文本）
+@export var level_dots_label: Label
 
 
 # 在 GDScript 中，普通变量赋值只是简单的数值替换
@@ -55,7 +70,9 @@ var binded_key: String:
 			self.shortcut = new_shortcut
 
 		cooldownlabel.text = ""
-		keybind_label.text = key
+		if keybind_label:
+			keybind_label.text = key
+		_refresh_keybind_visibility()
 
 var _cooldown_update_interval: float = 0.1
 var _cooldown_update_timer: float = 0.0
@@ -63,19 +80,23 @@ var _last_disabled: bool = false
 var _last_progress: float = -1.0
 var _last_label_text: String = ""
 var _last_modulate: Color = Color.WHITE
+var _passive_ring_angle_deg: float = 0.0
+var _passive_ring_speed_deg: float = 180.0
 
 
 func _ready() -> void:
 	set_process(false)
+	if upgrade_button and not upgrade_button.pressed.is_connected(_on_upgrade_button_pressed):
+		upgrade_button.pressed.connect(_on_upgrade_button_pressed)
 
 
 func _process(_delta: float):
 	if ability == null:
 		return
 
-	# 被动技能不处理冷却显示
+	# 被动技能显示环绕旋转线条，不处理冷却显示。
 	if ability.stats and ability.stats.is_passive:
-		set_process(false)
+		_update_passive_ring(_delta)
 		return
 
 	# 检查冷却和施放状态
@@ -131,6 +152,7 @@ func set_ability(_ability: Ability) -> void:
 	disabled = false
 	modulate = Color.WHITE
 	ability = _ability
+	_skill_id = &""
 
 	# 数据驱动：从 stats 获取图标和冷却上限
 	var cd = 1.0
@@ -143,6 +165,7 @@ func set_ability(_ability: Ability) -> void:
 		is_passive = _ability.stats.is_passive
 		tex = _ability.stats.icon
 		energy_cost = float(_ability.stats.energy_cost)
+		_skill_id = _ability.stats.skill_id
 	else:
 		push_error("Ability %s is missing its stats resource!" % _ability.name)
 
@@ -163,12 +186,13 @@ func set_ability(_ability: Ability) -> void:
 	_cooldown_update_timer = randf_range(0.0, _cooldown_update_interval)
 
 	# 被动技能显示"被动"标签，隐藏快捷键
-	if passive_label:
-		passive_label.visible = is_passive
-	if is_passive and keybind_label:
-		keybind_label.visible = false
-	elif keybind_label:
-		keybind_label.visible = true
+	if passive_ring:
+		passive_ring.visible = is_passive and enable_passive_ring
+		_passive_ring_angle_deg = 0.0
+		var passive_ring_mat := passive_ring.material as ShaderMaterial
+		if passive_ring_mat:
+			passive_ring_mat.set_shader_parameter("angle_deg", _passive_ring_angle_deg)
+	_refresh_keybind_visibility()
 
 	# 仅展示有实际消耗的技能；被动技能和 0 消耗技能隐藏
 	if energy_cost_label:
@@ -176,7 +200,31 @@ func set_ability(_ability: Ability) -> void:
 		energy_cost_label.visible = show_energy_cost
 		if show_energy_cost:
 			energy_cost_label.text = str(int(round(energy_cost)))
-	set_process(not is_passive)
+	if level_dots_label:
+		level_dots_label.visible = not hide_level_dots
+	if upgrade_button:
+		upgrade_button.visible = false
+	set_process(true)
+
+
+func set_upgrade_state(current_level: int, max_level: int, can_upgrade: bool) -> void:
+	var safe_max: int = maxi(1, max_level)
+	var safe_current: int = clampi(current_level, 1, safe_max)
+	if level_dots_label:
+		level_dots_label.text = _build_level_dots(safe_current, safe_max)
+	if upgrade_button:
+		upgrade_button.visible = can_upgrade and safe_current < safe_max and ability != null and (ability.stats == null or not ability.stats.is_passive)
+		upgrade_button.disabled = not can_upgrade
+
+
+func _build_level_dots(current_level: int, max_level: int) -> String:
+	var dots: String = ""
+	for i in range(max_level):
+		if i < current_level:
+			dots += "●"
+		else:
+			dots += "○"
+	return dots
 
 func _on_pressed() -> void:
 	if ability == null:
@@ -190,3 +238,27 @@ func _on_pressed() -> void:
 		return
 
 	EventBus.play_cast_ability.emit(ability)
+
+
+func _on_upgrade_button_pressed() -> void:
+	if _skill_id.is_empty():
+		return
+	upgrade_requested.emit(_skill_id)
+
+
+func _update_passive_ring(delta: float) -> void:
+	if passive_ring == null or not passive_ring.visible:
+		return
+	var passive_ring_mat := passive_ring.material as ShaderMaterial
+	if passive_ring_mat == null:
+		return
+	_passive_ring_angle_deg = fmod(_passive_ring_angle_deg + _passive_ring_speed_deg * delta, 360.0)
+	passive_ring_mat.set_shader_parameter("angle_deg", _passive_ring_angle_deg)
+
+
+func _refresh_keybind_visibility() -> void:
+	var should_show_keybind: bool = (not hide_keybind) and (not _binded_key.is_empty())
+	if keybind_container:
+		keybind_container.visible = should_show_keybind
+	elif keybind_label:
+		keybind_label.visible = should_show_keybind

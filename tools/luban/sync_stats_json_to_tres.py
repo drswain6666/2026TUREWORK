@@ -4,6 +4,8 @@ import json
 import re
 from pathlib import Path
 
+from openpyxl import load_workbook
+
 
 def _load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
@@ -17,6 +19,22 @@ def _replace_line(text: str, key: str, value: str) -> str:
     return text + f"\n{replacement}\n"
 
 
+def _ensure_script_before_custom_fields(text: str) -> str:
+    marker = "[resource]\n"
+    resource_idx = text.find(marker)
+    if resource_idx < 0:
+        return text
+    block = text[resource_idx + len(marker) :]
+    script_match = re.search(r"^script\s*=.*$", block, flags=re.MULTILINE)
+    if not script_match:
+        return text
+    script_line = script_match.group(0)
+    # Remove the existing script line and insert it as the first line under [resource].
+    block_wo_script = re.sub(r"^script\s*=.*$\n?", "", block, count=1, flags=re.MULTILINE)
+    block_fixed = script_line + "\n" + block_wo_script.lstrip("\n")
+    return text[: resource_idx + len(marker)] + block_fixed
+
+
 def _fmt_float(value: object, default: float = 0.0) -> str:
     try:
         return format(float(value), "g")
@@ -24,9 +42,129 @@ def _fmt_float(value: object, default: float = 0.0) -> str:
         return format(default, "g")
 
 
+def _safe_int(value: object, default: int = 0) -> int:
+    try:
+        return int(float(value))
+    except Exception:
+        return default
+
+
+def _load_rows_from_excel(excel_path: Path, level_key: str) -> dict[str, list[dict]]:
+    if not excel_path.exists():
+        return {}
+    ws = load_workbook(excel_path).active
+    headers = [ws.cell(row=1, column=col).value for col in range(1, ws.max_column + 1)]
+    idx = {str(h): col for col, h in enumerate(headers, start=1) if h is not None}
+    rows_by_path: dict[str, list[dict]] = {}
+    for row_idx in range(5, ws.max_row + 1):
+        stats_path = ws.cell(row=row_idx, column=idx.get("stats_path", 0)).value if "stats_path" in idx else None
+        level_val = ws.cell(row=row_idx, column=idx.get(level_key, 0)).value if level_key in idx else None
+        if not stats_path or level_val is None:
+            continue
+        row: dict = {}
+        for key, col in idx.items():
+            row[key] = ws.cell(row=row_idx, column=col).value
+        stats_path_text = str(stats_path)
+        if stats_path_text.startswith("res://"):
+            rows_by_path.setdefault(stats_path_text, []).append(row)
+    for path_key in rows_by_path.keys():
+        rows_by_path[path_key].sort(key=lambda x: _safe_int(x.get(level_key, 1), 1))
+    return rows_by_path
+
+
+def _ensure_level_entry_ext_resource(text: str) -> tuple[str, str]:
+    m = re.search(r'\[ext_resource type="Script"[^\n]*level_base_stats_entry\.gd[^\n]*id="([^"]+)"\]', text)
+    if m:
+        return text, m.group(1)
+    ext_lines = list(re.finditer(r"^\[ext_resource .*\]$", text, flags=re.MULTILINE))
+    insert_pos = ext_lines[-1].end() if ext_lines else 0
+    ext_id = "2_level_entry"
+    ext_line = (
+        f'\n[ext_resource type="Script" path="res://src/framework/progression/level_base_stats_entry.gd" '
+        f'id="{ext_id}"]\n'
+    )
+    return text[:insert_pos] + ext_line + text[insert_pos:], ext_id
+
+
+def _build_level_entry_block(ext_id: str, level: int, row: dict, required_exp: int = 0) -> str:
+    lines = [
+        f'[sub_resource type="Resource" id="LevelEntry_{level}"]',
+        f'script = ExtResource("{ext_id}")',
+        f"level = {level}",
+        f"required_exp = {required_exp}",
+    ]
+    float_fields = [
+        "max_health",
+        "speed",
+        "attack_power",
+        "attack_speed",
+        "defense",
+        "crit_rate",
+        "crit_damage",
+        "shield_max",
+        "shield_current",
+        "shield_regen_per_second",
+        "shield_unbroken_recovery_delay",
+        "shield_broken_recovery_delay",
+        "energy_max",
+        "energy_current",
+        "energy_regen_per_second",
+    ]
+    int_fields = ["shield_type", "shield_priority"]
+    for key in float_fields:
+        if key in row:
+            lines.append(f"{key} = {_fmt_float(row.get(key, 0.0))}")
+    for key in int_fields:
+        if key in row:
+            lines.append(f"{key} = {_safe_int(row.get(key, 0), 0)}")
+    return "\n".join(lines)
+
+
+def _sync_level_entries_from_rows(
+    path: Path,
+    rows: list[dict],
+    level_key: str,
+    required_exp_by_level: dict[int, int] | None = None,
+) -> bool:
+    if not rows:
+        return False
+    original = path.read_text(encoding="utf-8", errors="ignore")
+    text = original
+    text, ext_id = _ensure_level_entry_ext_resource(text)
+    text = re.sub(
+        r"\n\[sub_resource type=\"Resource\" id=\"LevelEntry_\d+\"\][\s\S]*?(?=\n\[sub_resource|\n\[resource\])",
+        "",
+        text,
+    )
+    sorted_rows = sorted(rows, key=lambda x: _safe_int(x.get(level_key, 1), 1))
+    blocks: list[str] = []
+    refs: list[str] = []
+    for row in sorted_rows:
+        level = _safe_int(row.get(level_key, 1), 1)
+        req_exp = 0
+        if required_exp_by_level:
+            req_exp = _safe_int(required_exp_by_level.get(level, 0), 0)
+        blocks.append(_build_level_entry_block(ext_id, level, row, req_exp))
+        refs.append(f'SubResource("LevelEntry_{level}")')
+    resource_idx = text.find("\n[resource]\n")
+    if resource_idx < 0:
+        return False
+    text = text[:resource_idx] + "\n" + "\n\n".join(blocks) + "\n" + text[resource_idx:]
+    arr = f'Array[ExtResource("{ext_id}")]([{", ".join(refs)}])'
+    if re.search(r"^level_entries\s*=.*$", text, flags=re.MULTILINE):
+        text = re.sub(r"^level_entries\s*=.*$", f"level_entries = {arr}", text, flags=re.MULTILINE)
+    else:
+        text = text.replace("[resource]\n", f"[resource]\nlevel_entries = {arr}\n", 1)
+    text = _ensure_script_before_custom_fields(text)
+    if text != original:
+        path.write_text(text, encoding="utf-8")
+        return True
+    return False
+
+
 def _sync_stats_tres(path: Path, row: dict, extra_int_fields: list[str] | None = None) -> bool:
     original = path.read_text(encoding="utf-8", errors="ignore")
-    updated = original
+    updated = _ensure_script_before_custom_fields(original)
     float_fields = [
         "max_health",
         "speed",
@@ -54,6 +192,12 @@ def _sync_stats_tres(path: Path, row: dict, extra_int_fields: list[str] | None =
                 updated = _replace_line(updated, key, str(int(row.get(key, 0))))
     if "enemy_scene_path" in row:
         updated = _replace_line(updated, "enemy_scene_path", f"\"{str(row.get('enemy_scene_path', ''))}\"")
+    if "profession_name" in row:
+        updated = _replace_line(updated, "profession_id", f'&"{str(row.get("profession_name", ""))}"')
+    if "level" in row:
+        updated = _replace_line(updated, "level", str(int(row.get("level", 1))))
+    elif "monster_level" in row:
+        updated = _replace_line(updated, "level", str(int(row.get("monster_level", 1))))
     if updated != original:
         path.write_text(updated, encoding="utf-8")
         return True
@@ -128,6 +272,7 @@ def _build_level_detail_blocks(waves: list[dict], batches: list[dict], groups: l
         lines.append(f'[sub_resource type="Resource" id="Group{group_id}"]')
         lines.append('script = ExtResource("4_group")')
         lines.append(f'monster_type_id = {int(row.get("monster_id", 0))}')
+        lines.append(f'monster_level = {int(row.get("monster_level", 1))}')
         lines.append(f'spawn_count = {int(row.get("spawn_count", 1))}')
         lines.append("")
 
@@ -260,6 +405,11 @@ def _sync_level_detail_config(path: Path, waves: list[dict], batches: list[dict]
             )
             block_lines = _upsert_line_in_block_lines(
                 block_lines,
+                "monster_level",
+                str(int(row.get("monster_level", 1))),
+            )
+            block_lines = _upsert_line_in_block_lines(
+                block_lines,
                 "spawn_count",
                 str(int(row.get("spawn_count", 1))),
             )
@@ -294,30 +444,82 @@ def main() -> int:
     characters_db = _load_json(characters_db_path)
     enemies_db = _load_json(enemies_db_path)
     levels_db = _load_json(levels_db_path)
+    character_rows_from_excel = _load_rows_from_excel(repo_root / "config" / "characters" / "characters_base.xlsx", "level")
+    enemy_rows_from_excel = _load_rows_from_excel(repo_root / "config" / "enemies" / "monster_base.xlsx", "monster_level")
 
     updated = 0
 
-    for row in characters_db.get("professions", {}).values():
-        stats_path_text = str(row.get("stats_path", ""))
-        if not stats_path_text.startswith("res://"):
-            continue
+    character_rows_by_path: dict[str, list[dict]] = {}
+    if isinstance(characters_db.get("professions_by_level", {}), dict):
+        for row in characters_db.get("professions_by_level", {}).values():
+            stats_path_text = str(row.get("stats_path", ""))
+            if stats_path_text.startswith("res://"):
+                character_rows_by_path.setdefault(stats_path_text, []).append(row)
+    if not character_rows_by_path and isinstance(characters_db.get("professions", {}), dict):
+        for row in characters_db.get("professions", {}).values():
+            stats_path_text = str(row.get("stats_path", ""))
+            if stats_path_text.startswith("res://"):
+                character_rows_by_path.setdefault(stats_path_text, []).append(row)
+    # Luban 有时会只产出职业 level=1，兜底改用 Excel 的全等级行。
+    for stats_path_text, excel_rows in character_rows_from_excel.items():
+        db_rows = character_rows_by_path.get(stats_path_text, [])
+        if len(db_rows) <= 1 and len(excel_rows) > 1:
+            character_rows_by_path[stats_path_text] = excel_rows
+    exp_map_by_profession: dict[str, dict[int, int]] = {}
+    for row in characters_db.get("level_exp_relations", []):
+        profession_name = str(row.get("profession_name", ""))
+        level = _safe_int(row.get("level", 0), 0)
+        required_exp = _safe_int(row.get("required_exp", 0), 0)
+        if profession_name and level > 0:
+            exp_map_by_profession.setdefault(profession_name, {})[level] = required_exp
+    for stats_path_text, rows in character_rows_by_path.items():
         stats_path = repo_root / stats_path_text.replace("res://", "")
-        if stats_path.exists() and _sync_stats_tres(
+        if not stats_path.exists():
+            continue
+        sorted_rows = sorted(rows, key=lambda x: _safe_int(x.get("level", 1), 1))
+        profession_name = str(sorted_rows[0].get("profession_name", ""))
+        if _sync_level_entries_from_rows(
             stats_path,
-            row,
-            extra_int_fields=["shield_type", "shield_priority"],
+            sorted_rows,
+            "level",
+            required_exp_by_level=exp_map_by_profession.get(profession_name, {}),
+        ):
+            updated += 1
+        base_row = next((r for r in sorted_rows if _safe_int(r.get("level", 1), 1) == 1), sorted_rows[0])
+        if _sync_stats_tres(
+            stats_path,
+            base_row,
+            extra_int_fields=["level", "shield_type", "shield_priority"],
         ):
             updated += 1
 
-    for row in enemies_db.get("monsters", {}).values():
-        stats_path_text = str(row.get("stats_path", ""))
-        if not stats_path_text.startswith("res://"):
-            continue
+    monster_rows_by_path: dict[str, list[dict]] = {}
+    if isinstance(enemies_db.get("monsters_by_level", {}), dict):
+        for row in enemies_db.get("monsters_by_level", {}).values():
+            stats_path_text = str(row.get("stats_path", ""))
+            if stats_path_text.startswith("res://"):
+                monster_rows_by_path.setdefault(stats_path_text, []).append(row)
+    if not monster_rows_by_path and isinstance(enemies_db.get("monsters", {}), dict):
+        for row in enemies_db.get("monsters", {}).values():
+            stats_path_text = str(row.get("stats_path", ""))
+            if stats_path_text.startswith("res://"):
+                monster_rows_by_path.setdefault(stats_path_text, []).append(row)
+    for stats_path_text, excel_rows in enemy_rows_from_excel.items():
+        db_rows = monster_rows_by_path.get(stats_path_text, [])
+        if len(db_rows) <= 1 and len(excel_rows) > 1:
+            monster_rows_by_path[stats_path_text] = excel_rows
+    for stats_path_text, rows in monster_rows_by_path.items():
         stats_path = repo_root / stats_path_text.replace("res://", "")
-        if stats_path.exists() and _sync_stats_tres(
+        if not stats_path.exists():
+            continue
+        sorted_rows = sorted(rows, key=lambda x: _safe_int(x.get("monster_level", 1), 1))
+        if _sync_level_entries_from_rows(stats_path, sorted_rows, "monster_level"):
+            updated += 1
+        base_row = next((r for r in sorted_rows if _safe_int(r.get("monster_level", 1), 1) == 1), sorted_rows[0])
+        if _sync_stats_tres(
             stats_path,
-            row,
-            extra_int_fields=["gold_reward", "monster_id", "shield_type", "shield_priority"],
+            base_row,
+            extra_int_fields=["level", "gold_reward", "monster_id", "monster_level", "shield_type", "shield_priority"],
         ):
             updated += 1
 

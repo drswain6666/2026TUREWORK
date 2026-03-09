@@ -9,14 +9,6 @@ skill_id = &"20006"
 ability_name = "勇气"
 icon = ExtResource("1_7g5rr")
 description = "防御力+50，持续2秒"
+cooldown = 0.0
 energy_cost = 35.0
 parameters = {}
-
-is_passive = false
-
-cooldown = 0.0
-
-
-tracking_range = 300.0
-
-ability_range = 100.0

@@ -8,6 +8,8 @@ extends Node
 
 ## 请求释放技能
 signal play_cast_ability(ability: Ability)
+## 请求升级技能（来自技能栏 UI）
+signal request_upgrade_skill(entity: Node, skill_id: StringName)
 
 # ========== 角色相关信号 ==========
 
@@ -25,6 +27,23 @@ signal character_energy_full()
 
 ## 角色属性变化（用于调试面板）
 signal character_stat_changed(stat_type: int, old_value: float, new_value: float)
+
+# ========== 成长相关信号 ==========
+
+## 成长初始化完成
+signal progression_initialized(entity: Node, current_level: int, max_level: int, current_exp: int, required_exp: int)
+## 经验变化
+signal experience_changed(entity: Node, current_exp: int, required_exp: int, fill_ratio: float)
+## 等级提升
+signal level_up(entity: Node, old_level: int, new_level: int)
+## 技能点变化
+signal skill_points_changed(entity: Node, available_points: int)
+## 技能等级变化
+signal skill_level_changed(entity: Node, skill_id: StringName, old_level: int, new_level: int)
+## 单技能可升级状态变化
+signal skill_upgrade_state_changed(entity: Node, skill_id: StringName, can_upgrade: bool, current_level: int, max_level: int)
+## 全局可升级状态变化
+signal global_skill_upgrade_state_changed(entity: Node, can_upgrade_any: bool)
 
 # ========== 相机相关信号 ==========
 

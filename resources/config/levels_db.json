@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-03-08T03:54:35.095085+00:00",
+  "generated_at": "2026-03-08T09:33:41.628542+00:00",
   "levels": {
     "50001": {
       "level_id": 50001,
@@ -77,24 +77,28 @@
       "batch_id": 52001,
       "group_id": 53001,
       "monster_id": 40001,
+      "monster_level": 1,
       "spawn_count": 1
     },
     {
       "batch_id": 52002,
       "group_id": 53002,
       "monster_id": 40001,
+      "monster_level": 3,
       "spawn_count": 1
     },
     {
       "batch_id": 52003,
       "group_id": 53003,
       "monster_id": 40001,
+      "monster_level": 5,
       "spawn_count": 1
     },
     {
       "batch_id": 52003,
       "group_id": 53004,
       "monster_id": 40001,
+      "monster_level": 7,
       "spawn_count": 1
     }
   ],

@@ -4,6 +4,8 @@
 ## [br]使用场景中预置的按钮，从 AbilityController 读取槽位配置绑定技能。
 extends PanelContainer
 
+const ProgressionComponentScript = preload("res://src/framework/components/progression_component.gd")
+
 ## 被动技能按钮（单独显示在左侧）
 @export var passive_button: Control
 
@@ -11,10 +13,13 @@ extends PanelContainer
 @export var spell_buttons: Array[Control] = []
 
 var _last_character: Entity = null
+var _skill_to_button: Dictionary = {}
 
 
 func _ready() -> void:
 	EventBus.character_ready.connect(_on_character_ready)
+	if not EventBus.skill_upgrade_state_changed.is_connected(_on_skill_upgrade_state_changed):
+		EventBus.skill_upgrade_state_changed.connect(_on_skill_upgrade_state_changed)
 
 	# 如果角色已经存在（场景加载顺序导致信号遗漏），手动初始化一次
 	var character = get_tree().get_first_node_in_group("character") as Entity
@@ -35,6 +40,7 @@ func _on_character_ready(character: Entity) -> void:
 
 	# 使用槽位数据驱动 UI 绑定
 	var slot_data = ac.get_ui_slot_data()
+	_skill_to_button.clear()
 
 	# 槽位到按钮索引的映射
 	var slot_to_index: Dictionary = {
@@ -63,14 +69,29 @@ func _on_character_ready(character: Entity) -> void:
 		var btn = spell_buttons[btn_index]
 		if not btn:
 			continue
+		if "hide_keybind" in btn:
+			btn.hide_keybind = false
+		if "hide_level_dots" in btn:
+			btn.hide_level_dots = false
+		if "enable_passive_ring" in btn:
+			btn.enable_passive_ring = true
 
 		# 设置技能内容
 		if btn.has_method("set_ability"):
 			btn.set_ability(ability)
+		if btn.has_signal("upgrade_requested"):
+			if btn.upgrade_requested.is_connected(_on_upgrade_requested):
+				btn.upgrade_requested.disconnect(_on_upgrade_requested)
+			btn.upgrade_requested.connect(_on_upgrade_requested)
 
 		# 绑定槽位指定的键位（覆盖场景中的 shortcut）
 		if key != "" and "binded_key" in btn:
 			btn.binded_key = key
+		var skill_id: StringName = data.get("skill_id", &"")
+		if not skill_id.is_empty():
+			_skill_to_button[skill_id] = btn
+
+	_refresh_all_upgrade_states(character)
 
 
 ## 设置被动技能按钮
@@ -79,6 +100,12 @@ func _setup_passive_button(ability: Ability) -> void:
 		return
 
 	passive_button.visible = true
+	if "hide_keybind" in passive_button:
+		passive_button.hide_keybind = true
+	if "hide_level_dots" in passive_button:
+		passive_button.hide_level_dots = true
+	if "enable_passive_ring" in passive_button:
+		passive_button.enable_passive_ring = false
 
 	if passive_button.has_method("set_ability"):
 		passive_button.set_ability(ability)
@@ -86,3 +113,53 @@ func _setup_passive_button(ability: Ability) -> void:
 	# 被动技能不需要快捷键
 	if "binded_key" in passive_button:
 		passive_button.binded_key = ""
+
+
+func _on_upgrade_requested(skill_id: StringName) -> void:
+	if _last_character == null:
+		return
+	EventBus.request_upgrade_skill.emit(_last_character, skill_id)
+
+
+func _on_skill_upgrade_state_changed(entity: Node, skill_id: StringName, can_upgrade: bool, current_level: int, max_level: int) -> void:
+	if entity != _last_character:
+		return
+	if not _skill_to_button.has(skill_id):
+		return
+	var btn = _skill_to_button[skill_id]
+	_refresh_button_stats_visual(btn)
+	if btn and btn.has_method("set_upgrade_state"):
+		btn.set_upgrade_state(current_level, max_level, can_upgrade)
+
+
+func _refresh_all_upgrade_states(character: Entity) -> void:
+	if character == null:
+		return
+	var progression = character.get_component(ProgressionComponentScript)
+	if progression == null:
+		return
+	var all_states: Dictionary = progression.get_all_skill_states()
+	for skill_id in all_states.keys():
+		if not _skill_to_button.has(skill_id):
+			continue
+		var state: Dictionary = all_states[skill_id]
+		var btn = _skill_to_button[skill_id]
+		if btn and btn.has_method("set_upgrade_state"):
+			btn.set_upgrade_state(
+				int(state.get("current_level", 1)),
+				int(state.get("max_level", 1)),
+				bool(state.get("can_upgrade", false))
+			)
+
+
+func _refresh_button_stats_visual(btn: Node) -> void:
+	if btn == null:
+		return
+	if not btn.has_method("set_ability"):
+		return
+	if not ("ability" in btn):
+		return
+	var bound_ability = btn.ability
+	if bound_ability == null:
+		return
+	btn.set_ability(bound_ability)

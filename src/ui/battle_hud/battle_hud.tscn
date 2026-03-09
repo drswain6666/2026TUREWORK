@@ -1,22 +1,79 @@
-[gd_scene load_steps=6 format=3 uid="uid://dervl6rpudb5q"]
+[gd_scene format=3 uid="uid://dervl6rpudb5q"]
 
 [ext_resource type="Script" uid="uid://dk3vusw0rpthu" path="res://src/ui/battle_hud/battle_hud.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://dev0fkyn4mtjh" path="res://src/ui/battle_hud/components/debug_panel/debug_stat_panel.tscn" id="3_debug_panel"]
 [ext_resource type="PackedScene" uid="uid://d125bdculmnui" path="res://src/ui/battle_hud/components/target_info/target_info_panel.tscn" id="4_target_panel"]
-[ext_resource type="PackedScene" path="res://src/ui/battle_hud/components/spell_bar/spell_bar.tscn" id="5_spell_bar"]
+[ext_resource type="PackedScene" uid="uid://bvo2c6r75js6" path="res://src/ui/battle_hud/components/spell_bar/spell_bar.tscn" id="5_spell_bar"]
 [ext_resource type="PackedScene" uid="uid://orl8u3sphcw4" path="res://src/ui/battle_hud/components/buff_bar/buff_bar.tscn" id="6_buff_bar"]
+[ext_resource type="PackedScene" uid="uid://dvxe037p0o8lp" path="res://src/ui/battle_hud/components/player_stats_panel/player_stats_panel.tscn" id="7_player_stats"]
+[ext_resource type="PackedScene" path="res://src/ui/battle_hud/components/player_vitals_panel/player_vitals_panel.tscn" id="8_player_vitals"]
 
-[node name="BattleHUD" type="CanvasLayer" node_paths=PackedStringArray("fps_label", "spell_bar", "screen_transition", "timer_label", "next_wave_panel", "next_wave_label", "next_wave_button")]
+[sub_resource type="LabelSettings" id="LabelSettings_qpk7g"]
+font_size = 40
+font_color = Color(0.97, 0.9, 0.55, 1)
+outline_size = 10
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_center_panel"]
+bg_color = Color(0.09, 0.1, 0.14, 0.98)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.55, 0.47, 0.29, 1)
+corner_radius_top_left = 60
+corner_radius_top_right = 60
+corner_radius_bottom_right = 60
+corner_radius_bottom_left = 60
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_avatar_outer"]
+bg_color = Color(0.08, 0.08, 0.1, 0.98)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.55, 0.47, 0.29, 1)
+corner_radius_top_left = 72
+corner_radius_top_right = 72
+corner_radius_bottom_right = 72
+corner_radius_bottom_left = 72
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_avatar_inner"]
+bg_color = Color(0.18, 0.11, 0.11, 1)
+corner_radius_top_left = 64
+corner_radius_top_right = 64
+corner_radius_bottom_right = 64
+corner_radius_bottom_left = 64
+
+[sub_resource type="LabelSettings" id="LabelSettings_center_text"]
+font_size = 30
+font_color = Color(0.97, 0.9, 0.55, 1)
+outline_size = 6
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bottom_backdrop"]
+bg_color = Color(0.07, 0.09, 0.11, 0.92)
+border_width_top = 3
+border_width_bottom = 3
+border_color = Color(0.3, 0.26, 0.17, 1)
+
+[node name="BattleHUD" type="CanvasLayer" unique_id=1642506468 node_paths=PackedStringArray("fps_label", "spell_bar", "screen_transition", "timer_label", "exp_bar", "level_inline_label", "exp_text_label", "stats_panel", "player_vitals_panel", "upgrade_hint_label", "next_wave_panel", "next_wave_label", "next_wave_button")]
 script = ExtResource("1_script")
 fps_label = NodePath("Control/FPSLabel")
-spell_bar = NodePath("Control/SpellBar")
+spell_bar = NodePath("Control/BottomMainHud/BottomContent/RightPanel/VBox/SpellBar")
 screen_transition = NodePath("Control/ScreenTransition")
 timer_label = NodePath("Control/TimerLabel")
+exp_bar = NodePath("Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/AvatarWrap/ExpRing")
+level_inline_label = NodePath("Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/ExpInfoRow/LevelText")
+exp_text_label = NodePath("Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/ExpInfoRow/ExpText")
+stats_panel = NodePath("Control/BottomMainHud/BottomContent/LeftStatsPanel")
+player_vitals_panel = NodePath("Control/BottomMainHud/BottomContent/RightPanel/VBox/PlayerVitalsPanel")
+upgrade_hint_label = NodePath("Control/UpgradeHintLabel")
 next_wave_panel = NodePath("Control/NextWavePanel")
 next_wave_label = NodePath("Control/NextWavePanel/PanelContainer/VBoxContainer/NextWaveLabel")
 next_wave_button = NodePath("Control/NextWavePanel/PanelContainer/VBoxContainer/StartNextWaveButton")
 
-[node name="Control" type="Control" parent="."]
+[node name="Control" type="Control" parent="." unique_id=1430830075]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -25,22 +82,165 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="FPSLabel" type="Label" parent="Control"]
+[node name="UpgradeHintLabel" type="Label" parent="Control" unique_id=641217694]
 layout_mode = 0
-offset_left = 31.0
-offset_top = 378.0
-offset_right = 171.0
-offset_bottom = 420.0
+offset_left = 589.0
+offset_top = 795.0
+offset_right = 1817.0
+offset_bottom = 851.0
+text = "升级！+1"
+label_settings = SubResource("LabelSettings_qpk7g")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomMainHud" type="PanelContainer" parent="Control" unique_id=1129495847]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -513.0
+offset_top = -175.0
+offset_right = 715.0
+offset_bottom = 47.0
+grow_horizontal = 2
+grow_vertical = 0
+scale = Vector2(0.8, 0.8)
+mouse_filter = 2
+
+[node name="BottomContent" type="HBoxContainer" parent="Control/BottomMainHud" unique_id=1738353699]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="LeftStatsPanel" parent="Control/BottomMainHud/BottomContent" unique_id=550051018 instance=ExtResource("7_player_stats")]
+layout_mode = 2
+
+[node name="CenterPanel" type="PanelContainer" parent="Control/BottomMainHud/BottomContent" unique_id=939334671]
+custom_minimum_size = Vector2(196, 188)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_center_panel")
+
+[node name="CenterVBox" type="VBoxContainer" parent="Control/BottomMainHud/BottomContent/CenterPanel" unique_id=1034515606]
+layout_mode = 2
+theme_override_constants/separation = 5
+alignment = 1
+
+[node name="AvatarWrap" type="Control" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox" unique_id=278582223]
+custom_minimum_size = Vector2(156, 138)
+layout_mode = 2
+
+[node name="AvatarOuter" type="PanelContainer" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/AvatarWrap" unique_id=1159353343]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -70.0
+offset_top = -70.0
+offset_right = 70.0
+offset_bottom = 70.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_avatar_outer")
+
+[node name="ExpRing" type="TextureProgressBar" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/AvatarWrap" unique_id=567035866]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -66.0
+offset_top = -66.0
+offset_right = 66.0
+offset_bottom = 66.0
+grow_horizontal = 2
+grow_vertical = 2
+max_value = 1.0
+step = 0.01
+fill_mode = 4
+radial_initial_angle = 270.0
+tint_under = Color(0.2, 0.2, 0.23, 0.95)
+tint_progress = Color(0.87, 0.72, 0.28, 1)
+
+[node name="AvatarCore" type="PanelContainer" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/AvatarWrap" unique_id=934362494]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -46.0
+offset_top = -46.0
+offset_right = 46.0
+offset_bottom = 46.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_avatar_inner")
+
+[node name="AvatarMark" type="Label" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/AvatarWrap/AvatarCore" unique_id=299307560]
+layout_mode = 2
+text = "Hero"
+label_settings = SubResource("LabelSettings_center_text")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ExpInfoRow" type="HBoxContainer" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox" unique_id=1359445740]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="LevelText" type="Label" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/ExpInfoRow" unique_id=288146475]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.98, 0.98, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 24
+text = "Lv.1"
+horizontal_alignment = 1
+
+[node name="ExpText" type="Label" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/ExpInfoRow" unique_id=1719312930]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 24
+text = "0 / 0"
+horizontal_alignment = 1
+
+[node name="RightPanel" type="PanelContainer" parent="Control/BottomMainHud/BottomContent" unique_id=561468166]
+custom_minimum_size = Vector2(640, 174)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bottom_backdrop")
+
+[node name="VBox" type="VBoxContainer" parent="Control/BottomMainHud/BottomContent/RightPanel" unique_id=1152243462]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SpellBar" parent="Control/BottomMainHud/BottomContent/RightPanel/VBox" unique_id=262850453 instance=ExtResource("5_spell_bar")]
+layout_mode = 2
+
+[node name="PlayerVitalsPanel" parent="Control/BottomMainHud/BottomContent/RightPanel/VBox" unique_id=1097069282 instance=ExtResource("8_player_vitals")]
+layout_mode = 2
+
+[node name="FPSLabel" type="Label" parent="Control" unique_id=188705140]
+layout_mode = 0
+offset_left = 1820.0
+offset_top = 82.0
+offset_right = 1960.0
+offset_bottom = 124.0
 theme_override_colors/font_color = Color(1, 1, 0, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 30
 text = "FPS: 60"
 
-[node name="TimerLabel" type="Label" parent="Control"]
-visible = false
+[node name="TimerLabel" type="Label" parent="Control" unique_id=79192600]
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -132.0
@@ -52,70 +252,56 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 38
-horizontal_alignment = 1
 text = "Time: 0"
+horizontal_alignment = 1
 
-[node name="DebugStatPanel" parent="Control" instance=ExtResource("3_debug_panel")]
+[node name="DebugStatPanel" parent="Control" unique_id=1320293442 instance=ExtResource("3_debug_panel")]
+visible = false
 layout_mode = 0
 offset_left = 18.0
 offset_top = 13.0
 offset_right = 351.0
 offset_bottom = 339.0
 
-[node name="TargetInfoPanel" parent="Control" instance=ExtResource("4_target_panel")]
+[node name="TargetInfoPanel" parent="Control" unique_id=1363696829 instance=ExtResource("4_target_panel")]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 1555.9999
-offset_top = -1065.0
-offset_right = 1955.9999
-offset_bottom = -838.99994
+offset_left = 6.000122
+offset_top = -1067.0
+offset_right = 406.00012
+offset_bottom = -838.0
 grow_vertical = 0
 
-[node name="SpellBar" parent="Control" instance=ExtResource("5_spell_bar")]
+[node name="BuffBar" parent="Control" unique_id=1015684334 instance=ExtResource("6_buff_bar")]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -310.0
-offset_top = -160.0
-offset_right = 310.0
-offset_bottom = -10.0
+offset_left = -274.0
+offset_top = -237.0
+offset_right = -74.0
+offset_bottom = -181.0
 grow_horizontal = 2
 grow_vertical = 0
 
-[node name="BuffBar" parent="Control" instance=ExtResource("6_buff_bar")]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -345.0
-offset_top = -229.0
-offset_right = -145.0
-offset_bottom = -173.0
-grow_horizontal = 2
-grow_vertical = 0
-
-[node name="PauseBtn" type="Button" parent="Control"]
-visible = false
+[node name="PauseBtn" type="Button" parent="Control" unique_id=884061478]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -150.0
-offset_top = 370.0
-offset_right = -10.0
-offset_bottom = 420.0
+offset_left = -159.0
+offset_top = 20.0
+offset_right = -19.0
+offset_bottom = 70.0
 grow_horizontal = 0
 theme_override_font_sizes/font_size = 24
 text = "Pause"
 
-[node name="NextWavePanel" type="Control" parent="Control"]
+[node name="NextWavePanel" type="Control" parent="Control" unique_id=811013312]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -125,7 +311,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
 
-[node name="PanelContainer" type="PanelContainer" parent="Control/NextWavePanel"]
+[node name="PanelContainer" type="PanelContainer" parent="Control/NextWavePanel" unique_id=1106478944]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -139,22 +325,23 @@ offset_bottom = 90.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Control/NextWavePanel/PanelContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/NextWavePanel/PanelContainer" unique_id=1497757814]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="NextWaveLabel" type="Label" parent="Control/NextWavePanel/PanelContainer/VBoxContainer"]
+[node name="NextWaveLabel" type="Label" parent="Control/NextWavePanel/PanelContainer/VBoxContainer" unique_id=363190545]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
+text = "第 1 波已结束
+确认开始第 2 波"
 horizontal_alignment = 1
-text = "第 1 波已结束\n确认开始第 2 波"
 
-[node name="StartNextWaveButton" type="Button" parent="Control/NextWavePanel/PanelContainer/VBoxContainer"]
+[node name="StartNextWaveButton" type="Button" parent="Control/NextWavePanel/PanelContainer/VBoxContainer" unique_id=1594677749]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "确认开始下一波"
 
-[node name="ScreenTransition" type="ColorRect" parent="Control"]
+[node name="ScreenTransition" type="ColorRect" parent="Control" unique_id=273216622]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

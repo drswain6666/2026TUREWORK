@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="AbilityStats" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1281.png" id="1_icon"]
+[ext_resource type="Script" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
+[ext_resource type="Script" path="res://src/framework/stats/damage_scaling.gd" id="2_scaling"]
+[ext_resource type="Script" path="res://src/framework/stats/damage_calculation_strategy.gd" id="3_strategy"]
+
+[sub_resource type="Resource" id="DamageScaling_1"]
+script = ExtResource("2_scaling")
+coefficient = 200.0
+
+[sub_resource type="Resource" id="DamageScaling_2"]
+script = ExtResource("2_scaling")
+source = 2
+coefficient = 0.3
+
+[sub_resource type="Resource" id="DamageCalculationStrategy_1"]
+script = ExtResource("3_strategy")
+damage_type = 1
+scalings = Array[ExtResource("2_scaling")]([SubResource("DamageScaling_1"), SubResource("DamageScaling_2")])
+
+[resource]
+script = ExtResource("1_stats")
+skill_id = &"20008"
+ability_name = "德玛西亚正义"
+icon = ExtResource("1_icon")
+description = "终结技伤害提升"
+energy_cost = 70.0
+damage_strategy = SubResource("DamageCalculationStrategy_1")
+parameters = {}
+is_passive = false
+cooldown = 0.0
+tracking_range = 300.0
+ability_range = 100.0

@@ -32,6 +32,8 @@ CursorManager="*res://src/core/autoload/cursor_manager.gd"
 GameFlow="*res://src/core/autoload/game_flow.gd"
 BuffRepository="*res://src/core/autoload/buff_repository.gd"
 SkillRepository="*res://src/core/autoload/skill_repository.gd"
+ProgressionRepository="*res://src/core/autoload/progression_repository.gd"
+CharacterLevelRepository="*res://src/core/autoload/character_level_repository.gd"
 
 [display]
 

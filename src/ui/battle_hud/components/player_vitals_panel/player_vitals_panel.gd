@@ -1,0 +1,98 @@
+## 玩家主血/能条（底部右侧）
+class_name PlayerVitalsPanel
+extends Control
+
+const HealthComponentScript = preload("res://src/framework/components/health_component.gd")
+const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
+
+@export var health_fill: ColorRect
+@export var energy_fill: ColorRect
+@export var health_label: Label
+@export var energy_label: Label
+
+var _character: Entity = null
+var _health_component: Node = null
+var _energy_component: Node = null
+var _current_health: float = 0.0
+var _max_health: float = 0.0
+var _current_energy: float = 0.0
+var _max_energy: float = 0.0
+
+
+func _ready() -> void:
+	if not EventBus.character_ready.is_connected(_on_character_ready):
+		EventBus.character_ready.connect(_on_character_ready)
+	resized.connect(_refresh_bars)
+	var character := get_tree().get_first_node_in_group("character") as Entity
+	if character:
+		_on_character_ready(character)
+
+
+func _exit_tree() -> void:
+	if EventBus.character_ready.is_connected(_on_character_ready):
+		EventBus.character_ready.disconnect(_on_character_ready)
+	_disconnect_entity_signals()
+
+
+func _on_character_ready(character: Node) -> void:
+	if not (character is Entity):
+		return
+	if _character == character:
+		return
+
+	_disconnect_entity_signals()
+	_character = character as Entity
+	_health_component = _character.get_component(HealthComponentScript)
+	_energy_component = _character.get_component(EnergyComponentScript)
+
+	if _character.has_signal("health_changed") and not _character.health_changed.is_connected(_on_health_changed):
+		_character.health_changed.connect(_on_health_changed)
+	if _character.has_signal("energy_changed") and not _character.energy_changed.is_connected(_on_energy_changed):
+		_character.energy_changed.connect(_on_energy_changed)
+
+	if _health_component:
+		_on_health_changed(float(_health_component.current_health), float(_health_component.max_health))
+	if _energy_component:
+		_on_energy_changed(float(_energy_component.get_current_energy()), float(_energy_component.get_max_energy()))
+	_refresh_bars()
+
+
+func _on_health_changed(current_health: float, max_health: float) -> void:
+	_current_health = maxf(0.0, current_health)
+	_max_health = maxf(1.0, max_health)
+	_refresh_bars()
+
+
+func _on_energy_changed(current_energy: float, max_energy: float) -> void:
+	_current_energy = maxf(0.0, current_energy)
+	_max_energy = maxf(0.0, max_energy)
+	_refresh_bars()
+
+
+func _refresh_bars() -> void:
+	if health_fill and health_fill.get_parent():
+		var health_width: float = float(health_fill.get_parent().size.x)
+		var health_reference: float = maxf(1.0, _max_health)
+		var health_ratio: float = clampf(_current_health / health_reference, 0.0, 1.0)
+		health_fill.offset_right = health_width * health_ratio
+	if health_label:
+		health_label.text = "%d / %d" % [int(round(_current_health)), int(round(_max_health))]
+
+	if energy_fill and energy_fill.get_parent():
+		var energy_width: float = float(energy_fill.get_parent().size.x)
+		var energy_reference: float = maxf(1.0, _max_energy)
+		var energy_ratio: float = clampf(_current_energy / energy_reference, 0.0, 1.0)
+		energy_fill.offset_right = energy_width * energy_ratio
+	if energy_label:
+		energy_label.text = "%d / %d" % [int(round(_current_energy)), int(round(_max_energy))]
+
+
+func _disconnect_entity_signals() -> void:
+	if _character:
+		if _character.has_signal("health_changed") and _character.health_changed.is_connected(_on_health_changed):
+			_character.health_changed.disconnect(_on_health_changed)
+		if _character.has_signal("energy_changed") and _character.energy_changed.is_connected(_on_energy_changed):
+			_character.energy_changed.disconnect(_on_energy_changed)
+	_character = null
+	_health_component = null
+	_energy_component = null

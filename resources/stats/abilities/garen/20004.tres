@@ -12,10 +12,3 @@ description = "被动：每2秒回复5点生命"
 is_passive = true
 cooldown = 0.0
 parameters = {}
-
-
-energy_cost = 0.0
-
-tracking_range = 300.0
-
-ability_range = 100.0

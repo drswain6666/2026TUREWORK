@@ -1,0 +1,125 @@
+[gd_scene format=3 uid="uid://dvxe037p0o8lp"]
+
+[ext_resource type="Script" uid="uid://dj3x8bboajaxb" path="res://src/ui/battle_hud/components/player_stats_panel/player_stats_panel.gd" id="1_script"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_pixel_value"]
+font_size = 30
+font_color = Color(0.92, 0.92, 0.95, 1)
+outline_size = 2
+outline_color = Color(0, 0, 0, 1)
+
+[node name="PlayerStatsPanel" type="PanelContainer" unique_id=806641755 node_paths=PackedStringArray("ad_value_label", "ap_value_label", "armor_value_label", "mr_value_label", "attack_speed_value_label", "haste_value_label", "crit_value_label", "move_speed_value_label")]
+custom_minimum_size = Vector2(300, 100)
+mouse_filter = 2
+script = ExtResource("1_script")
+ad_value_label = NodePath("Margin/Grid/ADValue")
+ap_value_label = NodePath("Margin/Grid/APValue")
+armor_value_label = NodePath("Margin/Grid/ArmorValue")
+mr_value_label = NodePath("Margin/Grid/MRValue")
+attack_speed_value_label = NodePath("Margin/Grid/AttackSpeedValue")
+haste_value_label = NodePath("Margin/Grid/HasteValue")
+crit_value_label = NodePath("Margin/Grid/CritValue")
+move_speed_value_label = NodePath("Margin/Grid/MoveSpeedValue")
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=1023299227]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="Grid" type="GridContainer" parent="Margin" unique_id=18872847]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+columns = 4
+
+[node name="ADKey" type="Label" parent="Margin/Grid" unique_id=454814549]
+layout_mode = 2
+text = "攻击力"
+label_settings = SubResource("LabelSettings_pixel_value")
+
+[node name="ADValue" type="Label" parent="Margin/Grid" unique_id=134566004]
+layout_mode = 2
+text = "0"
+label_settings = SubResource("LabelSettings_pixel_value")
+horizontal_alignment = 1
+
+[node name="APKey" type="Label" parent="Margin/Grid" unique_id=1166869985]
+layout_mode = 2
+text = "法强"
+label_settings = SubResource("LabelSettings_pixel_value")
+
+[node name="APValue" type="Label" parent="Margin/Grid" unique_id=129422016]
+layout_mode = 2
+text = "0"
+label_settings = SubResource("LabelSettings_pixel_value")
+horizontal_alignment = 1
+
+[node name="ArmorKey" type="Label" parent="Margin/Grid" unique_id=1869115765]
+layout_mode = 2
+text = "护甲"
+label_settings = SubResource("LabelSettings_pixel_value")
+
+[node name="ArmorValue" type="Label" parent="Margin/Grid" unique_id=1034565139]
+layout_mode = 2
+text = "0"
+label_settings = SubResource("LabelSettings_pixel_value")
+horizontal_alignment = 1
+
+[node name="MRKey" type="Label" parent="Margin/Grid" unique_id=1393419903]
+layout_mode = 2
+text = "魔抗"
+label_settings = SubResource("LabelSettings_pixel_value")
+
+[node name="MRValue" type="Label" parent="Margin/Grid" unique_id=653039257]
+layout_mode = 2
+text = "0"
+label_settings = SubResource("LabelSettings_pixel_value")
+horizontal_alignment = 1
+
+[node name="ASKey" type="Label" parent="Margin/Grid" unique_id=1309450591]
+layout_mode = 2
+text = "攻速"
+label_settings = SubResource("LabelSettings_pixel_value")
+
+[node name="AttackSpeedValue" type="Label" parent="Margin/Grid" unique_id=1432747244]
+layout_mode = 2
+text = "1.00"
+label_settings = SubResource("LabelSettings_pixel_value")
+horizontal_alignment = 1
+
+[node name="HasteKey" type="Label" parent="Margin/Grid" unique_id=1894254363]
+layout_mode = 2
+text = "急速"
+label_settings = SubResource("LabelSettings_pixel_value")
+
+[node name="HasteValue" type="Label" parent="Margin/Grid" unique_id=2038853116]
+layout_mode = 2
+text = "0"
+label_settings = SubResource("LabelSettings_pixel_value")
+horizontal_alignment = 1
+
+[node name="CritKey" type="Label" parent="Margin/Grid" unique_id=2139693181]
+layout_mode = 2
+text = "暴击率"
+label_settings = SubResource("LabelSettings_pixel_value")
+
+[node name="CritValue" type="Label" parent="Margin/Grid" unique_id=2000238135]
+layout_mode = 2
+text = "0%"
+label_settings = SubResource("LabelSettings_pixel_value")
+horizontal_alignment = 1
+
+[node name="MoveSpeedKey" type="Label" parent="Margin/Grid" unique_id=1947966609]
+layout_mode = 2
+text = "移速"
+label_settings = SubResource("LabelSettings_pixel_value")
+
+[node name="MoveSpeedValue" type="Label" parent="Margin/Grid" unique_id=1133046950]
+layout_mode = 2
+text = "0"
+label_settings = SubResource("LabelSettings_pixel_value")
+horizontal_alignment = 1

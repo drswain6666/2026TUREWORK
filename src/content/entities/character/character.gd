@@ -51,6 +51,8 @@ func _setup_collision_identity() -> void:
 
 	if not EventBus.play_cast_ability.is_connected(_handle_ability):
 		EventBus.play_cast_ability.connect(_handle_ability)
+	if not EventBus.request_upgrade_skill.is_connected(_handle_upgrade_skill):
+		EventBus.request_upgrade_skill.connect(_handle_upgrade_skill)
 	
 	# 连接生命值变化到全局信号
 	if not health_changed.is_connected(_on_health_changed_bus_sync):
@@ -83,3 +85,11 @@ func _handle_input() -> void:
 func _handle_ability(ability: Ability) -> void:
 	var ac = get_component(AbilityController)
 	if ac: ac.trigger_ability(ability)
+
+
+func _handle_upgrade_skill(target_entity: Node, skill_id: StringName) -> void:
+	if target_entity != self:
+		return
+	var progression = get_component(ProgressionComponentScript)
+	if progression and progression.has_method("try_upgrade_skill"):
+		progression.try_upgrade_skill(skill_id)

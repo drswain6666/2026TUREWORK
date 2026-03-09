@@ -23,15 +23,7 @@ skill_id = &"20005"
 ability_name = "致命打击"
 icon = ExtResource("1_87usu")
 description = "移动速度+30%，攻击力+30，持续3秒"
+cooldown = 0.0
 energy_cost = 30.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {}
-
-is_passive = false
-
-cooldown = 0.0
-
-
-tracking_range = 300.0
-
-ability_range = 100.0

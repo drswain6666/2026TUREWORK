@@ -24,17 +24,9 @@ skill_id = &"20007"
 ability_name = "审判"
 icon = ExtResource("1_8eanh")
 description = "持续3秒对周围敌人造成伤害"
+cooldown = 0.0
 energy_cost = 40.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {
 "duration": 7.0
 }
-
-is_passive = false
-
-cooldown = 0.0
-
-
-tracking_range = 300.0
-
-ability_range = 100.0

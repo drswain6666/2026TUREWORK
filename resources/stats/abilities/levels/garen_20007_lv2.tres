@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AbilityStats" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1287.png" id="1_icon"]
+[ext_resource type="Script" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
+[ext_resource type="Script" path="res://src/framework/stats/damage_scaling.gd" id="2_scaling"]
+[ext_resource type="Script" path="res://src/framework/stats/damage_calculation_strategy.gd" id="3_strategy"]
+
+[sub_resource type="Resource" id="DamageScaling_1"]
+script = ExtResource("2_scaling")
+coefficient = 22.0
+
+[sub_resource type="Resource" id="DamageScaling_2"]
+script = ExtResource("2_scaling")
+source = 1
+coefficient = 0.6
+
+[sub_resource type="Resource" id="DamageCalculationStrategy_1"]
+script = ExtResource("3_strategy")
+scalings = Array[ExtResource("2_scaling")]([SubResource("DamageScaling_1"), SubResource("DamageScaling_2")])
+
+[resource]
+script = ExtResource("1_stats")
+skill_id = &"20007"
+ability_name = "审判"
+icon = ExtResource("1_icon")
+description = "持续旋转造成更高伤害"
+energy_cost = 35.0
+damage_strategy = SubResource("DamageCalculationStrategy_1")
+parameters = {
+"duration": 7.0
+}
+is_passive = false
+cooldown = 0.0
+tracking_range = 300.0
+ability_range = 100.0

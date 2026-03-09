@@ -38,6 +38,12 @@ def _sync_table_by_path(excel_path: Path, id_col: str, path_col: str, parser) ->
     ws = wb.active
     cols = _header_map(ws)
     updated = 0
+    level_col_name: str | None = None
+    if "level" in cols:
+        level_col_name = "level"
+    elif "monster_level" in cols:
+        level_col_name = "monster_level"
+
     for row in range(5, ws.max_row + 1):
         path_val = ws.cell(row=row, column=cols[path_col]).value
         if not path_val:
@@ -45,7 +51,17 @@ def _sync_table_by_path(excel_path: Path, id_col: str, path_col: str, parser) ->
         tres_path = Path(str(path_val).replace("res://", str(excel_path.parents[2]) + "/"))
         if not tres_path.exists():
             continue
-        data = parser(tres_path.read_text(encoding="utf-8", errors="ignore"))
+        row_level = 0
+        if level_col_name:
+            row_level = _safe_int(ws.cell(row=row, column=cols[level_col_name]).value, 0)
+        data = parser(tres_path.read_text(encoding="utf-8", errors="ignore"), row_level)
+
+        # 若表中存在等级列且 .tres 解析出了等级，则只回写匹配等级的行，避免同一路径覆盖全等级。
+        if level_col_name and "level" in data:
+            data_level = _safe_int(data.get("level", 0), 0)
+            if row_level > 0 and data_level > 0 and row_level != data_level:
+                continue
+
         for k, v in data.items():
             if k in cols:
                 ws.cell(row=row, column=cols[k], value=v)
@@ -54,39 +70,79 @@ def _sync_table_by_path(excel_path: Path, id_col: str, path_col: str, parser) ->
     return updated
 
 
-def _parse_character(text: str) -> dict:
+def _parse_level_entry_blocks(text: str) -> dict[int, str]:
+    out: dict[int, str] = {}
+    lines = text.splitlines()
+    i = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        m = re.match(r'^\[sub_resource type="Resource" id="LevelEntry_(\d+)"\]$', line)
+        if not m:
+            i += 1
+            continue
+        level = _safe_int(m.group(1), 0)
+        start = i + 1
+        end = start
+        while end < len(lines) and not lines[end].startswith("["):
+            end += 1
+        out[level] = "\n".join(lines[start:end])
+        i = end
+    return out
+
+
+def _parse_stat_values(block: str) -> dict:
     return {
-        "max_health": _safe_float(_pick(text, r"max_health\s*=\s*([-\d.]+)", "100.0")),
-        "speed": _safe_float(_pick(text, r"speed\s*=\s*([-\d.]+)", "300.0")),
-        "attack_power": _safe_float(_pick(text, r"attack_power\s*=\s*([-\d.]+)", "10.0")),
-        "attack_speed": _safe_float(_pick(text, r"attack_speed\s*=\s*([-\d.]+)", "1.0")),
-        "defense": _safe_float(_pick(text, r"defense\s*=\s*([-\d.]+)", "0.0")),
-        "crit_rate": _safe_float(_pick(text, r"crit_rate\s*=\s*([-\d.]+)", "0.0")),
-        "crit_damage": _safe_float(_pick(text, r"crit_damage\s*=\s*([-\d.]+)", "1.5")),
-        "footstep_interval": _safe_float(_pick(text, r"footstep_interval\s*=\s*([-\d.]+)", "0.3")),
-        "shield_max": _safe_float(_pick(text, r"shield_max\s*=\s*([-\d.]+)", "0.0")),
-        "shield_current": _safe_float(_pick(text, r"shield_current\s*=\s*([-\d.]+)", "0.0")),
-        "shield_regen_per_second": _safe_float(_pick(text, r"shield_regen_per_second\s*=\s*([-\d.]+)", "0.0")),
+        "max_health": _safe_float(_pick(block, r"max_health\s*=\s*([-\d.]+)", "100.0")),
+        "speed": _safe_float(_pick(block, r"speed\s*=\s*([-\d.]+)", "300.0")),
+        "attack_power": _safe_float(_pick(block, r"attack_power\s*=\s*([-\d.]+)", "10.0")),
+        "attack_speed": _safe_float(_pick(block, r"attack_speed\s*=\s*([-\d.]+)", "1.0")),
+        "defense": _safe_float(_pick(block, r"defense\s*=\s*([-\d.]+)", "0.0")),
+        "crit_rate": _safe_float(_pick(block, r"crit_rate\s*=\s*([-\d.]+)", "0.0")),
+        "crit_damage": _safe_float(_pick(block, r"crit_damage\s*=\s*([-\d.]+)", "1.5")),
+        "shield_max": _safe_float(_pick(block, r"shield_max\s*=\s*([-\d.]+)", "0.0")),
+        "shield_current": _safe_float(_pick(block, r"shield_current\s*=\s*([-\d.]+)", "0.0")),
+        "shield_regen_per_second": _safe_float(_pick(block, r"shield_regen_per_second\s*=\s*([-\d.]+)", "0.0")),
         "shield_unbroken_recovery_delay": _safe_float(
-            _pick(text, r"shield_unbroken_recovery_delay\s*=\s*([-\d.]+)", "0.0")
+            _pick(block, r"shield_unbroken_recovery_delay\s*=\s*([-\d.]+)", "0.0")
         ),
-        "shield_broken_recovery_delay": _safe_float(
-            _pick(text, r"shield_broken_recovery_delay\s*=\s*([-\d.]+)", "0.0")
-        ),
-        "shield_type": _safe_int(_pick(text, r"shield_type\s*=\s*([-\d.]+)", "0"), 0),
-        "shield_priority": _safe_int(_pick(text, r"shield_priority\s*=\s*([-\d.]+)", "0"), 0),
+        "shield_broken_recovery_delay": _safe_float(_pick(block, r"shield_broken_recovery_delay\s*=\s*([-\d.]+)", "0.0")),
+        "shield_type": _safe_int(_pick(block, r"shield_type\s*=\s*([-\d.]+)", "0"), 0),
+        "shield_priority": _safe_int(_pick(block, r"shield_priority\s*=\s*([-\d.]+)", "0"), 0),
+        "energy_max": _safe_float(_pick(block, r"energy_max\s*=\s*([-\d.]+)", "0.0")),
+        "energy_current": _safe_float(_pick(block, r"energy_current\s*=\s*([-\d.]+)", "0.0")),
+        "energy_regen_per_second": _safe_float(_pick(block, r"energy_regen_per_second\s*=\s*([-\d.]+)", "0.0")),
     }
 
 
-def _parse_enemy(text: str) -> dict:
+def _parse_character(text: str, target_level: int = 0) -> dict:
+    entry_blocks = _parse_level_entry_blocks(text)
+    if target_level > 0 and target_level in entry_blocks:
+        data = _parse_stat_values(entry_blocks[target_level])
+        data["level"] = target_level
+        data["footstep_interval"] = _safe_float(_pick(text, r"footstep_interval\s*=\s*([-\d.]+)", "0.3"))
+        return data
     return {
-        "max_health": _safe_float(_pick(text, r"max_health\s*=\s*([-\d.]+)", "100.0")),
-        "speed": _safe_float(_pick(text, r"speed\s*=\s*([-\d.]+)", "300.0")),
-        "attack_power": _safe_float(_pick(text, r"attack_power\s*=\s*([-\d.]+)", "10.0")),
-        "attack_speed": _safe_float(_pick(text, r"attack_speed\s*=\s*([-\d.]+)", "1.0")),
-        "defense": _safe_float(_pick(text, r"defense\s*=\s*([-\d.]+)", "0.0")),
-        "crit_rate": _safe_float(_pick(text, r"crit_rate\s*=\s*([-\d.]+)", "0.0")),
-        "crit_damage": _safe_float(_pick(text, r"crit_damage\s*=\s*([-\d.]+)", "1.5")),
+        "level": _safe_int(_pick(text, r"level\s*=\s*([-\d.]+)", "1"), 1),
+        **_parse_stat_values(text),
+        "footstep_interval": _safe_float(_pick(text, r"footstep_interval\s*=\s*([-\d.]+)", "0.3")),
+    }
+
+
+def _parse_enemy(text: str, target_level: int = 0) -> dict:
+    entry_blocks = _parse_level_entry_blocks(text)
+    if target_level > 0 and target_level in entry_blocks:
+        data = _parse_stat_values(entry_blocks[target_level])
+        data["monster_level"] = target_level
+        data["level"] = target_level
+        data["gold_reward"] = int(_safe_float(_pick(text, r"gold_reward\s*=\s*([-\d.]+)", "5"), 5.0))
+        return data
+    parsed_level = _safe_int(_pick(text, r"monster_level\s*=\s*([-\d.]+)", ""), 0)
+    if parsed_level <= 0:
+        parsed_level = _safe_int(_pick(text, r"level\s*=\s*([-\d.]+)", "1"), 1)
+    return {
+        "monster_level": parsed_level,
+        "level": parsed_level,
+        **_parse_stat_values(text),
         "gold_reward": int(_safe_float(_pick(text, r"gold_reward\s*=\s*([-\d.]+)", "5"), 5.0)),
     }
 

@@ -1,0 +1,12 @@
+[
+  { "profession_id": 30001, "profession_name": "garen", "level": 1, "required_exp": 100 },
+  { "profession_id": 30001, "profession_name": "garen", "level": 2, "required_exp": 140 },
+  { "profession_id": 30001, "profession_name": "garen", "level": 3, "required_exp": 180 },
+  { "profession_id": 30001, "profession_name": "garen", "level": 4, "required_exp": 220 },
+  { "profession_id": 30001, "profession_name": "garen", "level": 5, "required_exp": 260 },
+  { "profession_id": 30002, "profession_name": "vayne", "level": 1, "required_exp": 100 },
+  { "profession_id": 30002, "profession_name": "vayne", "level": 2, "required_exp": 130 },
+  { "profession_id": 30002, "profession_name": "vayne", "level": 3, "required_exp": 165 },
+  { "profession_id": 30002, "profession_name": "vayne", "level": 4, "required_exp": 205 },
+  { "profession_id": 30002, "profession_name": "vayne", "level": 5, "required_exp": 250 }
+]
