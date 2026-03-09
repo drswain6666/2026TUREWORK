@@ -3,13 +3,13 @@
 [ext_resource type="Script" uid="uid://dj3x8bboajaxb" path="res://src/ui/battle_hud/components/player_stats_panel/player_stats_panel.gd" id="1_script"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_pixel_value"]
-font_size = 30
-font_color = Color(0.92, 0.92, 0.95, 1)
+font_size = 22
+font_color = Color(0.92, 0.94, 0.98, 1)
 outline_size = 2
 outline_color = Color(0, 0, 0, 1)
 
 [node name="PlayerStatsPanel" type="PanelContainer" unique_id=806641755 node_paths=PackedStringArray("ad_value_label", "ap_value_label", "armor_value_label", "mr_value_label", "attack_speed_value_label", "haste_value_label", "crit_value_label", "move_speed_value_label")]
-custom_minimum_size = Vector2(300, 100)
+custom_minimum_size = Vector2(360, 154)
 mouse_filter = 2
 script = ExtResource("1_script")
 ad_value_label = NodePath("Margin/Grid/ADValue")
@@ -25,15 +25,15 @@ move_speed_value_label = NodePath("Margin/Grid/MoveSpeedValue")
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_constants/margin_left = 10
+theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 10
+theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 8
 
 [node name="Grid" type="GridContainer" parent="Margin" unique_id=18872847]
 layout_mode = 2
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 6
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
 columns = 4
 
 [node name="ADKey" type="Label" parent="Margin/Grid" unique_id=454814549]

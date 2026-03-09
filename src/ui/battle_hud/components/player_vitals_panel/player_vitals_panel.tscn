@@ -5,7 +5,7 @@
 
 [sub_resource type="LabelSettings" id="LabelSettings_vitals_text"]
 font = ExtResource("2_font")
-font_size = 16
+font_size = 15
 font_color = Color(1, 1, 1, 1)
 outline_size = 2
 outline_color = Color(0, 0, 0, 1)
@@ -19,7 +19,7 @@ border_width_bottom = 3
 border_color = Color(0.35, 0.3, 0.2, 1)
 
 [node name="PlayerVitalsPanel" type="PanelContainer" node_paths=PackedStringArray("health_fill", "energy_fill", "health_label", "energy_label")]
-custom_minimum_size = Vector2(530, 54)
+custom_minimum_size = Vector2(540, 64)
 theme_override_styles/panel = SubResource("StyleBoxFlat_hud_box")
 mouse_filter = 2
 script = ExtResource("1_script")
@@ -30,17 +30,17 @@ energy_label = NodePath("Margin/VBox/EnergyRow/EnergyLabel")
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 2
-theme_override_constants/margin_left = 4
-theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 4
-theme_override_constants/margin_bottom = 4
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
 [node name="HealthRow" type="ColorRect" parent="Margin/VBox"]
-custom_minimum_size = Vector2(0, 22)
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 color = Color(0.08, 0.08, 0.08, 1)
 
@@ -65,7 +65,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="EnergyRow" type="ColorRect" parent="Margin/VBox"]
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 color = Color(0.08, 0.08, 0.08, 1)
 

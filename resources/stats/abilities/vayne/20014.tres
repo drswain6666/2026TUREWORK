@@ -2,14 +2,15 @@
 
 [ext_resource type="Texture2D" uid="uid://bngeej00pil1u" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1202.png" id="1_7r0dl"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
-[ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20014_lv1.tres" id="lvl_sync_1"]
+[ext_resource type="Resource" uid="uid://cgtvs33hi2okf" path="res://resources/stats/abilities/levels/vayne_20014_lv1.tres" id="lvl_sync_1"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20014_lv2.tres" id="lvl_sync_2"]
-[ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20014_lv3.tres" id="lvl_sync_3"]
-[ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20014_lv4.tres" id="lvl_sync_4"]
-[ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20014_lv5.tres" id="lvl_sync_5"]
+[ext_resource type="Resource" uid="uid://dgf5b3n2af2x1" path="res://resources/stats/abilities/levels/vayne_20014_lv3.tres" id="lvl_sync_3"]
+[ext_resource type="Resource" uid="uid://bln8v84n0we5y" path="res://resources/stats/abilities/levels/vayne_20014_lv4.tres" id="lvl_sync_4"]
+[ext_resource type="Resource" uid="uid://d3h1v31g5p0h4" path="res://resources/stats/abilities/levels/vayne_20014_lv5.tres" id="lvl_sync_5"]
 
 [resource]
 script = ExtResource("1_stats")
+inspector_growth_mode = true
 skill_id = &"20014"
 ability_name = "恶魔审判"
 icon = ExtResource("1_7r0dl")
@@ -22,12 +23,11 @@ parameters = {
 "knockback_force": 400.0,
 "speed": 400.0
 }
-initial_level = 1
 max_level = 5
-level_stats = {1: ExtResource("lvl_sync_1"), 2: ExtResource("lvl_sync_2"), 3: ExtResource("lvl_sync_3"), 4: ExtResource("lvl_sync_4"), 5: ExtResource("lvl_sync_5")}
-
-is_passive = false
-
-ability_range = 100.0
-
-inspector_growth_mode = true
+level_stats = {
+1: ExtResource("lvl_sync_1"),
+2: ExtResource("lvl_sync_2"),
+3: ExtResource("lvl_sync_3"),
+4: ExtResource("lvl_sync_4"),
+5: ExtResource("lvl_sync_5")
+}

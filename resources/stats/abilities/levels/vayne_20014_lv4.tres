@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://bln8v84n0we5y"]
 
-[ext_resource type="Texture2D" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1202.png" id="1_icon"]
-[ext_resource type="Script" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
+[ext_resource type="Texture2D" uid="uid://bngeej00pil1u" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1202.png" id="1_icon"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
 
 [resource]
 script = ExtResource("1_stats")
@@ -17,9 +17,3 @@ parameters = {
 "knockback_force": 700.0,
 "speed": 490.0
 }
-is_passive = false
-ability_range = 100.0
-
-inspector_growth_mode = false
-
-skill_type = &"active_skill"

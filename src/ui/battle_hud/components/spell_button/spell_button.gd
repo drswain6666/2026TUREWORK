@@ -84,12 +84,24 @@ var _passive_ring_angle_deg: float = 0.0
 var _passive_ring_speed_deg: float = 180.0
 var _is_skill_unactivated: bool = false
 var _is_passive_skill: bool = false
+var _is_hovering: bool = false
+var _base_scale: Vector2 = Vector2.ONE
+var _scale_tween: Tween = null
 
 
 func _ready() -> void:
+	_base_scale = scale
 	set_process(false)
 	if upgrade_button and not upgrade_button.pressed.is_connected(_on_upgrade_button_pressed):
 		upgrade_button.pressed.connect(_on_upgrade_button_pressed)
+	if not mouse_entered.is_connected(_on_mouse_entered):
+		mouse_entered.connect(_on_mouse_entered)
+	if not mouse_exited.is_connected(_on_mouse_exited):
+		mouse_exited.connect(_on_mouse_exited)
+	if not button_down.is_connected(_on_button_down):
+		button_down.connect(_on_button_down)
+	if not button_up.is_connected(_on_button_up):
+		button_up.connect(_on_button_up)
 
 
 func _process(_delta: float):
@@ -152,6 +164,9 @@ func _process(_delta: float):
 	if _last_modulate != next_modulate:
 		_last_modulate = next_modulate
 		modulate = next_modulate
+
+	if not _is_hovering and scale != _base_scale:
+		_animate_scale(_base_scale, 0.1)
 
 ## 绑定技能到按钮
 ## [br][br]
@@ -267,6 +282,33 @@ func _on_upgrade_button_pressed() -> void:
 	upgrade_requested.emit(_skill_id)
 
 
+func _on_mouse_entered() -> void:
+	_is_hovering = true
+	if disabled:
+		return
+	_animate_scale(_base_scale * 1.04, 0.08)
+
+
+func _on_mouse_exited() -> void:
+	_is_hovering = false
+	_animate_scale(_base_scale, 0.1)
+
+
+func _on_button_down() -> void:
+	if disabled:
+		return
+	_animate_scale(_base_scale * 0.97, 0.05)
+
+
+func _on_button_up() -> void:
+	if disabled:
+		return
+	if _is_hovering:
+		_animate_scale(_base_scale * 1.04, 0.08)
+	else:
+		_animate_scale(_base_scale, 0.08)
+
+
 func _update_passive_ring(delta: float) -> void:
 	if passive_ring == null or not passive_ring.visible:
 		return
@@ -283,3 +325,12 @@ func _refresh_keybind_visibility() -> void:
 		keybind_container.visible = should_show_keybind
 	elif keybind_label:
 		keybind_label.visible = should_show_keybind
+
+
+func _animate_scale(target_scale: Vector2, duration: float) -> void:
+	if _scale_tween and _scale_tween.is_valid():
+		_scale_tween.kill()
+	_scale_tween = create_tween()
+	_scale_tween.set_ease(Tween.EASE_OUT)
+	_scale_tween.set_trans(Tween.TRANS_CUBIC)
+	_scale_tween.tween_property(self, "scale", target_scale, duration)

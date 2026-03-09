@@ -21,6 +21,7 @@ script = ExtResource("1_stats")
 skill_id = &"20011"
 ability_name = "弩箭射击"
 description = "远程普通攻击"
+skill_type = &"basic_attack"
 cooldown = 0.8
 tracking_range = 200.0
 ability_range = 200.0
@@ -28,11 +29,3 @@ damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {
 "speed": 400.0
 }
-
-is_passive = false
-
-energy_cost = 0.0
-
-inspector_growth_mode = false
-
-skill_type = &"basic_attack"

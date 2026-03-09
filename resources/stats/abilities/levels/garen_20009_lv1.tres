@@ -21,16 +21,9 @@ script = ExtResource("1_ub5d2")
 skill_id = &"20009"
 ability_name = "挥砍"
 description = "近身范围攻击"
+skill_type = &"basic_attack"
 cooldown = 0.5
 tracking_range = 50.0
 ability_range = 50.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {}
-
-is_passive = false
-
-energy_cost = 0.0
-
-inspector_growth_mode = false
-
-skill_type = &"basic_attack"

@@ -14,6 +14,40 @@ font_color = Color(0.97, 0.9, 0.55, 1)
 outline_size = 10
 outline_color = Color(0, 0, 0, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bottom_main"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.05, 0.07, 0.1, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.47, 0.4, 0.25, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.42)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_side_panel"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.08, 0.1, 0.13, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.42, 0.36, 0.24, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_center_panel"]
 bg_color = Color(0.09, 0.1, 0.14, 0.98)
 border_width_left = 4
@@ -51,15 +85,9 @@ font_color = Color(0.97, 0.9, 0.55, 1)
 outline_size = 6
 outline_color = Color(0, 0, 0, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bottom_backdrop"]
-bg_color = Color(0.07, 0.09, 0.11, 0.92)
-border_width_top = 3
-border_width_bottom = 3
-border_color = Color(0.3, 0.26, 0.17, 1)
-
 [node name="BattleHUD" type="CanvasLayer" unique_id=1642506468 node_paths=PackedStringArray("fps_label", "spell_bar", "screen_transition", "timer_label", "exp_bar", "level_inline_label", "exp_text_label", "stats_panel", "player_vitals_panel", "upgrade_hint_label", "next_wave_panel", "next_wave_label", "next_wave_button")]
-script = ExtResource("1_script")
 layer = 100
+script = ExtResource("1_script")
 fps_label = NodePath("Control/FPSLabel")
 spell_bar = NodePath("Control/BottomMainHud/BottomContent/RightPanel/VBox/SpellBar")
 screen_transition = NodePath("Control/ScreenTransition")
@@ -85,10 +113,10 @@ mouse_filter = 2
 
 [node name="UpgradeHintLabel" type="Label" parent="Control" unique_id=641217694]
 layout_mode = 0
-offset_left = 589.0
-offset_top = 795.0
-offset_right = 1817.0
-offset_bottom = 851.0
+offset_left = 583.0
+offset_top = 778.0
+offset_right = 1811.0
+offset_bottom = 834.0
 text = "升级！+1"
 label_settings = SubResource("LabelSettings_qpk7g")
 horizontal_alignment = 1
@@ -101,14 +129,15 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -513.0
-offset_top = -175.0
-offset_right = 715.0
-offset_bottom = 47.0
+offset_left = -433.0
+offset_top = -182.99994
+offset_right = 875.0
+offset_bottom = 77.0
 grow_horizontal = 2
 grow_vertical = 0
-scale = Vector2(0.8, 0.8)
+scale = Vector2(0.68, 0.68)
 mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bottom_main")
 
 [node name="BottomContent" type="HBoxContainer" parent="Control/BottomMainHud" unique_id=1738353699]
 layout_mode = 2
@@ -116,20 +145,22 @@ theme_override_constants/separation = 14
 alignment = 1
 
 [node name="LeftStatsPanel" parent="Control/BottomMainHud/BottomContent" unique_id=550051018 instance=ExtResource("7_player_stats")]
+custom_minimum_size = Vector2(320, 156)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_side_panel")
 
 [node name="CenterPanel" type="PanelContainer" parent="Control/BottomMainHud/BottomContent" unique_id=939334671]
-custom_minimum_size = Vector2(196, 188)
+custom_minimum_size = Vector2(196, 176)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_center_panel")
 
 [node name="CenterVBox" type="VBoxContainer" parent="Control/BottomMainHud/BottomContent/CenterPanel" unique_id=1034515606]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="AvatarWrap" type="Control" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox" unique_id=278582223]
-custom_minimum_size = Vector2(156, 138)
+custom_minimum_size = Vector2(172, 144)
 layout_mode = 2
 
 [node name="AvatarOuter" type="PanelContainer" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/AvatarWrap" unique_id=1159353343]
@@ -191,7 +222,7 @@ vertical_alignment = 1
 
 [node name="ExpInfoRow" type="HBoxContainer" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox" unique_id=1359445740]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="LevelText" type="Label" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/ExpInfoRow" unique_id=288146475]
@@ -213,13 +244,13 @@ text = "0 / 0"
 horizontal_alignment = 1
 
 [node name="RightPanel" type="PanelContainer" parent="Control/BottomMainHud/BottomContent" unique_id=561468166]
-custom_minimum_size = Vector2(640, 174)
+custom_minimum_size = Vector2(560, 156)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_bottom_backdrop")
+theme_override_styles/panel = SubResource("StyleBoxFlat_side_panel")
 
 [node name="VBox" type="VBoxContainer" parent="Control/BottomMainHud/BottomContent/RightPanel" unique_id=1152243462]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 8
 
 [node name="SpellBar" parent="Control/BottomMainHud/BottomContent/RightPanel/VBox" unique_id=262850453 instance=ExtResource("5_spell_bar")]
 layout_mode = 2
@@ -282,10 +313,10 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -274.0
-offset_top = -237.0
-offset_right = -74.0
-offset_bottom = -181.0
+offset_left = -427.0
+offset_top = -241.0
+offset_right = -227.0
+offset_bottom = -185.0
 grow_horizontal = 2
 grow_vertical = 0
 
