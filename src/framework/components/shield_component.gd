@@ -132,6 +132,24 @@ func initialize_from_stats(stats: Resource) -> void:
 	_recalculate_totals_and_state(true)
 
 
+func apply_level_stats_preserve_current(stats: Resource) -> void:
+	var old_base_current := _base_current
+	_base_max = _get_float_field(stats, "shield_max", 0.0)
+	var default_current := _base_max
+	_base_initial_current = _get_float_field(stats, "shield_current", default_current)
+	_base_current = clampf(old_base_current, 0.0, _base_max)
+	_base_regen_per_second = maxf(0.0, _get_float_field(stats, "shield_regen_per_second", 0.0))
+	_base_unbroken_recovery_delay = maxf(0.0, _get_float_field(stats, "shield_unbroken_recovery_delay", 0.0))
+	_base_broken_recovery_delay = maxf(0.0, _get_float_field(stats, "shield_broken_recovery_delay", 0.0))
+	_base_priority = _get_int_field(stats, "shield_priority", 0)
+	_base_shield_type = _get_int_field(stats, "shield_type", ShieldType.NORMAL)
+	_base_special_effect_key = _get_string_name_field(stats, "shield_special_effect_key")
+	_base_sfx_on_hit = _get_string_name_field(stats, "shield_sfx_on_hit")
+	_base_sfx_on_break = _get_string_name_field(stats, "shield_sfx_on_break")
+	_base_sfx_on_recover = _get_string_name_field(stats, "shield_sfx_on_recover")
+	_recalculate_totals_and_state(true)
+
+
 func reset_to_initial() -> void:
 	_base_current = clampf(_base_initial_current, 0.0, _base_max)
 	_unbroken_delay_remaining = _base_unbroken_recovery_delay

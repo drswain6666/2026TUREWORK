@@ -31,6 +31,4 @@ is_passive = false
 
 energy_cost = 0.0
 
-inspector_growth_mode = false
-
 skill_type = &"active_skill"

@@ -35,6 +35,4 @@ tracking_range = 300.0
 
 ability_range = 100.0
 
-inspector_growth_mode = false
-
 skill_type = &"active_skill"

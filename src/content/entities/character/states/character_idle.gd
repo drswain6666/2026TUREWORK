@@ -22,11 +22,15 @@ func physics_update(_delta: float) -> void:
 		command_receiver = entity.get_component(CommandReceiverComponent) if entity else null
 	if not command_receiver:
 		return
+	# 关键修复：SensorComponent 可能在状态 enter 后才通过 deferred 加入树，
+	# 需要在 idle tick 中重取一次，避免一直持有 null。
+	if sensor == null and entity:
+		sensor = entity.get_component(SensorComponent)
 	
 	# 防御性检查：确保状态机已初始化
 	if not fsm or not fsm.states.has("move"):
 		return
-	
+
 	# 1. 检查是否有主动指令
 	if command_receiver.has_command():
 		var type = command_receiver.get_command_type()

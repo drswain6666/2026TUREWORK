@@ -80,10 +80,8 @@ var _inspector_growth_mode: bool = false
 
 
 func _validate_property(property: Dictionary) -> void:
-	if not _inspector_growth_mode:
-		return
 	var prop_name: String = String(property.get("name", ""))
-	if prop_name in [
+	var base_fields: Array[String] = [
 		"skill_id",
 		"ability_name",
 		"icon",
@@ -96,7 +94,18 @@ func _validate_property(property: Dictionary) -> void:
 		"ability_range",
 		"damage_strategy",
 		"parameters",
-	]:
+	]
+	var growth_fields: Array[String] = [
+		"initial_level",
+		"max_level",
+		"level_stats",
+	]
+	if _inspector_growth_mode:
+		if prop_name in base_fields:
+			property["usage"] = PROPERTY_USAGE_STORAGE
+		return
+	# 等级资源（lv*.tres）只承载本级静态数值，隐藏成长映射编辑入口。
+	if prop_name in growth_fields:
 		property["usage"] = PROPERTY_USAGE_STORAGE
 
 

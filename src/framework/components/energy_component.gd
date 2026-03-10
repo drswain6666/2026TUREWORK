@@ -80,6 +80,18 @@ func initialize_from_stats(stats: Resource) -> void:
 	_refresh_process_state()
 
 
+func apply_level_stats_preserve_current(stats: Resource) -> void:
+	var old_current: float = _current_energy
+	_max_energy = maxf(0.0, _get_float_field(stats, "energy_max", 0.0))
+	var default_current: float = _max_energy
+	_initial_energy = _get_float_field(stats, "energy_current", default_current)
+	_current_energy = clampf(old_current, 0.0, _max_energy)
+	_base_regen_per_second = maxf(0.0, _get_float_field(stats, "energy_regen_per_second", 0.0))
+	_emit_energy_changed_if_needed(true)
+	_refresh_cast_state(true)
+	_refresh_process_state()
+
+
 func reset_to_initial() -> void:
 	_current_energy = clampf(_initial_energy, 0.0, _max_energy)
 	_regen_buffs.clear()

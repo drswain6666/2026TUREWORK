@@ -22,6 +22,4 @@ is_passive = false
 
 ability_range = 100.0
 
-inspector_growth_mode = false
-
 skill_type = &"active_skill"

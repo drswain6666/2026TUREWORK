@@ -347,7 +347,7 @@ func initialize_progression_from_entity(level_override: int = -1) -> void:
 	if skill_repo:
 		initial_skill_points = skill_repo.get_initial_skill_points()
 		upgrade_cost_constant = skill_repo.get_upgrade_cost_constant()
-	_apply_level_stats(current_level)
+	_apply_level_stats(current_level, false)
 	var ac = get_component(AbilityControllerScript)
 	if ac and ac.has_method("initialize_skill_progression"):
 		ac.initialize_skill_progression(initial_skill_points, upgrade_cost_constant)
@@ -366,7 +366,7 @@ func add_experience(amount: int) -> void:
 		var old_level := current_level
 		current_exp = maxi(0, current_exp - required_exp) if _carry_overflow_exp else 0
 		current_level = mini(max_level, current_level + 1)
-		_apply_level_stats(current_level)
+		_apply_level_stats(current_level, true)
 		_grant_level_skill_points()
 		required_exp = _get_required_exp_for_level(current_level)
 		EventBus.level_up.emit(self, old_level, current_level)
@@ -434,16 +434,24 @@ func _grant_level_skill_points() -> void:
 		ac.grant_skill_points(gain)
 
 
-func _apply_level_stats(level: int) -> void:
+func _apply_level_stats(level: int, preserve_current_vitals: bool = false) -> void:
 	var stats_entry := _get_level_entry_from_stats(level)
 	if stats_entry == null:
 		return
+	var hp = get_component(HealthComponent)
+	var shield = get_component(ShieldComponentScript)
+	var energy = get_component(EnergyComponentScript)
+	var preserved_hp_current: float = hp.current_health if (preserve_current_vitals and hp) else 0.0
+	var preserved_energy_current: float = energy.get_current_energy() if (preserve_current_vitals and energy) else 0.0
 	_sync_stats_resource(stats_entry)
 	var stat_container = get_component(StatContainer)
 	if stat_container:
 		stat_container.set_base_stat(StatType.Type.MAX_HEALTH, stats_entry.max_health)
 		stat_container.set_base_stat(StatType.Type.MAX_ENERGY, stats_entry.energy_max)
-		stat_container.set_base_stat(StatType.Type.CURRENT_ENERGY, stats_entry.energy_current)
+		var current_energy_base: float = stats_entry.energy_current
+		if preserve_current_vitals and energy:
+			current_energy_base = preserved_energy_current
+		stat_container.set_base_stat(StatType.Type.CURRENT_ENERGY, current_energy_base)
 		stat_container.set_base_stat(StatType.Type.ENERGY_REGEN, stats_entry.energy_regen_per_second)
 		stat_container.set_base_stat(StatType.Type.MOVE_SPEED, stats_entry.speed)
 		stat_container.set_base_stat(StatType.Type.ATTACK_POWER, stats_entry.attack_power)
@@ -452,20 +460,23 @@ func _apply_level_stats(level: int) -> void:
 		stat_container.set_base_stat(StatType.Type.CRIT_RATE, stats_entry.crit_rate)
 		stat_container.set_base_stat(StatType.Type.CRIT_DAMAGE, stats_entry.crit_damage)
 		EventBus.character_stat_changed.emit(StatType.Type.MAX_HEALTH, 0.0, stats_entry.max_health)
-	var hp = get_component(HealthComponent)
 	if hp:
-		var ratio: float = 1.0
-		if hp.max_health > 0.0:
-			ratio = clampf(hp.current_health / hp.max_health, 0.0, 1.0)
 		hp.max_health = maxf(1.0, stats_entry.max_health)
-		hp.current_health = clampf(hp.max_health * ratio, 0.0, hp.max_health)
+		if preserve_current_vitals:
+			hp.current_health = clampf(preserved_hp_current, 0.0, hp.max_health)
+		else:
+			hp.current_health = clampf(hp.max_health, 0.0, hp.max_health)
 		hp.health_changed.emit(hp.current_health, hp.max_health)
-	var shield = get_component(ShieldComponentScript)
 	if shield and stats:
-		shield.initialize_from_stats(stats)
-	var energy = get_component(EnergyComponentScript)
+		if preserve_current_vitals and shield.has_method("apply_level_stats_preserve_current"):
+			shield.apply_level_stats_preserve_current(stats)
+		else:
+			shield.initialize_from_stats(stats)
 	if energy and stats:
-		energy.initialize_from_stats(stats)
+		if preserve_current_vitals and energy.has_method("apply_level_stats_preserve_current"):
+			energy.apply_level_stats_preserve_current(stats)
+		else:
+			energy.initialize_from_stats(stats)
 
 
 func _sync_stats_resource(entry: Resource) -> void:

@@ -48,6 +48,9 @@ var _tracked_character: Entity = null
 var _available_skill_points: int = 0
 var _can_upgrade_any: bool = false
 var _last_upgrade_hint_visible: bool = false
+var _upgrade_hint_pulse_time: float = 0.0
+var _upgrade_hint_base_scale: Vector2 = Vector2.ONE
+var _upgrade_hint_base_modulate: Color = Color.WHITE
 
 
 func _ready() -> void:
@@ -82,6 +85,8 @@ func _ready() -> void:
 	if upgrade_hint_label:
 		upgrade_hint_label.text = "升级！+0"
 		upgrade_hint_label.visible = false
+		_upgrade_hint_base_scale = upgrade_hint_label.scale
+		_upgrade_hint_base_modulate = upgrade_hint_label.modulate
 
 	var character := get_tree().get_first_node_in_group("character") as Entity
 	if character:
@@ -91,6 +96,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if fps_label and show_fps:
 		fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
+	_update_upgrade_hint_attention(_delta)
 
 
 ## 暂停按钮回调
@@ -229,4 +235,31 @@ func _refresh_upgrade_hint() -> void:
 	upgrade_hint_label.text = "升级！+%d" % _available_skill_points
 	if _last_upgrade_hint_visible != should_show:
 		_last_upgrade_hint_visible = should_show
+		if should_show:
+			_play_upgrade_hint_appear()
+		else:
+			_upgrade_hint_pulse_time = 0.0
+			upgrade_hint_label.scale = _upgrade_hint_base_scale
+			upgrade_hint_label.modulate = _upgrade_hint_base_modulate
 	upgrade_hint_label.visible = should_show
+
+
+func _update_upgrade_hint_attention(delta: float) -> void:
+	if not upgrade_hint_label or not upgrade_hint_label.visible:
+		return
+	_upgrade_hint_pulse_time += delta
+	var pulse: float = 0.5 + 0.5 * sin(_upgrade_hint_pulse_time * 5.8)
+	upgrade_hint_label.scale = _upgrade_hint_base_scale * (1.0 + pulse * 0.05)
+	upgrade_hint_label.modulate = _upgrade_hint_base_modulate.lerp(Color(1.0, 0.97, 0.72, 1.0), pulse * 0.65)
+
+
+func _play_upgrade_hint_appear() -> void:
+	if not upgrade_hint_label:
+		return
+	upgrade_hint_label.scale = _upgrade_hint_base_scale * 0.88
+	upgrade_hint_label.modulate = Color(1.0, 0.96, 0.7, 1.0)
+	var tween := create_tween()
+	tween.set_ease(Tween.EASE_OUT)
+	tween.set_trans(Tween.TRANS_BACK)
+	tween.tween_property(upgrade_hint_label, "scale", _upgrade_hint_base_scale * 1.12, 0.1)
+	tween.tween_property(upgrade_hint_label, "scale", _upgrade_hint_base_scale, 0.14)

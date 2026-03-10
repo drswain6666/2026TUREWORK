@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1"]
 [ext_resource type="Script" uid="uid://dpx5m6o4wbhyi" path="res://src/framework/abilities/components/ability_range.gd" id="2"]
-[ext_resource type="Script" uid="uid://b6ayx5bmoyslt" path="res://src/framework/abilities/components/ability_target_nearest.gd" id="3"]
 [ext_resource type="Script" uid="uid://conblm46oyvdc" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="4"]
 [ext_resource type="Script" uid="uid://bnfvyftcncsul" path="res://src/framework/abilities/components/ability_target_character.gd" id="5"]
 [ext_resource type="Script" uid="uid://y0q2kn21cvmv" path="res://src/framework/components/combat/hit_effect_component.gd" id="9_0ixre"]
@@ -17,9 +16,6 @@ stats = ExtResource("12_stats")
 
 [node name="AbilityRange" type="Node" parent="." unique_id=765716853]
 script = ExtResource("2")
-
-[node name="AbilityTargetNearest" type="Node" parent="." unique_id=323308611]
-script = ExtResource("3")
 
 [node name="AbilityAnimationRunner" type="Node" parent="." unique_id=262464397]
 script = ExtResource("4")

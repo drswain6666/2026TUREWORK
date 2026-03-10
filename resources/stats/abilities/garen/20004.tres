@@ -2,10 +2,11 @@
 
 [ext_resource type="Texture2D" uid="uid://bm7wm7nrxuraq" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1264.png" id="1_p8j3b"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
-[ext_resource type="Resource" path="res://resources/stats/abilities/levels/garen_20004_lv1.tres" id="lvl_sync_1"]
+[ext_resource type="Resource" uid="uid://dybeakbyut8wr" path="res://resources/stats/abilities/levels/garen_20004_lv1.tres" id="lvl_sync_1"]
 
 [resource]
 script = ExtResource("1_stats")
+inspector_growth_mode = true
 skill_id = &"20004"
 ability_name = "坚韧"
 icon = ExtResource("1_p8j3b")
@@ -20,10 +21,8 @@ tracking_range = 300.0
 
 ability_range = 100.0
 
-initial_level = 1
-
+skill_type = &"passive_ability"
 max_level = 1
-
-level_stats = {1: ExtResource("lvl_sync_1")}
-
-inspector_growth_mode = true
+level_stats = {
+1: ExtResource("lvl_sync_1")
+}

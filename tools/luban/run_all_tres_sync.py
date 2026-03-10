@@ -37,6 +37,8 @@ SYSTEM_RULES = [
         "script": "tools/luban/sync_stats_tres_to_excel.py",
     },
 ]
+SKILL_TRES_SYNC_SCRIPT = "tools/luban/sync_skill_tres_to_excel.py"
+SKILL_GROWTH_CHECK_SCRIPT = "tools/luban/check_skill_growth_structure.py"
 
 
 def _repo_root() -> Path:
@@ -143,6 +145,7 @@ def main() -> int:
 
     print("[INFO] changed systems: %s" % ", ".join(rule["name"] for rule in matched))
     executed_commands: set[tuple[str, str]] = set()
+    skill_sync_executed: bool = False
     for rule in matched:
         command_key = (rule["command_type"], rule["script"])
         if command_key in executed_commands:
@@ -151,6 +154,20 @@ def main() -> int:
         if code != 0:
             return code
         executed_commands.add(command_key)
+        if rule["script"] == SKILL_TRES_SYNC_SCRIPT:
+            skill_sync_executed = True
+    if skill_sync_executed:
+        code = _run_one(
+            repo_root,
+            python_exe,
+            {
+                "name": "skill-growth-check",
+                "command_type": "python",
+                "script": SKILL_GROWTH_CHECK_SCRIPT,
+            },
+        )
+        if code != 0:
+            return code
     print("[DONE] unified .tres sync completed.")
     return 0
 

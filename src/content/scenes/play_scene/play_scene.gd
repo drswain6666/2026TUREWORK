@@ -37,6 +37,10 @@ func _ready() -> void:
 		if _battle_hud.screen_transition:
 			_screen_transition = _battle_hud.screen_transition
 			_screen_transition.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_screen_transition.color.a = 1.0
+			var enter_tween := fade_out_overlay()
+			if enter_tween:
+				enter_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		if not _battle_hud.next_wave_confirmed.is_connected(_on_next_wave_confirmed):
 			_battle_hud.next_wave_confirmed.connect(_on_next_wave_confirmed)
 

@@ -30,6 +30,13 @@ damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {
 "speed": 400.0
 }
+
+skill_type = &"basic_attack"
+
+is_passive = false
+
+energy_cost = 0.0
+max_level = 1
 level_stats = {
 1: ExtResource("lvl_sync_1")
 }

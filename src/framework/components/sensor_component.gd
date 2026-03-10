@@ -122,7 +122,8 @@ func get_nearest_enemy() -> CharacterBody2D:
 			min_dist = dist
 			nearest_enemy = entity
 		i -= 1
-				
+	
+
 	return nearest_enemy
 
 

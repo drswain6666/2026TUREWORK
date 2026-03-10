@@ -4,16 +4,16 @@
 [ext_resource type="PackedScene" uid="uid://btea2d5y3v43o" path="res://src/ui/battle_hud/components/health_bar/health_bar.tscn" id="2_health_bar"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.1, 0.08, 0.08, 0.9)
+bg_color = Color(0.05, 0.08, 0.13, 0.92)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.5, 0.25, 0.25, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+border_color = Color(0.34, 0.67, 0.92, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [node name="TargetInfoPanel" type="PanelContainer" node_paths=PackedStringArray("name_label", "health_bar", "attack_label", "defense_label", "speed_label")]
 custom_minimum_size = Vector2(400, 200)
@@ -41,8 +41,8 @@ theme_override_constants/separation = 6
 
 [node name="NameLabel" type="Label" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.7, 0.7, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 24
 text = "目标名称"
 horizontal_alignment = 1
 
@@ -59,14 +59,14 @@ layout_mode = 2
 [node name="AttackName" type="Label" parent="MarginContainer/VBoxContainer/AttackRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.76, 0.82, 0.9, 1)
+theme_override_font_sizes/font_size = 18
 text = "攻击力"
 
 [node name="AttackValue" type="Label" parent="MarginContainer/VBoxContainer/AttackRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.6, 0.4, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 18
 text = "---"
 horizontal_alignment = 2
 
@@ -76,14 +76,14 @@ layout_mode = 2
 [node name="DefenseName" type="Label" parent="MarginContainer/VBoxContainer/DefenseRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.76, 0.82, 0.9, 1)
+theme_override_font_sizes/font_size = 18
 text = "防御"
 
 [node name="DefenseValue" type="Label" parent="MarginContainer/VBoxContainer/DefenseRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.8, 1, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 18
 text = "---"
 horizontal_alignment = 2
 
@@ -93,13 +93,13 @@ layout_mode = 2
 [node name="SpeedName" type="Label" parent="MarginContainer/VBoxContainer/SpeedRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.76, 0.82, 0.9, 1)
+theme_override_font_sizes/font_size = 18
 text = "移速"
 
 [node name="SpeedValue" type="Label" parent="MarginContainer/VBoxContainer/SpeedRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 18
 text = "---"
 horizontal_alignment = 2

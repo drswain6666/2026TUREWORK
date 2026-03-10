@@ -133,7 +133,12 @@ def _sync_base_growth_mapping(
     text = original
 
     # reset level_stats ext resources managed by this sync
-    text = re.sub(r"^\[ext_resource type=\"Resource\" path=\"res://[^\n]*\" id=\"lvl_sync_\d+\"\]\n?", "", text, flags=re.MULTILINE)
+    text = re.sub(
+        r"^\[ext_resource type=\"Resource\"(?: uid=\"[^\"]+\")? path=\"res://[^\n]*\" id=\"lvl_sync_\d+\"\]\n?",
+        "",
+        text,
+        flags=re.MULTILINE,
+    )
     level_paths: list[str] = []
     base_stats_res_path = "res://" + base_stats_path.resolve().relative_to(repo_root.resolve()).as_posix()
     skill_id = str(rows_sorted[0].get("skill_id", ""))

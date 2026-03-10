@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
 [ext_resource type="Script" path="res://src/framework/stats/damage_scaling.gd" id="2_scaling"]
 [ext_resource type="Script" path="res://src/framework/stats/damage_calculation_strategy.gd" id="3_strategy"]
-[ext_resource type="Resource" path="res://resources/stats/abilities/levels/20003_lv1.tres" id="lvl_sync_1"]
+[ext_resource type="Resource" uid="uid://c1yy7xhmuim2r" path="res://resources/stats/abilities/levels/20003_lv1.tres" id="lvl_sync_1"]
 
 [sub_resource type="Resource" id="DamageScaling_1"]
 script = ExtResource("2_scaling")
@@ -28,6 +28,7 @@ scalings = [SubResource("DamageScaling_1"), SubResource("DamageScaling_2")]
 
 [resource]
 script = ExtResource("1_stats")
+inspector_growth_mode = true
 ability_name = "飞剑"
 description = "远程投掷武器"
 cooldown = 1.2
@@ -48,10 +49,8 @@ ability_range = 100.0
 
 energy_cost = 20.0
 
-initial_level = 1
-
+skill_type = &"active_skill"
 max_level = 1
-
-level_stats = {1: ExtResource("lvl_sync_1")}
-
-inspector_growth_mode = true
+level_stats = {
+1: ExtResource("lvl_sync_1")
+}

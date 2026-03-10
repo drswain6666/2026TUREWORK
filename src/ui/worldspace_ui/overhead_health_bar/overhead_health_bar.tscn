@@ -21,8 +21,8 @@ energy_fill = NodePath("EnergyBorder/Background/EnergyFill")
 health_label = NodePath("HealthLabel")
 delay_time = 0.2
 delay_speed = 1.2
-shield_color = Color(1, 1, 1, 0.9019608)
-energy_color = Color(0.2509804, 0.61960787, 1, 0.9019608)
+shield_color = Color(0.9, 0.95, 1, 0.92)
+energy_color = Color(0.2509804, 0.61960787, 1, 0.92)
 
 [node name="ShieldBorder" type="ColorRect" parent="." unique_id=323567904]
 layout_mode = 1
@@ -30,7 +30,7 @@ anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 12.0
 grow_horizontal = 2
-color = Color(0.08, 0.08, 0.08, 1)
+color = Color(0.05, 0.08, 0.13, 0.95)
 
 [node name="Background" type="ColorRect" parent="ShieldBorder" unique_id=454868758]
 layout_mode = 1
@@ -43,7 +43,7 @@ offset_right = -2.0
 offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.18, 0.18, 0.18, 1)
+color = Color(0.1, 0.14, 0.2, 0.95)
 
 [node name="ShieldFill" type="ColorRect" parent="ShieldBorder/Background" unique_id=553858857]
 layout_mode = 1
@@ -69,7 +69,7 @@ anchor_right = 1.0
 offset_top = 18.0
 offset_bottom = 30.0
 grow_horizontal = 2
-color = Color(0.08, 0.08, 0.08, 1)
+color = Color(0.05, 0.08, 0.13, 0.95)
 
 [node name="Background" type="ColorRect" parent="HealthBorder" unique_id=513221829]
 layout_mode = 1
@@ -82,7 +82,7 @@ offset_right = -2.0
 offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.18, 0.18, 0.18, 1)
+color = Color(0.1, 0.14, 0.2, 0.95)
 
 [node name="DelayedFill" type="ColorRect" parent="HealthBorder/Background" unique_id=1028762753]
 layout_mode = 1
@@ -90,7 +90,7 @@ anchors_preset = 9
 anchor_bottom = 1.0
 offset_right = 176.0
 grow_vertical = 2
-color = Color(1, 1, 1, 0.45)
+color = Color(0.98, 0.99, 1, 0.4)
 
 [node name="HealthFill" type="ColorRect" parent="HealthBorder/Background" unique_id=798547911]
 layout_mode = 1
@@ -98,7 +98,7 @@ anchors_preset = 9
 anchor_bottom = 1.0
 offset_right = 176.0
 grow_vertical = 2
-color = Color(0.2, 0.8, 0.2, 1)
+color = Color(0.28, 0.84, 0.37, 1)
 
 [node name="SegmentOverlay" type="Control" parent="HealthBorder/Background" unique_id=866735277]
 layout_mode = 1
@@ -116,7 +116,7 @@ anchor_right = 1.0
 offset_top = 36.0
 offset_bottom = 48.0
 grow_horizontal = 2
-color = Color(0.08, 0.08, 0.08, 1)
+color = Color(0.05, 0.08, 0.13, 0.95)
 
 [node name="Background" type="ColorRect" parent="EnergyBorder" unique_id=263881181]
 layout_mode = 1
@@ -129,7 +129,7 @@ offset_right = -2.0
 offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.18, 0.18, 0.18, 1)
+color = Color(0.1, 0.14, 0.2, 0.95)
 
 [node name="EnergyFill" type="ColorRect" parent="EnergyBorder/Background" unique_id=2038731282]
 layout_mode = 1
@@ -137,7 +137,7 @@ anchors_preset = 9
 anchor_bottom = 1.0
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.2509804, 0.61960787, 1, 0.9019608)
+color = Color(0.2509804, 0.61960787, 1, 0.92)
 
 [node name="EnergySegmentOverlay" type="Control" parent="EnergyBorder/Background" unique_id=1281568535]
 layout_mode = 1
@@ -158,8 +158,8 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 10
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 12
 text = "100 / 100"
 horizontal_alignment = 1
 vertical_alignment = 1

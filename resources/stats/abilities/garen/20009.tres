@@ -28,6 +28,13 @@ tracking_range = 50.0
 ability_range = 50.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {}
+
+skill_type = &"basic_attack"
+
+is_passive = false
+
+energy_cost = 0.0
+max_level = 1
 level_stats = {
 1: ExtResource("lvl_sync_1")
 }

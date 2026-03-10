@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AbilityStats" format=3]
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://u3143990676d3"]
 
 [ext_resource type="Texture2D" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1183.png" id="1_icon"]
 [ext_resource type="Script" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
@@ -15,7 +15,5 @@ parameters = {}
 is_passive = false
 tracking_range = 300.0
 ability_range = 100.0
-
-inspector_growth_mode = false
 
 skill_type = &"active_skill"

@@ -2,14 +2,11 @@
 
 [ext_resource type="Texture2D" uid="uid://cl0gmlemqq3q8" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1232.png" id="1_42ytx"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
-[ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20013_lv1.tres" id="lvl_sync_1"]
-[ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20013_lv2.tres" id="lvl_sync_2"]
-[ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20013_lv3.tres" id="lvl_sync_3"]
-[ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20013_lv4.tres" id="lvl_sync_4"]
-[ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20013_lv5.tres" id="lvl_sync_5"]
+[ext_resource type="Resource" uid="uid://c50u67s5dtx5o" path="res://resources/stats/abilities/levels/vayne_20013_lv1.tres" id="lvl_sync_1"]
 
 [resource]
 script = ExtResource("1_stats")
+inspector_growth_mode = true
 skill_id = &"20013"
 ability_name = "圣银弩箭"
 icon = ExtResource("1_42ytx")
@@ -24,10 +21,8 @@ tracking_range = 300.0
 
 ability_range = 100.0
 
-initial_level = 1
-
-max_level = 5
-
-level_stats = {1: ExtResource("lvl_sync_1"), 2: ExtResource("lvl_sync_2"), 3: ExtResource("lvl_sync_3"), 4: ExtResource("lvl_sync_4"), 5: ExtResource("lvl_sync_5")}
-
-inspector_growth_mode = true
+skill_type = &"passive_skill"
+max_level = 1
+level_stats = {
+1: ExtResource("lvl_sync_1")
+}

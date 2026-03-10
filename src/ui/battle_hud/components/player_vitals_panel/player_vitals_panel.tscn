@@ -1,58 +1,59 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://tte264qfg6nh"]
 
-[ext_resource type="Script" path="res://src/ui/battle_hud/components/player_vitals_panel/player_vitals_panel.gd" id="1_script"]
-[ext_resource type="FontVariation" uid="uid://cv0ka2ag52bmp" path="res://assets/fonts/damage_font.tres" id="2_font"]
-
-[sub_resource type="LabelSettings" id="LabelSettings_vitals_text"]
-font = ExtResource("2_font")
-font_size = 15
-font_color = Color(1, 1, 1, 1)
-outline_size = 2
-outline_color = Color(0, 0, 0, 1)
+[ext_resource type="Script" uid="uid://c2f7oi4sgimgw" path="res://src/ui/battle_hud/components/player_vitals_panel/player_vitals_panel.gd" id="1_script"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_box"]
-bg_color = Color(0.07, 0.09, 0.11, 0.95)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.35, 0.3, 0.2, 1)
+bg_color = Color(0.05, 0.08, 0.13, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.34, 0.67, 0.92, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
-[node name="PlayerVitalsPanel" type="PanelContainer" node_paths=PackedStringArray("health_fill", "energy_fill", "health_label", "energy_label")]
-custom_minimum_size = Vector2(540, 64)
-theme_override_styles/panel = SubResource("StyleBoxFlat_hud_box")
+[sub_resource type="LabelSettings" id="LabelSettings_vitals_text"]
+font_color = Color(0.95, 0.98, 1, 1)
+outline_size = 8
+outline_color = Color(0, 0, 0, 1)
+
+[node name="PlayerVitalsPanel" type="PanelContainer" unique_id=1911293414 node_paths=PackedStringArray("health_fill", "energy_fill", "health_label", "energy_label")]
+custom_minimum_size = Vector2(450, 50)
 mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud_box")
 script = ExtResource("1_script")
 health_fill = NodePath("Margin/VBox/HealthRow/HealthFill")
 energy_fill = NodePath("Margin/VBox/EnergyRow/EnergyFill")
 health_label = NodePath("Margin/VBox/HealthRow/HealthLabel")
 energy_label = NodePath("Margin/VBox/EnergyRow/EnergyLabel")
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="." unique_id=823825306]
 layout_mode = 2
-theme_override_constants/margin_left = 6
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 6
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
 
-[node name="VBox" type="VBoxContainer" parent="Margin"]
+[node name="VBox" type="VBoxContainer" parent="Margin" unique_id=1057389804]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 3
 
-[node name="HealthRow" type="ColorRect" parent="Margin/VBox"]
-custom_minimum_size = Vector2(0, 24)
+[node name="HealthRow" type="ColorRect" parent="Margin/VBox" unique_id=372441801]
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
-color = Color(0.08, 0.08, 0.08, 1)
+color = Color(0.09, 0.13, 0.19, 0.95)
 
-[node name="HealthFill" type="ColorRect" parent="Margin/VBox/HealthRow"]
+[node name="HealthFill" type="ColorRect" parent="Margin/VBox/HealthRow" unique_id=1796358345]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_right = 500.0
+offset_right = 410.0
 grow_vertical = 2
-color = Color(0.23, 0.82, 0.29, 1)
+color = Color(0.28, 0.84, 0.37, 1)
 
-[node name="HealthLabel" type="Label" parent="Margin/VBox/HealthRow"]
+[node name="HealthLabel" type="Label" parent="Margin/VBox/HealthRow" unique_id=1449616215]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -64,20 +65,20 @@ label_settings = SubResource("LabelSettings_vitals_text")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="EnergyRow" type="ColorRect" parent="Margin/VBox"]
-custom_minimum_size = Vector2(0, 18)
+[node name="EnergyRow" type="ColorRect" parent="Margin/VBox" unique_id=863975]
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
-color = Color(0.08, 0.08, 0.08, 1)
+color = Color(0.09, 0.13, 0.19, 0.95)
 
-[node name="EnergyFill" type="ColorRect" parent="Margin/VBox/EnergyRow"]
+[node name="EnergyFill" type="ColorRect" parent="Margin/VBox/EnergyRow" unique_id=1516947801]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_right = 500.0
+offset_right = 410.0
 grow_vertical = 2
-color = Color(0.24, 0.53, 0.95, 1)
+color = Color(0.25, 0.62, 1, 1)
 
-[node name="EnergyLabel" type="Label" parent="Margin/VBox/EnergyRow"]
+[node name="EnergyLabel" type="Label" parent="Margin/VBox/EnergyRow" unique_id=1960773370]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

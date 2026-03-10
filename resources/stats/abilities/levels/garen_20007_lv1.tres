@@ -30,3 +30,11 @@ damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {
 "duration": 7.0
 }
+
+skill_type = &"active_skill"
+
+is_passive = false
+
+tracking_range = 300.0
+
+ability_range = 100.0
