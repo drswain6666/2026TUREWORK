@@ -148,7 +148,8 @@ func get_stats_for_level(level: int) -> AbilityStats:
 		var fallback_stats := fallback_variant as AbilityStats
 		if fallback_stats:
 			return fallback_stats
-	return null
+	# 严格类型安全：无法命中等级映射时返回自身作为最终兜底，避免返回 null。
+	return self
 
 
 func get_skill_type() -> StringName:

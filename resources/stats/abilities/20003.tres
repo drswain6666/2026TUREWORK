@@ -1,8 +1,8 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://cocblaj8ga0v5"]
 
-[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
-[ext_resource type="Script" path="res://src/framework/stats/damage_scaling.gd" id="2_scaling"]
-[ext_resource type="Script" path="res://src/framework/stats/damage_calculation_strategy.gd" id="3_strategy"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
+[ext_resource type="Script" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
+[ext_resource type="Script" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/levels/20003_lv1.tres" id="lvl_sync_1"]
 
 [sub_resource type="Resource" id="DamageScaling_1"]

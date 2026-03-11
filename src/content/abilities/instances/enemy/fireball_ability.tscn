@@ -10,7 +10,7 @@
 [ext_resource type="Script" uid="uid://d2hub3oknd0sn" path="res://src/framework/abilities/components/ability_component_group.gd" id="6_108xp"]
 [ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="7_l8w1q"]
 [ext_resource type="AudioStream" uid="uid://b0qhylm2gvv7u" path="res://assets/audio/DSGNMisc_SKILL RELEASE-Flame Ball_HY_PC-001.wav" id="8_l8w1q"]
-[ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/stats/audio_config.gd" id="9_0rw3s"]
+[ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/resources/audio_config.gd" id="9_0rw3s"]
 [sub_resource type="Resource" id="Resource_tquom"]
 script = ExtResource("9_0rw3s")
 audio_streams = Array[AudioStream]([ExtResource("8_l8w1q")])

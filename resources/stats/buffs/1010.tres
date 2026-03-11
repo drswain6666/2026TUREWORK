@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="1_c3l03"]
 [ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="2_effect"]
-[ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/stat_modifier.gd" id="3_modifier"]
+[ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/modifier/stat_modifier.gd" id="3_modifier"]
 [ext_resource type="Texture2D" uid="uid://bh7o3ff4ei826" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1109.png" id="4_5gept"]
 
 [sub_resource type="Resource" id="modifier_speed"]

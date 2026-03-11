@@ -106,7 +106,7 @@ def _ensure_level_entry_ext_resource(text: str) -> tuple[str, str]:
     insert_pos = ext_lines[-1].end() if ext_lines else 0
     ext_id = "2_level_entry"
     ext_line = (
-        f'\n[ext_resource type="Script" path="res://src/framework/stats/level_base_stats_entry.gd" '
+        f'\n[ext_resource type="Script" path="res://src/framework/stats/entity/level_base_stats_entry.gd" '
         f'id="{ext_id}"]\n'
     )
     return text[:insert_pos] + ext_line + text[insert_pos:], ext_id
