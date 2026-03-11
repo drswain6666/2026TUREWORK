@@ -7,7 +7,6 @@
 [ext_resource type="Script" uid="uid://y0q2kn21cvmv" path="res://src/framework/components/combat/hit_effect_component.gd" id="9_0ixre"]
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="10"]
 [ext_resource type="Resource" uid="uid://dpnwggs8vjf07" path="res://resources/system/hit_effects/standard_hit.tres" id="10_qyidc"]
-[ext_resource type="Script" uid="uid://6gm832x06ne4" path="res://src/framework/abilities/components/ability_hitbox_toggle.gd" id="11"]
 [ext_resource type="Resource" uid="uid://cip8rxusjwdx8" path="res://resources/stats/abilities/20002.tres" id="12_stats"]
 
 [node name="SkeletonStash" type="Node" unique_id=782983721]
@@ -31,10 +30,6 @@ script = ExtResource("10")
 radius = 50.0
 sector_angle = 80.0
 metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"
-
-[node name="HitboxToggle" type="Node" parent="." unique_id=1901617323]
-script = ExtResource("11")
-exec_delay = 0.3
 
 [node name="HitEffectComponent" type="Node" parent="." unique_id=971661075]
 script = ExtResource("9_0ixre")

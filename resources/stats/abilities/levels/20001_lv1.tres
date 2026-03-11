@@ -32,3 +32,13 @@ is_passive = false
 energy_cost = 0.0
 
 skill_type = &"active_skill"
+
+windup_duration = 0.0
+
+active_duration = 0.0
+
+recovery_duration = 0.0
+
+can_move_during_recovery = true
+
+inspector_growth_mode = false

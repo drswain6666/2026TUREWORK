@@ -38,6 +38,7 @@ var _last_emit_max: float = -1.0
 const EVENT_ARG_COUNT_NONE: int = 0
 const EVENT_ARG_COUNT_ONE: int = 1
 const EVENT_ARG_COUNT_TWO: int = 2
+const EVENT_ARG_COUNT_THREE: int = 3
 
 
 func _ready() -> void:
@@ -323,7 +324,8 @@ func _get_float_field(stats: Resource, field_name: String, default_value: float)
 
 
 func _emit_event_bus_energy_changed(current_energy: float, max_energy: float) -> void:
-	_emit_event_bus_signal("character_energy_changed", [current_energy, max_energy])
+	var owner_entity: Node = get_parent()
+	_emit_event_bus_signal("character_energy_changed", [owner_entity, current_energy, max_energy])
 
 
 func _emit_event_bus_signal(signal_name: String, args: Array = []) -> void:
@@ -342,5 +344,7 @@ func _emit_event_bus_signal(signal_name: String, args: Array = []) -> void:
 			bus.emit_signal(signal_name, args[0])
 		EVENT_ARG_COUNT_TWO:
 			bus.emit_signal(signal_name, args[0], args[1])
+		EVENT_ARG_COUNT_THREE:
+			bus.emit_signal(signal_name, args[0], args[1], args[2])
 		_:
 			push_warning("[EnergyComponent] EventBus signal args too many: %s" % signal_name)

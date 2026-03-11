@@ -63,6 +63,17 @@ def _is_passive_type(skill_type: str) -> bool:
     return skill_type in {"passive_ability", "passive_skill"}
 
 
+def _as_bool(raw, default: bool = False) -> bool:
+    if isinstance(raw, bool):
+        return raw
+    text = str(raw or "").strip().lower()
+    if text in {"true", "1", "yes"}:
+        return True
+    if text in {"false", "0", "no"}:
+        return False
+    return default
+
+
 def _derive_level_stats_res_path(base_stats_res_path: str, skill_id: str, level: int) -> str:
     m = re.search(rf"^res://resources/stats/abilities/([^/]+)/{re.escape(skill_id)}\.tres$", base_stats_res_path)
     if m:
@@ -105,6 +116,14 @@ def _sync_one_stats_tres(stats_path: Path, row: dict, inspector_growth_mode: boo
     updated = _replace_line(updated, "skill_type", f"&\"{_escape_gd_string(skill_type)}\"")
     updated = _replace_line(updated, "is_passive", "true" if _is_passive_type(skill_type) else "false")
     updated = _replace_line(updated, "cooldown", str(float(row.get("cooldown", 0.0))))
+    updated = _replace_line(updated, "windup_duration", str(float(row.get("windup_duration", 0.0))))
+    updated = _replace_line(updated, "active_duration", str(float(row.get("active_duration", 0.0))))
+    updated = _replace_line(updated, "recovery_duration", str(float(row.get("recovery_duration", 0.0))))
+    updated = _replace_line(
+        updated,
+        "can_move_during_recovery",
+        "true" if _as_bool(row.get("can_move_during_recovery", True), True) else "false",
+    )
     updated = _replace_line(updated, "energy_cost", str(float(row.get("energy_cost", 0.0))))
     updated = _replace_line(updated, "tracking_range", str(float(row.get("tracking_range", 0.0))))
     updated = _replace_line(updated, "ability_range", str(float(row.get("ability_range", 0.0))))

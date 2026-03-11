@@ -3,11 +3,13 @@ extends State
 
 var command_receiver: CommandReceiverComponent
 var sensor: SensorComponent
+var ability_controller: AbilityController
 
 func enter() -> void:
 	if entity:
 		command_receiver = entity.get_component(CommandReceiverComponent)
 		sensor = entity.get_component(SensorComponent)
+		ability_controller = entity.get_component(AbilityController) as AbilityController
 		
 		entity.play_anim("idle")
 		# 强制清零所有速度相关状态
@@ -21,6 +23,10 @@ func physics_update(_delta: float) -> void:
 	if not command_receiver:
 		command_receiver = entity.get_component(CommandReceiverComponent) if entity else null
 	if not command_receiver:
+		return
+	if ability_controller == null and entity:
+		ability_controller = entity.get_component(AbilityController) as AbilityController
+	if ability_controller and not ability_controller.can_move_now():
 		return
 	# 关键修复：SensorComponent 可能在状态 enter 后才通过 deferred 加入树，
 	# 需要在 idle tick 中重取一次，避免一直持有 null。
@@ -59,9 +65,7 @@ func physics_update(_delta: float) -> void:
 				# 如果敌人在攻击范围内，自动开始攻击
 				if dist <= attack_range:
 					command_receiver.current_command = PlayerCommand.attack_target(target)
-					# 检查是否可以立即攻击（冷却时间已过）
-					var can_attack = ac.cooldowns.get(ac.basic_attack, 0.0) <= 0.0
-					if can_attack:
+					if ac.is_basic_attack_ready():
 						# 可以直接攻击，切换到攻击状态
 						fsm.change_state("attack")
 					else:

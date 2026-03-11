@@ -64,10 +64,6 @@ func apply(context: BuffContext) -> void:
 		var error = source.attack_landed.connect(_on_attack_landed, CONNECT_ONE_SHOT)
 		if error != OK:
 			push_warning("[ConsumeOnHitEffect] 连接 attack_landed 信号失败，错误码: %d" % error)
-		else:
-			# 调试信息（仅在调试模式下显示）
-			if OS.is_debug_build():
-				print("[ConsumeOnHitEffect] 已连接 attack_landed 信号，Buff ID: %s, Source: %s" % [_context.buff_id, source.name])
 	else:
 		push_warning("[ConsumeOnHitEffect] 来源 '%s' 没有 attack_landed 信号" % (source.name if source else "null"))
 
@@ -88,10 +84,6 @@ func _on_attack_landed(_target: Node) -> void:
 	_consumed = true
 	
 	if _context:
-		# 调试信息（仅在调试模式下显示）
-		if OS.is_debug_build():
-			print("[ConsumeOnHitEffect] 攻击命中，准备移除 Buff: %s" % _context.buff_id)
-		
 		var buff_comp = _context.get_target_component(BuffComponent)
 		if buff_comp:
 			# 使用 call_deferred 避免在信号回调中直接修改集合

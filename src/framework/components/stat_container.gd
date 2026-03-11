@@ -91,9 +91,6 @@ func initialize(stats) -> void:
 
 ## 获取属性的最终计算值
 func get_stat(stat_type: int) -> float:
-	# 攻速逻辑先屏蔽：未接入前统一返回 1.0，配置与 Buff 仍保留
-	if stat_type == StatType.Type.ATTACK_SPEED:
-		return 1.0
 	# 如果标记为脏，重新计算
 	if _dirty_flags.get(stat_type, true):
 		_recalculate(stat_type)

@@ -44,6 +44,9 @@ func get_target_position(idx: int = 0) -> Vector2:
 		return Vector2.INF
 	
 	var target: Variant = targets[idx]
+	if target is Object and not is_instance_valid(target):
+		push_warning("[AbilityContext] 目标实例已释放: idx=%d" % idx)
+		return Vector2.INF
 	
 	if target is Node2D:
 		if target.has_method("get_physics_position"):
@@ -70,6 +73,8 @@ func get_target() -> Variant:
 ## @return 第一个 Node2D 目标，没有或类型不匹配时返回 null
 func get_target_node() -> Node2D:
 	var target: Variant = get_target()
+	if target is Object and not is_instance_valid(target):
+		return null
 	if target is Node2D:
 		return target
 	return null

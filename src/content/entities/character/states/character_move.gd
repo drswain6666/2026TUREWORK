@@ -13,6 +13,7 @@ var command_receiver: CommandReceiverComponent
 var pathfinding: PathfindingComponent
 var sensor: SensorComponent
 var mover: MoverComponent
+var ability_controller: AbilityController
 
 func enter() -> void:
 	if entity:
@@ -20,11 +21,19 @@ func enter() -> void:
 		pathfinding = entity.get_component(PathfindingComponent)
 		sensor = entity.get_component(SensorComponent)
 		mover = entity.get_component(MoverComponent) as MoverComponent
+		ability_controller = entity.get_component(AbilityController) as AbilityController
 		
 		entity.is_acting = false 
 		entity.play_anim("run")
 
 func physics_update(_delta: float) -> void:
+	if ability_controller and not ability_controller.can_move_now():
+		entity.velocity = Vector2.ZERO
+		if mover:
+			mover.stop()
+		entity.play_anim("idle")
+		return
+
 	if not command_receiver or not command_receiver.has_command():
 		fsm.change_state("idle")
 		return

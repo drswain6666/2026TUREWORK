@@ -5,10 +5,15 @@
 
 [sub_resource type="Resource" id="LevelEntry_1"]
 script = ExtResource("2_level_entry")
+level = 1
 required_exp = 100
 max_health = 1000
 speed = 100
+attack_power = 10
 attack_speed = 10
+defense = 0
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 180
 shield_current = 180
 shield_regen_per_second = 18
@@ -17,6 +22,8 @@ shield_broken_recovery_delay = 5
 energy_max = 100
 energy_current = 100
 energy_regen_per_second = 12
+shield_type = 0
+shield_priority = 0
 
 [sub_resource type="Resource" id="LevelEntry_2"]
 script = ExtResource("2_level_entry")
@@ -27,6 +34,8 @@ speed = 101
 attack_power = 14.2
 attack_speed = 10
 defense = 2.8
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 194
 shield_current = 194
 shield_regen_per_second = 18.8
@@ -35,6 +44,8 @@ shield_broken_recovery_delay = 5
 energy_max = 103
 energy_current = 103
 energy_regen_per_second = 12.5
+shield_type = 0
+shield_priority = 0
 
 [sub_resource type="Resource" id="LevelEntry_3"]
 script = ExtResource("2_level_entry")
@@ -45,6 +56,8 @@ speed = 102
 attack_power = 18.4
 attack_speed = 10
 defense = 5.6
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 208
 shield_current = 208
 shield_regen_per_second = 19.6
@@ -53,6 +66,8 @@ shield_broken_recovery_delay = 5
 energy_max = 106
 energy_current = 106
 energy_regen_per_second = 13
+shield_type = 0
+shield_priority = 0
 
 [sub_resource type="Resource" id="LevelEntry_4"]
 script = ExtResource("2_level_entry")
@@ -63,6 +78,8 @@ speed = 103
 attack_power = 22.6
 attack_speed = 10
 defense = 8.4
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 222
 shield_current = 222
 shield_regen_per_second = 20.4
@@ -71,6 +88,8 @@ shield_broken_recovery_delay = 5
 energy_max = 109
 energy_current = 109
 energy_regen_per_second = 13.5
+shield_type = 0
+shield_priority = 0
 
 [sub_resource type="Resource" id="LevelEntry_5"]
 script = ExtResource("2_level_entry")
@@ -81,6 +100,8 @@ speed = 104
 attack_power = 26.8
 attack_speed = 10
 defense = 11.2
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 236
 shield_current = 236
 shield_regen_per_second = 21.2
@@ -89,6 +110,8 @@ shield_broken_recovery_delay = 5
 energy_max = 112
 energy_current = 112
 energy_regen_per_second = 14
+shield_type = 0
+shield_priority = 0
 
 [sub_resource type="Resource" id="LevelEntry_6"]
 script = ExtResource("2_level_entry")
@@ -99,6 +122,8 @@ speed = 105
 attack_power = 31
 attack_speed = 10
 defense = 14
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 250
 shield_current = 250
 shield_regen_per_second = 22
@@ -107,6 +132,8 @@ shield_broken_recovery_delay = 5
 energy_max = 115
 energy_current = 115
 energy_regen_per_second = 14.5
+shield_type = 0
+shield_priority = 0
 
 [sub_resource type="Resource" id="LevelEntry_7"]
 script = ExtResource("2_level_entry")
@@ -117,6 +144,8 @@ speed = 106
 attack_power = 35.2
 attack_speed = 10
 defense = 16.8
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 264
 shield_current = 264
 shield_regen_per_second = 22.8
@@ -125,6 +154,8 @@ shield_broken_recovery_delay = 5
 energy_max = 118
 energy_current = 118
 energy_regen_per_second = 15
+shield_type = 0
+shield_priority = 0
 
 [sub_resource type="Resource" id="LevelEntry_8"]
 script = ExtResource("2_level_entry")
@@ -135,6 +166,8 @@ speed = 107
 attack_power = 39.4
 attack_speed = 10
 defense = 19.6
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 278
 shield_current = 278
 shield_regen_per_second = 23.6
@@ -143,6 +176,8 @@ shield_broken_recovery_delay = 5
 energy_max = 121
 energy_current = 121
 energy_regen_per_second = 15.5
+shield_type = 0
+shield_priority = 0
 
 [sub_resource type="Resource" id="LevelEntry_9"]
 script = ExtResource("2_level_entry")
@@ -153,6 +188,8 @@ speed = 108
 attack_power = 43.6
 attack_speed = 10
 defense = 22.4
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 292
 shield_current = 292
 shield_regen_per_second = 24.4
@@ -161,6 +198,8 @@ shield_broken_recovery_delay = 5
 energy_max = 124
 energy_current = 124
 energy_regen_per_second = 16
+shield_type = 0
+shield_priority = 0
 
 [sub_resource type="Resource" id="LevelEntry_10"]
 script = ExtResource("2_level_entry")
@@ -171,6 +210,8 @@ speed = 109
 attack_power = 47.8
 attack_speed = 10
 defense = 25.2
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 306
 shield_current = 306
 shield_regen_per_second = 25.2
@@ -179,6 +220,8 @@ shield_broken_recovery_delay = 5
 energy_max = 127
 energy_current = 127
 energy_regen_per_second = 16.5
+shield_type = 0
+shield_priority = 0
 
 [sub_resource type="Resource" id="LevelEntry_11"]
 script = ExtResource("2_level_entry")
@@ -189,6 +232,8 @@ speed = 110
 attack_power = 52
 attack_speed = 10
 defense = 28
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 320
 shield_current = 320
 shield_regen_per_second = 26
@@ -197,6 +242,8 @@ shield_broken_recovery_delay = 5
 energy_max = 130
 energy_current = 130
 energy_regen_per_second = 17
+shield_type = 0
+shield_priority = 0
 
 [sub_resource type="Resource" id="LevelEntry_12"]
 script = ExtResource("2_level_entry")
@@ -207,6 +254,8 @@ speed = 111
 attack_power = 56.2
 attack_speed = 10
 defense = 30.8
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 334
 shield_current = 334
 shield_regen_per_second = 26.8
@@ -215,6 +264,8 @@ shield_broken_recovery_delay = 5
 energy_max = 133
 energy_current = 133
 energy_regen_per_second = 17.5
+shield_type = 0
+shield_priority = 0
 
 [sub_resource type="Resource" id="LevelEntry_13"]
 script = ExtResource("2_level_entry")
@@ -225,6 +276,8 @@ speed = 112
 attack_power = 60.4
 attack_speed = 10
 defense = 33.6
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 348
 shield_current = 348
 shield_regen_per_second = 27.6
@@ -233,6 +286,8 @@ shield_broken_recovery_delay = 5
 energy_max = 136
 energy_current = 136
 energy_regen_per_second = 18
+shield_type = 0
+shield_priority = 0
 
 [sub_resource type="Resource" id="LevelEntry_14"]
 script = ExtResource("2_level_entry")
@@ -243,6 +298,8 @@ speed = 113
 attack_power = 64.6
 attack_speed = 10
 defense = 36.4
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 362
 shield_current = 362
 shield_regen_per_second = 28.4
@@ -251,6 +308,8 @@ shield_broken_recovery_delay = 5
 energy_max = 139
 energy_current = 139
 energy_regen_per_second = 18.5
+shield_type = 0
+shield_priority = 0
 
 [sub_resource type="Resource" id="LevelEntry_15"]
 script = ExtResource("2_level_entry")
@@ -261,6 +320,8 @@ speed = 114
 attack_power = 68.8
 attack_speed = 10
 defense = 39.2
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 376
 shield_current = 376
 shield_regen_per_second = 29.2
@@ -269,6 +330,8 @@ shield_broken_recovery_delay = 5
 energy_max = 142
 energy_current = 142
 energy_regen_per_second = 19
+shield_type = 0
+shield_priority = 0
 
 [sub_resource type="Resource" id="LevelEntry_16"]
 script = ExtResource("2_level_entry")
@@ -279,6 +342,8 @@ speed = 115
 attack_power = 73
 attack_speed = 10
 defense = 42
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 390
 shield_current = 390
 shield_regen_per_second = 30
@@ -287,6 +352,8 @@ shield_broken_recovery_delay = 5
 energy_max = 145
 energy_current = 145
 energy_regen_per_second = 19.5
+shield_type = 0
+shield_priority = 0
 
 [sub_resource type="Resource" id="LevelEntry_17"]
 script = ExtResource("2_level_entry")
@@ -297,6 +364,8 @@ speed = 116
 attack_power = 77.2
 attack_speed = 10
 defense = 44.8
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 404
 shield_current = 404
 shield_regen_per_second = 30.8
@@ -305,6 +374,8 @@ shield_broken_recovery_delay = 5
 energy_max = 148
 energy_current = 148
 energy_regen_per_second = 20
+shield_type = 0
+shield_priority = 0
 
 [sub_resource type="Resource" id="LevelEntry_18"]
 script = ExtResource("2_level_entry")
@@ -315,6 +386,8 @@ speed = 117
 attack_power = 81.4
 attack_speed = 10
 defense = 47.6
+crit_rate = 0
+crit_damage = 1.5
 shield_max = 418
 shield_current = 418
 shield_regen_per_second = 31.6
@@ -323,6 +396,8 @@ shield_broken_recovery_delay = 5
 energy_max = 151
 energy_current = 151
 energy_regen_per_second = 20.5
+shield_type = 0
+shield_priority = 0
 
 [resource]
 script = ExtResource("1_stats")
@@ -339,3 +414,5 @@ shield_broken_recovery_delay = 5
 energy_max = 100
 energy_current = 100
 energy_regen_per_second = 12
+
+footstep_interval = 0.3

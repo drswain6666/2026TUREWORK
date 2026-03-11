@@ -215,7 +215,6 @@ func _start_wave(target_wave_index: int) -> bool:
 	_wave_is_running = true
 	_state = ManagerState.RUNNING_WAVE
 	_batch_loop_token += 1
-	print("[EnemyLevelManager] 开始波次: %d / %d" % [_current_wave_index, level_config.total_waves])
 	wave_started.emit(_current_wave_index)
 	wave_timer_updated.emit(_current_wave_index, _wave_time_remaining)
 

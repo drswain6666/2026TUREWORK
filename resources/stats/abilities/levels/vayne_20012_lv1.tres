@@ -9,14 +9,22 @@ skill_id = &"20012"
 ability_name = "翻滚突袭"
 icon = ExtResource("1_qxpgc")
 description = "向鼠标方向翻滚，强化下次攻击"
-cooldown = 10.0
-energy_cost = 60.0
+cooldown = 3.0
+active_duration = 0.0
+recovery_duration = 0.0
+energy_cost = 30.0
 parameters = {}
+
+skill_type = &"active_skill"
 
 is_passive = false
 
-tracking_range = 300.0
+windup_duration = 0.0
 
-ability_range = 100.0
+can_move_during_recovery = true
 
-skill_type = &"active_skill"
+tracking_range = 0.0
+
+ability_range = 0.0
+
+inspector_growth_mode = false

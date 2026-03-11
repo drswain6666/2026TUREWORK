@@ -4,11 +4,11 @@
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
 [ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage_scaling.gd" id="2_scaling"]
 [ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage_calculation_strategy.gd" id="3_strategy"]
-[ext_resource type="Resource" uid="uid://hkqc585rbkp" path="res://resources/stats/abilities/levels/garen_20008_lv1.tres" id="lvl_sync_1"]
-[ext_resource type="Resource" uid="uid://woiv83ty7qtr" path="res://resources/stats/abilities/levels/garen_20008_lv2.tres" id="lvl_sync_2"]
-[ext_resource type="Resource" uid="uid://cn0x3hdxl2opj" path="res://resources/stats/abilities/levels/garen_20008_lv3.tres" id="lvl_sync_3"]
-[ext_resource type="Resource" uid="uid://bk3108oluxdvk" path="res://resources/stats/abilities/levels/garen_20008_lv4.tres" id="lvl_sync_4"]
-[ext_resource type="Resource" uid="uid://4j6wsgpojcrp" path="res://resources/stats/abilities/levels/garen_20008_lv5.tres" id="lvl_sync_5"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/garen_20008_lv1.tres" id="lvl_sync_1"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/garen_20008_lv2.tres" id="lvl_sync_2"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/garen_20008_lv3.tres" id="lvl_sync_3"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/garen_20008_lv4.tres" id="lvl_sync_4"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/garen_20008_lv5.tres" id="lvl_sync_5"]
 
 [sub_resource type="Resource" id="DamageScaling_1"]
 script = ExtResource("2_scaling")
@@ -36,10 +36,6 @@ energy_cost = 70.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {}
 max_level = 5
-level_stats = {
-1: ExtResource("lvl_sync_1"),
-2: ExtResource("lvl_sync_2"),
-3: ExtResource("lvl_sync_3"),
-4: ExtResource("lvl_sync_4"),
-5: ExtResource("lvl_sync_5")
-}
+level_stats = {1: ExtResource("lvl_sync_1"), 2: ExtResource("lvl_sync_2"), 3: ExtResource("lvl_sync_3"), 4: ExtResource("lvl_sync_4"), 5: ExtResource("lvl_sync_5")}
+
+initial_level = 1

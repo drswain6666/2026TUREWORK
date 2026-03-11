@@ -48,6 +48,8 @@ point_id = "bottom_right"
 position = Vector2(420, 420)
 
 [sub_resource type="Resource" id="Group53001"]
+spawn_count = 1
+monster_level = 1
 script = ExtResource("4_group")
 monster_type_id = 40001
 
@@ -56,40 +58,50 @@ script = ExtResource("3_batch")
 monster_groups = Array[ExtResource("4_group")]([SubResource("Group53001")])
 
 [sub_resource type="Resource" id="Wave1"]
+fixed_interval_spawn_count = -1
+survival_duration_seconds = 30
 script = ExtResource("2_wave")
 fixed_interval_seconds = 1
 fixed_interval_batches = Array[ExtResource("3_batch")]([SubResource("Batch52001")])
 
 [sub_resource type="Resource" id="Group53002"]
+spawn_count = 1
+monster_level = 1
 script = ExtResource("4_group")
 monster_type_id = 40001
-monster_level = 3
 
 [sub_resource type="Resource" id="Batch52002"]
 script = ExtResource("3_batch")
 monster_groups = Array[ExtResource("4_group")]([SubResource("Group53002")])
 
 [sub_resource type="Resource" id="Wave2"]
+fixed_interval_spawn_count = -1
+survival_duration_seconds = 30
 script = ExtResource("2_wave")
 wave_index = 2
 fixed_interval_seconds = 1
 fixed_interval_batches = Array[ExtResource("3_batch")]([SubResource("Batch52002")])
 
 [sub_resource type="Resource" id="Group53003"]
+spawn_count = 1
+monster_level = 1
 script = ExtResource("4_group")
 monster_type_id = 40001
-monster_level = 5
 
 [sub_resource type="Resource" id="Group53004"]
+spawn_count = 1
+monster_level = 1
 script = ExtResource("4_group")
 monster_type_id = 40001
-monster_level = 7
 
 [sub_resource type="Resource" id="Batch52003"]
 script = ExtResource("3_batch")
 monster_groups = Array[ExtResource("4_group")]([SubResource("Group53003"), SubResource("Group53004")])
 
 [sub_resource type="Resource" id="Wave3"]
+fixed_interval_spawn_count = -1
+fixed_interval_seconds = 5
+survival_duration_seconds = 30
 script = ExtResource("2_wave")
 wave_index = 3
 fixed_interval_batches = Array[ExtResource("3_batch")]([SubResource("Batch52003")])
@@ -107,3 +119,13 @@ global_face_adjust_range = 160
 global_spawn_timeout_seconds = 0.06
 waves = Array[Resource]([SubResource("Wave1"), SubResource("Wave2"), SubResource("Wave3")])
 configured_spawn_points = Array[Resource]([SubResource("SpawnTop"), SubResource("SpawnBottom"), SubResource("SpawnLeft"), SubResource("SpawnRight"), SubResource("SpawnTopLeft"), SubResource("SpawnTopRight"), SubResource("SpawnBottomLeft"), SubResource("SpawnBottomRight")])
+
+x_min = -500
+
+x_max = 500
+
+y_min = -500
+
+y_max = 500
+
+global_min_face_distance = 320

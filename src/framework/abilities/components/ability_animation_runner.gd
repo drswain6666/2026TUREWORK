@@ -47,3 +47,7 @@ func _activate(context: AbilityContext) -> void:
 		var visual = caster.get_visual()
 		if visual and visual.has_method("play_weapon_animation"):
 			visual.play_weapon_animation(weapon_animation_name)
+
+
+func should_execute_in_phase(phase: int) -> bool:
+	return phase == Ability.CastPhase.WINDUP

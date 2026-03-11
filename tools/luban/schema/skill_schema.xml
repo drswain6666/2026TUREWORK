@@ -7,6 +7,10 @@
     <var name="skill_type" type="string" />
     <var name="is_passive" type="bool" />
     <var name="cooldown" type="float" />
+    <var name="windup_duration" type="float" />
+    <var name="active_duration" type="float" />
+    <var name="recovery_duration" type="float" />
+    <var name="can_move_during_recovery" type="bool" />
     <var name="energy_cost" type="float" />
     <var name="tracking_range" type="float" />
     <var name="ability_range" type="float" />

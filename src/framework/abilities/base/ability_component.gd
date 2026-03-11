@@ -36,10 +36,19 @@
 class_name AbilityComponent
 extends Node
 
+enum ExecutePhase {
+	WINDUP,
+	ACTIVE,
+	RECOVERY,
+}
+
 ## 执行延迟时间（秒）。
 ## [br]设置后，组件会在 [method activate] 被调用后等待指定时间再执行 [method _activate]。
 ## [br]用于实现技能前摇、延迟触发等效果。
 @export var exec_delay: float = 0.0
+## 组件执行阶段：由 Ability 三阶段计时器调度。
+## [br]默认 ACTIVE（触发伤害期）执行。
+@export var execute_phase: ExecutePhase = ExecutePhase.ACTIVE
 
 
 ## 激活组件（由 Ability 调用）。
@@ -47,10 +56,26 @@ extends Node
 ## [br][br]
 ## [b]注意：[/b] 不要重写此方法，请重写 [method _activate]。
 func activate(context: AbilityContext) -> void:
+	if context.ability and not context.ability.is_casting and not context.ability.is_passive_skill():
+		return
 	if exec_delay > 0.0:
 		await get_tree().create_timer(exec_delay, false).timeout
+		if context.ability and not context.ability.is_casting and not context.ability.is_passive_skill():
+			return
 	
 	_activate(context)
+
+
+func should_execute_in_phase(phase: int) -> bool:
+	match phase:
+		Ability.CastPhase.WINDUP:
+			return execute_phase == ExecutePhase.WINDUP
+		Ability.CastPhase.ACTIVE:
+			return execute_phase == ExecutePhase.ACTIVE
+		Ability.CastPhase.RECOVERY:
+			return execute_phase == ExecutePhase.RECOVERY
+		_:
+			return false
 
 
 ## 执行组件的具体逻辑（子类重写）。

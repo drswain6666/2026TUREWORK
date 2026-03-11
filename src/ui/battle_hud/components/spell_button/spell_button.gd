@@ -99,6 +99,7 @@ var _current_scale_target: Vector2 = Vector2.ZERO
 var _tooltip_tween: Tween = null
 var _feedback_tween: Tween = null
 var _current_energy: float = 99999.0
+var _tracked_character: Entity = null
 var _upgrade_attention_time: float = 0.0
 var _upgrade_button_base_scale: Vector2 = Vector2.ONE
 var _upgrade_button_base_modulate: Color = Color.WHITE
@@ -121,6 +122,11 @@ func _ready() -> void:
 		_level_dots_base_modulate = level_dots_label.modulate
 	if not EventBus.character_energy_changed.is_connected(_on_character_energy_changed):
 		EventBus.character_energy_changed.connect(_on_character_energy_changed)
+	if not EventBus.character_ready.is_connected(_on_character_ready):
+		EventBus.character_ready.connect(_on_character_ready)
+	var character := get_tree().get_first_node_in_group("character") as Entity
+	if character:
+		_on_character_ready(character)
 	if not mouse_entered.is_connected(_on_mouse_entered):
 		mouse_entered.connect(_on_mouse_entered)
 	if not mouse_exited.is_connected(_on_mouse_exited):
@@ -166,9 +172,9 @@ func _process(_delta: float):
 	var is_on_cooldown = has_cooldown and ability.current_cooldown > 0.0
 	var is_casting = ability.is_casting
 
-	# 仅在冷却中使用 disabled，避免 Godot disabled 样式把图标压暗成“黑掉”。
-	# 施放中仅通过文字/颜色提示，不走 disabled。
-	var should_disable: bool = is_on_cooldown
+	# 冷却中也允许接收点击/快捷键，用于显示“技能冷却中”提示；
+	# 不再使用 disabled 阻断输入，仅通过颜色与文本表达不可释放状态。
+	var should_disable: bool = false
 	if disabled != should_disable:
 		disabled = should_disable
 	# 3.1f中，f是浮点数类型标识，.1表示保留 1 位小数，3表示字符串最小宽度为 3（不足补空格），让字符串大小保持一致；
@@ -321,16 +327,36 @@ func _on_pressed() -> void:
 		_play_blocked_feedback(Color(1.0, 0.93, 0.65, 1.0))
 		return
 
-	if ability.current_cooldown > 0.0 or ability.is_casting:
+	if ability.current_cooldown > 0.0:
+		_play_blocked_feedback(Color(1.0, 0.78, 0.78, 1.0))
+		_show_cooldown_block_hint()
+		return
+
+	if ability.is_casting:
 		_play_blocked_feedback(Color(1.0, 0.78, 0.78, 1.0))
 		return
 
 	if not _can_afford_energy():
 		_play_blocked_feedback(Color(1.0, 0.62, 0.62, 1.0))
+		_show_energy_block_hint()
 		return
 
 	EventBus.play_cast_ability.emit(ability)
 	_play_cast_feedback()
+
+
+func _show_cooldown_block_hint() -> void:
+	if not _tracked_character or not (_tracked_character is Node2D):
+		return
+	var pos: Vector2 = (_tracked_character as Node2D).global_position
+	FloatText.show("技能冷却中", pos, Color.CORAL)
+
+
+func _show_energy_block_hint() -> void:
+	if not _tracked_character or not (_tracked_character is Node2D):
+		return
+	var pos: Vector2 = (_tracked_character as Node2D).global_position
+	FloatText.show("能量不足", pos, Color.CORAL)
 
 
 func _on_upgrade_button_pressed() -> void:
@@ -402,7 +428,14 @@ func _animate_scale(target_scale: Vector2, duration: float) -> void:
 	_scale_tween.tween_property(self, "scale", target_scale, duration)
 
 
-func _on_character_energy_changed(current_energy: float, _max_energy: float) -> void:
+func _on_character_ready(character: Node) -> void:
+	if character is Entity:
+		_tracked_character = character as Entity
+
+
+func _on_character_energy_changed(entity: Node, current_energy: float, _max_energy: float) -> void:
+	if _tracked_character and entity != _tracked_character:
+		return
 	_current_energy = maxf(0.0, current_energy)
 	_refresh_energy_cost_visual()
 

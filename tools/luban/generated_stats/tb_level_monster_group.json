@@ -10,21 +10,21 @@
     "batch_id": 52002,
     "group_id": 53002,
     "monster_id": 40001,
-    "monster_level": 3,
+    "monster_level": 1,
     "spawn_count": 1
   },
   {
     "batch_id": 52003,
     "group_id": 53003,
     "monster_id": 40001,
-    "monster_level": 5,
+    "monster_level": 1,
     "spawn_count": 1
   },
   {
     "batch_id": 52003,
     "group_id": 53004,
     "monster_id": 40001,
-    "monster_level": 7,
+    "monster_level": 1,
     "spawn_count": 1
   }
 ]

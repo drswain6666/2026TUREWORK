@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/stats/ability_stats.gd" id="1_stats"]
 [ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage_scaling.gd" id="2_scaling"]
 [ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage_calculation_strategy.gd" id="3_strategy"]
-[ext_resource type="Resource" uid="uid://c0vinq0kfkw2o" path="res://resources/stats/abilities/levels/vayne_20011_lv1.tres" id="lvl_sync_1"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20011_lv1.tres" id="lvl_sync_1"]
 
 [sub_resource type="Resource" id="DamageScaling_1"]
 script = ExtResource("2_scaling")
@@ -23,6 +23,7 @@ inspector_growth_mode = true
 skill_id = &"20011"
 ability_name = "弩箭射击"
 description = "远程普通攻击"
+skill_type = &"basic_attack"
 cooldown = 0.8
 tracking_range = 200.0
 ability_range = 200.0
@@ -30,13 +31,8 @@ damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {
 "speed": 400.0
 }
+level_stats = {1: ExtResource("lvl_sync_1")}
 
-skill_type = &"basic_attack"
+initial_level = 1
 
-is_passive = false
-
-energy_cost = 0.0
 max_level = 1
-level_stats = {
-1: ExtResource("lvl_sync_1")
-}

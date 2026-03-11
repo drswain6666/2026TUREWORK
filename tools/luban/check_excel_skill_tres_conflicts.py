@@ -12,6 +12,10 @@ FIELD_KEYS = [
     "skill_type",
     "is_passive",
     "cooldown",
+    "windup_duration",
+    "active_duration",
+    "recovery_duration",
+    "can_move_during_recovery",
     "energy_cost",
     "tracking_range",
     "ability_range",
@@ -21,6 +25,17 @@ FIELD_KEYS = [
 def _pick(text: str, pattern: str, default: str = "") -> str:
     m = re.search(pattern, text, re.MULTILINE)
     return m.group(1) if m else default
+
+
+def _parse_bool(value, default: bool = False) -> bool:
+    if isinstance(value, bool):
+        return value
+    text = str(value or "").strip().lower()
+    if text in {"true", "1", "yes"}:
+        return True
+    if text in {"false", "0", "no"}:
+        return False
+    return default
 
 
 def parse_stats_tres(path: Path) -> dict | None:
@@ -35,6 +50,10 @@ def parse_stats_tres(path: Path) -> dict | None:
         "skill_type": _pick(text, r'skill_type\s*=\s*&"([^"]+)"', "active_skill"),
         "is_passive": _pick(text, r"is_passive\s*=\s*(true|false)", "false").lower() == "true",
         "cooldown": float(_pick(text, r"cooldown\s*=\s*([-\d.]+)", "1")),
+        "windup_duration": float(_pick(text, r"windup_duration\s*=\s*([-\d.]+)", "0")),
+        "active_duration": float(_pick(text, r"active_duration\s*=\s*([-\d.]+)", "0")),
+        "recovery_duration": float(_pick(text, r"recovery_duration\s*=\s*([-\d.]+)", "0")),
+        "can_move_during_recovery": _pick(text, r"can_move_during_recovery\s*=\s*(true|false)", "true").lower() == "true",
         "energy_cost": float(_pick(text, r"energy_cost\s*=\s*([-\d.]+)", "0")),
         "tracking_range": float(_pick(text, r"tracking_range\s*=\s*([-\d.]+)", "300")),
         "ability_range": float(_pick(text, r"ability_range\s*=\s*([-\d.]+)", "100")),
@@ -58,6 +77,10 @@ def load_excel_base(path: Path) -> dict[str, dict]:
     rows: dict[str, dict] = {}
     level_col = col_map.get("level", None)
     skill_type_col = col_map.get("skill_type", None)
+    windup_col = col_map.get("windup_duration", None)
+    active_col = col_map.get("active_duration", None)
+    recovery_col = col_map.get("recovery_duration", None)
+    can_move_col = col_map.get("can_move_during_recovery", None)
     for row in range(5, ws.max_row + 1):
         skill_id = str(ws.cell(row=row, column=col_map["skill_id"]).value or "").strip()
         level = 1
@@ -74,8 +97,12 @@ def load_excel_base(path: Path) -> dict[str, dict]:
             "skill_name": str(ws.cell(row=row, column=col_map["skill_name"]).value or ""),
             "description": str(ws.cell(row=row, column=col_map["description"]).value or ""),
             "skill_type": str(ws.cell(row=row, column=skill_type_col).value or "active_skill") if skill_type_col else "active_skill",
-            "is_passive": bool(ws.cell(row=row, column=col_map["is_passive"]).value),
+            "is_passive": _parse_bool(ws.cell(row=row, column=col_map["is_passive"]).value, False),
             "cooldown": float(ws.cell(row=row, column=col_map["cooldown"]).value or 0.0),
+            "windup_duration": float(ws.cell(row=row, column=windup_col).value or 0.0) if windup_col else 0.0,
+            "active_duration": float(ws.cell(row=row, column=active_col).value or 0.0) if active_col else 0.0,
+            "recovery_duration": float(ws.cell(row=row, column=recovery_col).value or 0.0) if recovery_col else 0.0,
+            "can_move_during_recovery": _parse_bool(ws.cell(row=row, column=can_move_col).value, True) if can_move_col else True,
             "energy_cost": float(ws.cell(row=row, column=col_map["energy_cost"]).value or 0.0),
             "tracking_range": float(ws.cell(row=row, column=col_map["tracking_range"]).value or 0.0),
             "ability_range": float(ws.cell(row=row, column=col_map["ability_range"]).value or 0.0),

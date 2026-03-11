@@ -209,6 +209,41 @@ func _on_character_ready(character: Node) -> void:
 			break
 	_refresh_upgrade_hint()
 
+	# 连接技能施放失败信号，由此层负责飘字提示
+	var ac: AbilityController = _tracked_character.get_component(AbilityController) as AbilityController
+	if ac and not ac.cast_failed.is_connected(_on_cast_failed):
+		ac.cast_failed.connect(_on_cast_failed)
+
+
+## 技能施放失败时显示飘字提示（接管自 AbilityController）
+func _on_cast_failed(reason: int, _ability: Ability, hint: int) -> void:
+	if not _tracked_character or not (_tracked_character is Node2D):
+		return
+	var pos: Vector2 = (_tracked_character as Node2D).global_position
+	match reason:
+		AbilityController.CastFailReason.NO_TARGET:
+			var msg: String
+			match hint:
+				AbilityTargetSearcher.TargetType.UNIT_TARGET:
+					msg = "需要选中敌人"
+				AbilityTargetSearcher.TargetType.AUTO_NEAREST:
+					msg = "周围没有目标"
+				AbilityTargetSearcher.TargetType.GROUND_TARGET:
+					msg = "请选择目标位置"
+				AbilityTargetSearcher.TargetType.DIRECTION:
+					msg = "请选择方向"
+				_:
+					msg = "无法施放"
+			FloatText.show(msg, pos, Color.YELLOW)
+		AbilityController.CastFailReason.TARGET_OUT_OF_RANGE:
+			FloatText.show("目标超出范围", pos, Color.ORANGE)
+		AbilityController.CastFailReason.ENERGY_NOT_ENOUGH:
+			FloatText.show("能量不足", pos, Color.CORAL)
+		3: # AbilityController.CastFailReason.COOLDOWN
+			FloatText.show("技能冷却中", pos, Color.CORAL)
+		AbilityController.CastFailReason.SKILL_NOT_ACTIVATED:
+			FloatText.show("技能未激活", pos, Color.LIGHT_YELLOW)
+
 
 func _on_skill_points_changed(entity: Node, available_points: int) -> void:
 	if not _is_character_entity(entity):

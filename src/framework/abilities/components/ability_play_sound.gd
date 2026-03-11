@@ -22,3 +22,7 @@ extends AbilityComponent
 
 func _activate(context: AbilityContext) -> void:
 	AudioController.play(audio_config, context.caster.global_position)
+
+
+func should_execute_in_phase(phase: int) -> bool:
+	return phase == Ability.CastPhase.WINDUP

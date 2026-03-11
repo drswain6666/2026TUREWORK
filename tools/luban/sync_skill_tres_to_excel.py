@@ -141,6 +141,10 @@ def parse_tres_skill(path: Path) -> dict | None:
         "skill_type": _pick(text, r'skill_type\s*=\s*&"([^"]+)"', "active_skill"),
         "is_passive": _pick(text, r"is_passive\s*=\s*(true|false)", "false").lower() == "true",
         "cooldown": float(_pick(text, r"cooldown\s*=\s*([-\d.]+)", "0")),
+        "windup_duration": float(_pick(text, r"windup_duration\s*=\s*([-\d.]+)", "0")),
+        "active_duration": float(_pick(text, r"active_duration\s*=\s*([-\d.]+)", "0")),
+        "recovery_duration": float(_pick(text, r"recovery_duration\s*=\s*([-\d.]+)", "0")),
+        "can_move_during_recovery": _pick(text, r"can_move_during_recovery\s*=\s*(true|false)", "true").lower() == "true",
         "energy_cost": float(_pick(text, r"energy_cost\s*=\s*([-\d.]+)", "0")),
         "tracking_range": float(_pick(text, r"tracking_range\s*=\s*([-\d.]+)", "300")),
         "ability_range": float(_pick(text, r"ability_range\s*=\s*([-\d.]+)", "100")),
@@ -188,6 +192,10 @@ def main() -> int:
     col_map = {str(name): idx + 2 for idx, name in enumerate(headers) if name}
     _ensure_column(ws, col_map, "level", "int", "技能等级。")
     _ensure_column(ws, col_map, "skill_type", "string", "技能类型：basic_attack/passive_ability/active_skill/passive_skill")
+    _ensure_column(ws, col_map, "windup_duration", "float", "前摇时长（秒）。")
+    _ensure_column(ws, col_map, "active_duration", "float", "触发伤害时长（秒）。")
+    _ensure_column(ws, col_map, "recovery_duration", "float", "后摇时长（秒）。")
+    _ensure_column(ws, col_map, "can_move_during_recovery", "bool", "后摇期间是否可移动。")
     _ensure_column(ws, col_map, "energy_cost", "float", "技能能量消耗。")
 
     row_by_stats_path: dict[str, int] = {}
@@ -214,6 +222,10 @@ def main() -> int:
         "skill_type",
         "is_passive",
         "cooldown",
+        "windup_duration",
+        "active_duration",
+        "recovery_duration",
+        "can_move_during_recovery",
         "energy_cost",
         "tracking_range",
         "ability_range",

@@ -10,10 +10,26 @@ ability_name = "恶魔审判"
 icon = ExtResource("1_icon")
 description = "击退最近的敌人"
 cooldown = 2.0
-energy_cost = 45.0
-tracking_range = 100.0
+energy_cost = 90.0
+tracking_range = 0.0
 parameters = {
 "damage": 110.0,
 "knockback_force": 700.0,
 "speed": 490.0
 }
+
+skill_type = &"active_skill"
+
+is_passive = false
+
+windup_duration = 0.0
+
+active_duration = 0.0
+
+recovery_duration = 0.0
+
+can_move_during_recovery = true
+
+ability_range = 200.0
+
+inspector_growth_mode = false

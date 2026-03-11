@@ -29,7 +29,8 @@ var _inspector_growth_mode: bool = false
 @export var icon: Texture2D
 ## 技能描述：对技能效果的文字说明，支持多行文本。
 @export_multiline var description: String = ""
-## 兼容字段：运行时逻辑优先使用 skill_type；该字段由同步脚本自动维护。
+## @deprecated 兼容字段，将在后续版本移除。
+## [br]运行时逻辑请使用 skill_type 进行判断；该字段当前仅由 Luban 同步脚本自动维护，勿手动修改。
 @export var is_passive: bool = false
 ## 技能类型：用于区分普攻、初始被动、技能栏主动、技能栏被动。
 @export var skill_type: StringName = SKILL_TYPE_ACTIVE_SKILL
@@ -37,6 +38,14 @@ var _inspector_growth_mode: bool = false
 @export_group("通用参数")
 ## 冷却时间：技能释放后的基础冷却时间（秒）。
 @export var cooldown: float = 1.0
+## 前摇时长（秒）：动作开始到触发伤害前的时长。
+@export var windup_duration: float = 0.0
+## 触发伤害时长（秒）：触发盒开启并可造成伤害的时长。
+@export var active_duration: float = 0.0
+## 后摇时长（秒）：伤害结束后的收尾时长。
+@export var recovery_duration: float = 0.0
+## 后摇期间是否允许移动：true=可移动取消后摇，false=保持锁定到后摇结束。
+@export var can_move_during_recovery: bool = true
 ## 能量消耗：释放技能所需消耗的能量值。
 @export var energy_cost: float = 0.0
 ## 追踪范围：传感器发现敌人的距离，决定了角色开始追踪/产生反应的半径。
@@ -89,6 +98,10 @@ func _validate_property(property: Dictionary) -> void:
 		"is_passive",
 		"skill_type",
 		"cooldown",
+		"windup_duration",
+		"active_duration",
+		"recovery_duration",
+		"can_move_during_recovery",
 		"energy_cost",
 		"tracking_range",
 		"ability_range",
@@ -155,3 +168,27 @@ func is_initial_passive_ability() -> bool:
 func is_passive_skill_type() -> bool:
 	var t := get_skill_type()
 	return t == SKILL_TYPE_PASSIVE_ABILITY or t == SKILL_TYPE_PASSIVE_SKILL
+
+
+func get_clamped_windup_duration() -> float:
+	return maxf(0.0, windup_duration)
+
+
+func get_clamped_active_duration() -> float:
+	return maxf(0.0, active_duration)
+
+
+func get_clamped_recovery_duration() -> float:
+	return maxf(0.0, recovery_duration)
+
+
+func get_total_timeline_duration() -> float:
+	return get_clamped_windup_duration() + get_clamped_active_duration() + get_clamped_recovery_duration()
+
+
+func resolve_timeline_durations() -> Vector3:
+	var windup: float = get_clamped_windup_duration()
+	var active: float = get_clamped_active_duration()
+	var recovery: float = get_clamped_recovery_duration()
+	# 严格按配置返回：显式配置为 0,0,0 时应直接使用，不再走保底节奏。
+	return Vector3(windup, active, recovery)

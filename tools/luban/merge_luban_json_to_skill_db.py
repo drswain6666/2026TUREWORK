@@ -16,6 +16,17 @@ def _json_field(raw: str):
     return json.loads(raw)
 
 
+def _json_bool(raw, default: bool = False) -> bool:
+    if isinstance(raw, bool):
+        return raw
+    text = str(raw or "").strip().lower()
+    if text in {"true", "1", "yes"}:
+        return True
+    if text in {"false", "0", "no"}:
+        return False
+    return default
+
+
 def _normalize_skill_type(raw: str) -> str:
     value = str(raw or "").strip()
     if value in {"basic_attack", "passive_ability", "active_skill", "passive_skill"}:
@@ -79,6 +90,10 @@ def main() -> int:
             "description": str(base_row.get("description", "")),
             "is_passive": _is_passive_type(skill_type),
             "cooldown": float(base_row.get("cooldown", 0.0)),
+            "windup_duration": float(base_row.get("windup_duration", 0.0)),
+            "active_duration": float(base_row.get("active_duration", 0.0)),
+            "recovery_duration": float(base_row.get("recovery_duration", 0.0)),
+            "can_move_during_recovery": _json_bool(base_row.get("can_move_during_recovery", True), True),
             "energy_cost": energy_cost,
             "tracking_range": float(base_row.get("tracking_range", 0.0)),
             "ability_range": float(base_row.get("ability_range", 0.0)),

@@ -122,8 +122,7 @@ func get_stat(stat_type: int) -> float:
 			StatType.Type.ATTACK_POWER:
 				return stats.attack_power if "attack_power" in stats else 10.0
 			StatType.Type.ATTACK_SPEED:
-				# 攻速逻辑先屏蔽，统一返回 1.0（无 StatContainer 时的回退）
-				return 1.0
+				return stats.attack_speed if "attack_speed" in stats else 1.0
 			StatType.Type.DEFENSE:
 				return stats.defense if "defense" in stats else 0.0
 			StatType.Type.CRIT_RATE:
@@ -738,6 +737,9 @@ func die(entity_ref: Node = self) -> void:
 	var energy_comp = get_component(EnergyComponentScript)
 	if energy_comp:
 		energy_comp.on_owner_died()
+	var ability_controller = get_component(AbilityControllerScript)
+	if ability_controller and ability_controller.has_method("on_owner_died"):
+		ability_controller.on_owner_died()
 	
 	# MOBA 核心机制：死亡瞬间立即剥离物理/交互层，防止尸体挡路
 	_disable_all_collisions()
@@ -793,6 +795,8 @@ func revive() -> void:
 	# 重新激活被动技能
 	var ac = get_component(AbilityController)
 	if ac:
+		if ac.has_method("on_owner_died"):
+			ac.on_owner_died()
 		ac.activate_passive()
 	
 	# 播放初始动画

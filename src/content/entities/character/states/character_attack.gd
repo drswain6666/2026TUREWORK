@@ -17,6 +17,8 @@ func physics_update(_delta: float) -> void:
 	if command_receiver and command_receiver.has_command():
 		var cmd = command_receiver.current_command
 		if cmd.type == PlayerCommand.Type.MOVE_TO_POS:
+			if ability_controller and not ability_controller.try_interrupt_recovery_for_move():
+				return
 			fsm.change_state("move")
 			return
 	

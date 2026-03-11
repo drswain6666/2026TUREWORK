@@ -25,6 +25,12 @@ func enter() -> void:
 		entity.play_anim("run")
 
 func physics_update(_delta: float) -> void:
+	if ability_controller and not ability_controller.can_move_now():
+		if mover:
+			mover.stop()
+		entity.play_anim("idle")
+		return
+
 	if not command_receiver or not command_receiver.has_command():
 		fsm.change_state("idle")
 		return
@@ -44,20 +50,15 @@ func physics_update(_delta: float) -> void:
 		fsm.change_state("idle")
 		return
 	
-	var attack_range = 100.0
-	var basic_atk = null
-	
+	var attack_range := 100.0
+
 	if ability_controller:
 		attack_range = ability_controller.get_basic_attack_range()
-		basic_atk = ability_controller.basic_attack
 	
 	var dist = entity.get_physics_position().distance_to(target.get_physics_position())
 	if dist <= attack_range:
-		var can_attack = true
-		if basic_atk:
-			if ability_controller.cooldowns.get(basic_atk, 0.0) > 0.0:
-				can_attack = false
-		
+		var can_attack: bool = ability_controller.is_basic_attack_ready()
+
 		if can_attack:
 			fsm.change_state("attack")
 			return
