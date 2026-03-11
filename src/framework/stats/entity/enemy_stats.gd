@@ -14,7 +14,5 @@ extends EntityStats
 @export var enemy_scene_path: String = ""
 
 @export_group("奖励")
-## 击杀奖励金币（暂存，预留给商店系统）
-@export var gold_reward: int = 5
 ## 击杀奖励经验（用于成长系统）
 @export var exp_reward: int = 0

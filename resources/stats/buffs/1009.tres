@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3_stat_effect"]
 [ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/modifier/stat_modifier.gd" id="4_modifier"]
 [ext_resource type="Script" uid="uid://cjhsbygebm4kr" path="res://src/framework/buffs/effects/consume_on_hit_effect.gd" id="5_consume"]
+[ext_resource type="Texture2D" uid="uid://cmg54ddxgjkf4" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1234.png" id="6_stvfc"]
 [ext_resource type="Script" uid="uid://0p1ldfgfx0si" path="res://src/framework/buffs/effects/weapon_glow_effect.gd" id="7_weapon_glow"]
 
 [sub_resource type="Resource" id="mod_attack"]
@@ -28,5 +29,7 @@ script = ExtResource("1_buff_data")
 buff_id = &"1009"
 buff_name = "翻滚突袭"
 description = "下次攻击伤害+30"
+icon = ExtResource("6_stvfc")
 duration = 3
 effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats"), SubResource("effect_consume"), SubResource("effect_weapon_glow")])
+float_text_content = "翻滚突袭"

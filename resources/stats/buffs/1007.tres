@@ -24,3 +24,4 @@ buff_type = 2
 duration = -1
 is_dispellable = false
 effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats")])
+float_text_content = "暗影猎手"

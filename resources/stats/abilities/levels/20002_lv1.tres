@@ -22,23 +22,10 @@ skill_id = &"20002"
 ability_name = "骨簇攻击"
 description = "骷髅投掷骨簇"
 cooldown = 1.2
+windup_duration = 0.1
+active_duration = 0.1
+recovery_duration = 0.5
 tracking_range = 1000.0
 ability_range = 40.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {}
-
-skill_type = &"active_skill"
-
-is_passive = false
-
-windup_duration = 0.0
-
-active_duration = 0.0
-
-recovery_duration = 0.0
-
-can_move_during_recovery = true
-
-energy_cost = 0.0
-
-inspector_growth_mode = false

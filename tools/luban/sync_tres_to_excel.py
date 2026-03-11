@@ -41,6 +41,7 @@ def parse_tres_buff(path: Path) -> dict | None:
         "buff_id": buff_id,
         "buff_name": pick(r'buff_name\s*=\s*"([^"]*)"'),
         "description": pick(r'description\s*=\s*"([^"]*)"'),
+        "icon_path": pick(r'icon_path\s*=\s*"([^"]*)"'),
         "buff_type": buff_type,
         "duration": float(pick(r"duration\s*=\s*([-\d.]+)", "0")),
     }
@@ -90,6 +91,7 @@ def main() -> int:
 
         old_buff_name = ws.cell(row=row, column=col_map["buff_name"]).value
         old_description = ws.cell(row=row, column=col_map["description"]).value
+        old_icon_path = ws.cell(row=row, column=col_map["icon_path"]).value if "icon_path" in col_map else ""
         old_buff_type = ws.cell(row=row, column=col_map["buff_type"]).value
         old_duration = ws.cell(row=row, column=col_map["duration"]).value
 
@@ -97,6 +99,8 @@ def main() -> int:
             changed_fields.append("buff_name")
         if (old_description or "") != data["description"]:
             changed_fields.append("description")
+        if (old_icon_path or "") != data["icon_path"]:
+            changed_fields.append("icon_path")
         if (old_buff_type or "") != data["buff_type"]:
             changed_fields.append("buff_type")
         old_duration_float = _safe_float(old_duration, 0.0)
@@ -105,6 +109,8 @@ def main() -> int:
 
         ws.cell(row=row, column=col_map["buff_name"], value=data["buff_name"])
         ws.cell(row=row, column=col_map["description"], value=data["description"])
+        if "icon_path" in col_map:
+            ws.cell(row=row, column=col_map["icon_path"], value=data["icon_path"])
         ws.cell(row=row, column=col_map["buff_type"], value=data["buff_type"])
         ws.cell(row=row, column=col_map["duration"], value=data["duration"])
         synced += 1

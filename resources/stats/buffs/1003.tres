@@ -27,3 +27,4 @@ duration = 10
 effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats"), SubResource("effect_duration_vfx")])
 vfx_scene = "res://src/content/vfx/courage_vfx.tscn"
 vfx_offset = Vector2(0, 12)
+float_text_content = "勇气"

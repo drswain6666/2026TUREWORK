@@ -15,3 +15,6 @@ tools/python/py312/
 tools/python/*.zip
 tools/luban/__pycache__/
 tmp/
+
+# 调试日志（本地产物）
+*.log

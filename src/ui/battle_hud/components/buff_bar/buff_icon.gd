@@ -36,6 +36,10 @@ func setup(instance: BuffInstance) -> void:
 	# 设置图标
 	if buff_instance.buff_data.icon:
 		icon.texture = buff_instance.buff_data.icon
+	elif not String(buff_instance.buff_data.icon_path).is_empty():
+		var loaded_icon := load(buff_instance.buff_data.icon_path) as Texture2D
+		if loaded_icon:
+			icon.texture = loaded_icon
 
 	# 设置进度条最大值（用于遮罩效果）
 	if not buff_instance.is_permanent:

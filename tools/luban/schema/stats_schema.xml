@@ -41,7 +41,7 @@
     <var name="energy_max" type="float" />
     <var name="energy_current" type="float" />
     <var name="energy_regen_per_second" type="float" />
-    <var name="gold_reward" type="int" />
+    <var name="exp_reward" type="int" />
   </bean>
 
   <bean name="LevelBaseRow">

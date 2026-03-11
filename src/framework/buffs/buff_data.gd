@@ -60,6 +60,10 @@ enum StackBehavior {
 ## UI 图标。
 @export var icon: Texture2D
 
+## UI 图标资源路径（数据表驱动，res://...）。
+## [br]当 icon 未直接赋值时，可由运行时按该路径动态加载。
+@export var icon_path: String = ""
+
 ## Buff 类型。
 ## [br]影响 UI 显示颜色和驱散逻辑。
 @export var buff_type: BuffType = BuffType.BUFF

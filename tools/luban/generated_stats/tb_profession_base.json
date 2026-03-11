@@ -458,7 +458,7 @@
     "max_health": 3000,
     "speed": 100,
     "attack_power": 100,
-    "attack_speed": 4,
+    "attack_speed": 1,
     "defense": 0,
     "crit_rate": 0,
     "crit_damage": 1.5,

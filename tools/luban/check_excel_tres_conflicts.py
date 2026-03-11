@@ -9,6 +9,7 @@ from openpyxl import load_workbook
 FIELD_KEYS = [
     "buff_name",
     "description",
+    "icon_path",
     "buff_type",
     "duration",
     "max_stacks",
@@ -63,6 +64,7 @@ def parse_tres_buff(path: Path) -> dict | None:
         "buff_id": buff_id,
         "buff_name": pick(r'buff_name\s*=\s*"([^"]*)"'),
         "description": pick(r'description\s*=\s*"([^"]*)"'),
+        "icon_path": pick(r'icon_path\s*=\s*"([^"]*)"'),
         "buff_type": buff_type,
         "duration": float(pick(r"duration\s*=\s*([-\d.]+)", "0")),
         "max_stacks": int(pick(r"max_stacks\s*=\s*(\d+)", "1")),

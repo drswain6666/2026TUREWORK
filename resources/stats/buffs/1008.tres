@@ -29,3 +29,4 @@ max_stacks = 3
 stack_behavior = 2
 effects = Array[ExtResource("2_effect_base")]([SubResource("effect_silver_bolts"), SubResource("effect_visual")])
 show_float_text = false
+float_text_content = "圣银弩箭"

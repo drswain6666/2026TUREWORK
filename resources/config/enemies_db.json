@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-03-11T01:55:54.030137+00:00",
+  "generated_at": "2026-03-11T03:48:09.387813+00:00",
   "monsters": {
     "40001": {
       "monster_id": 40001,
@@ -8,7 +8,7 @@
       "monster_name": "skeleton_basic",
       "stats_path": "res://resources/stats/enemies/40001.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/skeleton/skeleton.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -18,7 +18,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 35
     },
     "40002": {
       "monster_id": 40002,
@@ -26,7 +26,7 @@
       "monster_name": "demon_basic",
       "stats_path": "res://resources/stats/enemies/40002.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/demon/demon.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -36,7 +36,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 55
     }
   },
   "monsters_by_level": {
@@ -46,7 +46,7 @@
       "monster_name": "skeleton_basic",
       "stats_path": "res://resources/stats/enemies/40001.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/skeleton/skeleton.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -56,7 +56,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 35
     },
     "40001:2": {
       "monster_id": 40001,
@@ -64,7 +64,7 @@
       "monster_name": "skeleton_basic",
       "stats_path": "res://resources/stats/enemies/40001.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/skeleton/skeleton.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -74,7 +74,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 35
     },
     "40001:3": {
       "monster_id": 40001,
@@ -82,7 +82,7 @@
       "monster_name": "skeleton_basic",
       "stats_path": "res://resources/stats/enemies/40001.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/skeleton/skeleton.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -92,7 +92,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 35
     },
     "40001:4": {
       "monster_id": 40001,
@@ -100,7 +100,7 @@
       "monster_name": "skeleton_basic",
       "stats_path": "res://resources/stats/enemies/40001.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/skeleton/skeleton.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -110,7 +110,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 35
     },
     "40001:5": {
       "monster_id": 40001,
@@ -118,7 +118,7 @@
       "monster_name": "skeleton_basic",
       "stats_path": "res://resources/stats/enemies/40001.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/skeleton/skeleton.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -128,7 +128,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 35
     },
     "40001:6": {
       "monster_id": 40001,
@@ -136,7 +136,7 @@
       "monster_name": "skeleton_basic",
       "stats_path": "res://resources/stats/enemies/40001.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/skeleton/skeleton.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -146,7 +146,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 35
     },
     "40001:7": {
       "monster_id": 40001,
@@ -154,7 +154,7 @@
       "monster_name": "skeleton_basic",
       "stats_path": "res://resources/stats/enemies/40001.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/skeleton/skeleton.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -164,7 +164,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 35
     },
     "40001:8": {
       "monster_id": 40001,
@@ -172,7 +172,7 @@
       "monster_name": "skeleton_basic",
       "stats_path": "res://resources/stats/enemies/40001.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/skeleton/skeleton.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -182,7 +182,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 35
     },
     "40001:9": {
       "monster_id": 40001,
@@ -190,7 +190,7 @@
       "monster_name": "skeleton_basic",
       "stats_path": "res://resources/stats/enemies/40001.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/skeleton/skeleton.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -200,7 +200,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 35
     },
     "40001:10": {
       "monster_id": 40001,
@@ -208,7 +208,7 @@
       "monster_name": "skeleton_basic",
       "stats_path": "res://resources/stats/enemies/40001.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/skeleton/skeleton.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -218,7 +218,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 35
     },
     "40002:1": {
       "monster_id": 40002,
@@ -226,7 +226,7 @@
       "monster_name": "demon_basic",
       "stats_path": "res://resources/stats/enemies/40002.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/demon/demon.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -236,7 +236,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 55
     },
     "40002:2": {
       "monster_id": 40002,
@@ -244,7 +244,7 @@
       "monster_name": "demon_basic",
       "stats_path": "res://resources/stats/enemies/40002.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/demon/demon.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -254,7 +254,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 55
     },
     "40002:3": {
       "monster_id": 40002,
@@ -262,7 +262,7 @@
       "monster_name": "demon_basic",
       "stats_path": "res://resources/stats/enemies/40002.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/demon/demon.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -272,7 +272,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 55
     },
     "40002:4": {
       "monster_id": 40002,
@@ -280,7 +280,7 @@
       "monster_name": "demon_basic",
       "stats_path": "res://resources/stats/enemies/40002.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/demon/demon.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -290,7 +290,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 55
     },
     "40002:5": {
       "monster_id": 40002,
@@ -298,7 +298,7 @@
       "monster_name": "demon_basic",
       "stats_path": "res://resources/stats/enemies/40002.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/demon/demon.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -308,7 +308,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 55
     },
     "40002:6": {
       "monster_id": 40002,
@@ -316,7 +316,7 @@
       "monster_name": "demon_basic",
       "stats_path": "res://resources/stats/enemies/40002.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/demon/demon.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -326,7 +326,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 55
     },
     "40002:7": {
       "monster_id": 40002,
@@ -334,7 +334,7 @@
       "monster_name": "demon_basic",
       "stats_path": "res://resources/stats/enemies/40002.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/demon/demon.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -344,7 +344,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 55
     },
     "40002:8": {
       "monster_id": 40002,
@@ -352,7 +352,7 @@
       "monster_name": "demon_basic",
       "stats_path": "res://resources/stats/enemies/40002.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/demon/demon.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -362,7 +362,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 55
     },
     "40002:9": {
       "monster_id": 40002,
@@ -370,7 +370,7 @@
       "monster_name": "demon_basic",
       "stats_path": "res://resources/stats/enemies/40002.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/demon/demon.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -380,7 +380,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 55
     },
     "40002:10": {
       "monster_id": 40002,
@@ -388,7 +388,7 @@
       "monster_name": "demon_basic",
       "stats_path": "res://resources/stats/enemies/40002.tres",
       "enemy_scene_path": "res://src/content/entities/enemies/demon/demon.tscn",
-      "max_health": 10000,
+      "max_health": 1000,
       "speed": 50,
       "attack_power": 10,
       "attack_speed": 1,
@@ -398,7 +398,7 @@
       "energy_max": 0,
       "energy_current": 0,
       "energy_regen_per_second": 0,
-      "gold_reward": 5
+      "exp_reward": 55
     }
   }
 }

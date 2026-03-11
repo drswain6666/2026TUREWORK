@@ -39,11 +39,36 @@ def _replace_line(text: str, key: str, value: str) -> str:
     replacement = f"{key} = {value}"
     if re.search(pattern, text, flags=re.MULTILINE):
         return re.sub(pattern, replacement, text, count=1, flags=re.MULTILINE)
-    return text
+    return text + f"\n{replacement}\n"
 
 
 def _escape_gd_string(value: str) -> str:
     return value.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def _is_float_text(value: str) -> bool:
+    try:
+        float(value)
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
+def _format_color_expr(value: object) -> str:
+    text = str(value or "").strip()
+    if text == "":
+        # Match BuffData.has_custom_float_text_color() sentinel.
+        return "Color(-1, -1, -1, -1)"
+    if text.startswith("Color(") and text.endswith(")"):
+        return text
+    if "," in text:
+        parts = [p.strip() for p in text.split(",")]
+        if len(parts) in (3, 4) and all(_is_float_text(p) for p in parts):
+            if len(parts) == 3:
+                parts.append("1")
+            formatted = ", ".join(format(float(p), "g") for p in parts)
+            return f"Color({formatted})"
+    return f"Color(\"{_escape_gd_string(text)}\")"
 
 
 def _sync_one_tres(tres_path: Path, buff: dict) -> bool:
@@ -52,6 +77,7 @@ def _sync_one_tres(tres_path: Path, buff: dict) -> bool:
 
     updated = _replace_line(updated, "buff_name", f"\"{_escape_gd_string(str(buff.get('buff_name', '')))}\"")
     updated = _replace_line(updated, "description", f"\"{_escape_gd_string(str(buff.get('description', '')))}\"")
+    updated = _replace_line(updated, "icon_path", f"\"{_escape_gd_string(str(buff.get('icon_path', '')))}\"")
     updated = _replace_line(updated, "buff_type", str(BUFF_TYPE_TO_INT.get(str(buff.get("buff_type", "BUFF")), 0)))
     updated = _replace_line(updated, "duration", _format_float(buff.get("duration", 0.0)))
     updated = _replace_line(updated, "max_stacks", str(int(buff.get("max_stacks", 1))))
@@ -75,7 +101,7 @@ def _sync_one_tres(tres_path: Path, buff: dict) -> bool:
     updated = _replace_line(
         updated,
         "float_text_color",
-        f"\"{_escape_gd_string(str(buff.get('float_text_color', '')))}\"",
+        _format_color_expr(buff.get("float_text_color", "")),
     )
 
     vfx_scene = str(buff.get("vfx_scene", ""))

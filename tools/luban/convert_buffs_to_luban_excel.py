@@ -53,6 +53,7 @@ def main() -> None:
             "string",
             "string",
             "string",
+            "string",
             "BuffType",
             "float",
             "int",

@@ -14,6 +14,7 @@ REQUIRED_BASE_COLUMNS = [
     "buff_id",
     "buff_name",
     "description",
+    "icon_path",
     "buff_type",
     "duration",
     "max_stacks",
@@ -126,6 +127,10 @@ def validate_base(base_path: Path) -> tuple[set[str], list[str]]:
         stack_behavior = _as_str(ws.cell(row=row, column=cols["stack_behavior"]).value)
         if stack_behavior not in STACK_BEHAVIOR_SET:
             _err(errors, "buff_base.xlsx", row, "stack_behavior", f"invalid enum: {stack_behavior}")
+
+        icon_path = _as_str(ws.cell(row=row, column=cols["icon_path"]).value)
+        if icon_path != "" and not icon_path.startswith("res://"):
+            _err(errors, "buff_base.xlsx", row, "icon_path", "must start with res:// or be empty")
 
         try:
             duration = _parse_float(ws.cell(row=row, column=cols["duration"]).value)

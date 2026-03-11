@@ -527,7 +527,7 @@ def main() -> int:
         if _sync_stats_tres(
             stats_path,
             base_row,
-            extra_int_fields=["level", "gold_reward", "monster_id", "monster_level", "shield_type", "shield_priority"],
+            extra_int_fields=["level", "exp_reward", "monster_id", "monster_level", "shield_type", "shield_priority"],
         ):
             updated += 1
 

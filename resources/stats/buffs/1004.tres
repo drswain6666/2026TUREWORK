@@ -39,3 +39,4 @@ buff_name = "致命打击"
 description = "移动速度+30%，攻击力+30，下次攻击后消失"
 duration = 3
 effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats"), SubResource("effect_consume"), SubResource("effect_weapon_glow"), SubResource("effect_trail")])
+float_text_content = "致命打击"

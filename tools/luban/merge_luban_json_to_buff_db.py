@@ -80,6 +80,7 @@ def main() -> int:
             "buff_id": buff_id,
             "buff_name": str(base["buff_name"]),
             "description": str(base["description"]),
+            "icon_path": str(base.get("icon_path", "")),
             "buff_type": BUFF_TYPE_MAP[int(base["buff_type"])],
             "duration": float(base["duration"]),
             "max_stacks": int(base["max_stacks"]),

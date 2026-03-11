@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-03-11T01:51:04.021256+00:00",
+  "generated_at": "2026-03-11T03:48:08.771064+00:00",
   "progression_constants": {
     "upgrade_cost_constant": 1,
     "initial_skill_points": 1,
@@ -56,9 +56,9 @@
       "description": "骷髅投掷骨簇",
       "is_passive": false,
       "cooldown": 1.2,
-      "windup_duration": 0.0,
-      "active_duration": 0.0,
-      "recovery_duration": 0.0,
+      "windup_duration": 0.1,
+      "active_duration": 0.1,
+      "recovery_duration": 0.5,
       "can_move_during_recovery": true,
       "energy_cost": 0.0,
       "tracking_range": 1000.0,

@@ -23,3 +23,33 @@ description = "移动速度降低30%"
 buff_type = 1
 duration = 3
 effects = Array[ExtResource("1_mvpnl")]([SubResource("effect_slow")])
+
+icon_path = ""
+
+max_stacks = 1
+
+stack_behavior = 0
+
+is_dispellable = true
+
+show_float_text = true
+
+float_text_content = "减速"
+
+float_text_animation = ""
+
+float_text_color = Color(-1, -1, -1, -1)
+
+vfx_scene = ""
+
+vfx_offset_x = 0
+
+vfx_offset_y = 0
+
+vfx_scale_x = 1
+
+vfx_scale_y = 1
+
+sfx_apply = ""
+
+sfx_remove = ""

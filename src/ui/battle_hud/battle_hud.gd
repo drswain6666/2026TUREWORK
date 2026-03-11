@@ -39,6 +39,16 @@ signal next_wave_confirmed()
 @export var next_wave_label: Label
 ## 下一波确认按钮
 @export var next_wave_button: Button
+## 下一波取消按钮
+@export var next_wave_cancel_button: Button
+
+const UE_FAST: float = 0.08
+const UE_NORMAL: float = 0.12
+const UE_SLOW: float = 0.18
+const NEXT_WAVE_HOVER_SCALE: Vector2 = Vector2(1.04, 1.04)
+const NEXT_WAVE_PRESSED_SCALE: Vector2 = Vector2(0.97, 0.97)
+const EXP_FLOAT_OFFSET_Y: float = 0.0
+const LEVEL_UP_FLOAT_OFFSET_Y: float = -50.0
 
 var _last_timer_text: String = ""
 var _current_level: int = 1
@@ -51,6 +61,9 @@ var _last_upgrade_hint_visible: bool = false
 var _upgrade_hint_pulse_time: float = 0.0
 var _upgrade_hint_base_scale: Vector2 = Vector2.ONE
 var _upgrade_hint_base_modulate: Color = Color.WHITE
+var _next_wave_panel_tween: Tween = null
+var _next_wave_button_tween: Tween = null
+var _next_wave_button_hovered: bool = false
 
 
 func _ready() -> void:
@@ -62,6 +75,9 @@ func _ready() -> void:
 		next_wave_panel.visible = false
 	if next_wave_button and not next_wave_button.pressed.is_connected(_on_next_wave_button_pressed):
 		next_wave_button.pressed.connect(_on_next_wave_button_pressed)
+	if next_wave_cancel_button and not next_wave_cancel_button.pressed.is_connected(_on_next_wave_cancel_button_pressed):
+		next_wave_cancel_button.pressed.connect(_on_next_wave_cancel_button_pressed)
+	_bind_next_wave_interactions()
 	if not EventBus.progression_initialized.is_connected(_on_progression_initialized):
 		EventBus.progression_initialized.connect(_on_progression_initialized)
 	if not EventBus.experience_changed.is_connected(_on_experience_changed):
@@ -128,18 +144,83 @@ func show_next_wave_confirm(next_wave_index: int) -> void:
 	if not next_wave_panel:
 		return
 	next_wave_panel.visible = true
+	next_wave_panel.scale = Vector2(0.94, 0.94)
+	next_wave_panel.modulate = Color(1, 1, 1, 0)
+	if _next_wave_panel_tween:
+		_next_wave_panel_tween.kill()
+	_next_wave_panel_tween = create_tween()
+	_next_wave_panel_tween.set_parallel(true)
+	_next_wave_panel_tween.tween_property(next_wave_panel, "scale", Vector2.ONE, UE_SLOW).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_next_wave_panel_tween.tween_property(next_wave_panel, "modulate", Color(1, 1, 1, 1), UE_NORMAL).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if next_wave_button:
+		next_wave_button.scale = Vector2.ONE
+		_next_wave_button_hovered = false
+	if next_wave_cancel_button:
+		next_wave_cancel_button.scale = Vector2.ONE
 	if next_wave_label:
 		next_wave_label.text = "第 %d 波已结束\n确认开始第 %d 波" % [maxi(1, next_wave_index - 1), next_wave_index]
 
 
 func hide_next_wave_confirm() -> void:
 	if next_wave_panel:
+		if _next_wave_panel_tween:
+			_next_wave_panel_tween.kill()
 		next_wave_panel.visible = false
+		next_wave_panel.scale = Vector2.ONE
+		next_wave_panel.modulate = Color.WHITE
 
 
 func _on_next_wave_button_pressed() -> void:
+	_play_next_wave_button_scale(NEXT_WAVE_PRESSED_SCALE, UE_FAST, Tween.TRANS_CUBIC, Tween.EASE_OUT)
 	hide_next_wave_confirm()
 	next_wave_confirmed.emit()
+
+
+func _on_next_wave_cancel_button_pressed() -> void:
+	hide_next_wave_confirm()
+
+
+func _bind_next_wave_interactions() -> void:
+	if not next_wave_button:
+		return
+	if not next_wave_button.mouse_entered.is_connected(_on_next_wave_button_mouse_entered):
+		next_wave_button.mouse_entered.connect(_on_next_wave_button_mouse_entered)
+	if not next_wave_button.mouse_exited.is_connected(_on_next_wave_button_mouse_exited):
+		next_wave_button.mouse_exited.connect(_on_next_wave_button_mouse_exited)
+	if not next_wave_button.button_down.is_connected(_on_next_wave_button_down):
+		next_wave_button.button_down.connect(_on_next_wave_button_down)
+	if not next_wave_button.button_up.is_connected(_on_next_wave_button_up):
+		next_wave_button.button_up.connect(_on_next_wave_button_up)
+
+
+func _on_next_wave_button_mouse_entered() -> void:
+	_next_wave_button_hovered = true
+	_play_next_wave_button_scale(NEXT_WAVE_HOVER_SCALE, UE_FAST, Tween.TRANS_CUBIC, Tween.EASE_OUT)
+
+
+func _on_next_wave_button_mouse_exited() -> void:
+	_next_wave_button_hovered = false
+	_play_next_wave_button_scale(Vector2.ONE, UE_FAST, Tween.TRANS_CUBIC, Tween.EASE_OUT)
+
+
+func _on_next_wave_button_down() -> void:
+	_play_next_wave_button_scale(NEXT_WAVE_PRESSED_SCALE, UE_FAST, Tween.TRANS_CUBIC, Tween.EASE_OUT)
+
+
+func _on_next_wave_button_up() -> void:
+	var target_scale: Vector2 = Vector2.ONE
+	if _next_wave_button_hovered:
+		target_scale = NEXT_WAVE_HOVER_SCALE
+	_play_next_wave_button_scale(target_scale, UE_NORMAL, Tween.TRANS_BACK, Tween.EASE_OUT)
+
+
+func _play_next_wave_button_scale(target_scale: Vector2, duration: float, trans: Tween.TransitionType, ease_type: Tween.EaseType) -> void:
+	if not next_wave_button:
+		return
+	if _next_wave_button_tween:
+		_next_wave_button_tween.kill()
+	_next_wave_button_tween = create_tween()
+	_next_wave_button_tween.tween_property(next_wave_button, "scale", target_scale, duration).set_trans(trans).set_ease(ease_type)
 
 
 func _on_progression_initialized(entity: Node, current_level: int, _max_level: int, current_exp: int, required_exp: int) -> void:
@@ -155,6 +236,9 @@ func _on_progression_initialized(entity: Node, current_level: int, _max_level: i
 func _on_experience_changed(entity: Node, current_exp: int, required_exp: int, fill_ratio: float) -> void:
 	if not _is_character_entity(entity):
 		return
+	var gained_exp: int = maxi(0, current_exp - _current_exp)
+	if gained_exp > 0:
+		FloatText.show_experience_gain_text(gained_exp, _get_exp_float_text_spawn_pos())
 	_current_exp = maxi(0, current_exp)
 	_required_exp = maxi(0, required_exp)
 	_refresh_exp_text()
@@ -166,6 +250,7 @@ func _on_level_up(entity: Node, _old_level: int, new_level: int) -> void:
 		return
 	_current_level = maxi(1, new_level)
 	_refresh_exp_text()
+	FloatText.show_level_up_text(_current_level, _get_level_up_float_text_spawn_pos())
 
 
 func _refresh_exp_text() -> void:
@@ -188,6 +273,18 @@ func _calc_ratio(current_exp: int, required_exp: int) -> float:
 
 func _is_character_entity(entity: Node) -> bool:
 	return entity != null and entity.is_in_group("character")
+
+
+func _get_exp_float_text_spawn_pos() -> Vector2:
+	if not _tracked_character or not (_tracked_character is Node2D):
+		return Vector2.ZERO
+	return (_tracked_character as Node2D).global_position + Vector2(0, EXP_FLOAT_OFFSET_Y)
+
+
+func _get_level_up_float_text_spawn_pos() -> Vector2:
+	if not _tracked_character or not (_tracked_character is Node2D):
+		return Vector2.ZERO
+	return (_tracked_character as Node2D).global_position + Vector2(0, LEVEL_UP_FLOAT_OFFSET_Y)
 
 
 func _on_character_ready(character: Node) -> void:

@@ -17,6 +17,7 @@
     <var name="buff_id" type="string" />
     <var name="buff_name" type="string" />
     <var name="description" type="string" />
+    <var name="icon_path" type="string" />
     <var name="buff_type" type="BuffType" />
     <var name="duration" type="float" />
     <var name="max_stacks" type="int" />

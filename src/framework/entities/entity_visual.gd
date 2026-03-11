@@ -160,7 +160,14 @@ func _show_hurt_effect(damage_data: DamageData = null) -> void:
 	var sprite = get_node_or_null("AnimatedSprite2D")
 	if sprite and sprite.material:
 		sprite.material.set_shader_parameter("is_hurt", true)
-		get_tree().create_timer(flash_dur).timeout.connect(func(): sprite.material.set_shader_parameter("is_hurt", false))
+		get_tree().create_timer(flash_dur).timeout.connect(func() -> void:
+			# 定时回调时 sprite 可能已被销毁，先做有效性检查避免 Nil.material 报错。
+			if not is_instance_valid(sprite):
+				return
+			if not sprite.material:
+				return
+			sprite.material.set_shader_parameter("is_hurt", false)
+		)
 
 	# 2. 快速抖动反馈 (Hit Shake)
 	var tween = create_tween()
@@ -179,7 +186,10 @@ func _show_hurt_effect(damage_data: DamageData = null) -> void:
 			scene_instance.global_position = global_position
 			if scene_instance.has_method("restart"): scene_instance.restart()
 			# 自动清理：如果场景里没有自销毁逻辑，简单延迟后删除
-			get_tree().create_timer(2.0).timeout.connect(func(): scene_instance.queue_free())
+			get_tree().create_timer(2.0).timeout.connect(func() -> void:
+				if is_instance_valid(scene_instance):
+					scene_instance.queue_free()
+			)
 	else:
 		# 播放通用受击粒子
 		var particles = NodeUtils.get_child_of_type(self, CPUParticles2D, true)
