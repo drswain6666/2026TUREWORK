@@ -23,7 +23,6 @@ var _screen_transition: ColorRect = null
 var _battle_hud: BattleHUD = null
 var _level_manager: Node = null
 var _entity_layer: Node2D = null
-var _level_started: bool = false
 var _level_ended: bool = false
 
 
@@ -31,8 +30,8 @@ func _ready() -> void:
 	Engine.max_fps = 60
 	
 	# 从 BattleHUD 获取转场遮罩
-	var battle_hud_node: Node = get_node_or_null("BattleHUD")
-	_battle_hud = battle_hud_node as BattleHUD
+	var hud_node: Node = get_node_or_null("BattleHUD")
+	_battle_hud = hud_node as BattleHUD
 	if _battle_hud:
 		if _battle_hud.screen_transition:
 			_screen_transition = _battle_hud.screen_transition
@@ -50,7 +49,7 @@ func _ready() -> void:
 	_entity_layer = get_node_or_null("EntityLayer") as Node2D
 	
 	# 检查现有角色（通过 character 组查找，不依赖节点名称）
-	var existing_character = get_tree().get_first_node_in_group("character")
+	var existing_character: Node = get_tree().get_first_node_in_group("character")
 	
 	if existing_character:
 		_current_character = existing_character
@@ -66,9 +65,9 @@ func _show_hero_select() -> void:
 	_hero_select_ui = hero_select_scene.instantiate()
 	
 	# 添加到 BattleHUD 上层
-	var battle_hud = get_node_or_null("BattleHUD")
-	if battle_hud:
-		battle_hud.add_child(_hero_select_ui)
+	var hud_node: Node = get_node_or_null("BattleHUD")
+	if hud_node:
+		hud_node.add_child(_hero_select_ui)
 	else:
 		add_child(_hero_select_ui)
 	
@@ -128,7 +127,6 @@ func handle_game_over(character: Entity) -> void:
 
 
 func _begin_level() -> void:
-	_level_started = true
 	_level_ended = false
 	if _level_manager:
 		_bind_level_manager_signals()

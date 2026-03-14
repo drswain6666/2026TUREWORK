@@ -62,12 +62,18 @@ func _ready() -> void:
 	
 	# 监听全局震屏信号
 	if EventBus:
-		EventBus.screen_shake.connect(_on_screen_shake_requested)
+		if not EventBus.screen_shake.is_connected(_on_screen_shake_requested):
+			EventBus.screen_shake.connect(_on_screen_shake_requested)
 	
 	# 初始化逻辑位置
 	if is_instance_valid(follow_target):
 		_logical_position = follow_target.global_position
 		global_position = _logical_position
+
+
+func _exit_tree() -> void:
+	if EventBus and EventBus.screen_shake.is_connected(_on_screen_shake_requested):
+		EventBus.screen_shake.disconnect(_on_screen_shake_requested)
 
 
 ## 触发屏幕振动

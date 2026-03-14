@@ -1,9 +1,14 @@
+## 点击反馈特效
+##
+## 提供一个短时“缩小+淡出”反馈，播放完成后自动销毁。
 extends Node2D
 
+## 设置图标纹理（存在 Sprite2D 子节点时生效）。
 func set_icon(texture: Texture2D) -> void:
 	if has_node("Sprite2D"):
 		$Sprite2D.texture = texture
 
+## 启动反馈动画并在结束后释放节点。
 func _ready() -> void:
 	# 初始状态：正常大小 (1.0)
 	modulate.a = 1.0

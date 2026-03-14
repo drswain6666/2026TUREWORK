@@ -18,36 +18,43 @@ enum FlowState {
 var _current_state: FlowState = FlowState.LOGO
 
 
+## 启动入口：延迟一帧执行，确保 Autoload/场景树就绪。
 func _ready() -> void:
 	call_deferred("_boot_flow")
 
 
+## 引导流程启动（当前先进入 Logo 阶段占位）。
 func _boot_flow() -> void:
 	enter_logo_stage()
 
 
+## Logo 阶段（预留），目前直接切回主页。
 func enter_logo_stage() -> void:
 	_set_state(FlowState.LOGO)
 	# Logo 阶段预留：当前版本直接跳过。
 	enter_home()
 
 
+## 进入主页状态并确保当前场景为 Home。
 func enter_home() -> void:
 	_set_state(FlowState.HOME)
 	if not _is_current_home_scene():
 		ResourceLocator.go_to_home_scene()
 
 
+## 开始对局流程：切到选人状态并进入 Play 场景。
 func start_game_flow() -> void:
 	_set_state(FlowState.HERO_SELECT)
 	if not _is_current_play_scene():
 		ResourceLocator.go_to_play_scene()
 
 
+## 关卡正式开始（供外部系统回调）。
 func on_level_started() -> void:
 	_set_state(FlowState.LEVEL)
 
 
+## 关卡胜利：进入结果态后统一回到主页。
 func on_level_win() -> void:
 	if _current_state == FlowState.RESULT:
 		return
@@ -55,6 +62,7 @@ func on_level_win() -> void:
 	enter_home()
 
 
+## 关卡失败：进入结果态后统一回到主页。
 func on_level_fail() -> void:
 	if _current_state == FlowState.RESULT:
 		return
@@ -62,10 +70,12 @@ func on_level_fail() -> void:
 	enter_home()
 
 
+## 获取当前全局流程状态。
 func get_current_state() -> FlowState:
 	return _current_state
 
 
+## 内部状态切换：变更时发出 state_changed。
 func _set_state(new_state: FlowState) -> void:
 	if _current_state == new_state:
 		return
@@ -73,6 +83,7 @@ func _set_state(new_state: FlowState) -> void:
 	state_changed.emit(_current_state)
 
 
+## 当前场景是否已是 Home（避免重复切场）。
 func _is_current_home_scene() -> bool:
 	var current_scene: Node = get_tree().current_scene
 	if not current_scene:
@@ -82,6 +93,7 @@ func _is_current_home_scene() -> bool:
 	return current_scene.scene_file_path == ResourceLocator.manifest.home_scene.resource_path
 
 
+## 当前场景是否已是 Play（避免重复切场）。
 func _is_current_play_scene() -> bool:
 	var current_scene: Node = get_tree().current_scene
 	if not current_scene:

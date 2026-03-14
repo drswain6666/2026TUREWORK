@@ -13,11 +13,13 @@ const StatContainerScript = preload("res://src/framework/components/stat_contain
 @export var crit_value_label: Label
 @export var move_speed_value_label: Label
 
+## 当前角色及其属性容器引用（角色变化时重绑）
 var _character: Entity = null
 var _stat_container: Node = null
 
 
 func _ready() -> void:
+	# 监听角色就绪，兼容角色晚于 UI 初始化的时序
 	if not EventBus.character_ready.is_connected(_on_character_ready):
 		EventBus.character_ready.connect(_on_character_ready)
 	var character := get_tree().get_first_node_in_group("character") as Entity
@@ -28,11 +30,13 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if EventBus.character_ready.is_connected(_on_character_ready):
 		EventBus.character_ready.disconnect(_on_character_ready)
+	# 防止面板释放后仍接收 stat_changed
 	_disconnect_stat_signal()
 	_character = null
 	_stat_container = null
 
 
+## 绑定角色，并订阅属性变化事件以刷新面板。
 func _on_character_ready(character: Node) -> void:
 	if not (character is Entity):
 		return
@@ -48,10 +52,12 @@ func _on_character_ready(character: Node) -> void:
 	_refresh_all()
 
 
+## 任意属性变更后统一全量刷新，保证面板展示一致性。
 func _on_stat_changed(_stat_type: int, _old_value: float, _new_value: float) -> void:
 	_refresh_all()
 
 
+## 从角色读取核心战斗属性并刷新所有文本控件。
 func _refresh_all() -> void:
 	if _character == null:
 		return
@@ -85,6 +91,7 @@ func _refresh_all() -> void:
 		move_speed_value_label.text = str(int(round(move_speed)))
 
 
+## 断开旧角色 stat_changed 连接。
 func _disconnect_stat_signal() -> void:
 	if _stat_container and _stat_container.has_signal("stat_changed"):
 		if _stat_container.stat_changed.is_connected(_on_stat_changed):

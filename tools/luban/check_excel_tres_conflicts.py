@@ -31,6 +31,19 @@ BUFF_TYPE_INT_TO_NAME = {0: "BUFF", 1: "DEBUFF", 2: "HIDDEN"}
 STACK_BEHAVIOR_INT_TO_NAME = {0: "REFRESH", 1: "EXTEND", 2: "STACK", 3: "INDEPENDENT", 4: "DENY"}
 
 
+def _pick_color_expr(text: str) -> str:
+    # 支持：
+    # 1) float_text_color = "red"
+    # 2) float_text_color = Color(1, 1, 1, 1)
+    color_call = re.search(r"float_text_color\s*=\s*(Color\([^)]*\))", text, re.MULTILINE)
+    if color_call:
+        return color_call.group(1)
+    quoted = re.search(r'float_text_color\s*=\s*"([^"]*)"', text, re.MULTILINE)
+    if quoted:
+        return quoted.group(1)
+    return ""
+
+
 def parse_tres_buff(path: Path) -> dict | None:
     text = path.read_text(encoding="utf-8", errors="ignore")
     if "script_class=\"BuffData\"" not in text:
@@ -73,7 +86,7 @@ def parse_tres_buff(path: Path) -> dict | None:
         "show_float_text": pick(r"show_float_text\s*=\s*(true|false)", "true").lower() == "true",
         "float_text_content": pick(r'float_text_content\s*=\s*"([^"]*)"'),
         "float_text_animation": pick(r'float_text_animation\s*=\s*"([^"]*)"'),
-        "float_text_color": pick(r'float_text_color\s*=\s*"([^"]*)"'),
+        "float_text_color": _pick_color_expr(text),
         "vfx_scene": pick(r'vfx_scene\s*=\s*"([^"]*)"'),
         "vfx_offset_x": float(pick(r"vfx_offset_x\s*=\s*([-\d.]+)", "0")),
         "vfx_offset_y": float(pick(r"vfx_offset_y\s*=\s*([-\d.]+)", "0")),
@@ -86,17 +99,29 @@ def parse_tres_buff(path: Path) -> dict | None:
         if re.search(rf"^\s*{re.escape(field)}\s*=", text, re.MULTILINE):
             present_fields.add(field)
 
-    # Backward compatibility: some old .tres use vector form vfx_offset = Vector2(x, y)
-    vec_match = re.search(
+    # 兼容写法1：vfx_offset = Vector2(x, y)
+    offset_vec_match = re.search(
         r"^\s*vfx_offset\s*=\s*Vector2\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)\s*$",
         text,
         re.MULTILINE,
     )
-    if vec_match:
-        result["vfx_offset_x"] = float(vec_match.group(1))
-        result["vfx_offset_y"] = float(vec_match.group(2))
+    if offset_vec_match:
+        result["vfx_offset_x"] = float(offset_vec_match.group(1))
+        result["vfx_offset_y"] = float(offset_vec_match.group(2))
         present_fields.add("vfx_offset_x")
         present_fields.add("vfx_offset_y")
+
+    # 兼容写法2：vfx_scale = Vector2(x, y)
+    scale_vec_match = re.search(
+        r"^\s*vfx_scale\s*=\s*Vector2\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)\s*$",
+        text,
+        re.MULTILINE,
+    )
+    if scale_vec_match:
+        result["vfx_scale_x"] = float(scale_vec_match.group(1))
+        result["vfx_scale_y"] = float(scale_vec_match.group(2))
+        present_fields.add("vfx_scale_x")
+        present_fields.add("vfx_scale_y")
 
     result["__present_fields"] = present_fields
     return result
@@ -134,7 +159,7 @@ def load_excel_base(path: Path) -> dict[str, dict]:
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     excel_path = repo_root / "config" / "buffs" / "buff_base.xlsx"
-    tres_root = repo_root / "resources" / "buffs"
+    tres_root = repo_root / "resources" / "stats" / "buffs"
 
     excel_rows = load_excel_base(excel_path)
     conflicts: list[str] = []

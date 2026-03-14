@@ -10,9 +10,11 @@ const EnergyComponentScript = preload("res://src/framework/components/energy_com
 @export var health_label: Label
 @export var energy_label: Label
 
+## 当前绑定的玩家实体及其组件缓存（角色切换时会重绑）
 var _character: Entity = null
 var _health_component: Node = null
 var _energy_component: Node = null
+## UI 缓存数值（避免每次都反查组件）
 var _current_health: float = 0.0
 var _max_health: float = 0.0
 var _current_energy: float = 0.0
@@ -20,8 +22,10 @@ var _max_energy: float = 0.0
 
 
 func _ready() -> void:
+	# 监听角色就绪事件，支持开局延迟生成角色的场景流程
 	if not EventBus.character_ready.is_connected(_on_character_ready):
 		EventBus.character_ready.connect(_on_character_ready)
+	# 面板尺寸变化时按新宽度重算填充长度
 	resized.connect(_refresh_bars)
 	var character := get_tree().get_first_node_in_group("character") as Entity
 	if character:
@@ -31,9 +35,11 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if EventBus.character_ready.is_connected(_on_character_ready):
 		EventBus.character_ready.disconnect(_on_character_ready)
+	# 动态连接的实体信号在退出时统一断开，避免悬空回调
 	_disconnect_entity_signals()
 
 
+## 绑定新角色并同步当前血/能状态。
 func _on_character_ready(character: Node) -> void:
 	if not (character is Entity):
 		return
@@ -57,18 +63,21 @@ func _on_character_ready(character: Node) -> void:
 	_refresh_bars()
 
 
+## 角色血量变化回调。
 func _on_health_changed(current_health: float, max_health: float) -> void:
 	_current_health = maxf(0.0, current_health)
 	_max_health = maxf(1.0, max_health)
 	_refresh_bars()
 
 
+## 角色能量变化回调。
 func _on_energy_changed(current_energy: float, max_energy: float) -> void:
 	_current_energy = maxf(0.0, current_energy)
 	_max_energy = maxf(0.0, max_energy)
 	_refresh_bars()
 
 
+## 将缓存数值映射为条形长度和文本。
 func _refresh_bars() -> void:
 	if health_fill and health_fill.get_parent():
 		var health_width: float = float(health_fill.get_parent().size.x)
@@ -87,6 +96,7 @@ func _refresh_bars() -> void:
 		energy_label.text = "%d / %d" % [int(round(_current_energy)), int(round(_max_energy))]
 
 
+## 断开当前角色相关信号并清空缓存引用。
 func _disconnect_entity_signals() -> void:
 	if _character:
 		if _character.has_signal("health_changed") and _character.health_changed.is_connected(_on_health_changed):

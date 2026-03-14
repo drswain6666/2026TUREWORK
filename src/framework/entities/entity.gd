@@ -43,6 +43,8 @@ const CORPSE_CLEANUP_DELAY: float = 3.0
 
 ## 尸体淡出持续时间（秒）
 const CORPSE_FADE_DURATION: float = 1.0
+## 经验溢出策略：false=升级后经验清零（当前项目规则）
+const CARRY_OVERFLOW_EXP: bool = false
 
 # ========== 导出属性 ==========
 
@@ -72,19 +74,17 @@ var current_level: int = 1
 var max_level: int = 1
 var current_exp: int = 0
 var required_exp: int = 0
-var _profession_id: StringName = &""
-var _carry_overflow_exp: bool = false
 
 ## 通用组件获取方法
-func get_component(type) -> Node:
-	if _component_cache.has(type):
-		var cached: Node = _component_cache[type] as Node
+func get_component(component_type) -> Node:
+	if _component_cache.has(component_type):
+		var cached: Node = _component_cache[component_type] as Node
 		if is_instance_valid(cached):
 			return cached
-		_component_cache.erase(type)
-	var found: Node = NodeUtils.get_child_of_type(self, type, true)
+		_component_cache.erase(component_type)
+	var found: Node = NodeUtils.get_child_of_type(self, component_type, true)
 	if found:
-		_component_cache[type] = found
+		_component_cache[component_type] = found
 	return found
 
 
@@ -326,8 +326,8 @@ func _setup_energy_component() -> void:
 func initialize_progression_from_entity(level_override: int = -1) -> void:
 	if stats == null or not ("profession_id" in stats):
 		return
-	_profession_id = stats.profession_id
-	if _profession_id.is_empty():
+	var profession_id: StringName = stats.profession_id
+	if profession_id.is_empty():
 		return
 	var entries := _get_stats_level_entries()
 	if entries.is_empty():
@@ -363,7 +363,7 @@ func add_experience(amount: int) -> void:
 	EventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
 	while current_level < max_level and required_exp > 0 and current_exp >= required_exp:
 		var old_level := current_level
-		current_exp = maxi(0, current_exp - required_exp) if _carry_overflow_exp else 0
+		current_exp = maxi(0, current_exp - required_exp) if CARRY_OVERFLOW_EXP else 0
 		current_level = mini(max_level, current_level + 1)
 		_apply_level_stats(current_level, true)
 		_grant_level_skill_points()
@@ -591,15 +591,6 @@ func _physics_process(delta: float) -> void:
 	
 	# 统一执行移动滑动逻辑
 	move_and_slide()
-
-## 更新实体的z_index以实现2D等距视角的深度排序
-func _update_z_index() -> void:
-	# 兼容保留：当前项目改为父层 YSort，这里不再参与主排序。
-	var base_z_index: int = 0
-	# 根据Y坐标计算z_index偏移
-	# 在等距/俯视视角中，Y坐标大的（屏幕下方的，更靠近摄像机的）应该有更大的z_index，这样才会被后绘制，显示在前面
-	# 直接加上Y坐标，这样Y坐标大的会有更大的z_index
-	z_index = base_z_index + int(global_position.y)
 
 ## 碰撞形状同步：将子组件（受击盒、交互盒）的形状强制同步为根节点的 PhysicsCollision
 ## 这样你只需要在编辑器里调整一个 PhysicsCollision，其他都会自动创建并对齐

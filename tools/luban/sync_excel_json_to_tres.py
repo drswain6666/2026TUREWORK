@@ -42,6 +42,11 @@ def _replace_line(text: str, key: str, value: str) -> str:
     return text + f"\n{replacement}\n"
 
 
+def _remove_line(text: str, key: str) -> str:
+    pattern = rf"^\s*{re.escape(key)}\s*=.*(?:\r?\n)?"
+    return re.sub(pattern, "", text, flags=re.MULTILINE)
+
+
 def _escape_gd_string(value: str) -> str:
     return value.replace("\\", "\\\\").replace('"', '\\"')
 
@@ -69,6 +74,12 @@ def _format_color_expr(value: object) -> str:
             formatted = ", ".join(format(float(p), "g") for p in parts)
             return f"Color({formatted})"
     return f"Color(\"{_escape_gd_string(text)}\")"
+
+
+def _format_vector2_expr(x_value: object, y_value: object, default_x: float, default_y: float) -> str:
+    x = _format_float(x_value, default_x)
+    y = _format_float(y_value, default_y)
+    return f"Vector2({x}, {y})"
 
 
 def _sync_one_tres(tres_path: Path, buff: dict) -> bool:
@@ -109,13 +120,25 @@ def _sync_one_tres(tres_path: Path, buff: dict) -> bool:
 
     vfx_offset = buff.get("vfx_offset", {})
     if isinstance(vfx_offset, dict):
-        updated = _replace_line(updated, "vfx_offset_x", _format_float(vfx_offset.get("x", 0.0)))
-        updated = _replace_line(updated, "vfx_offset_y", _format_float(vfx_offset.get("y", 0.0)))
+        updated = _replace_line(
+            updated,
+            "vfx_offset",
+            _format_vector2_expr(vfx_offset.get("x", 0.0), vfx_offset.get("y", 0.0), 0.0, 0.0),
+        )
+        # 清理历史遗留字段，避免误导。
+        updated = _remove_line(updated, "vfx_offset_x")
+        updated = _remove_line(updated, "vfx_offset_y")
 
     vfx_scale = buff.get("vfx_scale", {})
     if isinstance(vfx_scale, dict):
-        updated = _replace_line(updated, "vfx_scale_x", _format_float(vfx_scale.get("x", 1.0), 1.0))
-        updated = _replace_line(updated, "vfx_scale_y", _format_float(vfx_scale.get("y", 1.0), 1.0))
+        updated = _replace_line(
+            updated,
+            "vfx_scale",
+            _format_vector2_expr(vfx_scale.get("x", 1.0), vfx_scale.get("y", 1.0), 1.0, 1.0),
+        )
+        # 清理历史遗留字段，避免误导。
+        updated = _remove_line(updated, "vfx_scale_x")
+        updated = _remove_line(updated, "vfx_scale_y")
 
     updated = _replace_line(
         updated,

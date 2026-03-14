@@ -57,6 +57,7 @@ monster_groups = Array[ExtResource("4_group")]([SubResource("Group53001")])
 
 [sub_resource type="Resource" id="Wave1"]
 script = ExtResource("2_wave")
+survival_duration_seconds = 120
 fixed_interval_seconds = 1
 fixed_interval_batches = Array[ExtResource("3_batch")]([SubResource("Batch52001")])
 
@@ -71,6 +72,7 @@ monster_groups = Array[ExtResource("4_group")]([SubResource("Group53002")])
 [sub_resource type="Resource" id="Wave2"]
 script = ExtResource("2_wave")
 wave_index = 2
+survival_duration_seconds = 120
 fixed_interval_seconds = 1
 fixed_interval_batches = Array[ExtResource("3_batch")]([SubResource("Batch52002")])
 
@@ -89,6 +91,7 @@ monster_groups = Array[ExtResource("4_group")]([SubResource("Group53003"), SubRe
 [sub_resource type="Resource" id="Wave3"]
 script = ExtResource("2_wave")
 wave_index = 3
+survival_duration_seconds = 120
 fixed_interval_batches = Array[ExtResource("3_batch")]([SubResource("Batch52003")])
 
 [resource]

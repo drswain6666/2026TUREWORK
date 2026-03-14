@@ -9,69 +9,69 @@
 class_name CharacterMoveState
 extends State
 
-var command_receiver: CommandReceiverComponent
-var pathfinding: PathfindingComponent
-var sensor: SensorComponent
-var mover: MoverComponent
-var ability_controller: AbilityController
+var _command_receiver: CommandReceiverComponent
+var _pathfinding: PathfindingComponent
+var _sensor: SensorComponent
+var _mover: MoverComponent
+var _ability_controller: AbilityController
 
 func enter() -> void:
 	if entity:
-		command_receiver = entity.get_component(CommandReceiverComponent)
-		pathfinding = entity.get_component(PathfindingComponent)
-		sensor = entity.get_component(SensorComponent)
-		mover = entity.get_component(MoverComponent) as MoverComponent
-		ability_controller = entity.get_component(AbilityController) as AbilityController
+		_command_receiver = entity.get_component(CommandReceiverComponent)
+		_pathfinding = entity.get_component(PathfindingComponent)
+		_sensor = entity.get_component(SensorComponent)
+		_mover = entity.get_component(MoverComponent) as MoverComponent
+		_ability_controller = entity.get_component(AbilityController) as AbilityController
 		
 		entity.is_acting = false 
 		entity.play_anim("run")
 
 func physics_update(_delta: float) -> void:
-	if ability_controller and not ability_controller.can_move_now():
+	if _ability_controller and not _ability_controller.can_move_now():
 		entity.velocity = Vector2.ZERO
-		if mover:
-			mover.stop()
+		if _mover:
+			_mover.stop()
 		entity.play_anim("idle")
 		return
 
-	if not command_receiver or not command_receiver.has_command():
+	if not _command_receiver or not _command_receiver.has_command():
 		fsm.change_state("idle")
 		return
 		
-	var cmd = command_receiver.current_command
+	var current_command: PlayerCommand = _command_receiver.current_command
 	
-	if cmd.type != PlayerCommand.Type.MOVE_TO_POS and cmd.type != PlayerCommand.Type.ATTACK_MOVE_TO_POS:
+	if current_command.type != PlayerCommand.Type.MOVE_TO_POS and current_command.type != PlayerCommand.Type.ATTACK_MOVE_TO_POS:
 		fsm.change_state("idle")
 		return
 
-	if cmd.type == PlayerCommand.Type.ATTACK_MOVE_TO_POS and sensor:
-		var target = sensor.get_nearest_enemy()
+	if current_command.type == PlayerCommand.Type.ATTACK_MOVE_TO_POS and _sensor:
+		var target: Node = _sensor.get_nearest_enemy()
 		if is_instance_valid(target) and not ("is_dead" in target and target.is_dead):
-			command_receiver.current_command = PlayerCommand.attack_target(target)
+			_command_receiver.current_command = PlayerCommand.attack_target(target)
 			fsm.change_state("chase")
 			return
 
-	var target_pos = cmd.target_position
-	if pathfinding:
-		pathfinding.set_target_position(target_pos)
+	var target_pos: Vector2 = current_command.target_position
+	if _pathfinding:
+		_pathfinding.set_target_position(target_pos)
 		
 		# 到达判定用 PhysicsCollision（更准确），但路径点和方向计算用根节点
-		if pathfinding.is_navigation_finished() or entity.get_physics_position().distance_to(target_pos) < 15.0:
-			command_receiver.clear_command()
+		if _pathfinding.is_navigation_finished() or entity.get_physics_position().distance_to(target_pos) < 15.0:
+			_command_receiver.clear_command()
 			entity.velocity = Vector2.ZERO
-			if mover:
-				mover.stop()
+			if _mover:
+				_mover.stop()
 			fsm.change_state("idle")
 			return
 			
-		var next_pos = pathfinding.get_next_path_position()
-		var direction = (next_pos - entity.global_position).normalized()
+		var next_pos: Vector2 = _pathfinding.get_next_path_position()
+		var direction: Vector2 = (next_pos - entity.global_position).normalized()
 		
-		if mover:
-			mover.move_in_direction(direction)
+		if _mover:
+			_mover.move_in_direction(direction)
 
 func exit() -> void:
 	if entity:
 		entity.velocity = Vector2.ZERO
-		if mover:
-			mover.stop()
+		if _mover:
+			_mover.stop()

@@ -17,8 +17,8 @@ extends AbilityManifest
 ## 飞行速度（像素/秒）
 @export var speed: float = 20.0
 
-## 目标分组（用于碰撞检测）
-@export var target_group: String
+## 兼容旧场景字段（已弃用）：当前命中逻辑由 Hitbox/HitboxSpawner 负责，不再使用 target_group。
+@export var target_group: String = ""
 
 ## 最大飞行距离（超过后自动销毁）
 @export var max_distance: float = 1000.0
@@ -34,6 +34,10 @@ extends AbilityManifest
 
 ## 命中时应用的 Buff（可选）
 @export var hit_buff: BuffData
+## 命中Buff前置技能ID（可选）：当配置后，只有施法者该技能等级达到要求才会附带 hit_buff
+@export var hit_buff_required_skill_id: StringName = &""
+## 命中Buff前置技能最低等级（与 hit_buff_required_skill_id 搭配使用）
+@export var hit_buff_required_skill_level: int = 1
 
 ## 当前飞行方向
 var current_dir: Vector2 = Vector2.ZERO
@@ -131,6 +135,8 @@ func _on_hitbox_hit(_hurtbox: Hurtbox) -> void:
 func _apply_hit_buff(target: Node) -> void:
 	if not hit_buff:
 		return
+	if not _can_apply_hit_buff():
+		return
 	
 	if not target.has_method("get_component"):
 		return
@@ -144,26 +150,20 @@ func _apply_hit_buff(target: Node) -> void:
 		buff_comp.apply_buff(hit_buff, source)
 
 
+func _can_apply_hit_buff() -> bool:
+	if hit_buff_required_skill_id.is_empty():
+		return true
+	if context == null or context.caster == null:
+		return false
+	if not context.caster.has_method("get_component"):
+		return false
+	var ability_controller = context.caster.get_component(AbilityController)
+	if ability_controller == null:
+		return false
+	return ability_controller.get_skill_level(hit_buff_required_skill_id) >= maxi(1, hit_buff_required_skill_level)
+
+
 ## 通知技能命中（触发 Ability.ability_hit 信号）
 func _notify_ability_hit(target: Node) -> void:
 	if context and context.ability:
 		context.ability.ability_hit.emit(target, context)
-
-
-func _on_area_2d_area_entered(area: Area2D) -> void:
-	var target_entity: Entity = NodeUtils.get_first_parent_of_type(area, Entity)
-
-	if target_entity != null and target_entity.is_in_group(target_group):
-		_handle_impact(target_entity)
-
-
-func _handle_impact(target: Node) -> void:
-	# 表现：发射信号（可用于触发爆炸特效、打击音效等）
-	projectile_hit.emit(target)
-	
-	# 如果有简单音效配置，直接播放
-	if hit_sound != null:
-		AudioController.play(hit_sound, global_position)
-	
-	# 销毁
-	queue_free()

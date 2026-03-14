@@ -1,12 +1,21 @@
+## 敌人追击状态
+##
+## 基于 AbilityController 的“普攻目标/范围”进行追击：
+## - 超出追踪范围 -> 回 idle
+## - 进入攻击范围 -> 切 attack
+## - 其余情况持续寻路逼近
 class_name EnemyChaseState
 extends State
 
+## 限频路径刷新，避免大量敌人同帧重算路径
 var _last_path_update_time: float = 0.0
 const PATH_UPDATE_INTERVAL: float = 0.2
+## 常用组件缓存
 var _ability_controller: AbilityController = null
 var _pathfinding: PathfindingComponent = null
 var _mover: MoverComponent = null
 
+## 进入追击态：缓存组件并随机化首次寻路更新时间。
 func enter() -> void:
 	if entity:
 		entity.play_anim("run")
@@ -16,6 +25,7 @@ func enter() -> void:
 
 	_last_path_update_time = randf_range(0, PATH_UPDATE_INTERVAL) # 随机化初始时间，防止大量怪合同帧寻路
 
+## 追击态主循环：目标校验 -> 范围判定 -> 移动求解。
 func physics_update(delta: float) -> void:
 	if not entity or entity.is_dead:
 		fsm.change_state("idle")

@@ -68,7 +68,7 @@ var _inspector_growth_mode: bool = false
 ## [br]• `speed`: 投射物速度（ProjectileManifest 使用）
 ## [br]• `duration`: 持续时间（AbilityAOEDamage 等持续效果使用）
 ## [br]• `attack_scaling`: 攻击力系数（旧版 DamageCalculator 使用，已废弃）
-## [br]• `knockback_force`: 击退力度（KnockbackComponent 使用）
+## [br]• `knockback_force`: 击退力度（旧组件链路已弃用；当前建议通过 HitEffectData/HitEffectComponent 配置）
 ## [br][b]注意：[/b]这些默认值只是示例，不需要的参数可以删除或留空。
 ## [br]键名应与组件所需的参数名保持一致。
 ## [br][b]伤害相关参数已迁移到 damage_strategy，此处的 damage/base_damage 仅作为 fallback。[/b]

@@ -15,7 +15,8 @@ var _skill_to_button: Dictionary = {}
 
 
 func _ready() -> void:
-	EventBus.character_ready.connect(_on_character_ready)
+	if not EventBus.character_ready.is_connected(_on_character_ready):
+		EventBus.character_ready.connect(_on_character_ready)
 	if not EventBus.skill_upgrade_state_changed.is_connected(_on_skill_upgrade_state_changed):
 		EventBus.skill_upgrade_state_changed.connect(_on_skill_upgrade_state_changed)
 
@@ -23,6 +24,13 @@ func _ready() -> void:
 	var character = get_tree().get_first_node_in_group("character") as Entity
 	if character:
 		_on_character_ready(character)
+
+
+func _exit_tree() -> void:
+	if EventBus.character_ready.is_connected(_on_character_ready):
+		EventBus.character_ready.disconnect(_on_character_ready)
+	if EventBus.skill_upgrade_state_changed.is_connected(_on_skill_upgrade_state_changed):
+		EventBus.skill_upgrade_state_changed.disconnect(_on_skill_upgrade_state_changed)
 
 
 func _on_character_ready(character: Entity) -> void:
@@ -83,8 +91,11 @@ func _on_character_ready(character: Entity) -> void:
 			btn.upgrade_requested.connect(_on_upgrade_requested)
 
 		# 绑定槽位指定的键位（覆盖场景中的 shortcut）
-		if key != "" and "binded_key" in btn:
-			btn.binded_key = key
+		if key != "":
+			if "bound_key" in btn:
+				btn.bound_key = key
+			elif "binded_key" in btn: # 兼容旧命名
+				btn.binded_key = key
 		var skill_id: StringName = data.get("skill_id", &"")
 		if not skill_id.is_empty():
 			_skill_to_button[skill_id] = btn
@@ -109,7 +120,9 @@ func _setup_passive_button(ability: Ability) -> void:
 		passive_button.set_ability(ability)
 
 	# 被动技能不需要快捷键
-	if "binded_key" in passive_button:
+	if "bound_key" in passive_button:
+		passive_button.bound_key = ""
+	elif "binded_key" in passive_button: # 兼容旧命名
 		passive_button.binded_key = ""
 
 

@@ -55,6 +55,7 @@ var _current_level: int = 1
 var _current_exp: int = 0
 var _required_exp: int = 0
 var _tracked_character: Entity = null
+var _tracked_ability_controller: AbilityController = null
 var _available_skill_points: int = 0
 var _can_upgrade_any: bool = false
 var _last_upgrade_hint_visible: bool = false
@@ -107,6 +108,22 @@ func _ready() -> void:
 	var character := get_tree().get_first_node_in_group("character") as Entity
 	if character:
 		_on_character_ready(character)
+
+
+func _exit_tree() -> void:
+	if EventBus.progression_initialized.is_connected(_on_progression_initialized):
+		EventBus.progression_initialized.disconnect(_on_progression_initialized)
+	if EventBus.experience_changed.is_connected(_on_experience_changed):
+		EventBus.experience_changed.disconnect(_on_experience_changed)
+	if EventBus.level_up.is_connected(_on_level_up):
+		EventBus.level_up.disconnect(_on_level_up)
+	if EventBus.character_ready.is_connected(_on_character_ready):
+		EventBus.character_ready.disconnect(_on_character_ready)
+	if EventBus.skill_points_changed.is_connected(_on_skill_points_changed):
+		EventBus.skill_points_changed.disconnect(_on_skill_points_changed)
+	if EventBus.global_skill_upgrade_state_changed.is_connected(_on_global_skill_upgrade_state_changed):
+		EventBus.global_skill_upgrade_state_changed.disconnect(_on_global_skill_upgrade_state_changed)
+	_disconnect_tracked_cast_failed_signal()
 
 
 func _process(_delta: float) -> void:
@@ -290,6 +307,8 @@ func _get_level_up_float_text_spawn_pos() -> Vector2:
 func _on_character_ready(character: Node) -> void:
 	if not (character is Entity):
 		return
+	if _tracked_character != null and _tracked_character != character:
+		_disconnect_tracked_cast_failed_signal()
 	_tracked_character = character as Entity
 	_current_level = maxi(1, int(_tracked_character.current_level))
 	_current_exp = maxi(0, int(_tracked_character.current_exp))
@@ -308,8 +327,16 @@ func _on_character_ready(character: Node) -> void:
 
 	# 连接技能施放失败信号，由此层负责飘字提示
 	var ac: AbilityController = _tracked_character.get_component(AbilityController) as AbilityController
-	if ac and not ac.cast_failed.is_connected(_on_cast_failed):
-		ac.cast_failed.connect(_on_cast_failed)
+	if ac:
+		_tracked_ability_controller = ac
+		if not ac.cast_failed.is_connected(_on_cast_failed):
+			ac.cast_failed.connect(_on_cast_failed)
+
+
+func _disconnect_tracked_cast_failed_signal() -> void:
+	if _tracked_ability_controller and _tracked_ability_controller.cast_failed.is_connected(_on_cast_failed):
+		_tracked_ability_controller.cast_failed.disconnect(_on_cast_failed)
+	_tracked_ability_controller = null
 
 
 ## 技能施放失败时显示飘字提示（接管自 AbilityController）
@@ -336,7 +363,7 @@ func _on_cast_failed(reason: int, _ability: Ability, hint: int) -> void:
 			FloatText.show("目标超出范围", pos, Color.ORANGE)
 		AbilityController.CastFailReason.ENERGY_NOT_ENOUGH:
 			FloatText.show("能量不足", pos, Color.CORAL)
-		3: # AbilityController.CastFailReason.COOLDOWN
+		AbilityController.CastFailReason.COOLDOWN:
 			FloatText.show("技能冷却中", pos, Color.CORAL)
 		AbilityController.CastFailReason.SKILL_NOT_ACTIVATED:
 			FloatText.show("技能未激活", pos, Color.LIGHT_YELLOW)

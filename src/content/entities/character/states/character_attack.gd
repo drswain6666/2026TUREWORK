@@ -1,23 +1,32 @@
+## 玩家攻击状态
+##
+## 进入时触发一次普攻技能，随后等待技能施放与动作结束，
+## 再切回 chase 继续追击/寻找下次攻击窗口。
 class_name CharacterAttackState
 extends State
 
-var command_receiver: CommandReceiverComponent
-var ability_controller: AbilityController
+## 组件与当前触发技能缓存
+var _command_receiver: CommandReceiverComponent
+var _ability_controller: AbilityController
 var _current_ability: Ability = null
 
+## 进入攻击态：准备组件并立即执行一次攻击尝试。
 func enter() -> void:
 	if entity:
-		command_receiver = entity.get_component(CommandReceiverComponent)
-		ability_controller = entity.get_component(AbilityController) as AbilityController
+		_command_receiver = entity.get_component(CommandReceiverComponent)
+		_ability_controller = entity.get_component(AbilityController) as AbilityController
 	
 	_perform_attack()
 
+## 攻击态更新：
+## - 移动指令可在允许窗口中断后摇
+## - 技能和动作结束后回到追击态
 func physics_update(_delta: float) -> void:
 	# 允许移动指令中断攻击
-	if command_receiver and command_receiver.has_command():
-		var cmd = command_receiver.current_command
-		if cmd.type == PlayerCommand.Type.MOVE_TO_POS:
-			if ability_controller and not ability_controller.try_interrupt_recovery_for_move():
+	if _command_receiver and _command_receiver.has_command():
+		var current_command: PlayerCommand = _command_receiver.current_command
+		if current_command.type == PlayerCommand.Type.MOVE_TO_POS:
+			if _ability_controller and not _ability_controller.try_interrupt_recovery_for_move():
 				return
 			fsm.change_state("move")
 			return
@@ -32,12 +41,13 @@ func physics_update(_delta: float) -> void:
 		if not entity.is_acting:
 			fsm.change_state("chase")
 
+## 执行普攻触发前的目标有效性校验。
 func _perform_attack() -> void:
-	if not command_receiver or not ability_controller:
+	if not _command_receiver or not _ability_controller:
 		fsm.change_state("idle")
 		return
 		
-	var target := command_receiver.get_target_entity()
+	var target := _command_receiver.get_target_entity()
 	if not is_instance_valid(target):
 		fsm.change_state("idle")
 		return
@@ -46,10 +56,10 @@ func _perform_attack() -> void:
 		return
 
 	# MOBA 框架：触发核心普攻 (Basic Attack)
-	if ability_controller.basic_attack:
+	if _ability_controller.basic_attack:
 		# print("[State] CharacterAttackState: Triggering Basic Attack")
 		# 注意：朝向逻辑现在由技能内部的目标搜索组件（如 AbilityTargetNearest）自动处理
-		_current_ability = ability_controller.basic_attack
-		ability_controller.trigger_ability(_current_ability)
+		_current_ability = _ability_controller.basic_attack
+		_ability_controller.trigger_ability(_current_ability)
 	else:
 		fsm.change_state("idle")

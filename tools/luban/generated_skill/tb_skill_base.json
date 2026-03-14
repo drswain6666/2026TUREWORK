@@ -28,7 +28,7 @@
     "skill_type": "active_skill",
     "is_passive": false,
     "cooldown": 1.2,
-    "windup_duration": 0.1,
+    "windup_duration": 0.4,
     "active_duration": 0.1,
     "recovery_duration": 0.5,
     "can_move_during_recovery": true,

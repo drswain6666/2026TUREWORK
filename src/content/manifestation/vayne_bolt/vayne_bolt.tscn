@@ -13,6 +13,8 @@ speed = 300.0
 target_group = "enemy"
 max_distance = 500.0
 hit_buff = ExtResource("4_silver_bolts")
+hit_buff_required_skill_id = &"20013"
+hit_buff_required_skill_level = 1
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1328668812]
 texture_filter = 1

@@ -56,6 +56,8 @@ var _last_out_of_range_warning_time: int = 0
 var _warning_debounce_ms: int = 500
 var _last_not_activated_warning_time: int = 0
 var _active_ability: Ability = null
+## 普攻锁计时结束时间（毫秒）
+var _basic_attack_lock_end_msec: int = 0
 
 @export_group("键位配置")
 
@@ -115,6 +117,7 @@ func _ready() -> void:
 
 	# MOBA 核心机制：同步感知范围与普攻范围
 	_sync_sensor_range()
+	_bind_basic_attack_phase_signal()
 	
 	# 延迟激活被动技能，确保 BuffComponent 已初始化
 	# 使用 call_deferred 确保在 Entity._ready() 完成后再激活
@@ -335,6 +338,8 @@ func is_basic_attack_ready() -> bool:
 		return false
 	if basic_attack.is_casting:
 		return false
+	if _get_basic_attack_lock_remaining() > 0.0:
+		return false
 	return cooldowns.get(basic_attack, 0.0) <= 0.0
 
 
@@ -342,7 +347,7 @@ func is_basic_attack_ready() -> bool:
 func get_basic_attack_cooldown_remaining() -> float:
 	if basic_attack == null:
 		return 0.0
-	return maxf(0.0, cooldowns.get(basic_attack, 0.0))
+	return maxf(_get_basic_attack_lock_remaining(), maxf(0.0, cooldowns.get(basic_attack, 0.0)))
 
 
 ## 按技能ID应用指定等级的数值资源（不改变原释放逻辑）
@@ -465,6 +470,10 @@ func _process(_delta: float) -> void:
 		var remaining: float = maxf(0.0, (_cooldown_end_msec[ability] - now_msec) / 1000.0)
 		cooldowns[ability] = remaining
 		ability.current_cooldown = remaining
+	if basic_attack and is_instance_valid(basic_attack):
+		var basic_lock_remaining: float = _get_basic_attack_lock_remaining()
+		cooldowns[basic_attack] = basic_lock_remaining
+		basic_attack.current_cooldown = basic_lock_remaining
 
 
 
@@ -489,6 +498,9 @@ func trigger_ability(ability: Ability) -> void:
 		push_warning("[AbilityController] Ability is null!")
 		return
 
+	if _is_basic_attack_ability(ability) and _get_basic_attack_lock_remaining() > 0.0:
+		return
+
 	if ability.stats:
 		var current_skill_level: int = get_skill_level(ability.stats.skill_id)
 		if current_skill_level <= 0 and not _is_basic_attack_ability(ability):
@@ -509,13 +521,12 @@ func trigger_ability(ability: Ability) -> void:
 		return
 
 	# 三阶段规则：
-	# - 若当前是普攻：前摇/后摇允许被新技能打断；生效期仍锁定
+	# - 若当前是普攻：允许被新技能打断；但攻点触发后会启动普攻锁计时，限制下一次普攻时机
 	# - 若当前是非普攻：维持原规则（前摇/生效期锁定，后摇可取消）
 	if _active_ability and _active_ability != ability and _active_ability.is_casting:
 		var active_is_basic_attack: bool = _is_basic_attack_ability(_active_ability)
 		if active_is_basic_attack:
-			if _active_ability.get_current_phase() == Ability.CastPhase.ACTIVE:
-				return
+			# 普攻允许被其他技能打断；攻点后的下一次普攻时机由普攻锁计时控制。
 			_active_ability.interrupt(true)
 		else:
 			if _active_ability.is_in_windup_or_active():
@@ -653,12 +664,15 @@ func try_interrupt_recovery_for_move() -> bool:
 	if _active_ability == null or not _active_ability.is_casting:
 		return true
 
-	# 普攻例外规则：前摇/后摇都允许被移动打断，且打断后计时重置。
+	# 普攻规则：生效期与前摇不允许通过移动中断；后摇仅在配置允许移动时放行，
+	# 且不打断当前普攻计时，避免通过移动重置攻速节奏。
 	if _is_basic_attack_ability(_active_ability):
 		if _active_ability.get_current_phase() == Ability.CastPhase.ACTIVE:
 			return false
-		_active_ability.interrupt(true)
-		return true
+		# 不打断普攻计时，避免移动导致普攻重置；仅在后摇允许移动时放行。
+		if _active_ability.is_in_windup_or_active():
+			return false
+		return _active_ability.can_move_during_recovery()
 
 	# 非普攻沿用原有规则：前摇/生效期锁定；后摇可移动时才能打断。
 	if _active_ability.is_in_windup_or_active():
@@ -675,6 +689,7 @@ func on_owner_died() -> void:
 		if ability and ability.is_casting:
 			ability.interrupt(true)
 	_active_ability = null
+	_basic_attack_lock_end_msec = 0
 
 
 ## 检查技能是否是单位目标技能
@@ -744,3 +759,37 @@ func _is_passive_ability(ability: Ability) -> bool:
 		return false
 	var skill_type: StringName = _resolve_skill_type(ability.stats, _get_skill_repository(), ability.stats.skill_id)
 	return skill_type == &"passive_ability" or skill_type == &"passive_skill"
+
+
+func _bind_basic_attack_phase_signal() -> void:
+	if basic_attack == null:
+		return
+	if not basic_attack.cast_phase_changed.is_connected(_on_basic_attack_cast_phase_changed):
+		basic_attack.cast_phase_changed.connect(_on_basic_attack_cast_phase_changed)
+
+
+func _on_basic_attack_cast_phase_changed(new_phase: int, _old_phase: int) -> void:
+	if new_phase != Ability.CastPhase.ACTIVE:
+		return
+	var lock_duration: float = _get_basic_attack_lock_duration()
+	if lock_duration <= 0.0:
+		return
+	var now_msec: int = Time.get_ticks_msec()
+	_basic_attack_lock_end_msec = maxi(_basic_attack_lock_end_msec, now_msec + int(lock_duration * 1000.0))
+
+
+func _get_basic_attack_lock_duration() -> float:
+	if basic_attack == null or basic_attack.stats == null:
+		return 0.0
+	var recovery: float = basic_attack.stats.get_clamped_recovery_duration()
+	if basic_attack.stats.is_basic_attack_skill() and entity and entity.has_method("get_stat"):
+		var attack_speed: float = maxf(0.01, float(entity.get_stat(StatType.Type.ATTACK_SPEED)))
+		recovery /= attack_speed
+	return maxf(0.0, recovery)
+
+
+func _get_basic_attack_lock_remaining() -> float:
+	var now_msec: int = Time.get_ticks_msec()
+	if now_msec >= _basic_attack_lock_end_msec:
+		return 0.0
+	return float(_basic_attack_lock_end_msec - now_msec) / 1000.0

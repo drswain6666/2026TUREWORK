@@ -31,7 +31,7 @@
 [ext_resource type="PackedScene" path="res://src/content/abilities/instances/vayne/vayne_attack.tscn" id="31_basic_attack"]
 [ext_resource type="Texture2D" uid="uid://b6ncgexlbiwco" path="res://assets/character/vayne/alchemist_11_1.png" id="31_bu5m4"]
 [ext_resource type="Texture2D" uid="uid://dpmficx4dg1d" path="res://assets/character/vayne/alchemist_11_2.png" id="32_4mei0"]
-[ext_resource type="PackedScene" path="res://src/content/abilities/instances/vayne/tumble.tscn" id="32_q_skill"]
+[ext_resource type="PackedScene" uid="uid://cpbnajroomr8s" path="res://src/content/abilities/instances/vayne/tumble.tscn" id="32_q_skill"]
 [ext_resource type="Texture2D" uid="uid://ctge522s67cpa" path="res://assets/character/vayne/alchemist_11_3.png" id="33_13wt5"]
 [ext_resource type="PackedScene" uid="uid://dul82i2he4bw6" path="res://src/content/abilities/instances/vayne/silver_bolts.tscn" id="33_w_skill"]
 [ext_resource type="Texture2D" uid="uid://dy3kn5fs1rbd6" path="res://assets/character/vayne/alchemist_11_4.png" id="34_beyll"]

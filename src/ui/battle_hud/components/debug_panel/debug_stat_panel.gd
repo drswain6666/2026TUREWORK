@@ -22,10 +22,12 @@ var _stat_container: StatContainer = null
 var _health_component: HealthComponent = null
 
 
+## 监听角色就绪事件并尝试绑定当前玩家。
 func _ready() -> void:
-	EventBus.character_ready.connect(_on_character_ready)
+	if not EventBus.character_ready.is_connected(_on_character_ready):
+		EventBus.character_ready.connect(_on_character_ready)
 
-	var character = get_tree().get_first_node_in_group("character")
+	var character: Node = get_tree().get_first_node_in_group("character")
 	if character:
 		_on_character_ready(character)
 
@@ -36,6 +38,7 @@ func _exit_tree() -> void:
 	_disconnect_current_character_signals()
 
 
+## 角色切换时重绑组件与信号。
 func _on_character_ready(character: Node) -> void:
 	if _character == character:
 		return
@@ -58,6 +61,7 @@ func _on_character_ready(character: Node) -> void:
 	_update_all()
 
 
+## 断开旧角色的监听，避免重复回调。
 func _disconnect_current_character_signals() -> void:
 	if _stat_container and _stat_container.stat_changed.is_connected(_on_stat_changed):
 		_stat_container.stat_changed.disconnect(_on_stat_changed)
@@ -65,15 +69,18 @@ func _disconnect_current_character_signals() -> void:
 		_health_component.health_changed.disconnect(_on_health_changed)
 
 
-func _on_stat_changed(_type: int, _old: float, _new: float) -> void:
+## 任意属性变化都触发全量刷新。
+func _on_stat_changed(_stat_type: int, _old: float, _new: float) -> void:
 	_update_all()
 
 
+## 生命值变化单独快速刷新 HP 标签。
 func _on_health_changed(current: float, max_hp: float) -> void:
 	if hp_label:
 		hp_label.text = "%d / %d" % [int(current), int(max_hp)]
 
 
+## 刷新当前面板显示的全部调试属性。
 func _update_all() -> void:
 	if not _stat_container:
 		return

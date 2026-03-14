@@ -90,14 +90,9 @@ func show(
 	font_size: int = 0
 ) -> void:
 	var scene: PackedScene = custom_scene if custom_scene else _float_text_scene
-	
-	if not scene:
-		push_warning("[FloatText] 飘字场景未加载")
-		return
-	
-	var instance: Node2D = scene.instantiate() as Node2D
-	if not instance:
-		push_warning("[FloatText] 场景实例化失败")
+
+	var instance: Node2D = _instantiate_text_instance(scene, "飘字")
+	if instance == null:
 		return
 	
 	# 添加到 CanvasLayer（屏幕空间）
@@ -144,7 +139,8 @@ func show_buff(text: String, spawn_pos: Vector2, buff_type: BuffData.BuffType = 
 		_:
 			color = Color.WHITE
 	
-	show(text, spawn_pos, color)
+	# 兼容旧调用：保留自定义动画参数透传能力
+	show(text, spawn_pos, color, _custom_animation)
 
 
 ## 显示伤害飘字
@@ -155,14 +151,9 @@ func show_buff(text: String, spawn_pos: Vector2, buff_type: BuffData.BuffType = 
 func show_damage_text(damage: String, spawn_pos: Vector2, color = null) -> void:
 	var use_color: Color = DEFAULT_DAMAGE_COLOR if color == null else color as Color
 	var scene: PackedScene = _damage_text_scene
-	
-	if not scene:
-		push_warning("[FloatText] 伤害飘字场景未加载")
-		return
-	
-	var instance: Node2D = scene.instantiate() as Node2D
-	if not instance:
-		push_warning("[FloatText] 场景实例化失败")
+
+	var instance: Node2D = _instantiate_text_instance(scene, "伤害飘字")
+	if instance == null:
 		return
 	
 	# 添加到 CanvasLayer（屏幕空间）
@@ -222,13 +213,8 @@ func show_level_up_text(new_level: int, spawn_pos: Vector2) -> void:
 
 
 func _show_with_scene(text: String, spawn_pos: Vector2, scene: PackedScene, animation: String = "") -> void:
-	if not scene:
-		push_warning("[FloatText] 飘字场景未加载")
-		return
-
-	var instance: Node2D = scene.instantiate() as Node2D
-	if not instance:
-		push_warning("[FloatText] 场景实例化失败")
+	var instance: Node2D = _instantiate_text_instance(scene, "飘字")
+	if instance == null:
 		return
 
 	_canvas_layer.add_child(instance)
@@ -242,4 +228,15 @@ func _show_with_scene(text: String, spawn_pos: Vector2, scene: PackedScene, anim
 		instance.setup(text)
 	if instance.has_method("play"):
 		instance.play(animation)
+
+
+## 统一实例化飘字节点并处理告警。
+func _instantiate_text_instance(scene: PackedScene, scene_name: String) -> Node2D:
+	if scene == null:
+		push_warning("[FloatText] %s场景未加载" % scene_name)
+		return null
+	var instance: Node2D = scene.instantiate() as Node2D
+	if instance == null:
+		push_warning("[FloatText] %s场景实例化失败" % scene_name)
+	return instance
 

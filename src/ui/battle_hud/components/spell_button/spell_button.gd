@@ -58,29 +58,41 @@ var _skill_id: StringName = &""
 # 但通过set(参数名):定义 setter 后，每次给该变量赋值时，都会先执行 setter 里的代码，再完成赋值
 
 # 定义内部变量存储实际值（加下划线区分）
-var _binded_key: String = ""
-# 对外暴露的变量，绑定自定义setter
-var binded_key: String:
-	# 获取值时返回内部变量（可选的getter）用来当外部调用binded_key，可以获得_binded_key里的实际值
-	get:
-		return _binded_key
-	# 设置值时执行自定义逻辑
-	set(key):
-		# 先把新值存到内部变量，避免递归
-		_binded_key = key
-		# 同步创建/更新快捷键
-		var new_shortcut = Shortcut.new()
-		var input_key = InputEventKey.new()
-		# 注意：unicode_at(0)仅适用于单字符（如"a"），多字符需额外处理
-		if key != "":
-			input_key.keycode = key.unicode_at(0)
-			new_shortcut.events = [input_key]
-			self.shortcut = new_shortcut
+var _bound_key: String = ""
 
-		cooldownlabel.text = ""
-		if keybind_label:
-			keybind_label.text = key
-		_refresh_keybind_visibility()
+## 新命名：绑定快捷键
+var bound_key: String:
+	get:
+		return _bound_key
+	set(key):
+		_set_bound_key_internal(key)
+
+## 旧命名兼容：binded_key（建议改用 bound_key）
+var binded_key: String:
+	get:
+		return _bound_key
+	set(key):
+		_set_bound_key_internal(key)
+
+
+func _set_bound_key_internal(key: String) -> void:
+	# 先把新值存到内部变量，避免递归
+	_bound_key = key
+	# 先清空旧 shortcut，避免切空键位时保留旧按键触发。
+	self.shortcut = null
+	# 同步创建/更新快捷键
+	var new_shortcut := Shortcut.new()
+	var input_key := InputEventKey.new()
+	# 注意：unicode_at(0)仅适用于单字符（如 "a"），多字符需额外处理
+	if key != "":
+		input_key.keycode = key.unicode_at(0)
+		new_shortcut.events = [input_key]
+		self.shortcut = new_shortcut
+
+	cooldownlabel.text = ""
+	if keybind_label:
+		keybind_label.text = key
+	_refresh_keybind_visibility()
 
 var _cooldown_update_interval: float = 0.1
 var _cooldown_update_timer: float = 0.0
@@ -141,6 +153,10 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if EventBus.character_energy_changed.is_connected(_on_character_energy_changed):
+		EventBus.character_energy_changed.disconnect(_on_character_energy_changed)
+	if EventBus.character_ready.is_connected(_on_character_ready):
+		EventBus.character_ready.disconnect(_on_character_ready)
 	if _scale_tween and _scale_tween.is_valid():
 		_scale_tween.kill()
 	if _tooltip_tween and _tooltip_tween.is_valid():
@@ -406,7 +422,7 @@ func _update_passive_ring(delta: float) -> void:
 
 
 func _refresh_keybind_visibility() -> void:
-	var should_show_keybind: bool = (not hide_keybind) and (not _binded_key.is_empty())
+	var should_show_keybind: bool = (not hide_keybind) and (not _bound_key.is_empty())
 	if keybind_container:
 		keybind_container.visible = should_show_keybind
 	elif keybind_label:

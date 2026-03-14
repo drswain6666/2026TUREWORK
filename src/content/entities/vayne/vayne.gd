@@ -19,7 +19,6 @@ var vayne_stats: CharacterStats:
 	get: return stats as CharacterStats
 
 var is_moving: bool = false
-var spawn_location: Vector2
 
 ## 移动速度阀值，用于判断播放脚步声
 const MOVE_SPEED_THRESHOLD: float = 10.0
@@ -31,8 +30,6 @@ func _ready() -> void:
 	# 需要在 super._ready 前入组，确保 Entity 在初始化后能正确发出 character_ready
 	add_to_group("character")
 	super._ready()
-
-	spawn_location = position
 
 
 func _setup_collision_identity() -> void:
@@ -70,6 +67,15 @@ func _on_health_changed_bus_sync(curr: float, m: float) -> void:
 	EventBus.character_health_changed.emit(curr, m)
 
 
+func _exit_tree() -> void:
+	if EventBus.play_cast_ability.is_connected(_handle_ability):
+		EventBus.play_cast_ability.disconnect(_handle_ability)
+	if EventBus.request_upgrade_skill.is_connected(_handle_upgrade_skill):
+		EventBus.request_upgrade_skill.disconnect(_handle_upgrade_skill)
+	if health_changed.is_connected(_on_health_changed_bus_sync):
+		health_changed.disconnect(_on_health_changed_bus_sync)
+
+
 func _process(_delta: float) -> void:
 	if is_dead: return
 
@@ -79,10 +85,6 @@ func _process(_delta: float) -> void:
 	# MOBA 模式下，逻辑完全由组件和状态机接管
 	# 外部 InputController 会向 CommandReceiver 填充数据
 	# 状态机读取 CommandReceiver 执行动作
-	pass
-
-
-func _handle_input() -> void:
 	pass
 
 

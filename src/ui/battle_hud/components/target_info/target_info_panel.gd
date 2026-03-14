@@ -16,15 +16,26 @@ extends Control
 
 # ========== 内部变量 ==========
 
+## 当前被选中的目标实体
 var _target: Node = null
 
 
+## 监听选中/取消选中事件并默认隐藏面板。
 func _ready() -> void:
 	EventBus.entity_selected.connect(_on_entity_selected)
 	EventBus.entity_deselected.connect(_on_entity_deselected)
 	visible = false
 
 
+func _exit_tree() -> void:
+	if EventBus.entity_selected.is_connected(_on_entity_selected):
+		EventBus.entity_selected.disconnect(_on_entity_selected)
+	if EventBus.entity_deselected.is_connected(_on_entity_deselected):
+		EventBus.entity_deselected.disconnect(_on_entity_deselected)
+	_disconnect_target()
+
+
+## 选中新目标：重绑信号并刷新展示。
 func _on_entity_selected(entity: Node) -> void:
 	if not entity:
 		return
@@ -36,12 +47,14 @@ func _on_entity_selected(entity: Node) -> void:
 	visible = true
 
 
+## 取消选中：断开旧目标信号并隐藏面板。
 func _on_entity_deselected() -> void:
 	_disconnect_target()
 	_target = null
 	visible = false
 
 
+## 为当前目标连接血量/属性/死亡信号。
 func _connect_target() -> void:
 	if not _target or not _target.has_method("get_component"):
 		return
@@ -58,6 +71,7 @@ func _connect_target() -> void:
 		_target.died.connect(_on_target_died)
 
 
+## 断开当前目标已连接的所有信号。
 func _disconnect_target() -> void:
 	if not _target or not _target.has_method("get_component"):
 		return
@@ -74,19 +88,23 @@ func _disconnect_target() -> void:
 		_target.died.disconnect(_on_target_died)
 
 
+## 目标血量变化时仅更新血条。
 func _on_health_changed(current: float, max_hp: float) -> void:
 	if health_bar:
 		health_bar.set_health(current, max_hp)
 
 
+## 目标属性变化时刷新属性文本。
 func _on_stat_changed(_type: int, _old: float, _new: float) -> void:
 	_update_stats()
 
 
+## 目标死亡后主动触发取消选中流程。
 func _on_target_died() -> void:
 	EventBus.entity_deselected.emit()
 
 
+## 更新完整显示（名称、血条、属性）。
 func _update_display() -> void:
 	if not _target:
 		return
@@ -108,6 +126,7 @@ func _update_display() -> void:
 	_update_stats()
 
 
+## 仅更新属性区块文本。
 func _update_stats() -> void:
 	if not _target or not _target.has_method("get_component"):
 		return

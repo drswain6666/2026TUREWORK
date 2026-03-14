@@ -7,19 +7,21 @@ extends Entity
 var enemy_stats: EnemyStats:
 	get: return stats as EnemyStats
 
+## 目标玩家引用（默认追击 character 组首个节点）
 var character: Node2D
-var last_position: Vector2
 
+## 限频更新寻路目标，避免每帧重算路径造成性能尖峰
 var _last_path_update_time: float = 0.0
 const PATH_UPDATE_INTERVAL: float = 0.2
 
+## 初始化敌人基础状态并加入 enemy 分组。
 func _ready() -> void:
 	super._ready()
 	
-	last_position = position
 	character = get_tree().get_first_node_in_group("character") as Node2D
 	add_to_group("enemy")
 
+## 配置敌人碰撞层与传感器掩码。
 func _setup_collision_identity() -> void:
 	# 怪物身份：第 4 格
 	collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
@@ -37,6 +39,7 @@ func _setup_collision_identity() -> void:
 	if sensor:
 		sensor.collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_CHARACTER)
 
+## 无 FSM 时的兜底 AI：追击玩家并在近距触发普攻。
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	

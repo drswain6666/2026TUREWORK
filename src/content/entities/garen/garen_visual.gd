@@ -8,8 +8,10 @@ extends EntityVisual
 @onready var weapon: Sprite2D = $Weapon
 @onready var footstep_effect: FootstepEffect = $FootstepEffect
 
+## 脚步特效计时器
 var _footstep_timer: float = 0.0
 
+## 初始化表现层资源与帧事件映射。
 func _setup_visual() -> void:
 	# 物理复制材质，防止共享
 	if sprite.material:
@@ -22,6 +24,7 @@ func _setup_visual() -> void:
 		"slash": { 1: "spawn_vfx" }
 	}
 
+## 每帧驱动移动表现与脚步反馈。
 func _process(delta: float) -> void:
 	if not entity or entity.is_dead:
 		return
@@ -29,23 +32,23 @@ func _process(delta: float) -> void:
 	_handle_movement_visuals(delta)
 	_handle_footstep_visuals(delta)
 
+## 处理移动动画、翻转和武器朝向。
 func _handle_movement_visuals(_delta: float) -> void:
-	var vel = entity.velocity
+	var velocity: Vector2 = entity.velocity
 
 	if not _is_high_priority_playing:
 		# 1. 处理动画
-		if vel.length() > 0.1:
+		if velocity.length() > 0.1:
 			sprite.play("run")
 		else:
 			sprite.play("idle")
 
 		# 2. 处理翻转 (使用整体缩放，包含武器和特效)
-		var flip_target = entity.facing_direction.x
-		if abs(vel.x) > 0.1:
-			flip_target = vel.x
-		if abs(flip_target) > 0.1:
-			var side = flip_target < 0
-			scale.x = -1.0 if side else 1.0
+		var facing_x: float = entity.facing_direction.x
+		if abs(velocity.x) > 0.1:
+			facing_x = velocity.x
+		if abs(facing_x) > 0.1:
+			scale.x = -1.0 if facing_x < 0.0 else 1.0
 
 	# 确保非高优先级状态下武器可见（除非逻辑显式隐藏）
 	if weapon and not weapon.visible:
@@ -54,6 +57,7 @@ func _handle_movement_visuals(_delta: float) -> void:
 	# 始终更新武器朝向（攻击/追击时朝向目标，不因高优先级动画而跳过）
 	super.update_weapon_rotation()
 
+## 视觉动画映射：状态机动画名兼容到角色资源动画名。
 func _play_visual_animation(anim_name: String) -> void:
 	if not sprite: return
 	
@@ -67,12 +71,13 @@ func _play_visual_animation(anim_name: String) -> void:
 			elif sprite.sprite_frames.has_animation("walk"):
 				sprite.play("walk")
 
+## 按移动状态与配置间隔触发脚步特效。
 func _handle_footstep_visuals(delta: float) -> void:
 	if not "is_moving" in entity: return
 	
 	if entity.is_moving:
 		_footstep_timer += delta
-		var interval = 0.3 # 默认间隔
+		var interval: float = 0.3 # 默认间隔
 		if "garen_stats" in entity and entity.garen_stats:
 			interval = entity.garen_stats.footstep_interval
 			
@@ -86,11 +91,12 @@ func _handle_footstep_visuals(delta: float) -> void:
 	else:
 		_footstep_timer = 0.0
 
+## 受击反馈入口（当前沿用基类实现）。
 func _on_health_changed(_current: float, _max: float) -> void:
 	# 显式重写以自定义角色受击逻辑（比如震动或特殊音效）
 	super._on_health_changed(_current, _max)
 
-# override base for specific death logic
+## 动画结束回调：保留死亡收尾的定制扩展点。
 func _on_animated_sprite_2d_animation_finished() -> void:
 	super._on_animated_sprite_2d_animation_finished()
 		

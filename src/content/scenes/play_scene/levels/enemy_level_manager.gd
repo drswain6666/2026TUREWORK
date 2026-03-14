@@ -28,6 +28,8 @@ enum ManagerState {
 @export var auto_start_first_wave: bool = true
 ## 是否输出刷怪调试日志
 @export var debug_spawn_logs: bool = false
+## 开始关卡前是否强制从磁盘重载关卡配置（避免编辑器资源缓存导致改表不生效）
+@export var reload_level_config_on_start: bool = true
 @export_group("性能")
 ## 刷怪求解：单怪最大尝试次数（用于限制尖峰）
 @export var spawn_solver_max_attempts_per_monster: int = 128
@@ -82,6 +84,7 @@ func _process(delta: float) -> void:
 
 ## 启动整关流程（校验配置 -> 重置状态 -> 启动首波）。
 func start_level() -> bool:
+	_reload_level_config_if_needed()
 	if not _prepare_runtime():
 		return false
 	_state = ManagerState.IDLE
@@ -96,6 +99,22 @@ func start_level() -> bool:
 	if auto_start_first_wave:
 		return _start_wave(1)
 	return true
+
+
+func _reload_level_config_if_needed() -> void:
+	if not reload_level_config_on_start:
+		return
+	if not level_config:
+		return
+	if level_config.resource_path.is_empty():
+		return
+	var refreshed := ResourceLoader.load(
+		level_config.resource_path,
+		"",
+		ResourceLoader.CACHE_MODE_REPLACE
+	) as LevelConfig
+	if refreshed:
+		level_config = refreshed
 
 
 ## 玩家点击“确认开始下一波”时调用。
