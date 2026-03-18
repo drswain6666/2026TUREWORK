@@ -254,7 +254,7 @@ libraries/ = SubResource("AnimationLibrary_weapon")
 texture_filter = 1
 material = SubResource("ShaderMaterial_g2vtq")
 sprite_frames = SubResource("SpriteFrames_hsluc")
-animation = &"run"
+animation = &"idle"
 autoplay = "idle"
 
 [node name="Weapon" type="Sprite2D" parent="Visual" unique_id=2109277746]

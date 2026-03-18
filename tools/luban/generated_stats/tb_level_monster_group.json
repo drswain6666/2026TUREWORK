@@ -26,5 +26,26 @@
     "monster_id": 40001,
     "monster_level": 1,
     "spawn_count": 1
+  },
+  {
+    "batch_id": 52101,
+    "group_id": 53101,
+    "monster_id": 40100,
+    "monster_level": 1,
+    "spawn_count": 1
+  },
+  {
+    "batch_id": 52102,
+    "group_id": 53102,
+    "monster_id": 40100,
+    "monster_level": 1,
+    "spawn_count": 1
+  },
+  {
+    "batch_id": 52103,
+    "group_id": 53103,
+    "monster_id": 40100,
+    "monster_level": 1,
+    "spawn_count": 1
   }
 ]

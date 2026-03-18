@@ -358,5 +358,23 @@
     "energy_current": 0,
     "energy_regen_per_second": 0,
     "exp_reward": 55
+  },
+  {
+    "monster_id": 40100,
+    "monster_level": 1,
+    "monster_name": "chest_basic",
+    "stats_path": "res://resources/stats/enemies/40100.tres",
+    "enemy_scene_path": "res://src/content/entities/enemies/chest/chest.tscn",
+    "max_health": 100,
+    "speed": 0,
+    "attack_power": 0,
+    "attack_speed": 0,
+    "defense": 0,
+    "crit_rate": 0,
+    "crit_damage": 1.5,
+    "energy_max": 0,
+    "energy_current": 0,
+    "energy_regen_per_second": 0,
+    "exp_reward": 35
   }
 ]

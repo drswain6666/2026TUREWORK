@@ -382,15 +382,14 @@ def _sync_level_detail_config(path: Path, waves: list[dict], batches: list[dict]
         return False
 
     wave_by_index = {int(item.get("wave_index", 0)): item for item in waves}
-    sorted_groups = sorted(groups, key=lambda x: int(x.get("group_id", 0)))
-    group_idx = 0
+    group_by_id = {int(item.get("group_id", 0)): item for item in groups}
     changed = False
 
     i = 0
     while i < len(lines):
         line = lines[i]
         wave_match = re.match(r'^\[sub_resource type="Resource" id="Wave(\d+)"\]\s*$', line)
-        group_match = re.match(r'^\[sub_resource type="Resource" id="Group[^"]*"\]\s*$', line)
+        group_match = re.match(r'^\[sub_resource type="Resource" id="Group(\d+)"\]\s*$', line)
         if not wave_match and not group_match:
             i += 1
             continue
@@ -421,9 +420,12 @@ def _sync_level_detail_config(path: Path, waves: list[dict], batches: list[dict]
                     "fixed_interval_spawn_count",
                     str(int(row.get("fixed_interval_spawn_count", -1))),
                 )
-        elif group_match and group_idx < len(sorted_groups):
-            row = sorted_groups[group_idx]
-            group_idx += 1
+        elif group_match:
+            group_id = int(group_match.group(1))
+            row = group_by_id.get(group_id)
+            if row is None:
+                i = end
+                continue
             block_lines = _upsert_line_in_block_lines(
                 block_lines,
                 "monster_type_id",

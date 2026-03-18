@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-03-11T06:03:25.036841+00:00",
+  "generated_at": "2026-03-18T08:00:59.101844+00:00",
   "monsters": {
     "40001": {
       "monster_id": 40001,
@@ -37,6 +37,24 @@
       "energy_current": 0,
       "energy_regen_per_second": 0,
       "exp_reward": 55
+    },
+    "40100": {
+      "monster_id": 40100,
+      "monster_level": 1,
+      "monster_name": "chest_basic",
+      "stats_path": "res://resources/stats/enemies/40100.tres",
+      "enemy_scene_path": "res://src/content/entities/enemies/chest/chest.tscn",
+      "max_health": 100,
+      "speed": 0,
+      "attack_power": 0,
+      "attack_speed": 0,
+      "defense": 0,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "energy_max": 0,
+      "energy_current": 0,
+      "energy_regen_per_second": 0,
+      "exp_reward": 35
     }
   },
   "monsters_by_level": {
@@ -399,6 +417,24 @@
       "energy_current": 0,
       "energy_regen_per_second": 0,
       "exp_reward": 55
+    },
+    "40100:1": {
+      "monster_id": 40100,
+      "monster_level": 1,
+      "monster_name": "chest_basic",
+      "stats_path": "res://resources/stats/enemies/40100.tres",
+      "enemy_scene_path": "res://src/content/entities/enemies/chest/chest.tscn",
+      "max_health": 100,
+      "speed": 0,
+      "attack_power": 0,
+      "attack_speed": 0,
+      "defense": 0,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "energy_max": 0,
+      "energy_current": 0,
+      "energy_regen_per_second": 0,
+      "exp_reward": 35
     }
   }
 }
