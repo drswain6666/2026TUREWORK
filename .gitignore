@@ -5,6 +5,8 @@ assets/
 
 # Cursor 计划文档不纳入版本库
 .cursor/plans/
+# Cursor MCP 配置含本机 Godot 路径等，勿提交；复制 mcp.json.example 为 mcp.json 后填写
+.cursor/mcp.json
 
 # Luban 本地工具链产物（仅本机）
 tools/luban/.dotnet/

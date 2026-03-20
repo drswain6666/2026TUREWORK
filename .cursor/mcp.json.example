@@ -6,7 +6,7 @@
         "@coding-solo/godot-mcp"
       ],
       "env": {
-        "GODOT_PATH": "H:\\Godot_v4.6-stable_win64.exe"
+        "GODOT_PATH": "C:/path/to/Godot_v4.x-stable_win64.exe"
       }
     }
   }
