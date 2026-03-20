@@ -1,11 +1,7 @@
 [gd_scene format=3 uid="uid://df8ks0sgvfok0"]
 
-[ext_resource type="Texture2D" uid="uid://b316pah8b8ul7" path="res://assets/ui/Hearts/Stone_UI_Sprite_Sheet.png" id="1_stfrp"]
+[ext_resource type="Texture2D" uid="uid://bfg86u1ecdn0a" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0017.png" id="1_stfrp"]
 [ext_resource type="Script" uid="uid://dy72ixgmeu7pt" path="res://src/ui/battle_hud/components/spell_button/spell_button.gd" id="2_7lo0i"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_22d1p"]
-atlas = ExtResource("1_stfrp")
-region = Rect2(131.4626, 50.964317, 41.727234, 42.446663)
 
 [sub_resource type="LabelSettings" id="LabelSettings_stfrp"]
 font_size = 14
@@ -161,7 +157,7 @@ offset_top = -1.0
 offset_right = 78.0
 offset_bottom = 77.0
 mouse_default_cursor_shape = 2
-texture_normal = SubResource("AtlasTexture_22d1p")
+texture_normal = ExtResource("1_stfrp")
 stretch_mode = 0
 script = ExtResource("2_7lo0i")
 icon = NodePath("MarginContainer/TextureRect")
@@ -201,7 +197,7 @@ offset_bottom = 78.0
 step = 0.1
 fill_mode = 5
 nine_patch_stretch = true
-texture_progress = SubResource("AtlasTexture_22d1p")
+texture_progress = ExtResource("1_stfrp")
 tint_progress = Color(0, 0, 0, 0.78039217)
 
 [node name="CooldownLabel" type="Label" parent="." unique_id=1045518492]

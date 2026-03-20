@@ -1,62 +1,36 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3 uid="uid://cnqq2gw2adsmp"]
 
-[ext_resource type="Script" path="res://src/ui/screens/home_menu/home_menu.gd" id="1_home_script"]
+[ext_resource type="Script" uid="uid://be4jxitwhpp5w" path="res://src/ui/screens/home_menu/home_menu.gd" id="1_home_script"]
+[ext_resource type="Texture2D" uid="uid://u6b86ibyiipu" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0031.png" id="2_6l232"]
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
+[ext_resource type="Texture2D" uid="uid://dn41cc3ghacaj" path="res://assets/ui/kenney_fantasy-ui-borders/Default/Border/panel-border-000.png" id="3_mpn23"]
+[ext_resource type="FontFile" uid="uid://cr8ny48m4pfh0" path="res://assets/fonts/Nightgazer13.ttf" id="6_btn_font"]
+[ext_resource type="PackedScene" uid="uid://cdv8s0q2cexhw" path="res://src/ui/common_components/title_banner/title_banner.tscn" id="7_title_banner"]
+[ext_resource type="Shader" uid="uid://bya6n0uv8icgy" path="res://src/ui/screens/home_menu/background_scroll_fx.gdshader" id="8_bg_shader"]
+[ext_resource type="PackedScene" path="res://src/ui/common_components/shadow_text_button/shadow_text_button.tscn" id="9_shadow_text_button"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.04, 0.08, 0.14, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.32, 0.67, 0.9, 0.95)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bg_fx"]
+shader = ExtResource("8_bg_shader")
+shader_parameter/scroll_speed = Vector2(-0.1, -0.1)
+shader_parameter/tiling = Vector2(6, 3)
+shader_parameter/layer_alpha = 0.3
+shader_parameter/enable_pulse = false
+shader_parameter/pulse_speed = 0.25
+shader_parameter/pulse_amplitude = 0.08
+shader_parameter/tint = Color(1, 1, 1, 1)
 
-[sub_resource type="LabelSettings" id="LabelSettings_title"]
-font_size = 52
-font_color = Color(0.95, 0.98, 1, 1)
-outline_size = 4
-outline_color = Color(0, 0, 0, 0.9)
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_main_card"]
+texture = ExtResource("2_6l232")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
+expand_margin_left = 5.0
+expand_margin_top = 5.0
+expand_margin_right = 5.0
+expand_margin_bottom = 5.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
-bg_color = Color(0.08, 0.14, 0.22, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.38, 0.72, 0.98, 0.9)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
-bg_color = Color(0.13, 0.22, 0.32, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.58, 0.84, 1, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
-bg_color = Color(0.07, 0.12, 0.18, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.29, 0.61, 0.89, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[node name="HomeMenu" type="Control"]
+[node name="HomeMenu" type="Control" unique_id=1463515130]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -65,84 +39,128 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_home_script")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1956061769]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.04, 0.06, 0.1, 1)
+color = Color(0.2, 0.6, 0.85490197, 1)
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="BackgroundFx" type="TextureRect" parent="." unique_id=1692784361]
+texture_filter = 1
+texture_repeat = 2
+material = SubResource("ShaderMaterial_bg_fx")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_mpn23")
 
-[node name="MainCard" type="PanelContainer" parent="CenterContainer"]
+[node name="CenterLayer" type="CenterContainer" parent="." unique_id=556680966]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_right = 2.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainCard" type="PanelContainer" parent="CenterLayer" unique_id=792549908]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(700, 520)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+theme_override_styles/panel = SubResource("StyleBoxTexture_main_card")
 
-[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/MainCard"]
+[node name="MarginContainer" type="MarginContainer" parent="CenterLayer/MainCard" unique_id=1653971224]
 layout_mode = 2
-theme_override_constants/margin_left = 26
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 26
-theme_override_constants/margin_bottom = 22
+theme_override_constants/margin_left = 42
+theme_override_constants/margin_top = 34
+theme_override_constants/margin_right = 42
+theme_override_constants/margin_bottom = 30
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/MainCard/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterLayer/MainCard/MarginContainer" unique_id=1818383950]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TitleSlot" type="MarginContainer" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer" unique_id=649949424]
+layout_mode = 2
+theme_override_constants/margin_top = -80
+
+[node name="TitleBanner" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer/TitleSlot" unique_id=34868334 instance=ExtResource("7_title_banner")]
+custom_minimum_size = Vector2(360, 56)
+layout_mode = 2
+
+[node name="SubtitleLabel" type="Label" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer" unique_id=1092715027]
+texture_filter = 1
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4916795, 0.2909452, 1.92523e-07, 1)
+theme_override_constants/line_spacing = 0
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/outline_size = 0
+theme_override_fonts/font = ExtResource("6_btn_font")
+theme_override_font_sizes/font_size = 60
+text = "选择你的旅程"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer" unique_id=786021689]
+layout_mode = 2
+
+[node name="Buttons" type="VBoxContainer" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer" unique_id=1383472052]
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="TitleLabel" type="Label" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer"]
-layout_mode = 2
-label_settings = SubResource("LabelSettings_title")
-text = "游戏开始"
-horizontal_alignment = 1
-
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer"]
-layout_mode = 2
-
-[node name="PlayBtn" type="Button" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer"]
+[node name="PlayBtn" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons" unique_id=1116183649 instance=ExtResource("9_shadow_text_button")]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 84)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.99, 1, 1)
-theme_override_font_sizes/font_size = 30
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
-text = "开始游戏"
+size_flags_horizontal = 4
+theme = ExtResource("2_pixel_theme")
+display_text = "开始游戏"
+text_font = ExtResource("6_btn_font")
+text_size = 32
+text_main_color = Color(0.96, 0.98, 1, 1)
+text_shadow_color = Color(0, 0, 0, 0.7)
+shadow_offset = Vector2(2, 2)
 
-[node name="SettingsBtn" type="Button" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer"]
+[node name="SettingsBtn" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons" unique_id=1429363907 instance=ExtResource("9_shadow_text_button")]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 84)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.99, 1, 1)
-theme_override_font_sizes/font_size = 30
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
-text = "设置"
+size_flags_horizontal = 4
+theme = ExtResource("2_pixel_theme")
+display_text = "设置"
+text_font = ExtResource("6_btn_font")
+text_size = 32
+text_main_color = Color(0.96, 0.98, 1, 1)
+text_shadow_color = Color(0, 0, 0, 0.7)
+shadow_offset = Vector2(2, 2)
 
-[node name="ExitBtn" type="Button" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer"]
+[node name="ExitBtn" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons" unique_id=1989984487 instance=ExtResource("9_shadow_text_button")]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 84)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.99, 1, 1)
-theme_override_font_sizes/font_size = 30
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
-text = "离开游戏"
+size_flags_horizontal = 4
+theme = ExtResource("2_pixel_theme")
+display_text = "离开游戏"
+text_font = ExtResource("6_btn_font")
+text_size = 32
+text_main_color = Color(0.96, 0.98, 1, 1)
+text_shadow_color = Color(0, 0, 0, 0.7)
+shadow_offset = Vector2(2, 2)
 
-[node name="SettingsDialog" type="AcceptDialog" parent="."]
+[node name="SettingsDialog" type="AcceptDialog" parent="." unique_id=1185851374]
+unique_name_in_owner = true
 title = "提示"
 dialog_text = "设置功能制作中"
 
-[connection signal="pressed" from="CenterContainer/MainCard/MarginContainer/VBoxContainer/PlayBtn" to="." method="_on_play_btn_pressed"]
-[connection signal="pressed" from="CenterContainer/MainCard/MarginContainer/VBoxContainer/SettingsBtn" to="." method="_on_settings_btn_pressed"]
-[connection signal="pressed" from="CenterContainer/MainCard/MarginContainer/VBoxContainer/ExitBtn" to="." method="_on_exit_btn_pressed"]
+[connection signal="pressed" from="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons/PlayBtn" to="." method="_on_play_btn_pressed"]
+[connection signal="pressed" from="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons/SettingsBtn" to="." method="_on_settings_btn_pressed"]
+[connection signal="pressed" from="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons/ExitBtn" to="." method="_on_exit_btn_pressed"]

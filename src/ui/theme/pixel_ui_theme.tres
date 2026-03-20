@@ -1,0 +1,130 @@
+[gd_resource type="Theme" format=3 uid="uid://cnm8go3t54js8"]
+
+[ext_resource type="FontFile" uid="uid://cr8ny48m4pfh0" path="res://assets/fonts/Nightgazer13.ttf" id="2_0f088"]
+[ext_resource type="Texture2D" uid="uid://bfg86u1ecdn0a" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0017.png" id="2_btn_normal"]
+[ext_resource type="Texture2D" uid="uid://dbwvhl8nq31ua" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0018.png" id="3_btn_hover"]
+[ext_resource type="Texture2D" uid="uid://dtvra1bej352y" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0001.png" id="5_0xx6x"]
+[ext_resource type="Texture2D" uid="uid://b8b150be3oinl" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0021.png" id="5_btn_disabled"]
+[ext_resource type="Texture2D" uid="uid://u6b86ibyiipu" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0031.png" id="6_5v17k"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
+texture = ExtResource("3_btn_hover")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_button_disabled"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+texture = ExtResource("5_btn_disabled")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_button_hover"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+texture = ExtResource("2_btn_normal")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_button_normal"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+texture = ExtResource("5_0xx6x")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_button_pressed"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+texture = ExtResource("6_5v17k")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hero_select_card"]
+bg_color = Color(0.04, 0.08, 0.14, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.67, 0.9, 0.95)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[resource]
+BasePanel/styles/panel = SubResource("StyleBoxTexture_panel")
+Button/colors/font_color = Color(0.96, 0.98, 1, 1)
+Button/colors/font_disabled_color = Color(0.62, 0.66, 0.7, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_outline_color = Color(0, 0, 0, 0.9)
+Button/colors/font_pressed_color = Color(0.92, 0.95, 1, 1)
+Button/colors/font_shadow_color = Color(1, 0, 0, 1)
+Button/constants/h_separation = 0
+Button/constants/outline_size = 0
+Button/constants/shadow_offset_x = 5
+Button/constants/shadow_offset_y = 5
+Button/font_sizes/font_size = 32
+Button/fonts/font = ExtResource("2_0f088")
+Button/styles/disabled = SubResource("StyleBoxTexture_button_disabled")
+Button/styles/focus = SubResource("StyleBoxTexture_button_hover")
+Button/styles/hover = SubResource("StyleBoxTexture_button_hover")
+Button/styles/normal = SubResource("StyleBoxTexture_button_normal")
+Button/styles/pressed = SubResource("StyleBoxTexture_button_pressed")
+HSeparator/constants/separation = 14
+HeroSelectButton/colors/font_color = Color(0.95, 0.99, 1, 1)
+HeroSelectButton/colors/font_hover_color = Color(0.98, 1, 1, 1)
+HeroSelectButton/colors/font_pressed_color = Color(0.92, 0.97, 1, 1)
+HeroSelectButton/constants/h_separation = 0
+HeroSelectButton/font_sizes/font_size = 24
+HeroSelectButton/fonts/font = ExtResource("2_0f088")
+HeroSelectButton/styles/focus = SubResource("StyleBoxTexture_button_hover")
+HeroSelectButton/styles/hover = SubResource("StyleBoxTexture_button_hover")
+HeroSelectButton/styles/normal = SubResource("StyleBoxTexture_button_normal")
+HeroSelectButton/styles/pressed = SubResource("StyleBoxTexture_button_pressed")
+HeroSelectCard/styles/panel = SubResource("StyleBoxFlat_hero_select_card")
+HeroSelectTitle/colors/font_color = Color(0.95, 0.98, 1, 1)
+HeroSelectTitle/colors/font_outline_color = Color(0, 0, 0, 0.9)
+HeroSelectTitle/constants/outline_size = 4
+HeroSelectTitle/font_sizes/font_size = 40
+HeroSelectTitle/fonts/font = ExtResource("2_0f088")
+Label/colors/font_color = Color(0.95, 0.98, 1, 1)
+Label/colors/font_outline_color = Color(0, 0, 0, 0.86)
+Label/constants/outline_size = 3
+PrimaryButton/colors/font_color = Color(0.96, 0.98, 1, 1)
+PrimaryButton/colors/font_disabled_color = Color(0.62, 0.66, 0.7, 1)
+PrimaryButton/colors/font_hover_color = Color(1, 1, 1, 1)
+PrimaryButton/colors/font_outline_color = Color(0, 0, 0, 0.9)
+PrimaryButton/colors/font_pressed_color = Color(0.92, 0.95, 1, 1)
+PrimaryButton/colors/font_shadow_color = Color(0, 0, 0, 0.55)
+PrimaryButton/constants/outline_size = 3
+PrimaryButton/constants/shadow_offset_x = 1
+PrimaryButton/constants/shadow_offset_y = 2
+PrimaryButton/font_sizes/font_size = 30
+PrimaryButton/styles/disabled = SubResource("StyleBoxTexture_button_disabled")
+PrimaryButton/styles/focus = SubResource("StyleBoxTexture_button_hover")
+PrimaryButton/styles/hover = SubResource("StyleBoxTexture_button_hover")
+PrimaryButton/styles/normal = SubResource("StyleBoxTexture_button_normal")
+PrimaryButton/styles/pressed = SubResource("StyleBoxTexture_button_pressed")
+TitleLabel/colors/font_color = Color(0.96, 0.98, 1, 1)
+TitleLabel/colors/font_outline_color = Color(0, 0, 0, 0.92)
+TitleLabel/constants/outline_size = 4
+TitleLabel/font_sizes/font_size = 50

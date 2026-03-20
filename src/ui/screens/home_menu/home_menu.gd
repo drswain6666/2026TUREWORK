@@ -7,11 +7,12 @@
 extends Control
 
 
-@onready var settings_dialog: AcceptDialog = get_node_or_null("SettingsDialog")
-@onready var main_card: Control = get_node_or_null("CenterContainer/MainCard")
-@onready var play_btn: Button = get_node_or_null("CenterContainer/MainCard/MarginContainer/VBoxContainer/PlayBtn")
-@onready var settings_btn: Button = get_node_or_null("CenterContainer/MainCard/MarginContainer/VBoxContainer/SettingsBtn")
-@onready var exit_btn: Button = get_node_or_null("CenterContainer/MainCard/MarginContainer/VBoxContainer/ExitBtn")
+@onready var settings_dialog: AcceptDialog = %SettingsDialog
+@onready var main_card: Control = %MainCard
+@onready var play_btn: Button = %PlayBtn
+@onready var settings_btn: Button = %SettingsBtn
+@onready var exit_btn: Button = %ExitBtn
+@onready var _buttons: Array[Button] = [play_btn, settings_btn, exit_btn]
 
 ## 按钮缩放反馈参数
 const HOVER_SCALE: Vector2 = Vector2(1.03, 1.03)
@@ -25,14 +26,13 @@ var _is_transitioning: bool = false
 
 
 func _ready() -> void:
-	# 初始隐藏，配合 _play_enter_animation 做淡入+卡片弹入
-	modulate.a = 0.0
+	# 直接显示，不做界面过渡动画。
+	modulate.a = 1.0
 	if main_card:
-		main_card.scale = Vector2(0.96, 0.96)
-		main_card.modulate.a = 0.0
-	for btn in [play_btn, settings_btn, exit_btn]:
+		main_card.scale = Vector2.ONE
+		main_card.modulate.a = 1.0
+	for btn in _buttons:
 		_wire_button_feedback(btn)
-	_play_enter_animation()
 
 
 ## 开始游戏：播放退出动画后交给 GameFlow（若存在）或直接切 Play 场景。
@@ -40,8 +40,6 @@ func _on_play_btn_pressed() -> void:
 	if _is_transitioning:
 		return
 	_is_transitioning = true
-	_play_click_pulse(play_btn)
-	await _play_exit_animation()
 	if get_node_or_null("/root/GameFlow"):
 		GameFlow.start_game_flow()
 	else:
@@ -69,7 +67,7 @@ func _on_exit_btn_pressed() -> void:
 func _wire_button_feedback(btn: Button) -> void:
 	if btn == null:
 		return
-	btn.pivot_offset = btn.size * 0.5
+	_update_button_pivot(btn)
 	if not btn.mouse_entered.is_connected(_on_button_mouse_entered.bind(btn)):
 		btn.mouse_entered.connect(_on_button_mouse_entered.bind(btn))
 	if not btn.mouse_exited.is_connected(_on_button_mouse_exited.bind(btn)):
@@ -78,6 +76,8 @@ func _wire_button_feedback(btn: Button) -> void:
 		btn.button_down.connect(_on_button_down.bind(btn))
 	if not btn.button_up.is_connected(_on_button_up.bind(btn)):
 		btn.button_up.connect(_on_button_up.bind(btn))
+	if not btn.resized.is_connected(_on_button_resized.bind(btn)):
+		btn.resized.connect(_on_button_resized.bind(btn))
 
 
 ## 鼠标进入：轻微放大。
@@ -137,21 +137,27 @@ func _play_click_pulse(btn: Button) -> void:
 	tween.tween_property(btn, "scale", Vector2.ONE, 0.12)
 
 
-## 页面进入动画：整体淡入 + 主卡片透明度和缩放恢复。
+## UI 尺寸变化时更新 pivot，确保缩放动画始终围绕中心。
+func _on_button_resized(btn: Button) -> void:
+	_update_button_pivot(btn)
+
+
+func _update_button_pivot(btn: Button) -> void:
+	if btn == null:
+		return
+	btn.pivot_offset = btn.size * 0.5
+
+
+## 保留接口：当前不执行过渡动画。
 func _play_enter_animation() -> void:
-	var tween := create_tween()
-	tween.set_parallel(true)
-	tween.tween_property(self, "modulate:a", 1.0, 0.22)
+	modulate.a = 1.0
 	if main_card:
-		tween.tween_property(main_card, "modulate:a", 1.0, 0.2)
-		tween.tween_property(main_card, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		main_card.modulate.a = 1.0
+		main_card.scale = Vector2.ONE
 
 
-## 页面退出动画；返回 tween.finished 供上层 await。
+## 保留接口：当前不执行过渡动画。
 func _play_exit_animation() -> Signal:
 	var tween := create_tween()
-	tween.set_parallel(true)
-	tween.tween_property(self, "modulate:a", 0.0, 0.2)
-	if main_card:
-		tween.tween_property(main_card, "scale", Vector2(0.96, 0.96), 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tween.tween_interval(0.0)
 	return tween.finished

@@ -1,81 +1,68 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3 uid="uid://d1xnjtso3dpd"]
 
-[ext_resource type="Script" path="res://src/ui/screens/hero_select/hero_select.gd" id="1_hero_select"]
+[ext_resource type="Script" uid="uid://drwp04vdla1d7" path="res://src/ui/screens/hero_select/hero_select.gd" id="1_hero_select"]
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
+[ext_resource type="Texture2D" uid="uid://u6b86ibyiipu" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0031.png" id="3_maincard_tex"]
+[ext_resource type="Texture2D" uid="uid://dn41cc3ghacaj" path="res://assets/ui/kenney_fantasy-ui-borders/Default/Border/panel-border-000.png" id="4_bg_scroll_tex"]
+[ext_resource type="Shader" uid="uid://bya6n0uv8icgy" path="res://src/ui/screens/home_menu/background_scroll_fx.gdshader" id="5_bg_shader"]
+[ext_resource type="FontFile" uid="uid://cr8ny48m4pfh0" path="res://assets/fonts/Nightgazer13.ttf" id="6_4lyla"]
+[ext_resource type="PackedScene" path="res://src/ui/common_components/shadow_text_button/shadow_text_button.tscn" id="7_shadow_text_button"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.04, 0.08, 0.14, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.32, 0.67, 0.9, 0.95)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bg_fx"]
+shader = ExtResource("5_bg_shader")
+shader_parameter/scroll_speed = Vector2(-0.1, -0.1)
+shader_parameter/tiling = Vector2(6, 3)
+shader_parameter/layer_alpha = 0.3
+shader_parameter/enable_pulse = false
+shader_parameter/pulse_speed = 0.25
+shader_parameter/pulse_amplitude = 0.08
+shader_parameter/tint = Color(1, 1, 1, 1)
 
-[sub_resource type="LabelSettings" id="LabelSettings_title"]
-font_size = 40
-font_color = Color(0.95, 0.98, 1, 1)
-outline_size = 4
-outline_color = Color(0, 0, 0, 0.9)
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_main_card"]
+texture = ExtResource("3_maincard_tex")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
+expand_margin_left = 5.0
+expand_margin_top = 5.0
+expand_margin_right = 5.0
+expand_margin_bottom = 5.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
-bg_color = Color(0.08, 0.14, 0.22, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.38, 0.72, 0.98, 0.9)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
-bg_color = Color(0.13, 0.22, 0.32, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.58, 0.84, 1, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
-bg_color = Color(0.07, 0.12, 0.18, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.29, 0.61, 0.89, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[node name="HeroSelect" type="Control"]
+[node name="HeroSelect" type="Control" unique_id=1244857559]
+process_mode = 3
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-process_mode = 3
+theme = ExtResource("2_pixel_theme")
 script = ExtResource("1_hero_select")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="ColorRect" type="ColorRect" parent="." unique_id=685407941]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.04, 0.06, 0.1, 1)
+color = Color(0.2, 0.6, 0.85490197, 1)
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="BackgroundFx" type="TextureRect" parent="." unique_id=498274000]
+texture_filter = 1
+texture_repeat = 2
+material = SubResource("ShaderMaterial_bg_fx")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_bg_scroll_tex")
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=661382521]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -83,50 +70,58 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MainCard" type="PanelContainer" parent="CenterContainer"]
+[node name="MainCard" type="PanelContainer" parent="CenterContainer" unique_id=340893379]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(700, 520)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+theme_override_styles/panel = SubResource("StyleBoxTexture_main_card")
 
-[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/MainCard"]
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/MainCard" unique_id=1711804611]
 layout_mode = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 20
+theme_override_constants/margin_left = 42
+theme_override_constants/margin_top = 34
+theme_override_constants/margin_right = 42
+theme_override_constants/margin_bottom = 30
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/MainCard/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/MainCard/MarginContainer" unique_id=1181114782]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="TitleLabel" type="Label" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer"]
+[node name="TitleLabel" type="Label" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer" unique_id=704810572]
+texture_filter = 1
 layout_mode = 2
-label_settings = SubResource("LabelSettings_title")
-text = "选择英雄"
+theme_override_colors/font_color = Color(0.4916795, 0.2909452, 1.92523e-07, 1)
+theme_override_constants/line_spacing = 0
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/outline_size = 0
+theme_override_fonts/font = ExtResource("6_4lyla")
+theme_override_font_sizes/font_size = 60
+text = "选择你的旅程"
 horizontal_alignment = 1
 
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer"]
+[node name="HSeparator" type="HSeparator" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer" unique_id=862600035]
 layout_mode = 2
 
-[node name="GarenButton" type="Button" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer"]
+[node name="GarenButton" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer" unique_id=1601013048 instance=ExtResource("7_shadow_text_button")]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 80)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.99, 1, 1)
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
-text = "盖伦 (Garen)
+size_flags_horizontal = 4
+theme_type_variation = &"HeroSelectButton"
+display_text = "盖伦 (Garen)
 近战战士"
+text_font = ExtResource("6_4lyla")
+text_size = 24
 
-[node name="VayneButton" type="Button" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer"]
+[node name="VayneButton" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer" unique_id=368886670 instance=ExtResource("7_shadow_text_button")]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 80)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.99, 1, 1)
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
-text = "薇恩 (Vayne)
+size_flags_horizontal = 4
+theme_type_variation = &"HeroSelectButton"
+display_text = "薇恩 (Vayne)
 远程射手"
+text_font = ExtResource("6_4lyla")
+text_size = 24

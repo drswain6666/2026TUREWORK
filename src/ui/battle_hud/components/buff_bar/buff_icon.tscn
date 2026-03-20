@@ -1,18 +1,14 @@
-[gd_scene load_steps=4 format=3 uid="uid://dxtcokc3au3me"]
+[gd_scene load_steps=2 format=3 uid="uid://dxtcokc3au3me"]
 
-[ext_resource type="Texture2D" uid="uid://b316pah8b8ul7" path="res://assets/ui/Hearts/Stone_UI_Sprite_Sheet.png" id="1_bg"]
+[ext_resource type="Texture2D" uid="uid://bfg86u1ecdn0a" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0017.png" id="1_bg"]
 [ext_resource type="Script" uid="uid://dce1vg3v74keh" path="res://src/ui/battle_hud/components/buff_bar/buff_icon.gd" id="2_script"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_bg"]
-atlas = ExtResource("1_bg")
-region = Rect2(97.96051, 65.985, 28.846817, 27)
 
 [node name="BuffIcon" type="TextureButton" node_paths=PackedStringArray("icon", "progress_bar", "time_label", "stack_label")]
 texture_filter = 1
 custom_minimum_size = Vector2(56, 56)
 offset_right = 48.0
 offset_bottom = 48.0
-texture_normal = SubResource("AtlasTexture_bg")
+texture_normal = ExtResource("1_bg")
 stretch_mode = 0
 script = ExtResource("2_script")
 icon = NodePath("MarginContainer/IconTexture")
@@ -47,7 +43,7 @@ offset_bottom = 52.0
 step = 0.1
 fill_mode = 5
 nine_patch_stretch = true
-texture_progress = SubResource("AtlasTexture_bg")
+texture_progress = ExtResource("1_bg")
 tint_progress = Color(0.04, 0.08, 0.14, 0.74)
 
 [node name="TimeLabel" type="Label" parent="."]
