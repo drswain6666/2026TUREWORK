@@ -44,6 +44,10 @@ window/stretch/aspect="expand"
 
 enabled=PackedStringArray("res://addons/excel_update/plugin.cfg")
 
+[gui]
+
+theme/custom="res://src/ui/theme/pixel_ui_theme.tres"
+
 [input]
 
 ability_1={

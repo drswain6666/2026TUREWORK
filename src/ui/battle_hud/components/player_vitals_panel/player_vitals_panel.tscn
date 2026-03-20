@@ -1,28 +1,13 @@
 [gd_scene format=3 uid="uid://tte264qfg6nh"]
 
 [ext_resource type="Script" uid="uid://c2f7oi4sgimgw" path="res://src/ui/battle_hud/components/player_vitals_panel/player_vitals_panel.gd" id="1_script"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_box"]
-bg_color = Color(0.05, 0.08, 0.13, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.34, 0.67, 0.92, 0.95)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="LabelSettings" id="LabelSettings_vitals_text"]
-font_color = Color(0.95, 0.98, 1, 1)
-outline_size = 8
-outline_color = Color(0, 0, 0, 1)
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
 
 [node name="PlayerVitalsPanel" type="PanelContainer" unique_id=1911293414 node_paths=PackedStringArray("health_fill", "energy_fill", "health_label", "energy_label")]
 custom_minimum_size = Vector2(450, 50)
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_hud_box")
+theme = ExtResource("2_pixel_theme")
+theme_type_variation = &"PanelPrimary"
 script = ExtResource("1_script")
 health_fill = NodePath("Margin/VBox/HealthRow/HealthFill")
 energy_fill = NodePath("Margin/VBox/EnergyRow/EnergyFill")
@@ -55,13 +40,13 @@ color = Color(0.28, 0.84, 0.37, 1)
 
 [node name="HealthLabel" type="Label" parent="Margin/VBox/HealthRow" unique_id=1449616215]
 layout_mode = 1
+theme_type_variation = &"Label_12"
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 text = "0 / 0"
-label_settings = SubResource("LabelSettings_vitals_text")
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -80,12 +65,12 @@ color = Color(0.25, 0.62, 1, 1)
 
 [node name="EnergyLabel" type="Label" parent="Margin/VBox/EnergyRow" unique_id=1960773370]
 layout_mode = 1
+theme_type_variation = &"Label_12"
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 text = "0 / 0"
-label_settings = SubResource("LabelSettings_vitals_text")
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -9,26 +9,6 @@ extends Button
 		display_text = value
 		_apply_text_style()
 
-@export var text_font: Font:
-	set(value):
-		text_font = value
-		_apply_text_style()
-
-@export_range(1, 128, 1) var text_size: int = 32:
-	set(value):
-		text_size = value
-		_apply_text_style()
-
-@export var text_main_color: Color = Color(0.96, 0.98, 1.0, 1.0):
-	set(value):
-		text_main_color = value
-		_apply_text_style()
-
-@export var text_shadow_color: Color = Color(0.0, 0.0, 0.0, 0.7):
-	set(value):
-		text_shadow_color = value
-		_apply_text_style()
-
 @export var shadow_offset: Vector2 = Vector2(2.0, 2.0):
 	set(value):
 		shadow_offset = value
@@ -54,16 +34,9 @@ func _apply_text_style() -> void:
 
 	text = ""
 	_text_main.text = display_text
-	_text_shadow.text = display_text
-
-	_text_main.add_theme_color_override("font_color", text_main_color)
-	_text_shadow.add_theme_color_override("font_color", text_shadow_color)
-	_text_main.add_theme_font_size_override("font_size", text_size)
-	_text_shadow.add_theme_font_size_override("font_size", text_size)
-
-	if text_font != null:
-		_text_main.add_theme_font_override("font", text_font)
-		_text_shadow.add_theme_font_override("font", text_font)
+	# 统一走 Theme：暂不在脚本内覆盖 Label 样式。
+	_text_shadow.visible = false
+	_text_shadow.text = ""
 
 	_text_shadow.offset_left = shadow_offset.x
 	_text_shadow.offset_top = shadow_offset.y

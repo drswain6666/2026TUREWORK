@@ -1,16 +1,8 @@
 [gd_scene format=3 uid="uid://cdv8s0q2cexhw"]
 
 [ext_resource type="Texture2D" uid="uid://cjf68e7ijuiay" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0056.png" id="2_deco_left"]
-[ext_resource type="Texture2D" uid="uid://cjwr82cbo73el" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0057.png" id="3_deco_center"]
 [ext_resource type="Texture2D" uid="uid://djpey68hvld4r" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0058.png" id="4_deco_right"]
-[ext_resource type="FontFile" uid="uid://cr8ny48m4pfh0" path="res://assets/fonts/Nightgazer13.ttf" id="5_title_font"]
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_banner_panel"]
-texture = ExtResource("3_deco_center")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="5_pixel_theme"]
 
 [node name="TitleBanner" type="Control" unique_id=1870778562]
 unique_name_in_owner = true
@@ -20,6 +12,7 @@ anchors_preset = 0
 offset_right = 540.0
 offset_bottom = 96.0
 pivot_offset_ratio = Vector2(0.5, 0.5)
+theme = ExtResource("5_pixel_theme")
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=251907604]
 layout_mode = 1
@@ -65,7 +58,7 @@ offset_left = 60.0
 offset_top = 8.0
 offset_right = 540.0
 offset_bottom = 96.0
-theme_override_styles/panel = SubResource("StyleBoxTexture_banner_panel")
+theme_type_variation = &"BannerPanel"
 
 [node name="MarginContainer" type="MarginContainer" parent="CenterContainer/BannerWrap/BannerPanel" unique_id=1964256163]
 layout_mode = 2
@@ -77,14 +70,7 @@ theme_override_constants/margin_bottom = 8
 [node name="TitleLabel" type="Label" parent="CenterContainer/BannerWrap/BannerPanel/MarginContainer" unique_id=175023647]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.65)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 2
-theme_override_constants/outline_size = 2
-theme_override_fonts/font = ExtResource("5_title_font")
-theme_override_font_sizes/font_size = 60
+theme_type_variation = &"Label_36"
 text = "像素冒险"
 horizontal_alignment = 1
 vertical_alignment = 1

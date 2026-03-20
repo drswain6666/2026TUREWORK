@@ -1,13 +1,11 @@
 [gd_scene format=3 uid="uid://cnqq2gw2adsmp"]
 
 [ext_resource type="Script" uid="uid://be4jxitwhpp5w" path="res://src/ui/screens/home_menu/home_menu.gd" id="1_home_script"]
-[ext_resource type="Texture2D" uid="uid://u6b86ibyiipu" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0031.png" id="2_6l232"]
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
 [ext_resource type="Texture2D" uid="uid://dn41cc3ghacaj" path="res://assets/ui/kenney_fantasy-ui-borders/Default/Border/panel-border-000.png" id="3_mpn23"]
-[ext_resource type="FontFile" uid="uid://cr8ny48m4pfh0" path="res://assets/fonts/Nightgazer13.ttf" id="6_btn_font"]
 [ext_resource type="PackedScene" uid="uid://cdv8s0q2cexhw" path="res://src/ui/common_components/title_banner/title_banner.tscn" id="7_title_banner"]
 [ext_resource type="Shader" uid="uid://bya6n0uv8icgy" path="res://src/ui/screens/home_menu/background_scroll_fx.gdshader" id="8_bg_shader"]
-[ext_resource type="PackedScene" path="res://src/ui/common_components/shadow_text_button/shadow_text_button.tscn" id="9_shadow_text_button"]
+[ext_resource type="PackedScene" uid="uid://bsa3idlfo5o1" path="res://src/ui/common_components/shadow_text_button/shadow_text_button.tscn" id="9_shadow_text_button"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bg_fx"]
 shader = ExtResource("8_bg_shader")
@@ -19,17 +17,6 @@ shader_parameter/pulse_speed = 0.25
 shader_parameter/pulse_amplitude = 0.08
 shader_parameter/tint = Color(1, 1, 1, 1)
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_main_card"]
-texture = ExtResource("2_6l232")
-texture_margin_left = 20.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
-expand_margin_left = 5.0
-expand_margin_top = 5.0
-expand_margin_right = 5.0
-expand_margin_bottom = 5.0
-
 [node name="HomeMenu" type="Control" unique_id=1463515130]
 layout_mode = 3
 anchors_preset = 15
@@ -37,6 +24,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_pixel_theme")
 script = ExtResource("1_home_script")
 
 [node name="Background" type="ColorRect" parent="." unique_id=1956061769]
@@ -76,7 +64,7 @@ unique_name_in_owner = true
 texture_filter = 1
 custom_minimum_size = Vector2(700, 520)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_main_card")
+theme_type_variation = &"MainCard"
 
 [node name="MarginContainer" type="MarginContainer" parent="CenterLayer/MainCard" unique_id=1653971224]
 layout_mode = 2
@@ -100,13 +88,7 @@ layout_mode = 2
 [node name="SubtitleLabel" type="Label" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer" unique_id=1092715027]
 texture_filter = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4916795, 0.2909452, 1.92523e-07, 1)
-theme_override_constants/line_spacing = 0
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 0
-theme_override_constants/outline_size = 0
-theme_override_fonts/font = ExtResource("6_btn_font")
-theme_override_font_sizes/font_size = 60
+theme_type_variation = &"Label_36"
 text = "选择你的旅程"
 horizontal_alignment = 1
 
@@ -122,39 +104,21 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 84)
 layout_mode = 2
 size_flags_horizontal = 4
-theme = ExtResource("2_pixel_theme")
 display_text = "开始游戏"
-text_font = ExtResource("6_btn_font")
-text_size = 32
-text_main_color = Color(0.96, 0.98, 1, 1)
-text_shadow_color = Color(0, 0, 0, 0.7)
-shadow_offset = Vector2(2, 2)
 
 [node name="SettingsBtn" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons" unique_id=1429363907 instance=ExtResource("9_shadow_text_button")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 84)
 layout_mode = 2
 size_flags_horizontal = 4
-theme = ExtResource("2_pixel_theme")
 display_text = "设置"
-text_font = ExtResource("6_btn_font")
-text_size = 32
-text_main_color = Color(0.96, 0.98, 1, 1)
-text_shadow_color = Color(0, 0, 0, 0.7)
-shadow_offset = Vector2(2, 2)
 
 [node name="ExitBtn" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons" unique_id=1989984487 instance=ExtResource("9_shadow_text_button")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 84)
 layout_mode = 2
 size_flags_horizontal = 4
-theme = ExtResource("2_pixel_theme")
 display_text = "离开游戏"
-text_font = ExtResource("6_btn_font")
-text_size = 32
-text_main_color = Color(0.96, 0.98, 1, 1)
-text_shadow_color = Color(0, 0, 0, 0.7)
-shadow_offset = Vector2(2, 2)
 
 [node name="SettingsDialog" type="AcceptDialog" parent="." unique_id=1185851374]
 unique_name_in_owner = true

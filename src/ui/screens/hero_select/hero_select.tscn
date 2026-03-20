@@ -2,11 +2,9 @@
 
 [ext_resource type="Script" uid="uid://drwp04vdla1d7" path="res://src/ui/screens/hero_select/hero_select.gd" id="1_hero_select"]
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
-[ext_resource type="Texture2D" uid="uid://u6b86ibyiipu" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0031.png" id="3_maincard_tex"]
 [ext_resource type="Texture2D" uid="uid://dn41cc3ghacaj" path="res://assets/ui/kenney_fantasy-ui-borders/Default/Border/panel-border-000.png" id="4_bg_scroll_tex"]
 [ext_resource type="Shader" uid="uid://bya6n0uv8icgy" path="res://src/ui/screens/home_menu/background_scroll_fx.gdshader" id="5_bg_shader"]
-[ext_resource type="FontFile" uid="uid://cr8ny48m4pfh0" path="res://assets/fonts/Nightgazer13.ttf" id="6_4lyla"]
-[ext_resource type="PackedScene" path="res://src/ui/common_components/shadow_text_button/shadow_text_button.tscn" id="7_shadow_text_button"]
+[ext_resource type="PackedScene" uid="uid://bsa3idlfo5o1" path="res://src/ui/common_components/shadow_text_button/shadow_text_button.tscn" id="7_shadow_text_button"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bg_fx"]
 shader = ExtResource("5_bg_shader")
@@ -17,17 +15,6 @@ shader_parameter/enable_pulse = false
 shader_parameter/pulse_speed = 0.25
 shader_parameter/pulse_amplitude = 0.08
 shader_parameter/tint = Color(1, 1, 1, 1)
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_main_card"]
-texture = ExtResource("3_maincard_tex")
-texture_margin_left = 20.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
-expand_margin_left = 5.0
-expand_margin_top = 5.0
-expand_margin_right = 5.0
-expand_margin_bottom = 5.0
 
 [node name="HeroSelect" type="Control" unique_id=1244857559]
 process_mode = 3
@@ -75,7 +62,7 @@ unique_name_in_owner = true
 texture_filter = 1
 custom_minimum_size = Vector2(700, 520)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_main_card")
+theme_type_variation = &"MainCard"
 
 [node name="MarginContainer" type="MarginContainer" parent="CenterContainer/MainCard" unique_id=1711804611]
 layout_mode = 2
@@ -91,13 +78,7 @@ theme_override_constants/separation = 20
 [node name="TitleLabel" type="Label" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer" unique_id=704810572]
 texture_filter = 1
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4916795, 0.2909452, 1.92523e-07, 1)
-theme_override_constants/line_spacing = 0
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 0
-theme_override_constants/outline_size = 0
-theme_override_fonts/font = ExtResource("6_4lyla")
-theme_override_font_sizes/font_size = 60
+theme_type_variation = &"Label_36"
 text = "选择你的旅程"
 horizontal_alignment = 1
 
@@ -109,19 +90,11 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 80)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_type_variation = &"HeroSelectButton"
-display_text = "盖伦 (Garen)
-近战战士"
-text_font = ExtResource("6_4lyla")
-text_size = 24
+display_text = "近战战士"
 
 [node name="VayneButton" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer" unique_id=368886670 instance=ExtResource("7_shadow_text_button")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 80)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_type_variation = &"HeroSelectButton"
-display_text = "薇恩 (Vayne)
-远程射手"
-text_font = ExtResource("6_4lyla")
-text_size = 24
+display_text = "远程射手"

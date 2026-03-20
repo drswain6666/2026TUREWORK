@@ -2,17 +2,17 @@
 
 [ext_resource type="FontFile" uid="uid://cr8ny48m4pfh0" path="res://assets/fonts/Nightgazer13.ttf" id="2_0f088"]
 [ext_resource type="Texture2D" uid="uid://bfg86u1ecdn0a" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0017.png" id="2_btn_normal"]
-[ext_resource type="Texture2D" uid="uid://dbwvhl8nq31ua" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0018.png" id="3_btn_hover"]
 [ext_resource type="Texture2D" uid="uid://dtvra1bej352y" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0001.png" id="5_0xx6x"]
 [ext_resource type="Texture2D" uid="uid://b8b150be3oinl" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0021.png" id="5_btn_disabled"]
 [ext_resource type="Texture2D" uid="uid://u6b86ibyiipu" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0031.png" id="6_5v17k"]
+[ext_resource type="Texture2D" uid="uid://cjwr82cbo73el" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0057.png" id="8_banner_tile"]
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
-texture = ExtResource("3_btn_hover")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 10.0
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_title_banner_panel"]
+texture = ExtResource("8_banner_tile")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_button_disabled"]
 content_margin_left = 16.0
@@ -58,20 +58,108 @@ texture_margin_top = 10.0
 texture_margin_right = 10.0
 texture_margin_bottom = 10.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hero_select_card"]
-bg_color = Color(0.04, 0.08, 0.14, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.32, 0.67, 0.9, 0.95)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_mini_accent_hover"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+texture = ExtResource("2_btn_normal")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_mini_accent_normal"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+texture = ExtResource("5_0xx6x")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_mini_accent_pressed"]
+content_margin_left = 6.0
+content_margin_top = 3.0
+content_margin_right = 6.0
+content_margin_bottom = 1.0
+texture = ExtResource("6_5v17k")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel_main_card"]
+texture = ExtResource("6_5v17k")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
+expand_margin_left = 5.0
+expand_margin_top = 5.0
+expand_margin_right = 5.0
+expand_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel_emphasis"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+texture = ExtResource("6_5v17k")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel_inset"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("5_btn_disabled")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel_popup"]
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
+texture = ExtResource("6_5v17k")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel_primary"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+texture = ExtResource("5_0xx6x")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel_round"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+texture = ExtResource("2_btn_normal")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
 
 [resource]
-BasePanel/styles/panel = SubResource("StyleBoxTexture_panel")
+BannerPanel/base_type = &"PanelContainer"
+BannerPanel/styles/panel = SubResource("StyleBoxTexture_title_banner_panel")
 Button/colors/font_color = Color(0.96, 0.98, 1, 1)
 Button/colors/font_disabled_color = Color(0.62, 0.66, 0.7, 1)
 Button/colors/font_hover_color = Color(1, 1, 1, 1)
@@ -89,42 +177,51 @@ Button/styles/focus = SubResource("StyleBoxTexture_button_hover")
 Button/styles/hover = SubResource("StyleBoxTexture_button_hover")
 Button/styles/normal = SubResource("StyleBoxTexture_button_normal")
 Button/styles/pressed = SubResource("StyleBoxTexture_button_pressed")
-HSeparator/constants/separation = 14
-HeroSelectButton/colors/font_color = Color(0.95, 0.99, 1, 1)
-HeroSelectButton/colors/font_hover_color = Color(0.98, 1, 1, 1)
-HeroSelectButton/colors/font_pressed_color = Color(0.92, 0.97, 1, 1)
-HeroSelectButton/constants/h_separation = 0
-HeroSelectButton/font_sizes/font_size = 24
-HeroSelectButton/fonts/font = ExtResource("2_0f088")
-HeroSelectButton/styles/focus = SubResource("StyleBoxTexture_button_hover")
-HeroSelectButton/styles/hover = SubResource("StyleBoxTexture_button_hover")
-HeroSelectButton/styles/normal = SubResource("StyleBoxTexture_button_normal")
-HeroSelectButton/styles/pressed = SubResource("StyleBoxTexture_button_pressed")
-HeroSelectCard/styles/panel = SubResource("StyleBoxFlat_hero_select_card")
-HeroSelectTitle/colors/font_color = Color(0.95, 0.98, 1, 1)
-HeroSelectTitle/colors/font_outline_color = Color(0, 0, 0, 0.9)
-HeroSelectTitle/constants/outline_size = 4
-HeroSelectTitle/font_sizes/font_size = 40
-HeroSelectTitle/fonts/font = ExtResource("2_0f088")
-Label/colors/font_color = Color(0.95, 0.98, 1, 1)
-Label/colors/font_outline_color = Color(0, 0, 0, 0.86)
-Label/constants/outline_size = 3
-PrimaryButton/colors/font_color = Color(0.96, 0.98, 1, 1)
-PrimaryButton/colors/font_disabled_color = Color(0.62, 0.66, 0.7, 1)
-PrimaryButton/colors/font_hover_color = Color(1, 1, 1, 1)
-PrimaryButton/colors/font_outline_color = Color(0, 0, 0, 0.9)
-PrimaryButton/colors/font_pressed_color = Color(0.92, 0.95, 1, 1)
-PrimaryButton/colors/font_shadow_color = Color(0, 0, 0, 0.55)
-PrimaryButton/constants/outline_size = 3
-PrimaryButton/constants/shadow_offset_x = 1
-PrimaryButton/constants/shadow_offset_y = 2
-PrimaryButton/font_sizes/font_size = 30
-PrimaryButton/styles/disabled = SubResource("StyleBoxTexture_button_disabled")
-PrimaryButton/styles/focus = SubResource("StyleBoxTexture_button_hover")
-PrimaryButton/styles/hover = SubResource("StyleBoxTexture_button_hover")
-PrimaryButton/styles/normal = SubResource("StyleBoxTexture_button_normal")
-PrimaryButton/styles/pressed = SubResource("StyleBoxTexture_button_pressed")
-TitleLabel/colors/font_color = Color(0.96, 0.98, 1, 1)
-TitleLabel/colors/font_outline_color = Color(0, 0, 0, 0.92)
-TitleLabel/constants/outline_size = 4
-TitleLabel/font_sizes/font_size = 50
+ButtonAccent/base_type = &"Button"
+ButtonAccent/colors/font_color = Color(0.95, 1, 0.95, 1)
+ButtonAccent/colors/font_hover_color = Color(1, 1, 1, 1)
+ButtonAccent/colors/font_outline_color = Color(0, 0, 0, 1)
+ButtonAccent/colors/font_pressed_color = Color(0.9, 1, 0.9, 1)
+ButtonAccent/constants/outline_size = 2
+ButtonAccent/font_sizes/font_size = 22
+ButtonMedium/base_type = &"Button"
+ButtonMedium/font_sizes/font_size = 24
+ButtonMiniAccent/base_type = &"Button"
+ButtonMiniAccent/colors/font_color = Color(0.78, 1, 0.82, 1)
+ButtonMiniAccent/font_sizes/font_size = 12
+ButtonMiniAccent/styles/focus = SubResource("StyleBoxTexture_mini_accent_hover")
+ButtonMiniAccent/styles/hover = SubResource("StyleBoxTexture_mini_accent_hover")
+ButtonMiniAccent/styles/normal = SubResource("StyleBoxTexture_mini_accent_normal")
+ButtonMiniAccent/styles/pressed = SubResource("StyleBoxTexture_mini_accent_pressed")
+HSeparator/constants/separation = 15
+Label/colors/font_color = Color(0.96, 0.98, 1, 1)
+Label/colors/font_outline_color = Color(0, 0, 0, 0.9)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.45)
+Label/constants/outline_size = 2
+Label/constants/shadow_offset_x = 2
+Label/constants/shadow_offset_y = 2
+Label/font_sizes/font_size = 32
+Label/fonts/font = ExtResource("2_0f088")
+Label_12/base_type = &"Label"
+Label_12/constants/outline_size = 1
+Label_12/font_sizes/font_size = 12
+Label_16/base_type = &"Label"
+Label_16/font_sizes/font_size = 16
+Label_20/base_type = &"Label"
+Label_20/font_sizes/font_size = 20
+Label_28/base_type = &"Label"
+Label_28/font_sizes/font_size = 28
+Label_36/base_type = &"Label"
+Label_36/font_sizes/font_size = 36
+MainCard/base_type = &"PanelContainer"
+MainCard/styles/panel = SubResource("StyleBoxTexture_panel_main_card")
+PanelEmphasis/base_type = &"PanelContainer"
+PanelEmphasis/styles/panel = SubResource("StyleBoxTexture_panel_emphasis")
+PanelInset/base_type = &"PanelContainer"
+PanelInset/styles/panel = SubResource("StyleBoxTexture_panel_inset")
+PanelPopup/base_type = &"PanelContainer"
+PanelPopup/styles/panel = SubResource("StyleBoxTexture_panel_popup")
+PanelPrimary/base_type = &"PanelContainer"
+PanelPrimary/styles/panel = SubResource("StyleBoxTexture_panel_primary")
+PanelRound/base_type = &"PanelContainer"
+PanelRound/styles/panel = SubResource("StyleBoxTexture_panel_round")

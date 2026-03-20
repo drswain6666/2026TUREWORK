@@ -2,30 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://bfg86u1ecdn0a" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0017.png" id="1_stfrp"]
 [ext_resource type="Script" uid="uid://dy72ixgmeu7pt" path="res://src/ui/battle_hud/components/spell_button/spell_button.gd" id="2_7lo0i"]
-
-[sub_resource type="LabelSettings" id="LabelSettings_stfrp"]
-font_size = 14
-font_color = Color(0.96, 0.96, 0.98, 1)
-outline_size = 2
-outline_color = Color(0, 0, 0, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_keybind_bg"]
-bg_color = Color(0.06, 0.08, 0.12, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.76, 0.64, 0.32, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="LabelSettings" id="LabelSettings_j57iu"]
-font_size = 12
-font_color = Color(0.96, 0.92, 0.7, 1)
-outline_size = 1
-outline_color = Color(0, 0, 0, 1)
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="3_pixel_theme"]
 
 [sub_resource type="Shader" id="Shader_passive_ring"]
 code = "shader_type canvas_item;
@@ -78,85 +55,13 @@ shader_parameter/softness = 0.01
 shader_parameter/segment_ratio = 0.22
 shader_parameter/segment_softness = 0.03
 
-[sub_resource type="LabelSettings" id="LabelSettings_energy_cost"]
-font_size = 14
-font_color = Color(0.2509804, 0.8627451, 1, 0.9019608)
-outline_size = 2
-outline_color = Color(0, 0, 0, 0.9490196)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_upgrade_btn"]
-bg_color = Color(0.12, 0.23, 0.14, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.38, 0.86, 0.48, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_upgrade_btn_hover"]
-bg_color = Color(0.16, 0.3, 0.18, 0.98)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.54, 0.97, 0.63, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_upgrade_btn_pressed"]
-bg_color = Color(0.09, 0.19, 0.12, 0.98)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.32, 0.8, 0.45, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tooltip_panel"]
-bg_color = Color(0.05, 0.08, 0.12, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.33, 0.69, 0.92, 0.9)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="LabelSettings" id="LabelSettings_tooltip_title"]
-font_size = 24
-font_color = Color(0.94, 0.98, 1, 1)
-outline_size = 3
-outline_color = Color(0, 0, 0, 1)
-
-[sub_resource type="LabelSettings" id="LabelSettings_tooltip_desc"]
-font_size = 18
-font_color = Color(0.91, 0.94, 0.98, 1)
-outline_size = 2
-outline_color = Color(0, 0, 0, 0.9)
-
-[sub_resource type="LabelSettings" id="LabelSettings_tooltip_meta"]
-font_size = 14
-font_color = Color(0.52, 0.9, 1, 1)
-outline_size = 1
-outline_color = Color(0, 0, 0, 0.9)
-
 [node name="SpellButton" type="TextureButton" unique_id=960449118 node_paths=PackedStringArray("icon", "progress_bar", "cooldownlabel", "keybind_label", "keybind_container", "passive_ring", "energy_cost_label", "upgrade_button", "level_dots_label", "tooltip_panel", "tooltip_title_label", "tooltip_desc_label", "tooltip_meta_label")]
 texture_filter = 1
 custom_minimum_size = Vector2(78, 78)
-offset_top = -1.0
 offset_right = 78.0
-offset_bottom = 77.0
+offset_bottom = 78.0
 mouse_default_cursor_shape = 2
+theme = ExtResource("3_pixel_theme")
 texture_normal = ExtResource("1_stfrp")
 stretch_mode = 0
 script = ExtResource("2_7lo0i")
@@ -214,7 +119,7 @@ offset_right = -8.0
 offset_bottom = -6.0
 grow_horizontal = 0
 grow_vertical = 0
-label_settings = SubResource("LabelSettings_stfrp")
+theme_type_variation = &"Label_16"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -225,12 +130,12 @@ offset_top = 4.0
 offset_right = 26.0
 offset_bottom = 22.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_keybind_bg")
+theme_type_variation = &"PanelPrimary"
 
 [node name="KeybindLabel" type="Label" parent="KeybindContainer" unique_id=560894596]
 layout_mode = 2
+theme_type_variation = &"Label_12"
 text = "Q"
-label_settings = SubResource("LabelSettings_j57iu")
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -254,8 +159,8 @@ offset_top = 5.0
 offset_right = -8.0
 offset_bottom = 27.0
 grow_horizontal = 0
+theme_type_variation = &"Label_16"
 text = "0"
-label_settings = SubResource("LabelSettings_energy_cost")
 horizontal_alignment = 2
 vertical_alignment = 1
 
@@ -272,12 +177,7 @@ offset_right = 30.0
 offset_bottom = -78.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_color = Color(0.78, 1, 0.82, 1)
-theme_override_font_sizes/font_size = 12
-theme_override_styles/normal = SubResource("StyleBoxFlat_upgrade_btn")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_upgrade_btn_pressed")
-theme_override_styles/hover = SubResource("StyleBoxFlat_upgrade_btn_hover")
-theme_override_styles/focus = SubResource("StyleBoxFlat_upgrade_btn_hover")
+theme_type_variation = &"ButtonMiniAccent"
 text = "▲"
 
 [node name="LevelDotsLabel" type="Label" parent="." unique_id=448210632]
@@ -287,15 +187,12 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 10.0
-offset_top = -3.0
+offset_top = -5.0
 offset_right = -13.0
-offset_bottom = 10.0
+offset_bottom = 18.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.96, 0.95, 0.88, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 1
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"Label_12"
 text = "●●○○○"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -309,7 +206,7 @@ offset_top = -234.0
 offset_right = 254.0
 offset_bottom = -24.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_tooltip_panel")
+theme_type_variation = &"PanelPopup"
 
 [node name="TooltipMargin" type="MarginContainer" parent="TooltipPanel" unique_id=1276451133]
 layout_mode = 2
@@ -324,20 +221,20 @@ theme_override_constants/separation = 6
 
 [node name="TooltipTitle" type="Label" parent="TooltipPanel/TooltipMargin/TooltipVBox" unique_id=1568450112]
 layout_mode = 2
-label_settings = SubResource("LabelSettings_tooltip_title")
+theme_type_variation = &"Label_28"
 text = "技能名称"
 autowrap_mode = 3
 
 [node name="TooltipDesc" type="Label" parent="TooltipPanel/TooltipMargin/TooltipVBox" unique_id=1807789935]
 custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
-label_settings = SubResource("LabelSettings_tooltip_desc")
+theme_type_variation = &"Label_20"
 text = "技能描述"
 autowrap_mode = 3
 
 [node name="TooltipMeta" type="Label" parent="TooltipPanel/TooltipMargin/TooltipVBox" unique_id=872114333]
 layout_mode = 2
-label_settings = SubResource("LabelSettings_tooltip_meta")
+theme_type_variation = &"Label_16"
 text = "冷却 0.0s | 消耗 0"
 autowrap_mode = 3
 

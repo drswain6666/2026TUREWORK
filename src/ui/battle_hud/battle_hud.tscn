@@ -1,107 +1,10 @@
 [gd_scene format=3 uid="uid://dervl6rpudb5q"]
 
 [ext_resource type="Script" uid="uid://dk3vusw0rpthu" path="res://src/ui/battle_hud/battle_hud.gd" id="1_script"]
-[ext_resource type="PackedScene" uid="uid://dev0fkyn4mtjh" path="res://src/ui/battle_hud/components/debug_panel/debug_stat_panel.tscn" id="3_debug_panel"]
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
 [ext_resource type="PackedScene" uid="uid://d125bdculmnui" path="res://src/ui/battle_hud/components/target_info/target_info_panel.tscn" id="4_target_panel"]
-[ext_resource type="PackedScene" uid="uid://bvo2c6r75js6" path="res://src/ui/battle_hud/components/spell_bar/spell_bar.tscn" id="5_spell_bar"]
+[ext_resource type="PackedScene" uid="uid://bxm4n8k2p0q1r" path="res://src/ui/battle_hud/bottom_main_hud/bottom_main_hud.tscn" id="5_bottom_main"]
 [ext_resource type="PackedScene" uid="uid://orl8u3sphcw4" path="res://src/ui/battle_hud/components/buff_bar/buff_bar.tscn" id="6_buff_bar"]
-[ext_resource type="PackedScene" uid="uid://dvxe037p0o8lp" path="res://src/ui/battle_hud/components/player_stats_panel/player_stats_panel.tscn" id="7_player_stats"]
-[ext_resource type="PackedScene" uid="uid://tte264qfg6nh" path="res://src/ui/battle_hud/components/player_vitals_panel/player_vitals_panel.tscn" id="8_player_vitals"]
-
-[sub_resource type="LabelSettings" id="LabelSettings_qpk7g"]
-font_size = 40
-font_color = Color(0.97, 0.9, 0.55, 1)
-outline_size = 4
-outline_color = Color(0, 0, 0, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bottom_main"]
-content_margin_left = 18.0
-content_margin_top = 14.0
-content_margin_right = 18.0
-content_margin_bottom = 12.0
-bg_color = Color(0.05, 0.07, 0.1, 0.88)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.47, 0.4, 0.25, 1)
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-shadow_color = Color(0, 0, 0, 0.42)
-shadow_size = 8
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_side_panel"]
-content_margin_left = 12.0
-content_margin_top = 10.0
-content_margin_right = 12.0
-content_margin_bottom = 10.0
-bg_color = Color(0.08, 0.1, 0.13, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.42, 0.36, 0.24, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_center_panel"]
-bg_color = Color(0.09, 0.1, 0.14, 0.98)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.55, 0.47, 0.29, 1)
-corner_radius_top_left = 60
-corner_radius_top_right = 60
-corner_radius_bottom_right = 60
-corner_radius_bottom_left = 60
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_avatar_outer"]
-bg_color = Color(0.08, 0.08, 0.1, 0.98)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.55, 0.47, 0.29, 1)
-corner_radius_top_left = 72
-corner_radius_top_right = 72
-corner_radius_bottom_right = 72
-corner_radius_bottom_left = 72
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_avatar_inner"]
-bg_color = Color(0.18, 0.11, 0.11, 1)
-corner_radius_top_left = 64
-corner_radius_top_right = 64
-corner_radius_bottom_right = 64
-corner_radius_bottom_left = 64
-
-[sub_resource type="LabelSettings" id="LabelSettings_center_text"]
-font_size = 24
-font_color = Color(0.97, 0.9, 0.55, 1)
-outline_size = 3
-outline_color = Color(0, 0, 0, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_next_wave_panel"]
-content_margin_left = 24.0
-content_margin_top = 18.0
-content_margin_right = 24.0
-content_margin_bottom = 18.0
-bg_color = Color(0.07, 0.1, 0.14, 0.96)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.55, 0.47, 0.29, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-shadow_color = Color(0, 0, 0, 0.48)
-shadow_size = 8
 
 [node name="BattleHUD" type="CanvasLayer" unique_id=1642506468 node_paths=PackedStringArray("fps_label", "spell_bar", "screen_transition", "timer_label", "exp_bar", "level_inline_label", "exp_text_label", "stats_panel", "player_vitals_panel", "upgrade_hint_label", "next_wave_panel", "next_wave_label", "next_wave_button")]
 layer = 100
@@ -128,6 +31,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("2_pixel_theme")
 
 [node name="UpgradeHintLabel" type="Label" parent="Control" unique_id=641217694]
 layout_mode = 0
@@ -135,144 +39,24 @@ offset_left = 599.0
 offset_top = 753.0
 offset_right = 1827.0
 offset_bottom = 809.0
+theme_type_variation = &"Label_36"
 text = "升级！+1"
-label_settings = SubResource("LabelSettings_qpk7g")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BottomMainHud" type="PanelContainer" parent="Control" unique_id=1129495847]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -405.0
-offset_top = -182.0
-offset_right = 405.0
-offset_bottom = -18.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_bottom_main")
-
-[node name="BottomContent" type="HBoxContainer" parent="Control/BottomMainHud" unique_id=1738353699]
-layout_mode = 2
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="LeftStatsPanel" parent="Control/BottomMainHud/BottomContent" unique_id=550051018 instance=ExtResource("7_player_stats")]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_side_panel")
-
-[node name="CenterPanel" type="PanelContainer" parent="Control/BottomMainHud/BottomContent" unique_id=939334671]
-custom_minimum_size = Vector2(130, 130)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_center_panel")
-
-[node name="CenterVBox" type="VBoxContainer" parent="Control/BottomMainHud/BottomContent/CenterPanel" unique_id=1034515606]
-layout_mode = 2
-theme_override_constants/separation = 6
-alignment = 1
-
-[node name="AvatarWrap" type="Control" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox" unique_id=278582223]
-custom_minimum_size = Vector2(112, 90)
-layout_mode = 2
-
-[node name="AvatarOuter" type="PanelContainer" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/AvatarWrap" unique_id=1159353343]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -44.0
-offset_top = -44.0
-offset_right = 44.0
-offset_bottom = 44.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_avatar_outer")
-
-[node name="ExpRing" type="TextureProgressBar" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/AvatarWrap" unique_id=567035866]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -41.0
-offset_top = -41.0
-offset_right = 41.0
-offset_bottom = 41.0
-grow_horizontal = 2
-grow_vertical = 2
-max_value = 1.0
-step = 0.01
-fill_mode = 4
-radial_initial_angle = 270.0
-tint_under = Color(0.2, 0.2, 0.23, 0.95)
-tint_progress = Color(0.87, 0.72, 0.28, 1)
-
-[node name="AvatarCore" type="PanelContainer" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/AvatarWrap" unique_id=934362494]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -28.0
-offset_top = -28.0
-offset_right = 28.0
-offset_bottom = 28.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_avatar_inner")
-
-[node name="AvatarMark" type="Label" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/AvatarWrap/AvatarCore" unique_id=299307560]
-layout_mode = 2
-text = "Hero"
-label_settings = SubResource("LabelSettings_center_text")
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ExpInfoRow" type="HBoxContainer" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox" unique_id=1359445740]
-layout_mode = 2
-theme_override_constants/separation = 12
-alignment = 1
-
-[node name="LevelText" type="Label" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/ExpInfoRow" unique_id=288146475]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.98, 0.98, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 18
-text = "Lv.1"
-horizontal_alignment = 1
-
-[node name="ExpText" type="Label" parent="Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/ExpInfoRow" unique_id=1719312930]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.9, 0.35, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 18
-text = "0 / 0"
-horizontal_alignment = 1
-
-[node name="RightPanel" type="PanelContainer" parent="Control/BottomMainHud/BottomContent" unique_id=561468166]
-custom_minimum_size = Vector2(450, 108)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_side_panel")
-
-[node name="VBox" type="VBoxContainer" parent="Control/BottomMainHud/BottomContent/RightPanel" unique_id=1152243462]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="SpellBar" parent="Control/BottomMainHud/BottomContent/RightPanel/VBox" unique_id=262850453 instance=ExtResource("5_spell_bar")]
-layout_mode = 2
-
-[node name="PlayerVitalsPanel" parent="Control/BottomMainHud/BottomContent/RightPanel/VBox" unique_id=1097069282 instance=ExtResource("8_player_vitals")]
-layout_mode = 2
+[node name="BottomMainHud" parent="Control" unique_id=1634152595 instance=ExtResource("5_bottom_main")]
+layout_mode = 0
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 549.0
+offset_top = 870.0
+offset_right = 1447.0
+offset_bottom = 1065.0
+grow_horizontal = 1
+grow_vertical = 1
 
 [node name="FPSLabel" type="Label" parent="Control" unique_id=188705140]
 layout_mode = 0
@@ -280,10 +64,7 @@ offset_left = 1820.0
 offset_top = 82.0
 offset_right = 1960.0
 offset_bottom = 124.0
-theme_override_colors/font_color = Color(1, 1, 0, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 30
+theme_type_variation = &"Label_12"
 text = "FPS: 60"
 
 [node name="TimerLabel" type="Label" parent="Control" unique_id=79192600]
@@ -296,20 +77,9 @@ offset_top = 26.0
 offset_right = 132.0
 offset_bottom = 72.0
 grow_horizontal = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 40
+theme_type_variation = &"Label_28"
 text = "Time: 0"
 horizontal_alignment = 1
-
-[node name="DebugStatPanel" parent="Control" unique_id=1320293442 instance=ExtResource("3_debug_panel")]
-visible = false
-layout_mode = 0
-offset_left = 18.0
-offset_top = 13.0
-offset_right = 351.0
-offset_bottom = 339.0
 
 [node name="TargetInfoPanel" parent="Control" unique_id=1363696829 instance=ExtResource("4_target_panel")]
 layout_mode = 1
@@ -346,7 +116,7 @@ offset_top = 20.0
 offset_right = -19.0
 offset_bottom = 70.0
 grow_horizontal = 0
-theme_override_font_sizes/font_size = 24
+theme_type_variation = &"ButtonMedium"
 text = "Pause"
 
 [node name="NextWavePanel" type="Control" parent="Control" unique_id=811013312]
@@ -381,7 +151,7 @@ offset_bottom = 90.0
 grow_horizontal = 2
 grow_vertical = 2
 rotation = 0.0011579144
-theme_override_styles/panel = SubResource("StyleBoxFlat_next_wave_panel")
+theme_type_variation = &"PanelPopup"
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Control/NextWavePanel/PanelContainer" unique_id=1497757814]
 layout_mode = 2
@@ -389,23 +159,16 @@ theme_override_constants/separation = 16
 
 [node name="NextWaveLabel" type="Label" parent="Control/NextWavePanel/PanelContainer/VBoxContainer" unique_id=363190545]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.94, 0.76, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 28
+theme_type_variation = &"Label_28"
 text = "第 1 波已结束
 确认开始第 2 波"
 horizontal_alignment = 1
 
 [node name="StartNextWaveButton" type="Button" parent="Control/NextWavePanel/PanelContainer/VBoxContainer" unique_id=1594677749]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 1, 0.95, 1)
-theme_override_colors/font_pressed_color = Color(0.9, 1, 0.9, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 22
-text = "确认开始下一波"
+size_flags_horizontal = 4
+theme_type_variation = &"ButtonAccent"
+text = "下一波"
 
 [node name="ScreenTransition" type="ColorRect" parent="Control" unique_id=273216622]
 visible = false

@@ -2,25 +2,15 @@
 
 [ext_resource type="Script" uid="uid://kknn0c0dctss" path="res://src/ui/battle_hud/components/target_info/target_info_panel.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://btea2d5y3v43o" path="res://src/ui/battle_hud/components/health_bar/health_bar.tscn" id="2_health_bar"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.05, 0.08, 0.13, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.34, 0.67, 0.92, 0.95)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="3_pixel_theme"]
 
 [node name="TargetInfoPanel" type="PanelContainer" node_paths=PackedStringArray("name_label", "health_bar", "attack_label", "defense_label", "speed_label")]
 custom_minimum_size = Vector2(400, 200)
 offset_right = 200.0
 offset_bottom = 160.0
 scale = Vector2(1, 0.9944236)
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+theme = ExtResource("3_pixel_theme")
+theme_type_variation = &"PanelPrimary"
 script = ExtResource("1_script")
 name_label = NodePath("MarginContainer/VBoxContainer/NameLabel")
 health_bar = NodePath("MarginContainer/VBoxContainer/HealthBar")
@@ -41,8 +31,7 @@ theme_override_constants/separation = 6
 
 [node name="NameLabel" type="Label" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
-theme_override_font_sizes/font_size = 24
+theme_type_variation = &"Label_28"
 text = "目标名称"
 horizontal_alignment = 1
 
@@ -58,15 +47,13 @@ layout_mode = 2
 
 [node name="AttackName" type="Label" parent="MarginContainer/VBoxContainer/AttackRow"]
 layout_mode = 2
+theme_type_variation = &"Label_16"
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.76, 0.82, 0.9, 1)
-theme_override_font_sizes/font_size = 18
 text = "攻击力"
 
 [node name="AttackValue" type="Label" parent="MarginContainer/VBoxContainer/AttackRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.6, 0.4, 1)
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"Label_20"
 text = "---"
 horizontal_alignment = 2
 
@@ -75,15 +62,13 @@ layout_mode = 2
 
 [node name="DefenseName" type="Label" parent="MarginContainer/VBoxContainer/DefenseRow"]
 layout_mode = 2
+theme_type_variation = &"Label_16"
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.76, 0.82, 0.9, 1)
-theme_override_font_sizes/font_size = 18
 text = "防御"
 
 [node name="DefenseValue" type="Label" parent="MarginContainer/VBoxContainer/DefenseRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.8, 1, 1)
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"Label_20"
 text = "---"
 horizontal_alignment = 2
 
@@ -92,14 +77,12 @@ layout_mode = 2
 
 [node name="SpeedName" type="Label" parent="MarginContainer/VBoxContainer/SpeedRow"]
 layout_mode = 2
+theme_type_variation = &"Label_16"
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.76, 0.82, 0.9, 1)
-theme_override_font_sizes/font_size = 18
 text = "移速"
 
 [node name="SpeedValue" type="Label" parent="MarginContainer/VBoxContainer/SpeedRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"Label_20"
 text = "---"
 horizontal_alignment = 2
