@@ -483,9 +483,9 @@ def validate_skill_progression_constants(constants_path: Path) -> list[str]:
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
-    base_path = repo_root / "config" / "abilities" / "skill_base.xlsx"
-    bindings_path = repo_root / "config" / "abilities" / "skill_bindings.xlsx"
-    constants_path = repo_root / "config" / "abilities" / "skill_progression_constants.xlsx"
+    base_path = repo_root / "tables" / "abilities" / "skill_base.xlsx"
+    bindings_path = repo_root / "tables" / "abilities" / "skill_bindings.xlsx"
+    constants_path = repo_root / "tables" / "abilities" / "skill_progression_constants.xlsx"
 
     if not base_path.exists():
         print(f"[ERROR] missing file: {base_path.as_posix()}")

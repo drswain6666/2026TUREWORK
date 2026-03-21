@@ -158,7 +158,7 @@ def load_excel_base(path: Path) -> dict[str, dict]:
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
-    excel_path = repo_root / "config" / "buffs" / "buff_base.xlsx"
+    excel_path = repo_root / "tables" / "buffs" / "buff_base.xlsx"
     tres_root = repo_root / "resources" / "stats" / "buffs"
 
     excel_rows = load_excel_base(excel_path)

@@ -2,6 +2,7 @@
 
 该目录提供多系统统一导表工具链，规则如下：
 
+- **路径术语**：仓库根 `tables/` 为 **Excel 表源**（人工编辑）；`resources/luban_json/` 为 **Luban 合并 JSON**（`*_db.json`，勿手改，改表后重新导表）。勿与 `resources/audio/configs/`（`AudioConfig` 资源）混淆。
 - Excel 是权威数据源（最终以 Excel 导出结果写入各系统 `*_db.json`）。
 - `.tres` 仅用于快速调试；若与 Excel 冲突，只提示，不覆盖 Excel。
 - 需要把 `.tres` 的临时调试值回写到 Excel 时，手动执行回写脚本。
@@ -46,9 +47,9 @@
 
 流程：
 - 读取 `git status` 自动识别变更 `.tres` 所属系统
-- buff 系统：回写 `config/buffs/buff_base.xlsx`
-- skill 系统：回写 `config/abilities/skill_base.xlsx`
-- stats 系统：回写 `config/characters/characters_base.xlsx`、`config/enemies/monster_base.xlsx`
+- buff 系统：回写 `tables/buffs/buff_base.xlsx`
+- skill 系统：回写 `tables/abilities/skill_base.xlsx`
+- stats 系统：回写 `tables/characters/characters_base.xlsx`、`tables/enemies/monster_base.xlsx`
 
 ## 系统流程文档
 

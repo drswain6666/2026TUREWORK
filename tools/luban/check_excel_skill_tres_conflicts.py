@@ -113,7 +113,7 @@ def load_excel_base(path: Path) -> dict[str, dict]:
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
-    excel_path = repo_root / "config" / "abilities" / "skill_base.xlsx"
+    excel_path = repo_root / "tables" / "abilities" / "skill_base.xlsx"
     excel_rows = load_excel_base(excel_path)
     conflicts: list[str] = []
 

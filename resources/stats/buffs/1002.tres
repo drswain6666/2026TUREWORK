@@ -42,14 +42,10 @@ float_text_color = Color(-1, -1, -1, -1)
 
 vfx_scene = ""
 
-vfx_offset_x = 0
-
-vfx_offset_y = 0
-
-vfx_scale_x = 1
-
-vfx_scale_y = 1
-
 sfx_apply = ""
 
 sfx_remove = ""
+
+vfx_offset = Vector2(0, 0)
+
+vfx_scale = Vector2(1, 1)

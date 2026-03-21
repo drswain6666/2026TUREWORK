@@ -183,7 +183,7 @@ def _set_if_diff(ws, row: int, col: int, value, changed_fields: list[str], field
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
-    excel_path = repo_root / "config" / "abilities" / "skill_base.xlsx"
+    excel_path = repo_root / "tables" / "abilities" / "skill_base.xlsx"
 
     wb = load_workbook(excel_path)
     ws = wb.active

@@ -458,7 +458,7 @@ def _sync_level_detail_config(path: Path, waves: list[dict], batches: list[dict]
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
-    config_dir = repo_root / "resources" / "config"
+    config_dir = repo_root / "resources" / "luban_json"
     characters_db_path = config_dir / "characters_db.json"
     enemies_db_path = config_dir / "enemies_db.json"
     levels_db_path = config_dir / "levels_db.json"
@@ -472,11 +472,11 @@ def main() -> int:
     characters_db = _load_json(characters_db_path)
     enemies_db = _load_json(enemies_db_path)
     levels_db = _load_json(levels_db_path)
-    character_rows_from_excel = _load_rows_from_excel(repo_root / "config" / "characters" / "characters_base.xlsx", "level")
+    character_rows_from_excel = _load_rows_from_excel(repo_root / "tables" / "characters" / "characters_base.xlsx", "level")
     character_exp_map_from_excel = _load_character_level_exp_from_excel(
-        repo_root / "config" / "characters" / "characters_level_exp.xlsx"
+        repo_root / "tables" / "characters" / "characters_level_exp.xlsx"
     )
-    enemy_rows_from_excel = _load_rows_from_excel(repo_root / "config" / "enemies" / "monster_base.xlsx", "monster_level")
+    enemy_rows_from_excel = _load_rows_from_excel(repo_root / "tables" / "enemies" / "monster_base.xlsx", "monster_level")
 
     updated = 0
 

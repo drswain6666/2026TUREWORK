@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-03-11T03:48:08.056051+00:00",
+  "generated_at": "2026-03-21T13:28:24.860156+00:00",
   "buffs": {
     "1001": {
       "buff_id": "1001",
@@ -15,7 +15,7 @@
       "show_float_text": true,
       "float_text_content": "中毒",
       "float_text_animation": "",
-      "float_text_color": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
       "vfx_scene": "",
       "vfx_offset": {
         "x": 0.0,
@@ -49,7 +49,7 @@
       "show_float_text": true,
       "float_text_content": "减速",
       "float_text_animation": "",
-      "float_text_color": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
       "vfx_scene": "",
       "vfx_offset": {
         "x": 0.0,
@@ -71,7 +71,7 @@
               "type": "json",
               "value": [
                 {
-                  "stat_type": "MOVE_SPEED",
+                  "stat_type": "MAX_ENERGY",
                   "layer": "PERCENT_ADD",
                   "value": -0.3
                 }
@@ -94,7 +94,7 @@
       "show_float_text": true,
       "float_text_content": "勇气",
       "float_text_animation": "",
-      "float_text_color": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
       "vfx_scene": "res://src/content/vfx/courage_vfx.tscn",
       "vfx_offset": {
         "x": 0.0,
@@ -116,7 +116,7 @@
               "type": "json",
               "value": [
                 {
-                  "stat_type": "DEFENSE",
+                  "stat_type": "ATTACK_POWER",
                   "layer": "FLAT_ADD",
                   "value": 50.0
                 }
@@ -145,7 +145,7 @@
       "show_float_text": true,
       "float_text_content": "致命打击",
       "float_text_animation": "",
-      "float_text_color": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
       "vfx_scene": "",
       "vfx_offset": {
         "x": 0.0,
@@ -167,12 +167,12 @@
               "type": "json",
               "value": [
                 {
-                  "stat_type": "MOVE_SPEED",
+                  "stat_type": "MAX_ENERGY",
                   "layer": "PERCENT_ADD",
                   "value": 0.3
                 },
                 {
-                  "stat_type": "ATTACK_POWER",
+                  "stat_type": "CURRENT_ENERGY",
                   "layer": "FLAT_ADD",
                   "value": 30.0
                 }
@@ -213,7 +213,7 @@
       "show_float_text": true,
       "float_text_content": "坚韧",
       "float_text_animation": "",
-      "float_text_color": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
       "vfx_scene": "",
       "vfx_offset": {
         "x": 0.0,
@@ -247,7 +247,7 @@
       "show_float_text": true,
       "float_text_content": "终极时刻",
       "float_text_animation": "",
-      "float_text_color": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
       "vfx_scene": "res://src/content/vfx/final_hour_vfx.tscn",
       "vfx_offset": {
         "x": 0.0,
@@ -269,7 +269,7 @@
               "type": "json",
               "value": [
                 {
-                  "stat_type": "ATTACK_POWER",
+                  "stat_type": "CURRENT_ENERGY",
                   "layer": "FLAT_ADD",
                   "value": 40.0
                 }
@@ -287,7 +287,16 @@
           "effect_order": 3,
           "effect_type": "trail_effect",
           "enabled": true,
-          "params": {}
+          "params": {
+            "ghost_interval": {
+              "type": "float",
+              "value": "0.06"
+            },
+            "ghost_lifetime": {
+              "type": "float",
+              "value": "0.25"
+            }
+          }
         }
       ]
     },
@@ -304,7 +313,7 @@
       "show_float_text": true,
       "float_text_content": "暗影猎手",
       "float_text_animation": "",
-      "float_text_color": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
       "vfx_scene": "",
       "vfx_offset": {
         "x": 0.0,
@@ -326,7 +335,7 @@
               "type": "json",
               "value": [
                 {
-                  "stat_type": "MOVE_SPEED",
+                  "stat_type": "MAX_ENERGY",
                   "layer": "PERCENT_ADD",
                   "value": 0.15
                 }
@@ -349,7 +358,7 @@
       "show_float_text": false,
       "float_text_content": "圣银弩箭",
       "float_text_animation": "",
-      "float_text_color": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
       "vfx_scene": "",
       "vfx_offset": {
         "x": 0.0,
@@ -372,7 +381,32 @@
           "effect_order": 2,
           "effect_type": "stacked_ring_visual_effect",
           "enabled": true,
-          "params": {}
+          "params": {
+            "ring_scene": {
+              "type": "string",
+              "value": "res://src/content/vfx/silver_bolt_ring.tscn"
+            },
+            "base_scale": {
+              "type": "float",
+              "value": "0.2"
+            },
+            "scale_increment": {
+              "type": "float",
+              "value": "0.1"
+            },
+            "y_offset": {
+              "type": "float",
+              "value": "30.0"
+            },
+            "ring_spacing": {
+              "type": "float",
+              "value": "1.0"
+            },
+            "ring_color": {
+              "type": "string",
+              "value": "Color(0.7, 0.8, 1, 0.8)"
+            }
+          }
         }
       ]
     },
@@ -389,7 +423,7 @@
       "show_float_text": true,
       "float_text_content": "翻滚突袭",
       "float_text_animation": "",
-      "float_text_color": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
       "vfx_scene": "",
       "vfx_offset": {
         "x": 0.0,
@@ -411,7 +445,7 @@
               "type": "json",
               "value": [
                 {
-                  "stat_type": "ATTACK_POWER",
+                  "stat_type": "CURRENT_ENERGY",
                   "layer": "FLAT_ADD",
                   "value": 30.0
                 }
@@ -429,7 +463,12 @@
           "effect_order": 3,
           "effect_type": "weapon_glow_effect",
           "enabled": true,
-          "params": {}
+          "params": {
+            "glow_color": {
+              "type": "string",
+              "value": "Color(0.7, 0.6, 1, 1)"
+            }
+          }
         }
       ]
     },
@@ -446,7 +485,7 @@
       "show_float_text": true,
       "float_text_content": "疾风",
       "float_text_animation": "",
-      "float_text_color": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
       "vfx_scene": "",
       "vfx_offset": {
         "x": 0.0,
@@ -468,7 +507,7 @@
               "type": "json",
               "value": [
                 {
-                  "stat_type": "MOVE_SPEED",
+                  "stat_type": "MAX_ENERGY",
                   "layer": "PERCENT_ADD",
                   "value": 0.5
                 }

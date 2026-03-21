@@ -417,8 +417,8 @@ def parse_tres_buff(path: Path) -> dict | None:
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
-    excel_path = repo_root / "config" / "buffs" / "buff_base.xlsx"
-    effect_excel_path = repo_root / "config" / "buffs" / "buff_effects.xlsx"
+    excel_path = repo_root / "tables" / "buffs" / "buff_base.xlsx"
+    effect_excel_path = repo_root / "tables" / "buffs" / "buff_effects.xlsx"
     tres_root = repo_root / "resources" / "stats" / "buffs"
 
     wb = load_workbook(excel_path)

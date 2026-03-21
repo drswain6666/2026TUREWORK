@@ -6,7 +6,7 @@
 ## - 成长常量（初始技能点、每级技能点、升级消耗）
 extends Node
 
-const SKILL_DB_PATH: String = "res://resources/config/skill_db.json"
+const SKILL_DB_PATH: String = "res://resources/luban_json/skill_db.json"
 
 ## key=skill_id，value=技能行 Dictionary
 var _skill_rows: Dictionary = {}

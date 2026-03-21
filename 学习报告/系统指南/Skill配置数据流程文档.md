@@ -10,7 +10,7 @@
 
 ## 2. 表结构
 
-## 2.1 `config/abilities/skill_base.xlsx`
+## 2.1 `tables/abilities/skill_base.xlsx`
 
 - 一行一个技能基础配置，主键是 `skill_id`。
 - 关键字段：
@@ -28,7 +28,7 @@
   - `damage_strategy_json`
   - `parameters_json`
 
-## 2.2 `config/abilities/skill_bindings.xlsx`
+## 2.2 `tables/abilities/skill_bindings.xlsx`
 
 - 描述实体技能槽位与技能 ID 的映射关系。
 - 关键字段：
@@ -49,7 +49,7 @@
 1. `validate_skill_tables.py` 预检 Excel。
 2. Luban 使用 `skill_luban.conf` + `schema/skill_schema.xml` 导出中间 JSON 到 `tools/luban/generated_skill`。
 3. `check_excel_skill_tres_conflicts.py` 对比 Excel 与 `.tres`（仅提示）。
-4. `merge_luban_json_to_skill_db.py` 生成 `resources/config/skill_db.json`。
+4. `merge_luban_json_to_skill_db.py` 生成 `resources/luban_json/skill_db.json`。
 5. `sync_skill_json_to_tres.py` 回写技能 `.tres`（以 Excel 为准）。
 
 ## 4. 技能 ID 迁移

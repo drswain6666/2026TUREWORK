@@ -445,9 +445,9 @@ def _sync_character_level_exp_from_tres(characters_base_excel: Path, characters_
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
-    characters_dir = repo_root / "config" / "characters"
-    enemies_dir = repo_root / "config" / "enemies"
-    levels_dir = repo_root / "config" / "levels"
+    characters_dir = repo_root / "tables" / "characters"
+    enemies_dir = repo_root / "tables" / "enemies"
+    levels_dir = repo_root / "tables" / "levels"
     p_updated = _sync_level_rows_from_tres_with_append(
         characters_dir / "characters_base.xlsx",
         "stats_path",

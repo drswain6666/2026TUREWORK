@@ -33,7 +33,7 @@ def _convert_param_value(param_type: str, raw_value: str):
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     generated_dir = repo_root / "tools" / "luban" / "generated"
-    output_path = repo_root / "resources" / "config" / "buff_db.json"
+    output_path = repo_root / "resources" / "luban_json" / "buff_db.json"
 
     base_rows = _load_json(generated_dir / "tb_buff_base.json")
     effect_rows = _load_json(generated_dir / "tb_buff_effects.json")

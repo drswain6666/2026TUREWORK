@@ -354,7 +354,7 @@ def _set_column_comments(ws, cols: dict[str, int], comments: dict[str, str]) -> 
 
 def main() -> None:
     repo_root = Path(__file__).resolve().parents[2]
-    buffs_dir = repo_root / "config" / "buffs"
+    buffs_dir = repo_root / "tables" / "buffs"
 
     wb_base = load_workbook(buffs_dir / "buff_base.xlsx")
     ws_base = wb_base.active

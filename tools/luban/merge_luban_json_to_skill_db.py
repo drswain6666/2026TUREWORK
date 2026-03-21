@@ -51,7 +51,7 @@ def _derive_level_stats_res_path(base_stats_res_path: str, skill_id: str, level:
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     generated_dir = repo_root / "tools" / "luban" / "generated_skill"
-    output_path = repo_root / "resources" / "config" / "skill_db.json"
+    output_path = repo_root / "resources" / "luban_json" / "skill_db.json"
 
     base_rows = _load_json(generated_dir / "tb_skill_base.json")
     binding_rows = _load_json(generated_dir / "tb_skill_bindings.json")

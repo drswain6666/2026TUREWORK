@@ -46,7 +46,7 @@ def _sanitize_row(row: dict) -> dict:
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     generated_dir = repo_root / "tools" / "luban" / "generated_stats"
-    config_dir = repo_root / "resources" / "config"
+    config_dir = repo_root / "resources" / "luban_json"
     characters_output_path = config_dir / "characters_db.json"
     enemies_output_path = config_dir / "enemies_db.json"
     levels_output_path = config_dir / "levels_db.json"

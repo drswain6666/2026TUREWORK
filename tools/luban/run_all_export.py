@@ -7,27 +7,27 @@ from pathlib import Path
 SYSTEM_RULES = [
     {
         "name": "buff",
-        "excel_prefixes": ["config/buffs/"],
+        "excel_prefixes": ["tables/buffs/"],
         "command": ["cmd", "/c", "tools\\luban\\gen.bat"],
     },
     {
         "name": "skill",
-        "excel_prefixes": ["config/abilities/"],
+        "excel_prefixes": ["tables/abilities/"],
         "command": ["cmd", "/c", "tools\\luban\\gen_skill.bat"],
     },
     {
         "name": "levels",
-        "excel_prefixes": ["config/levels/"],
+        "excel_prefixes": ["tables/levels/"],
         "command": ["cmd", "/c", "tools\\luban\\gen_stats.bat"],
     },
     {
         "name": "characters",
-        "excel_prefixes": ["config/characters/"],
+        "excel_prefixes": ["tables/characters/"],
         "command": ["cmd", "/c", "tools\\luban\\gen_stats.bat"],
     },
     {
         "name": "enemies",
-        "excel_prefixes": ["config/enemies/"],
+        "excel_prefixes": ["tables/enemies/"],
         "command": ["cmd", "/c", "tools\\luban\\gen_stats.bat"],
     },
 ]

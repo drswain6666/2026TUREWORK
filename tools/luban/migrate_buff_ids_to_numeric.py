@@ -46,7 +46,7 @@ FILE_MOVE_MAP = {
 
 
 def migrate_excel_ids(repo_root: Path) -> None:
-    buffs_dir = repo_root / "config" / "buffs"
+    buffs_dir = repo_root / "tables" / "buffs"
     for name in ["buff_base.xlsx", "buff_effects.xlsx"]:
         path = buffs_dir / name
         if not path.exists():

@@ -64,9 +64,9 @@ def _collect_rows(path: Path, required: list[str]) -> tuple[list[dict[str, Any]]
 
 def main() -> int:
     repo = Path(__file__).resolve().parents[2]
-    cfg_characters = repo / "config" / "characters"
-    cfg_enemies = repo / "config" / "enemies"
-    cfg_levels = repo / "config" / "levels"
+    cfg_characters = repo / "tables" / "characters"
+    cfg_enemies = repo / "tables" / "enemies"
+    cfg_levels = repo / "tables" / "levels"
     errors: list[str] = []
 
     profession_rows, e = _collect_rows(

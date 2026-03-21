@@ -4,12 +4,12 @@
 
 ## 1. 当前数据架构
 
-- 权威数据源：`config/buffs/buff_base.xlsx`、`config/buffs/buff_effects.xlsx`
+- 权威数据源：`tables/buffs/buff_base.xlsx`、`tables/buffs/buff_effects.xlsx`
 - 导表产物：
   - 中间数据：`tools/luban/generated/tb_buff_base.json`、`tools/luban/generated/tb_buff_effects.json`
-  - 运行时总表：`resources/config/buff_db.json`
+  - 运行时总表：`resources/luban_json/buff_db.json`
 - 调试资源：`resources/stats/buffs/*.tres`（用于可视化调试，非权威）
-- 运行时读取：`src/core/autoload/buff_repository.gd` 从 `buff_db.json` 构建 `BuffData`
+- 运行时读取：`src/core/autoload/buff_repository.gd` 扫描 `resources/stats/buffs/*.tres` 构建 `BuffData` 索引（`buff_db.json` 为导表合并总表，供校验与其它工具使用）
 
 ## 2. 一次导表完整链路
 
@@ -21,7 +21,7 @@
 1. 预检 Excel（字段必填、ID 唯一、参数格式、引用关系）。
 2. Luban 读取 Excel 和 `tools/luban/schema/buff_schema.xml`，导出中间 JSON。
 3. 执行 Excel 与 `.tres` 冲突检查（仅检查并提示）。
-4. 合并中间 JSON，生成 `resources/config/buff_db.json`。
+4. 合并中间 JSON，生成 `resources/luban_json/buff_db.json`。
 5. 把基础字段从 `buff_db.json` 回写到 `resources/stats/buffs/*.tres`。
 
 预检入口：
@@ -46,7 +46,7 @@
 2. 先运行预检。
 3. 运行 `tools/luban/gen.bat`。
 4. 验证：
-   - `resources/config/buff_db.json` 对应字段已更新
+   - `resources/luban_json/buff_db.json` 对应字段已更新
    - 游戏内效果正确
 
 ### 3.3 删除 Buff（删除一条数据）
@@ -102,7 +102,7 @@
 ## 6. 提交前检查清单
 
 1. 运行 `tools/luban/gen.bat` 成功。
-2. 打开 `resources/config/buff_db.json`，确认关键 Buff 字段正确。
+2. 打开 `resources/luban_json/buff_db.json`，确认关键 Buff 字段正确。
 3. 进游戏验证至少一个新增/修改 Buff 场景。
 4. 若改了表结构，同步检查：
    - `buff_schema.xml`

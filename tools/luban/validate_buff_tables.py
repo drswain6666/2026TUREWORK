@@ -248,8 +248,8 @@ def validate_effects(effects_path: Path, base_buff_ids: set[str]) -> list[str]:
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
-    base_path = repo_root / "config" / "buffs" / "buff_base.xlsx"
-    effects_path = repo_root / "config" / "buffs" / "buff_effects.xlsx"
+    base_path = repo_root / "tables" / "buffs" / "buff_base.xlsx"
+    effects_path = repo_root / "tables" / "buffs" / "buff_effects.xlsx"
 
     if not base_path.exists():
         print(f"[ERROR] missing file: {base_path.as_posix()}")

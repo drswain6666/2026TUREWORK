@@ -14,6 +14,7 @@
 
 ## 快速链接
 
+- **Excel 表源**为仓库根 `tables/`，Luban 合并 `*_db.json` 在 `resources/luban_json/`（术语说明见 [`tools/luban/README.md`](../tools/luban/README.md)）
 - 统一导表与回写：[系统指南/统一导表与回写说明.md](./系统指南/统一导表与回写说明.md)
 - Buff 系统：[系统指南/Buff系统指南.md](./系统指南/Buff系统指南.md)
 - 技能与 Skill 配置：[系统指南/技能系统指南.md](./系统指南/技能系统指南.md) · [Skill配置数据流程文档.md](./系统指南/Skill配置数据流程文档.md)

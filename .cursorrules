@@ -4,6 +4,8 @@
 
 ## ⚠️ Git 提交规则（AI 必须遵守）
 
+**授权**: 未经用户**明确同意**，禁止执行 `git commit`、禁止代用户推送；不得将 `commit_msg.txt` 等工作流临时文件提交进仓库。用户说「可以提交」「提交一下」等才算授权。
+
 **核心要求**: 提交信息必须用中文，PowerShell 编码问题必须用文件方式解决，禁止改用英文。
 
 ## 1. 结构哲学：组合优于继承 (Composition vs Inheritance)
@@ -63,6 +65,8 @@
     - `src/framework/data_types/` - 可复用的 `Resource` 数据类脚本（如 `AudioConfig`、`HitEffectData`）
     - `src/content/` - 游戏内容（玩家、敌人、技能实例）
     - `src/content/heroes/<id>/` - **新英雄**推荐内聚包（`entity/`、`abilities/`、可选 `vfx/`）；详见 `学习报告/架构设计/内容资产目录约定.md`；既有英雄可仍留在 `entities/` + `abilities/instances/`
+    - `tables/` - Excel 表源（Luban 输入，人工编辑）；勿与 `resources/luban_json/` 混淆
+    - `resources/luban_json/` - Luban 合并生成的 `*_db.json`（中间层，勿手改；改表后走导表）
     - `resources/` - 引擎资源根目录（.tres / 音频等），勿与源码下的 `data_types` / `manifest` 混淆
     - `学习报告/` - 中文主文档库（架构、系统、规范、案例）；入口 `学习报告/README.md`
     - `docs/` - 补充规范（如 UI Theme）；入口 `docs/README.md`，与 `学习报告/` 分工见该 README

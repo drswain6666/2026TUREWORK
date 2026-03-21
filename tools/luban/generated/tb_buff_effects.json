@@ -15,7 +15,7 @@
     "enabled": true,
     "param_key": "modifiers",
     "param_type": "json",
-    "param_value": "[{\"stat_type\": \"MOVE_SPEED\", \"layer\": \"PERCENT_ADD\", \"value\": -0.3}]"
+    "param_value": "[{\"stat_type\": \"MAX_ENERGY\", \"layer\": \"PERCENT_ADD\", \"value\": -0.3}]"
   },
   {
     "buff_id": "1003",
@@ -24,7 +24,7 @@
     "enabled": true,
     "param_key": "modifiers",
     "param_type": "json",
-    "param_value": "[{\"stat_type\": \"DEFENSE\", \"layer\": \"FLAT_ADD\", \"value\": 50.0}]"
+    "param_value": "[{\"stat_type\": \"ATTACK_POWER\", \"layer\": \"FLAT_ADD\", \"value\": 50.0}]"
   },
   {
     "buff_id": "1003",
@@ -42,7 +42,7 @@
     "enabled": true,
     "param_key": "modifiers",
     "param_type": "json",
-    "param_value": "[{\"stat_type\": \"MOVE_SPEED\", \"layer\": \"PERCENT_ADD\", \"value\": 0.3}, {\"stat_type\": \"ATTACK_POWER\", \"layer\": \"FLAT_ADD\", \"value\": 30.0}]"
+    "param_value": "[{\"stat_type\": \"MAX_ENERGY\", \"layer\": \"PERCENT_ADD\", \"value\": 0.3}, {\"stat_type\": \"CURRENT_ENERGY\", \"layer\": \"FLAT_ADD\", \"value\": 30.0}]"
   },
   {
     "buff_id": "1004",
@@ -87,7 +87,7 @@
     "enabled": true,
     "param_key": "modifiers",
     "param_type": "json",
-    "param_value": "[{\"stat_type\": \"ATTACK_POWER\", \"layer\": \"FLAT_ADD\", \"value\": 40.0}]"
+    "param_value": "[{\"stat_type\": \"CURRENT_ENERGY\", \"layer\": \"FLAT_ADD\", \"value\": 40.0}]"
   },
   {
     "buff_id": "1006",
@@ -103,9 +103,18 @@
     "effect_order": 3,
     "effect_type": "trail_effect",
     "enabled": true,
-    "param_key": "",
-    "param_type": "",
-    "param_value": ""
+    "param_key": "ghost_interval",
+    "param_type": "float",
+    "param_value": "0.06"
+  },
+  {
+    "buff_id": "1006",
+    "effect_order": 3,
+    "effect_type": "trail_effect",
+    "enabled": true,
+    "param_key": "ghost_lifetime",
+    "param_type": "float",
+    "param_value": "0.25"
   },
   {
     "buff_id": "1007",
@@ -114,7 +123,7 @@
     "enabled": true,
     "param_key": "modifiers",
     "param_type": "json",
-    "param_value": "[{\"stat_type\": \"MOVE_SPEED\", \"layer\": \"PERCENT_ADD\", \"value\": 0.15}]"
+    "param_value": "[{\"stat_type\": \"MAX_ENERGY\", \"layer\": \"PERCENT_ADD\", \"value\": 0.15}]"
   },
   {
     "buff_id": "1008",
@@ -130,9 +139,54 @@
     "effect_order": 2,
     "effect_type": "stacked_ring_visual_effect",
     "enabled": true,
-    "param_key": "",
-    "param_type": "",
-    "param_value": ""
+    "param_key": "ring_scene",
+    "param_type": "string",
+    "param_value": "res://src/content/vfx/silver_bolt_ring.tscn"
+  },
+  {
+    "buff_id": "1008",
+    "effect_order": 2,
+    "effect_type": "stacked_ring_visual_effect",
+    "enabled": true,
+    "param_key": "base_scale",
+    "param_type": "float",
+    "param_value": "0.2"
+  },
+  {
+    "buff_id": "1008",
+    "effect_order": 2,
+    "effect_type": "stacked_ring_visual_effect",
+    "enabled": true,
+    "param_key": "scale_increment",
+    "param_type": "float",
+    "param_value": "0.1"
+  },
+  {
+    "buff_id": "1008",
+    "effect_order": 2,
+    "effect_type": "stacked_ring_visual_effect",
+    "enabled": true,
+    "param_key": "y_offset",
+    "param_type": "float",
+    "param_value": "30.0"
+  },
+  {
+    "buff_id": "1008",
+    "effect_order": 2,
+    "effect_type": "stacked_ring_visual_effect",
+    "enabled": true,
+    "param_key": "ring_spacing",
+    "param_type": "float",
+    "param_value": "1.0"
+  },
+  {
+    "buff_id": "1008",
+    "effect_order": 2,
+    "effect_type": "stacked_ring_visual_effect",
+    "enabled": true,
+    "param_key": "ring_color",
+    "param_type": "string",
+    "param_value": "Color(0.7, 0.8, 1, 0.8)"
   },
   {
     "buff_id": "1009",
@@ -141,7 +195,7 @@
     "enabled": true,
     "param_key": "modifiers",
     "param_type": "json",
-    "param_value": "[{\"stat_type\": \"ATTACK_POWER\", \"layer\": \"FLAT_ADD\", \"value\": 30.0}]"
+    "param_value": "[{\"stat_type\": \"CURRENT_ENERGY\", \"layer\": \"FLAT_ADD\", \"value\": 30.0}]"
   },
   {
     "buff_id": "1009",
@@ -157,9 +211,9 @@
     "effect_order": 3,
     "effect_type": "weapon_glow_effect",
     "enabled": true,
-    "param_key": "",
-    "param_type": "",
-    "param_value": ""
+    "param_key": "glow_color",
+    "param_type": "string",
+    "param_value": "Color(0.7, 0.6, 1, 1)"
   },
   {
     "buff_id": "1010",
@@ -168,6 +222,6 @@
     "enabled": true,
     "param_key": "modifiers",
     "param_type": "json",
-    "param_value": "[{\"stat_type\": \"MOVE_SPEED\", \"layer\": \"PERCENT_ADD\", \"value\": 0.5}]"
+    "param_value": "[{\"stat_type\": \"MAX_ENERGY\", \"layer\": \"PERCENT_ADD\", \"value\": 0.5}]"
   }
 ]

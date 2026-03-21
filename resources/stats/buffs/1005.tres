@@ -17,3 +17,25 @@ duration = -1
 is_dispellable = false
 effects = Array[ExtResource("2_effect_base")]([SubResource("hot_effect")])
 float_text_content = "坚韧"
+
+icon_path = ""
+
+max_stacks = 1
+
+stack_behavior = 0
+
+show_float_text = true
+
+float_text_animation = ""
+
+float_text_color = Color(-1, -1, -1, -1)
+
+vfx_scene = ""
+
+vfx_offset = Vector2(0, 0)
+
+vfx_scale = Vector2(1, 1)
+
+sfx_apply = ""
+
+sfx_remove = ""

@@ -45,7 +45,7 @@ def rewrite_sheet_with_luban_header(file_path: Path, field_types: Sequence[str])
 
 def main() -> None:
     repo_root = Path(__file__).resolve().parents[2]
-    buffs_dir = repo_root / "config" / "buffs"
+    buffs_dir = repo_root / "tables" / "buffs"
 
     rewrite_sheet_with_luban_header(
         buffs_dir / "buff_base.xlsx",

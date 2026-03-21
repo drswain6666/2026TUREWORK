@@ -28,3 +28,25 @@ effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats"), SubR
 vfx_scene = "res://src/content/vfx/courage_vfx.tscn"
 vfx_offset = Vector2(0, 12)
 float_text_content = "勇气"
+
+icon_path = ""
+
+buff_type = 0
+
+max_stacks = 1
+
+stack_behavior = 0
+
+is_dispellable = true
+
+show_float_text = true
+
+float_text_animation = ""
+
+float_text_color = Color(-1, -1, -1, -1)
+
+vfx_scale = Vector2(1, 1)
+
+sfx_apply = ""
+
+sfx_remove = ""

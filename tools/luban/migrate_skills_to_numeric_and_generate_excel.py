@@ -266,11 +266,11 @@ def main() -> int:
     binding_rows = _extract_bindings(repo_root, {it["stats_path"]: it["ability_scene_path"] for it in base_rows})
 
     # 4) Generate skill excel files.
-    skills_dir = repo_root / "config" / "skills"
+    skills_dir = repo_root / "tables" / "skills"
     _write_luban_sheet(skills_dir / "skill_base.xlsx", BASE_COLUMNS, BASE_TYPES, BASE_COMMENTS, base_rows)
     _write_luban_sheet(skills_dir / "skill_bindings.xlsx", BIND_COLUMNS, BIND_TYPES, BIND_COMMENTS, binding_rows)
 
-    print("[DONE] migrated skills to numeric IDs and generated config/abilities excels.")
+    print("[DONE] migrated skills to numeric IDs and generated tables/abilities excels.")
     return 0
 
 
