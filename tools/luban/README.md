@@ -34,9 +34,9 @@
 
 ## 编辑器内调用
 
-在 Godot 顶部菜单可直接点击：
+在 Godot 顶部菜单可直接点击（与 `addons/excel_update` 插件注册项一致；与根目录 `run_all_export.bat` / `run_all_tres_sync.bat` 等价）：
 
-- `Luban/导表生成buff_db`
+- `Luban/导表生成`
 - `Luban/.tres回写`
 
 ## 回写调试数据（统一入口）

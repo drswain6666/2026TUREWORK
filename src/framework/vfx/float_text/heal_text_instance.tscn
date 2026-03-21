@@ -1,14 +1,7 @@
-[gd_scene load_steps=7 format=3 uid="uid://heal_text_instance"]
+[gd_scene load_steps=5 format=3 uid="uid://heal_text_instance"]
 
 [ext_resource type="Script" uid="uid://xkkgywq0rh5v" path="res://src/framework/vfx/float_text/float_text_instance.gd" id="1_script"]
-[ext_resource type="FontVariation" uid="uid://cv0ka2ag52bmp" path="res://assets/fonts/damage_font.tres" id="2_font"]
-
-[sub_resource type="LabelSettings" id="LabelSettings_heal"]
-font = ExtResource("2_font")
-font_size = 30
-font_color = Color(0.4, 1.0, 0.4, 1)
-outline_size = 6
-outline_color = Color(0, 0, 0, 1)
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
 
 [sub_resource type="Animation" id="Animation_RESET"]
 resource_name = "RESET"
@@ -110,12 +103,13 @@ offset_top = -25.0
 offset_right = 100.0
 offset_bottom = 25.0
 pivot_offset = Vector2(100, 25)
+theme = ExtResource("2_pixel_theme")
+theme_type_variation = &"FloatTextHeal"
 text = "+9999"
-label_settings = SubResource("LabelSettings_heal")
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
-"": SubResource("AnimationLibrary_heal")
+&"": SubResource("AnimationLibrary_heal")
 }

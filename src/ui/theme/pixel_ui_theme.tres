@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://xv2v1vfh3rd1" path="res://assets/ui/2D Pixel Quest Vol.3 - The UI-GUI/Panels/Panels/F_UI_Panel_L.png" id="9_tmtuj"]
 [ext_resource type="Texture2D" uid="uid://ceykb3kmyqflm" path="res://assets/ui/2D Pixel Quest Vol.3 - The UI-GUI/Panels/Panels/F_UI_Panel_A.png" id="11_tmtuj"]
 [ext_resource type="Texture2D" uid="uid://bfg86u1ecdn0a" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0017.png" id="12_buff_icon_tile"]
+[ext_resource type="FontVariation" uid="uid://cv0ka2ag52bmp" path="res://assets/fonts/damage_font.tres" id="13_float_damage_font"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_title_banner_panel"]
 texture = ExtResource("8_banner_tile")
@@ -216,6 +217,36 @@ Label_28/base_type = &"Label"
 Label_28/font_sizes/font_size = 28
 Label_36/base_type = &"Label"
 Label_36/font_sizes/font_size = 36
+FloatTextDefault/base_type = &"Label"
+FloatTextDefault/colors/font_color = Color(1, 1, 1, 1)
+FloatTextDefault/colors/font_outline_color = Color(0, 0, 0, 1)
+FloatTextDefault/constants/outline_size = 6
+FloatTextDefault/font_sizes/font_size = 30
+FloatTextDefault/fonts/font = ExtResource("2_0f088")
+FloatTextDamage/base_type = &"Label"
+FloatTextDamage/colors/font_color = Color(1, 1, 1, 1)
+FloatTextDamage/colors/font_outline_color = Color(0, 0, 0, 1)
+FloatTextDamage/constants/outline_size = 6
+FloatTextDamage/font_sizes/font_size = 30
+FloatTextDamage/fonts/font = ExtResource("13_float_damage_font")
+FloatTextHeal/base_type = &"Label"
+FloatTextHeal/colors/font_color = Color(1, 1, 1, 1)
+FloatTextHeal/colors/font_outline_color = Color(0, 0, 0, 1)
+FloatTextHeal/constants/outline_size = 6
+FloatTextHeal/font_sizes/font_size = 30
+FloatTextHeal/fonts/font = ExtResource("13_float_damage_font")
+FloatTextExp/base_type = &"Label"
+FloatTextExp/colors/font_color = Color(0.8089986, 0.80899817, 0.80899835, 1)
+FloatTextExp/colors/font_outline_color = Color(0, 0, 0, 1)
+FloatTextExp/constants/outline_size = 10
+FloatTextExp/font_sizes/font_size = 30
+FloatTextExp/fonts/font = ExtResource("2_0f088")
+FloatTextLevelUp/base_type = &"Label"
+FloatTextLevelUp/colors/font_color = Color(1, 1, 0.09019608, 1)
+FloatTextLevelUp/colors/font_outline_color = Color(0, 0, 0, 1)
+FloatTextLevelUp/constants/outline_size = 6
+FloatTextLevelUp/font_sizes/font_size = 36
+FloatTextLevelUp/fonts/font = ExtResource("2_0f088")
 PanelEmphasis/base_type = &"PanelContainer"
 PanelEmphasis/styles/panel = SubResource("StyleBoxTexture_panel_emphasis")
 PanelInset/base_type = &"PanelContainer"

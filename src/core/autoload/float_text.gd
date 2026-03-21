@@ -223,7 +223,7 @@ func _show_with_scene(text: String, spawn_pos: Vector2, scene: PackedScene, anim
 	var x_offset: float = randf_range(-X_OFFSET_RANGE, X_OFFSET_RANGE)
 	instance.position = screen_pos + Vector2(x_offset, 0)
 
-	# 颜色/字号由 .tscn 内 LabelSettings 决定，这里只设置文本与动画
+	# 颜色/字号由 `pixel_ui_theme.tres` 的飘字变体决定，这里只设置文本与动画
 	if instance.has_method("setup"):
 		instance.setup(text)
 	if instance.has_method("play"):

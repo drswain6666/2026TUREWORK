@@ -16,7 +16,8 @@
 ## 2. 命名约定
 
 - 当前默认优先复用 `Button` / `Label` 基线样式；没有明确复用价值时，不新增 Variation。
-- **`Label` 字号变体**：统一使用 **`Label_<字号>`**（下划线 + 数字），与 `font_size` 一致，例如 `Label_12`、`Label_36`；禁止再用 `LabelLarge` 等语义档名。
+- **`Label` 字号变体（屏幕 HUD / 菜单）**：统一使用 **`Label_<字号>`**（下划线 + 数字），与 `font_size` 一致，例如 `Label_12`、`Label_36`；禁止再用 `LabelLarge` 等语义档名。
+- **飘字用 `Label` 变体**：使用语义名 **`FloatText*`**（如 `FloatTextDamage`），与 `src/framework/vfx/float_text/` 场景对应；**不**使用 `Label_<字号>` 档名（飘字多为 `Node2D` 子树，与 HUD 字号档分工不同）。
 - **其它控件变体**（`Button*`、`Panel*` 等）：使用**语义命名**，禁止按页面命名样式细节（示例：`PrimaryButton`、`DangerButton`）。
 - 组件节点使用 `unique_name_in_owner = true`，脚本通过 `%NodeName` 获取。
 
@@ -49,6 +50,11 @@
 | `Label_20` | `Label` | **20** |
 | `Label_28` | `Label` | **28** |
 | `Label_36` | `Label` | **36**：标题、HUD 主文案等 |
+| `FloatTextDefault` | `Label` | 通用飘字；`Nightgazer13`、30px、描边 6 |
+| `FloatTextDamage` | `Label` | 伤害飘字；`damage_font`（Minecraft）、30px、描边 6；着色靠 `modulate` |
+| `FloatTextHeal` | `Label` | 治疗飘字；同伤害字体；着色靠 `modulate` / 动画轨道 |
+| `FloatTextExp` | `Label` | 经验飘字；`Nightgazer13`、30px、描边 10、银灰字色 |
+| `FloatTextLevelUp` | `Label` | 升级飘字；`Nightgazer13`、36px、描边 6、黄字色 |
 
 新增同类 UI 时优先**复用上表**；确需新语义再增变体，并同步更新本表。
 
@@ -74,6 +80,11 @@
 | `Label_20` | 20px 文本 |
 | `Label_28` | 28px 文本 |
 | `Label_36` | 36px 文本 |
+| `FloatTextDefault` | 通用飘字 |
+| `FloatTextDamage` | 伤害飘字 |
+| `FloatTextHeal` | 治疗飘字 |
+| `FloatTextExp` | 经验飘字 |
+| `FloatTextLevelUp` | 升级飘字 |
 
 ## 4. 场景实现约束
 
@@ -83,6 +94,7 @@
   - `theme_override_colors/font_color`
   除非是临时调试，并在合并前回收至 Theme。
 - Label 默认必须走 Theme；禁止在脚本中通过 `add_theme_*_override` 控制 Label 样式。
+- **例外**：[`FloatTextInstance.setup`](../src/framework/vfx/float_text/float_text_instance.gd) 在传入 `font_size > 0` 时，允许对飘字 `Label` 调用 `add_theme_font_size_override("font_size", …)`（动态字号需求）；其它界面 `Label` 仍禁止脚本改样式。
 - Label 的局部特殊样式仅允许使用场景内 `theme_override_*`，并在需求确认后再加。
 - 文案应保持单一数据源，避免多节点重复硬编码同一文本。
 
@@ -128,7 +140,7 @@
 
 - 运行场景目测；若不变，检查父级是否挂了 Theme、变体名是否拼写一致、是否被节点上的 `theme_override_*` 盖住。
 - 仍遵守第 2 节命名：**`Label` 用 `Label_<字号>`**；`Button`/`Panel` 等用**语义名**，禁止 `HomeMenuTitle` 这类按页面起名。
-- 能用变体解决的，**不要**在脚本里 `add_theme_*_override`（Label 仍禁止脚本改样式）。
+- 能用变体解决的，**不要**在脚本里 `add_theme_*_override`（**飘字动态字号**见第 4 节例外）。
 
 ## 8. 主题覆盖审计（已知例外与缺口）
 
@@ -137,7 +149,7 @@
 | 区域 | 说明 |
 |------|------|
 | **`src/ui/` 内屏幕 UI** | `battle_hud`、`home_menu`、`hero_select`、`ShadowTextButton`、`title_banner`、HUD 子组件、`overhead_health_bar` 等均已对根 `Control` 显式挂主题；与项目级 `theme/custom` 双保险。 |
-| **`src/framework/vfx/float_text/*.tscn`** | 飘字为 `Node2D` + `Label`，使用 **`LabelSettings` + `theme_override_font_sizes`**，字体为 `Nightgazer12.ttf`，与主题基线 `Nightgazer13` 不同；**有意**与 HUD 解耦，便于动画与描边。若要与 HUD 完全统一，需改为继承主题字体/变体并处理动态着色。 |
+| **`src/framework/vfx/float_text/*.tscn`** | 飘字为 `Node2D` + `Label`，已挂 **`pixel_ui_theme.tres`**，使用 **`FloatText*`** 变体（见 3.1）；与 HUD 共用主题资源文件，着色仍以 **`modulate` / 动画** 为主。 |
 | **`addons/excel_update/plugin.gd`** | 编辑器插件内动态创建 `AcceptDialog` / `TextEdit`，**不经过**游戏运行时场景树；可走引擎默认或后续在 `_enter_tree` 里 `theme = preload(pixel_ui_theme)`（仅影响编辑器弹窗）。 |
 | **`SpellBar` 根 `PanelContainer`** | 已挂 Theme，但**未**设 `theme_type_variation`；主题内也未单独配置基类型 `PanelContainer` 的 `styles/panel`，表现接近无面板底图（作布局容器）。若需要与 `PanelPrimary` 一致的外框，在场景根上设 `theme_type_variation = &"PanelPrimary"` 即可。 |
 | **`ButtonAccent` 等仅改字号/颜色的变体** | 未覆盖 `styles/*` 时继承基类 `Button` 的 `StyleBoxTexture` 三态，属预期。 |

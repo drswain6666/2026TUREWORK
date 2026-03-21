@@ -51,7 +51,7 @@ func _on_play_btn_pressed() -> void:
 		return
 	_play_ui_click()
 	_is_transitioning = true
-	if get_node_or_null("/root/GameFlow"):
+	if is_instance_valid(GameFlow):
 		GameFlow.start_game_flow()
 	else:
 		ResourceLocator.go_to_play_scene()

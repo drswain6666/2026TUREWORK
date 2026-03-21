@@ -213,8 +213,8 @@ func _fade_bgm_to(target_volume_db: float, duration: float) -> void:
 
 
 func _connect_event_bus_signals() -> void:
-	_event_bus = get_node_or_null("/root/EventBus")
-	if _event_bus == null:
+	_event_bus = EventBus
+	if not is_instance_valid(_event_bus):
 		return
 
 	if _event_bus.has_signal("request_play_sound"):

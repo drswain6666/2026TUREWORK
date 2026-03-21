@@ -1,14 +1,7 @@
-[gd_scene format=3 uid="uid://cpoxj8gqsygnb"]
+[gd_scene load_steps=5 format=3 uid="uid://cpoxj8gqsygnb"]
 
 [ext_resource type="Script" uid="uid://xkkgywq0rh5v" path="res://src/framework/vfx/float_text/float_text_instance.gd" id="1_script"]
-[ext_resource type="FontFile" uid="uid://caa63v7a5ypei" path="res://assets/fonts/Nightgazer12.ttf" id="2_bjsnm"]
-
-[sub_resource type="LabelSettings" id="LabelSettings_xl0gx"]
-font = ExtResource("2_bjsnm")
-font_size = 36
-font_color = Color(1, 1, 0.09019608, 1)
-outline_size = 6
-outline_color = Color(0, 0, 0, 1)
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
 
 [sub_resource type="Animation" id="Animation_RESET"]
 resource_name = "RESET"
@@ -108,14 +101,14 @@ _data = {
 &"level_up_burst": SubResource("Animation_level_up_burst")
 }
 
-[node name="LevelUpTextInstance" type="Node2D" unique_id=791603397]
+[node name="LevelUpTextInstance" type="Node2D"]
 z_index = 1000
 script = ExtResource("1_script")
 
-[node name="AnimOffset" type="Node2D" parent="." unique_id=340010011]
+[node name="AnimOffset" type="Node2D" parent="."]
 scale = Vector2(1.05, 1.05)
 
-[node name="Label" type="Label" parent="AnimOffset" unique_id=556961727]
+[node name="Label" type="Label" parent="AnimOffset"]
 texture_filter = 1
 offset_left = -100.0
 offset_top = -20.0
@@ -123,11 +116,13 @@ offset_right = 133.0
 offset_bottom = 42.0
 rotation = -0.0037718725
 pivot_offset = Vector2(100, 20)
-theme_override_font_sizes/font_size = 24
+theme = ExtResource("2_pixel_theme")
+theme_type_variation = &"FloatTextLevelUp"
 text = "飘字效果"
-label_settings = SubResource("LabelSettings_xl0gx")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=55885492]
-libraries/ = SubResource("AnimationLibrary_level_up")
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_level_up")
+}

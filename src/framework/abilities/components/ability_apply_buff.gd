@@ -125,11 +125,10 @@ func _on_buff_removed(removed_buff_id: StringName) -> void:
 
 func _resolve_buff_data() -> BuffData:
 	if not buff_id.is_empty():
-		var repo := get_node_or_null("/root/BuffRepository")
-		if repo == null:
+		if not is_instance_valid(BuffRepository):
 			push_warning("[AbilityApplyBuff] 未找到 BuffRepository 自动加载")
 			return null
-		var data = repo.get_buff_data(buff_id)
+		var data: BuffData = BuffRepository.get_buff_data(buff_id)
 		if data:
 			return data
 		push_warning("[AbilityApplyBuff] BuffRepository 找不到 buff_id: %s" % buff_id)

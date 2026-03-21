@@ -138,7 +138,7 @@ func _begin_level() -> void:
 			push_warning("[PlayScene] 波次系统启动失败")
 	else:
 		push_warning("[PlayScene] 缺少 EnemyLevelManager 节点")
-	if get_node_or_null("/root/GameFlow"):
+	if is_instance_valid(GameFlow):
 		GameFlow.on_level_started()
 
 
@@ -165,7 +165,7 @@ func _handle_level_win() -> void:
 
 
 func _notify_level_result(is_win: bool) -> void:
-	if get_node_or_null("/root/GameFlow"):
+	if is_instance_valid(GameFlow):
 		if is_win:
 			GameFlow.on_level_win()
 		else:
