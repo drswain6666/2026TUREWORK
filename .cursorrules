@@ -59,6 +59,7 @@
     - `src/core/` - 核心系统和自动加载
     - `src/core/manifest/` - 全局清单等 `Resource` 脚本（如 `GameManifest`），与 `res://resources/` 资产根区分命名
     - `src/framework/` - 通用框架组件
+    - `src/framework/level/` - 关卡数据 Resource 类型（`LevelConfig`、`WaveConfig`、`EnemyCatalog` 等），与 `play_scene` 场景装配解耦
     - `src/framework/data_types/` - 可复用的 `Resource` 数据类脚本（如 `AudioConfig`、`HitEffectData`）
     - `src/content/` - 游戏内容（玩家、敌人、技能实例）
     - `src/content/heroes/<id>/` - **新英雄**推荐内聚包（`entity/`、`abilities/`、可选 `vfx/`）；详见 `学习报告/架构设计/内容资产目录约定.md`；既有英雄可仍留在 `entities/` + `abilities/instances/`

@@ -344,11 +344,11 @@ def _rebuild_level_detail_config_if_missing(path: Path, text: str, waves: list[d
     updated = text
     # Ensure required ext resources exist.
     required_exts = [
-        '[ext_resource type="Script" uid="uid://cj24ob7p5t2vp" path="res://src/content/scenes/play_scene/levels/configs/wave_config.gd" id="2_wave"]\n',
-        '[ext_resource type="Script" uid="uid://bmrwygv34amme" path="res://src/content/scenes/play_scene/levels/configs/batch_config.gd" id="3_batch"]\n',
-        '[ext_resource type="Script" uid="uid://soyw2iiriotg" path="res://src/content/scenes/play_scene/levels/configs/monster_group_config.gd" id="4_group"]\n',
+        '[ext_resource type="Script" uid="uid://cj24ob7p5t2vp" path="res://src/framework/level/wave_config.gd" id="2_wave"]\n',
+        '[ext_resource type="Script" uid="uid://bmrwygv34amme" path="res://src/framework/level/batch_config.gd" id="3_batch"]\n',
+        '[ext_resource type="Script" uid="uid://soyw2iiriotg" path="res://src/framework/level/monster_group_config.gd" id="4_group"]\n',
     ]
-    ext_insert_anchor = '[ext_resource type="Script" uid="uid://dlugfbotg4l23" path="res://src/content/scenes/play_scene/levels/configs/level_config.gd" id="1_level"]\n'
+    ext_insert_anchor = '[ext_resource type="Script" uid="uid://dlugfbotg4l23" path="res://src/framework/level/level_config.gd" id="1_level"]\n'
     if ext_insert_anchor in updated:
         insert_pos = updated.find(ext_insert_anchor) + len(ext_insert_anchor)
         for ext_line in required_exts:
