@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AudioConfig" load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://src/framework/resources/audio_config.gd" id="1_k8n2q"]
+[ext_resource type="Script" path="res://src/framework/data_types/audio_config.gd" id="1_k8n2q"]
 [ext_resource type="AudioStream" path="res://assets/audio/DSGNTonl_INTERFACE-Tonal Click_HY_PC-002.wav" id="2_ui03"]
 
 [resource]

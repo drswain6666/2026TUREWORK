@@ -57,9 +57,11 @@
 *   **架构模式**: 数据驱动 + 表现中介 + 组件化技能系统
 *   **目录结构**:
     - `src/core/` - 核心系统和自动加载
+    - `src/core/manifest/` - 全局清单等 `Resource` 脚本（如 `GameManifest`），与 `res://resources/` 资产根区分命名
     - `src/framework/` - 通用框架组件
+    - `src/framework/data_types/` - 可复用的 `Resource` 数据类脚本（如 `AudioConfig`、`HitEffectData`）
     - `src/content/` - 游戏内容（玩家、敌人、技能实例）
-    - `resources/` - 数据资源文件（.tres）
+    - `resources/` - 引擎资源根目录（.tres / 音频等），勿与源码下的 `data_types` / `manifest` 混淆
     - `学习报告/` - 架构文档和设计说明
 
 ## 11. 代码风格

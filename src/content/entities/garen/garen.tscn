@@ -8,7 +8,7 @@
 [ext_resource type="Script" uid="uid://dml80icbdg7ls" path="res://src/framework/abilities/base/ability_controller.gd" id="3_u4c7w"]
 [ext_resource type="AudioStream" uid="uid://dpoy3uwtga34d" path="res://assets/audio/Super Dialogue Audio Pack v1/Step 2 - Audio Files/2 - Confirmation/Female/Karen Cenon/confirmation_3_karen.wav" id="4_34jf3"]
 [ext_resource type="PackedScene" uid="uid://cdqlge8i51rl8" path="res://src/content/abilities/instances/player/slash_ability.tscn" id="4_hsluc"]
-[ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/resources/audio_config.gd" id="5_u7b46"]
+[ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/data_types/audio_config.gd" id="5_u7b46"]
 [ext_resource type="Script" uid="uid://bpuvnxlh6vwu6" path="res://src/content/vfx/footstep_effect.gd" id="12_dk1vr"]
 [ext_resource type="Resource" uid="uid://c6egwairansv4" path="res://resources/stats/characters/30001.tres" id="14_stats_res"]
 [ext_resource type="Script" uid="uid://qwhp10hubtcj" path="res://src/framework/components/health_component.gd" id="15_health"]
