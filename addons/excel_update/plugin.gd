@@ -95,7 +95,14 @@ func _show_dialog(message: String) -> void:
 	if not _ensure_dialog():
 		OS.alert(message, "Luban工具结果")
 		return
-	if _output_view and is_instance_valid(_output_view):
+
+	var has_valid_dialog: bool = _dialog and is_instance_valid(_dialog)
+	if not has_valid_dialog:
+		OS.alert(message, "Luban工具结果")
+		return
+
+	var has_valid_output_view: bool = _output_view and is_instance_valid(_output_view)
+	if has_valid_output_view:
 		# 先重置光标，避免文本变短时触发内部越界警告。
 		_output_view.text = ""
 		_output_view.set_caret_line(0)
@@ -105,11 +112,11 @@ func _show_dialog(message: String) -> void:
 		_output_view.set_caret_column(0)
 		_output_view.scroll_vertical = 0
 		_output_view.scroll_horizontal = 0
-	if not (_dialog and is_instance_valid(_dialog)):
-		OS.alert(message, "Luban工具结果")
-		return
-	# 避免与 TextEdit 内容重叠导致“重影”。
-	_dialog.dialog_text = ""
+		# 避免与 TextEdit 内容重叠导致“重影”。
+		_dialog.dialog_text = ""
+	else:
+		# 兜底：若 TextEdit 不可用，仍保证弹窗中有最新消息，避免空白/陈旧内容。
+		_dialog.dialog_text = message
 	_dialog.popup_centered(DIALOG_MIN_SIZE)
 
 

@@ -34,7 +34,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.2, 0.6, 0.85490197, 1)
+color = Color(0.21960784, 0.16862746, 0.2, 1)
 
 [node name="BackgroundFx" type="TextureRect" parent="." unique_id=498274000]
 texture_filter = 1
@@ -49,7 +49,7 @@ grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("4_bg_scroll_tex")
 
-[node name="CenterContainer" type="CenterContainer" parent="." unique_id=661382521]
+[node name="CenterLayer" type="CenterContainer" parent="." unique_id=661382521]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -57,44 +57,60 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MainCard" type="PanelContainer" parent="CenterContainer" unique_id=340893379]
+[node name="MainCard" type="PanelContainer" parent="CenterLayer" unique_id=340893379]
 unique_name_in_owner = true
 texture_filter = 1
 custom_minimum_size = Vector2(700, 520)
 layout_mode = 2
-theme_type_variation = &"MainCard"
+theme_type_variation = &"HomeMenu"
 
-[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/MainCard" unique_id=1711804611]
+[node name="MarginContainer" type="MarginContainer" parent="CenterLayer/MainCard" unique_id=1711804611]
 layout_mode = 2
 theme_override_constants/margin_left = 42
-theme_override_constants/margin_top = 34
+theme_override_constants/margin_top = 80
 theme_override_constants/margin_right = 42
 theme_override_constants/margin_bottom = 30
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/MainCard/MarginContainer" unique_id=1181114782]
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterLayer/MainCard/MarginContainer" unique_id=1181114782]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="TitleLabel" type="Label" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer" unique_id=704810572]
+[node name="TitleLabel" type="Label" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer" unique_id=704810572]
 texture_filter = 1
 layout_mode = 2
 theme_type_variation = &"Label_36"
-text = "选择你的旅程"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 20
+theme_override_font_sizes/font_size = 60
+text = "选择你的英雄"
 horizontal_alignment = 1
 
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer" unique_id=862600035]
+[node name="SeparatorSlot" type="MarginContainer" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer" unique_id=11898577]
 layout_mode = 2
+theme_override_constants/margin_left = 120
+theme_override_constants/margin_top = -20
+theme_override_constants/margin_right = 120
+theme_override_constants/margin_bottom = 0
 
-[node name="GarenButton" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer" unique_id=1601013048 instance=ExtResource("7_shadow_text_button")]
+[node name="HSeparator" type="HSeparator" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer/SeparatorSlot" unique_id=862600035]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Buttons" type="VBoxContainer" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer" unique_id=956432729]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="GarenButton" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons" unique_id=1601013048 instance=ExtResource("7_shadow_text_button")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 80)
+custom_minimum_size = Vector2(360, 84)
 layout_mode = 2
 size_flags_horizontal = 4
 display_text = "近战战士"
 
-[node name="VayneButton" parent="CenterContainer/MainCard/MarginContainer/VBoxContainer" unique_id=368886670 instance=ExtResource("7_shadow_text_button")]
+[node name="VayneButton" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons" unique_id=368886670 instance=ExtResource("7_shadow_text_button")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 80)
+custom_minimum_size = Vector2(360, 84)
 layout_mode = 2
 size_flags_horizontal = 4
 display_text = "远程射手"

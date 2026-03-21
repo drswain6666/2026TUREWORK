@@ -34,7 +34,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.2, 0.6, 0.85490197, 1)
+color = Color(0.21960784, 0.16862746, 0.2, 1)
 
 [node name="BackgroundFx" type="TextureRect" parent="." unique_id=1692784361]
 texture_filter = 1
@@ -59,61 +59,77 @@ offset_right = 2.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MainCard" type="PanelContainer" parent="CenterLayer" unique_id=792549908]
+[node name="MarginContainer" type="MarginContainer" parent="CenterLayer" unique_id=1650476629]
+layout_mode = 2
+theme_override_constants/margin_top = 0
+
+[node name="MainCard" type="PanelContainer" parent="CenterLayer/MarginContainer" unique_id=792549908]
 unique_name_in_owner = true
 texture_filter = 1
 custom_minimum_size = Vector2(700, 520)
 layout_mode = 2
-theme_type_variation = &"MainCard"
+theme_type_variation = &"HomeMenu"
 
-[node name="MarginContainer" type="MarginContainer" parent="CenterLayer/MainCard" unique_id=1653971224]
+[node name="MarginContainer" type="MarginContainer" parent="CenterLayer/MarginContainer/MainCard" unique_id=1653971224]
 layout_mode = 2
 theme_override_constants/margin_left = 42
-theme_override_constants/margin_top = 34
+theme_override_constants/margin_top = 80
 theme_override_constants/margin_right = 42
 theme_override_constants/margin_bottom = 30
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterLayer/MainCard/MarginContainer" unique_id=1818383950]
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterLayer/MarginContainer/MainCard/MarginContainer" unique_id=1818383950]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="TitleSlot" type="MarginContainer" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer" unique_id=649949424]
+[node name="TitleSlot" type="MarginContainer" parent="CenterLayer/MarginContainer/MainCard/MarginContainer/VBoxContainer" unique_id=649949424]
+visible = false
 layout_mode = 2
 theme_override_constants/margin_top = -80
 
-[node name="TitleBanner" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer/TitleSlot" unique_id=34868334 instance=ExtResource("7_title_banner")]
+[node name="TitleBanner" parent="CenterLayer/MarginContainer/MainCard/MarginContainer/VBoxContainer/TitleSlot" unique_id=34868334 instance=ExtResource("7_title_banner")]
 custom_minimum_size = Vector2(360, 56)
 layout_mode = 2
 
-[node name="SubtitleLabel" type="Label" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer" unique_id=1092715027]
+[node name="SubtitleLabel" type="Label" parent="CenterLayer/MarginContainer/MainCard/MarginContainer/VBoxContainer" unique_id=1092715027]
 texture_filter = 1
 layout_mode = 2
 theme_type_variation = &"Label_36"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 20
+theme_override_font_sizes/font_size = 60
 text = "选择你的旅程"
 horizontal_alignment = 1
 
-[node name="HSeparator" type="HSeparator" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer" unique_id=786021689]
+[node name="MarginContainer" type="MarginContainer" parent="CenterLayer/MarginContainer/MainCard/MarginContainer/VBoxContainer" unique_id=454545396]
 layout_mode = 2
+theme_override_constants/margin_left = 120
+theme_override_constants/margin_top = -20
+theme_override_constants/margin_right = 120
 
-[node name="Buttons" type="VBoxContainer" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer" unique_id=1383472052]
+[node name="HSeparator" type="HSeparator" parent="CenterLayer/MarginContainer/MainCard/MarginContainer/VBoxContainer/MarginContainer" unique_id=786021689]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Buttons" type="VBoxContainer" parent="CenterLayer/MarginContainer/MainCard/MarginContainer/VBoxContainer" unique_id=1383472052]
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="PlayBtn" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons" unique_id=1116183649 instance=ExtResource("9_shadow_text_button")]
+[node name="PlayBtn" parent="CenterLayer/MarginContainer/MainCard/MarginContainer/VBoxContainer/Buttons" unique_id=1116183649 instance=ExtResource("9_shadow_text_button")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 84)
 layout_mode = 2
 size_flags_horizontal = 4
 display_text = "开始游戏"
 
-[node name="SettingsBtn" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons" unique_id=1429363907 instance=ExtResource("9_shadow_text_button")]
+[node name="SettingsBtn" parent="CenterLayer/MarginContainer/MainCard/MarginContainer/VBoxContainer/Buttons" unique_id=1429363907 instance=ExtResource("9_shadow_text_button")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 84)
 layout_mode = 2
 size_flags_horizontal = 4
 display_text = "设置"
 
-[node name="ExitBtn" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons" unique_id=1989984487 instance=ExtResource("9_shadow_text_button")]
+[node name="ExitBtn" parent="CenterLayer/MarginContainer/MainCard/MarginContainer/VBoxContainer/Buttons" unique_id=1989984487 instance=ExtResource("9_shadow_text_button")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 84)
 layout_mode = 2
@@ -125,6 +141,6 @@ unique_name_in_owner = true
 title = "提示"
 dialog_text = "设置功能制作中"
 
-[connection signal="pressed" from="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons/PlayBtn" to="." method="_on_play_btn_pressed"]
-[connection signal="pressed" from="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons/SettingsBtn" to="." method="_on_settings_btn_pressed"]
-[connection signal="pressed" from="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons/ExitBtn" to="." method="_on_exit_btn_pressed"]
+[connection signal="pressed" from="CenterLayer/MarginContainer/MainCard/MarginContainer/VBoxContainer/Buttons/PlayBtn" to="." method="_on_play_btn_pressed"]
+[connection signal="pressed" from="CenterLayer/MarginContainer/MainCard/MarginContainer/VBoxContainer/Buttons/SettingsBtn" to="." method="_on_settings_btn_pressed"]
+[connection signal="pressed" from="CenterLayer/MarginContainer/MainCard/MarginContainer/VBoxContainer/Buttons/ExitBtn" to="." method="_on_exit_btn_pressed"]

@@ -10,6 +10,7 @@ signal hero_selected(hero_id: String)
 @onready var garen_button: Button = %GarenButton
 @onready var vayne_button: Button = %VayneButton
 @onready var main_card: Control = %MainCard
+@onready var _buttons: Array[Button] = [garen_button, vayne_button]
 
 ## 按钮缩放反馈配置
 const HOVER_SCALE: Vector2 = Vector2(1.03, 1.03)
@@ -26,14 +27,15 @@ var _is_transitioning: bool = false
 func _ready() -> void:
 	# 直接显示，不做界面过渡动画。
 	modulate.a = 1.0
-	main_card.scale = Vector2.ONE
-	main_card.modulate.a = 1.0
+	if main_card:
+		main_card.scale = Vector2.ONE
+		main_card.modulate.a = 1.0
 	# 确保按钮连接
-	if garen_button:
-		_wire_button_feedback(garen_button)
+	for btn in _buttons:
+		_wire_button_feedback(btn)
+	if garen_button and not garen_button.pressed.is_connected(_on_garen_button_pressed):
 		garen_button.pressed.connect(_on_garen_button_pressed)
-	if vayne_button:
-		_wire_button_feedback(vayne_button)
+	if vayne_button and not vayne_button.pressed.is_connected(_on_vayne_button_pressed):
 		vayne_button.pressed.connect(_on_vayne_button_pressed)
 
 
@@ -55,6 +57,8 @@ func _on_vayne_button_pressed() -> void:
 
 ## 注册单个按钮的悬停/按压反馈。
 func _wire_button_feedback(btn: Button) -> void:
+	if btn == null:
+		return
 	_update_button_pivot(btn)
 	if not btn.mouse_entered.is_connected(_on_button_mouse_entered.bind(btn)):
 		btn.mouse_entered.connect(_on_button_mouse_entered.bind(btn))
@@ -101,6 +105,8 @@ func _on_button_up(btn: Button) -> void:
 
 ## 执行按钮缩放动画（先终止旧动画再启动新动画）。
 func _animate_button_scale(btn: Button, target: Vector2, duration: float) -> void:
+	if btn == null:
+		return
 	var key: int = btn.get_instance_id()
 	var old_tween: Tween = _button_tweens.get(key, null)
 	if old_tween and old_tween.is_valid():
@@ -114,6 +120,8 @@ func _animate_button_scale(btn: Button, target: Vector2, duration: float) -> voi
 
 ## 点击脉冲动画（纯视觉反馈）。
 func _play_click_pulse(btn: Button) -> void:
+	if btn == null:
+		return
 	var tween := create_tween()
 	tween.set_ease(Tween.EASE_OUT)
 	tween.set_trans(Tween.TRANS_BACK)
@@ -135,8 +143,9 @@ func _update_button_pivot(btn: Button) -> void:
 ## 保留接口：当前不执行过渡动画。
 func _play_enter_animation() -> void:
 	modulate.a = 1.0
-	main_card.modulate.a = 1.0
-	main_card.scale = Vector2.ONE
+	if main_card:
+		main_card.modulate.a = 1.0
+		main_card.scale = Vector2.ONE
 
 
 ## 保留接口：当前不执行过渡动画。

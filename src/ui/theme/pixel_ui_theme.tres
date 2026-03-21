@@ -2,10 +2,13 @@
 
 [ext_resource type="FontFile" uid="uid://cr8ny48m4pfh0" path="res://assets/fonts/Nightgazer13.ttf" id="2_0f088"]
 [ext_resource type="Texture2D" uid="uid://bfg86u1ecdn0a" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0017.png" id="2_btn_normal"]
+[ext_resource type="Texture2D" uid="uid://djqtyuttlqf65" path="res://assets/ui/2D Pixel Quest Vol.3 - The UI-GUI/Menu Buttons And Switch/Menu Buttons/F_UI_MenuButton_A1.png" id="3_l8h40"]
+[ext_resource type="Texture2D" uid="uid://beao3n1fn52mt" path="res://assets/ui/2D Pixel Quest Vol.3 - The UI-GUI/Menu Buttons And Switch/Menu Buttons/F_UI_MenuButton_A2.png" id="4_tm40q"]
 [ext_resource type="Texture2D" uid="uid://dtvra1bej352y" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0001.png" id="5_0xx6x"]
 [ext_resource type="Texture2D" uid="uid://b8b150be3oinl" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0021.png" id="5_btn_disabled"]
 [ext_resource type="Texture2D" uid="uid://u6b86ibyiipu" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0031.png" id="6_5v17k"]
 [ext_resource type="Texture2D" uid="uid://cjwr82cbo73el" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0057.png" id="8_banner_tile"]
+[ext_resource type="Texture2D" uid="uid://n535ssugkbsm" path="res://assets/ui/2D Pixel Quest Vol.3 - The UI-GUI/Panels/Panels/F_UI_Banner_A4.png" id="8_l8h40"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_title_banner_panel"]
 texture = ExtResource("8_banner_tile")
@@ -19,44 +22,29 @@ content_margin_left = 16.0
 content_margin_top = 10.0
 content_margin_right = 16.0
 content_margin_bottom = 10.0
-texture = ExtResource("5_btn_disabled")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 10.0
+texture = ExtResource("3_l8h40")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_button_hover"]
 content_margin_left = 16.0
 content_margin_top = 10.0
 content_margin_right = 16.0
 content_margin_bottom = 10.0
-texture = ExtResource("2_btn_normal")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 10.0
+texture = ExtResource("4_tm40q")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_button_normal"]
 content_margin_left = 16.0
 content_margin_top = 10.0
 content_margin_right = 16.0
 content_margin_bottom = 10.0
-texture = ExtResource("5_0xx6x")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 10.0
+texture = ExtResource("3_l8h40")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_button_pressed"]
 content_margin_left = 16.0
 content_margin_top = 12.0
 content_margin_right = 16.0
 content_margin_bottom = 8.0
-texture = ExtResource("6_5v17k")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 10.0
+texture = ExtResource("4_tm40q")
+modulate_color = Color(0.6839676, 0.6839676, 0.6839676, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_mini_accent_hover"]
 content_margin_left = 6.0
@@ -91,16 +79,17 @@ texture_margin_top = 8.0
 texture_margin_right = 8.0
 texture_margin_bottom = 8.0
 
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_l8h40"]
+content_margin_left = 4.0
+content_margin_top = 0.0
+content_margin_right = 4.0
+content_margin_bottom = 0.0
+color = Color(0.21960784, 0.16862746, 0.2, 1)
+thickness = 2
+
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel_main_card"]
-texture = ExtResource("6_5v17k")
-texture_margin_left = 20.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
-expand_margin_left = 5.0
-expand_margin_top = 5.0
-expand_margin_right = 5.0
-expand_margin_bottom = 5.0
+texture = ExtResource("8_l8h40")
+region_rect = Rect2(0, 0, 96, 96)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel_emphasis"]
 content_margin_left = 18.0
@@ -194,7 +183,10 @@ ButtonMiniAccent/styles/hover = SubResource("StyleBoxTexture_mini_accent_hover")
 ButtonMiniAccent/styles/normal = SubResource("StyleBoxTexture_mini_accent_normal")
 ButtonMiniAccent/styles/pressed = SubResource("StyleBoxTexture_mini_accent_pressed")
 HSeparator/constants/separation = 15
-Label/colors/font_color = Color(0.96, 0.98, 1, 1)
+HSeparator/styles/separator = SubResource("StyleBoxLine_l8h40")
+HomeMenu/base_type = &"PanelContainer"
+HomeMenu/styles/panel = SubResource("StyleBoxTexture_panel_main_card")
+Label/colors/font_color = Color(0.85, 0.75338334, 0.663, 1)
 Label/colors/font_outline_color = Color(0, 0, 0, 0.9)
 Label/colors/font_shadow_color = Color(0, 0, 0, 0.45)
 Label/constants/outline_size = 2
@@ -213,8 +205,6 @@ Label_28/base_type = &"Label"
 Label_28/font_sizes/font_size = 28
 Label_36/base_type = &"Label"
 Label_36/font_sizes/font_size = 36
-MainCard/base_type = &"PanelContainer"
-MainCard/styles/panel = SubResource("StyleBoxTexture_panel_main_card")
 PanelEmphasis/base_type = &"PanelContainer"
 PanelEmphasis/styles/panel = SubResource("StyleBoxTexture_panel_emphasis")
 PanelInset/base_type = &"PanelContainer"
