@@ -1,5 +1,7 @@
 # UI Theme 规范（Pixel UI）
 
+**文档导航**：仓库文档索引见 [docs/README.md](./README.md) 与 [学习报告/README.md](../学习报告/README.md)。
+
 本文档用于约束后续 UI 实现，目标是：**视觉统一、低重复、可维护**。
 
 ## 1. 总原则

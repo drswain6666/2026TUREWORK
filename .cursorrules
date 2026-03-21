@@ -61,8 +61,10 @@
     - `src/framework/` - 通用框架组件
     - `src/framework/data_types/` - 可复用的 `Resource` 数据类脚本（如 `AudioConfig`、`HitEffectData`）
     - `src/content/` - 游戏内容（玩家、敌人、技能实例）
+    - `src/content/heroes/<id>/` - **新英雄**推荐内聚包（`entity/`、`abilities/`、可选 `vfx/`）；详见 `学习报告/架构设计/内容资产目录约定.md`；既有英雄可仍留在 `entities/` + `abilities/instances/`
     - `resources/` - 引擎资源根目录（.tres / 音频等），勿与源码下的 `data_types` / `manifest` 混淆
-    - `学习报告/` - 架构文档和设计说明
+    - `学习报告/` - 中文主文档库（架构、系统、规范、案例）；入口 `学习报告/README.md`
+    - `docs/` - 补充规范（如 UI Theme）；入口 `docs/README.md`，与 `学习报告/` 分工见该 README
 
 ## 11. 代码风格
 *   使用 `class_name` 定义可复用类
