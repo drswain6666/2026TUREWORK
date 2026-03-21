@@ -4,4 +4,4 @@
 
 `学习报告/架构设计/内容资产目录约定.md`
 
-现有盖伦、薇恩等仍位于 `entities/`、`abilities/instances/`；无需为迁就本目录而搬迁。
+盖伦（`garen`）、薇恩（`vayne`）已迁入本目录下的 `entity/`、`abilities/`；其它英雄可按同一模式新增。

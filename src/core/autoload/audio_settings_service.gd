@@ -1,6 +1,7 @@
 ## 音频设置服务
 ##
 ## 统一管理总线音量/静音，并持久化到 user://audio_settings.cfg。
+## Autoload 注册名为 `AudioSettings`（见 project.godot）。
 extends Node
 
 const SETTINGS_PATH: String = "user://audio_settings.cfg"
@@ -125,7 +126,7 @@ func _set_mute(bus_name: StringName, key: String, muted: bool) -> void:
 func _apply_volume(bus_name: StringName, volume_db: float) -> void:
 	var bus_idx: int = AudioServer.get_bus_index(bus_name)
 	if bus_idx == -1:
-		push_warning("AudioSettingsService: 音频总线不存在，跳过设置: %s" % bus_name)
+		push_warning("AudioSettings: 音频总线不存在，跳过设置: %s" % bus_name)
 		return
 	AudioServer.set_bus_volume_db(bus_idx, volume_db)
 
@@ -133,7 +134,7 @@ func _apply_volume(bus_name: StringName, volume_db: float) -> void:
 func _apply_mute(bus_name: StringName, muted: bool) -> void:
 	var bus_idx: int = AudioServer.get_bus_index(bus_name)
 	if bus_idx == -1:
-		push_warning("AudioSettingsService: 音频总线不存在，跳过设置: %s" % bus_name)
+		push_warning("AudioSettings: 音频总线不存在，跳过设置: %s" % bus_name)
 		return
 	AudioServer.set_bus_mute(bus_idx, muted)
 
@@ -155,7 +156,7 @@ func _is_muted(bus_name: StringName) -> bool:
 func _save_settings() -> void:
 	var err: Error = _config.save(SETTINGS_PATH)
 	if err != OK:
-		push_warning("AudioSettingsService: 保存音频设置失败，错误码=%d" % int(err))
+		push_warning("AudioSettings: 保存音频设置失败，错误码=%d" % int(err))
 
 
 func _read_float(key: String, default_value: float) -> float:

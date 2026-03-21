@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-03-21T13:28:25.596541+00:00",
+  "generated_at": "2026-03-21T13:51:19.615613+00:00",
   "progression_constants": {
     "upgrade_cost_constant": 1,
     "initial_skill_points": 1,
@@ -102,7 +102,7 @@
       "ability_range": 100.0,
       "icon_path": "",
       "stats_path": "res://resources/stats/abilities/20003.tres",
-      "ability_scene_path": "res://src/content/abilities/instances/player/weapon_throw_ability.tscn",
+      "ability_scene_path": "res://src/content/heroes/garen/abilities/weapon_throw_ability.tscn",
       "damage_strategy": {
         "sub_resource_id": "DamageCalculationStrategy_1",
         "scalings": [
@@ -142,7 +142,7 @@
       "ability_range": 100.0,
       "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1264.png",
       "stats_path": "res://resources/stats/abilities/garen/20004.tres",
-      "ability_scene_path": "res://src/content/abilities/instances/player/passive_perseverance.tscn",
+      "ability_scene_path": "res://src/content/heroes/garen/abilities/passive_perseverance.tscn",
       "damage_strategy": {},
       "parameters": {}
     },
@@ -171,7 +171,7 @@
       "ability_range": 100.0,
       "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1255.png",
       "stats_path": "res://resources/stats/abilities/garen/20005.tres",
-      "ability_scene_path": "res://src/content/abilities/instances/player/decisive_strike.tscn",
+      "ability_scene_path": "res://src/content/heroes/garen/abilities/decisive_strike.tscn",
       "damage_strategy": {
         "sub_resource_id": "DamageCalculationStrategy_1",
         "scalings": [
@@ -212,7 +212,7 @@
       "ability_range": 100.0,
       "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1256.png",
       "stats_path": "res://resources/stats/abilities/garen/20006.tres",
-      "ability_scene_path": "res://src/content/abilities/instances/player/courage.tscn",
+      "ability_scene_path": "res://src/content/heroes/garen/abilities/courage.tscn",
       "damage_strategy": {},
       "parameters": {}
     },
@@ -241,7 +241,7 @@
       "ability_range": 100.0,
       "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1287.png",
       "stats_path": "res://resources/stats/abilities/garen/20007.tres",
-      "ability_scene_path": "res://src/content/abilities/instances/player/judgment.tscn",
+      "ability_scene_path": "res://src/content/heroes/garen/abilities/judgment.tscn",
       "damage_strategy": {
         "sub_resource_id": "DamageCalculationStrategy_1",
         "scalings": [
@@ -285,7 +285,7 @@
       "ability_range": 100.0,
       "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1281.png",
       "stats_path": "res://resources/stats/abilities/garen/20008.tres",
-      "ability_scene_path": "res://src/content/abilities/instances/player/demacian_justice.tscn",
+      "ability_scene_path": "res://src/content/heroes/garen/abilities/demacian_justice.tscn",
       "damage_strategy": {
         "sub_resource_id": "DamageCalculationStrategy_1",
         "damage_type": 1,
@@ -324,7 +324,7 @@
       "ability_range": 50.0,
       "icon_path": "",
       "stats_path": "res://resources/stats/abilities/garen/20009.tres",
-      "ability_scene_path": "res://src/content/abilities/instances/player/slash_ability.tscn",
+      "ability_scene_path": "res://src/content/heroes/garen/abilities/slash_ability.tscn",
       "damage_strategy": {
         "sub_resource_id": "DamageCalculationStrategy_1",
         "scalings": [
@@ -361,7 +361,7 @@
       "ability_range": 0.0,
       "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1229.png",
       "stats_path": "res://resources/stats/abilities/vayne/20010.tres",
-      "ability_scene_path": "res://src/content/abilities/instances/vayne/passive_night_hunter.tscn",
+      "ability_scene_path": "res://src/content/heroes/vayne/abilities/passive_night_hunter.tscn",
       "damage_strategy": {},
       "parameters": {}
     },
@@ -386,7 +386,7 @@
       "ability_range": 200.0,
       "icon_path": "",
       "stats_path": "res://resources/stats/abilities/vayne/20011.tres",
-      "ability_scene_path": "res://src/content/abilities/instances/vayne/vayne_attack.tscn",
+      "ability_scene_path": "res://src/content/heroes/vayne/abilities/vayne_attack.tscn",
       "damage_strategy": {
         "sub_resource_id": "DamageCalculationStrategy_1",
         "scalings": [
@@ -429,7 +429,7 @@
       "ability_range": 0.0,
       "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1234.png",
       "stats_path": "res://resources/stats/abilities/vayne/20012.tres",
-      "ability_scene_path": "res://src/content/abilities/instances/vayne/tumble.tscn",
+      "ability_scene_path": "res://src/content/heroes/vayne/abilities/tumble.tscn",
       "damage_strategy": {},
       "parameters": {}
     },
@@ -458,7 +458,7 @@
       "ability_range": 0.0,
       "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1232.png",
       "stats_path": "res://resources/stats/abilities/vayne/20013.tres",
-      "ability_scene_path": "res://src/content/abilities/instances/vayne/silver_bolts.tscn",
+      "ability_scene_path": "res://src/content/heroes/vayne/abilities/silver_bolts.tscn",
       "damage_strategy": {},
       "parameters": {}
     },
@@ -487,7 +487,7 @@
       "ability_range": 200.0,
       "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1202.png",
       "stats_path": "res://resources/stats/abilities/vayne/20014.tres",
-      "ability_scene_path": "res://src/content/abilities/instances/vayne/condemn.tscn",
+      "ability_scene_path": "res://src/content/heroes/vayne/abilities/condemn.tscn",
       "damage_strategy": {},
       "parameters": {
         "damage": 50.0,
@@ -520,7 +520,7 @@
       "ability_range": 0.0,
       "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1183.png",
       "stats_path": "res://resources/stats/abilities/vayne/20015.tres",
-      "ability_scene_path": "res://src/content/abilities/instances/vayne/final_hour.tscn",
+      "ability_scene_path": "res://src/content/heroes/vayne/abilities/final_hour.tscn",
       "damage_strategy": {},
       "parameters": {}
     }
@@ -528,129 +528,129 @@
   "bindings": [
     {
       "owner_id": "garen",
-      "owner_scene_path": "res://src/content/entities/garen/garen.tscn",
+      "owner_scene_path": "res://src/content/heroes/garen/entity/garen.tscn",
       "slot_name": "basic_attack",
       "skill_id": "20009",
-      "skill_scene_path": "res://src/content/abilities/instances/player/slash_ability.tscn"
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/slash_ability.tscn"
     },
     {
       "owner_id": "garen",
-      "owner_scene_path": "res://src/content/entities/garen/garen.tscn",
+      "owner_scene_path": "res://src/content/heroes/garen/entity/garen.tscn",
       "slot_name": "passive_ability",
       "skill_id": "20004",
-      "skill_scene_path": "res://src/content/abilities/instances/player/passive_perseverance.tscn"
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/passive_perseverance.tscn"
     },
     {
       "owner_id": "garen",
-      "owner_scene_path": "res://src/content/entities/garen/garen.tscn",
+      "owner_scene_path": "res://src/content/heroes/garen/entity/garen.tscn",
       "slot_name": "slot_1",
       "skill_id": "20005",
-      "skill_scene_path": "res://src/content/abilities/instances/player/decisive_strike.tscn"
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/decisive_strike.tscn"
     },
     {
       "owner_id": "garen",
-      "owner_scene_path": "res://src/content/entities/garen/garen.tscn",
+      "owner_scene_path": "res://src/content/heroes/garen/entity/garen.tscn",
       "slot_name": "slot_2",
       "skill_id": "20006",
-      "skill_scene_path": "res://src/content/abilities/instances/player/courage.tscn"
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/courage.tscn"
     },
     {
       "owner_id": "garen",
-      "owner_scene_path": "res://src/content/entities/garen/garen.tscn",
+      "owner_scene_path": "res://src/content/heroes/garen/entity/garen.tscn",
       "slot_name": "slot_3",
       "skill_id": "20007",
-      "skill_scene_path": "res://src/content/abilities/instances/player/judgment.tscn"
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/judgment.tscn"
     },
     {
       "owner_id": "garen",
-      "owner_scene_path": "res://src/content/entities/garen/garen.tscn",
+      "owner_scene_path": "res://src/content/heroes/garen/entity/garen.tscn",
       "slot_name": "slot_4",
       "skill_id": "20008",
-      "skill_scene_path": "res://src/content/abilities/instances/player/demacian_justice.tscn"
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/demacian_justice.tscn"
     },
     {
       "owner_id": "vayne",
-      "owner_scene_path": "res://src/content/entities/vayne/vayne.tscn",
+      "owner_scene_path": "res://src/content/heroes/vayne/entity/vayne.tscn",
       "slot_name": "basic_attack",
       "skill_id": "20011",
-      "skill_scene_path": "res://src/content/abilities/instances/vayne/vayne_attack.tscn"
+      "skill_scene_path": "res://src/content/heroes/vayne/abilities/vayne_attack.tscn"
     },
     {
       "owner_id": "vayne",
-      "owner_scene_path": "res://src/content/entities/vayne/vayne.tscn",
+      "owner_scene_path": "res://src/content/heroes/vayne/entity/vayne.tscn",
       "slot_name": "passive_ability",
       "skill_id": "20010",
-      "skill_scene_path": "res://src/content/abilities/instances/vayne/passive_night_hunter.tscn"
+      "skill_scene_path": "res://src/content/heroes/vayne/abilities/passive_night_hunter.tscn"
     },
     {
       "owner_id": "vayne",
-      "owner_scene_path": "res://src/content/entities/vayne/vayne.tscn",
+      "owner_scene_path": "res://src/content/heroes/vayne/entity/vayne.tscn",
       "slot_name": "slot_1",
       "skill_id": "20012",
-      "skill_scene_path": "res://src/content/abilities/instances/vayne/tumble.tscn"
+      "skill_scene_path": "res://src/content/heroes/vayne/abilities/tumble.tscn"
     },
     {
       "owner_id": "vayne",
-      "owner_scene_path": "res://src/content/entities/vayne/vayne.tscn",
+      "owner_scene_path": "res://src/content/heroes/vayne/entity/vayne.tscn",
       "slot_name": "slot_2",
       "skill_id": "20013",
-      "skill_scene_path": "res://src/content/abilities/instances/vayne/silver_bolts.tscn"
+      "skill_scene_path": "res://src/content/heroes/vayne/abilities/silver_bolts.tscn"
     },
     {
       "owner_id": "vayne",
-      "owner_scene_path": "res://src/content/entities/vayne/vayne.tscn",
+      "owner_scene_path": "res://src/content/heroes/vayne/entity/vayne.tscn",
       "slot_name": "slot_3",
       "skill_id": "20014",
-      "skill_scene_path": "res://src/content/abilities/instances/vayne/condemn.tscn"
+      "skill_scene_path": "res://src/content/heroes/vayne/abilities/condemn.tscn"
     },
     {
       "owner_id": "vayne",
-      "owner_scene_path": "res://src/content/entities/vayne/vayne.tscn",
+      "owner_scene_path": "res://src/content/heroes/vayne/entity/vayne.tscn",
       "slot_name": "slot_4",
       "skill_id": "20015",
-      "skill_scene_path": "res://src/content/abilities/instances/vayne/final_hour.tscn"
+      "skill_scene_path": "res://src/content/heroes/vayne/abilities/final_hour.tscn"
     },
     {
       "owner_id": "character",
       "owner_scene_path": "res://src/content/entities/character/character.tscn",
       "slot_name": "basic_attack",
       "skill_id": "20009",
-      "skill_scene_path": "res://src/content/abilities/instances/player/slash_ability.tscn"
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/slash_ability.tscn"
     },
     {
       "owner_id": "character",
       "owner_scene_path": "res://src/content/entities/character/character.tscn",
       "slot_name": "passive_ability",
       "skill_id": "20004",
-      "skill_scene_path": "res://src/content/abilities/instances/player/passive_perseverance.tscn"
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/passive_perseverance.tscn"
     },
     {
       "owner_id": "character",
       "owner_scene_path": "res://src/content/entities/character/character.tscn",
       "slot_name": "slot_1",
       "skill_id": "20005",
-      "skill_scene_path": "res://src/content/abilities/instances/player/decisive_strike.tscn"
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/decisive_strike.tscn"
     },
     {
       "owner_id": "character",
       "owner_scene_path": "res://src/content/entities/character/character.tscn",
       "slot_name": "slot_2",
       "skill_id": "20006",
-      "skill_scene_path": "res://src/content/abilities/instances/player/courage.tscn"
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/courage.tscn"
     },
     {
       "owner_id": "character",
       "owner_scene_path": "res://src/content/entities/character/character.tscn",
       "slot_name": "slot_3",
       "skill_id": "20007",
-      "skill_scene_path": "res://src/content/abilities/instances/player/judgment.tscn"
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/judgment.tscn"
     },
     {
       "owner_id": "character",
       "owner_scene_path": "res://src/content/entities/character/character.tscn",
       "slot_name": "slot_4",
       "skill_id": "20008",
-      "skill_scene_path": "res://src/content/abilities/instances/player/demacian_justice.tscn"
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/demacian_justice.tscn"
     }
   ]
 }
