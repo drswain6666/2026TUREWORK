@@ -39,8 +39,7 @@ func _on_mouse_entered() -> void:
 	# print(">>> [INTERACTION] MOUSE ENTERED: ", entity.name if entity else name)
 	hovered_started.emit()
 	
-	# 如果存在 CursorManager 单例，直接通知切换
-	if get_tree().root.has_node("CursorManager"):
+	if is_instance_valid(CursorManager):
 		CursorManager.set_hover_cursor(cursor_type)
 	
 	# 可以在这里触发父级 Visual 的高亮逻辑
@@ -50,7 +49,7 @@ func _on_mouse_exited() -> void:
 	# print("<<< [INTERACTION] MOUSE EXITED: ", get_parent().name)
 	hovered_ended.emit()
 	
-	if get_tree().root.has_node("CursorManager"):
+	if is_instance_valid(CursorManager):
 		CursorManager.clear_hover_cursor()
 		
 	_toggle_highlight(false)

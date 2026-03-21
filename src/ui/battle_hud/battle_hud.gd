@@ -83,18 +83,7 @@ func _ready() -> void:
 	if next_wave_cancel_button and not next_wave_cancel_button.pressed.is_connected(_on_next_wave_cancel_button_pressed):
 		next_wave_cancel_button.pressed.connect(_on_next_wave_cancel_button_pressed)
 	_bind_next_wave_interactions()
-	if not EventBus.progression_initialized.is_connected(_on_progression_initialized):
-		EventBus.progression_initialized.connect(_on_progression_initialized)
-	if not EventBus.experience_changed.is_connected(_on_experience_changed):
-		EventBus.experience_changed.connect(_on_experience_changed)
-	if not EventBus.level_up.is_connected(_on_level_up):
-		EventBus.level_up.connect(_on_level_up)
-	if not EventBus.character_ready.is_connected(_on_character_ready):
-		EventBus.character_ready.connect(_on_character_ready)
-	if not EventBus.skill_points_changed.is_connected(_on_skill_points_changed):
-		EventBus.skill_points_changed.connect(_on_skill_points_changed)
-	if not EventBus.global_skill_upgrade_state_changed.is_connected(_on_global_skill_upgrade_state_changed):
-		EventBus.global_skill_upgrade_state_changed.connect(_on_global_skill_upgrade_state_changed)
+	_bind_event_bus()
 	if exp_bar:
 		exp_bar.max_value = 1.0
 		exp_bar.value = 0.0
@@ -115,6 +104,26 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_unbind_event_bus()
+	_disconnect_tracked_cast_failed_signal()
+
+
+func _bind_event_bus() -> void:
+	if not EventBus.progression_initialized.is_connected(_on_progression_initialized):
+		EventBus.progression_initialized.connect(_on_progression_initialized)
+	if not EventBus.experience_changed.is_connected(_on_experience_changed):
+		EventBus.experience_changed.connect(_on_experience_changed)
+	if not EventBus.level_up.is_connected(_on_level_up):
+		EventBus.level_up.connect(_on_level_up)
+	if not EventBus.character_ready.is_connected(_on_character_ready):
+		EventBus.character_ready.connect(_on_character_ready)
+	if not EventBus.skill_points_changed.is_connected(_on_skill_points_changed):
+		EventBus.skill_points_changed.connect(_on_skill_points_changed)
+	if not EventBus.global_skill_upgrade_state_changed.is_connected(_on_global_skill_upgrade_state_changed):
+		EventBus.global_skill_upgrade_state_changed.connect(_on_global_skill_upgrade_state_changed)
+
+
+func _unbind_event_bus() -> void:
 	if EventBus.progression_initialized.is_connected(_on_progression_initialized):
 		EventBus.progression_initialized.disconnect(_on_progression_initialized)
 	if EventBus.experience_changed.is_connected(_on_experience_changed):
@@ -127,7 +136,6 @@ func _exit_tree() -> void:
 		EventBus.skill_points_changed.disconnect(_on_skill_points_changed)
 	if EventBus.global_skill_upgrade_state_changed.is_connected(_on_global_skill_upgrade_state_changed):
 		EventBus.global_skill_upgrade_state_changed.disconnect(_on_global_skill_upgrade_state_changed)
-	_disconnect_tracked_cast_failed_signal()
 
 
 func _process(_delta: float) -> void:

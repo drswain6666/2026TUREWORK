@@ -122,14 +122,12 @@ func _spawn_click_vfx(pos: Vector2, texture: Texture2D) -> void:
 
 ## 更新鼠标光标样式
 func _update_cursor() -> void:
-	if not get_tree().root.has_node("CursorManager"):
+	if not is_instance_valid(CursorManager):
 		return
-	var cm: Node = CursorManager
-	
 	if is_attack_modifier_active:
-		cm.set_system_cursor(2) # CursorType.SELECT
+		CursorManager.set_system_cursor(2) # CursorType.SELECT
 	else:
-		cm.set_system_cursor(0) # CursorType.DEFAULT
+		CursorManager.set_system_cursor(0) # CursorType.DEFAULT
 
 
 ## 在指定位置查找可交互实体

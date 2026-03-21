@@ -27,8 +27,9 @@ const EnergyComponentScript = preload("res://src/framework/components/energy_com
 @export_group("资源")
 ## 头顶状态条场景（同时包含生命与护盾）
 @export var bar_scene: PackedScene = preload("res://src/ui/worldspace_ui/overhead_health_bar/overhead_health_bar.tscn")
-## 承载所有头顶条的 UI 根节点路径
-@export var bars_root_path: NodePath = NodePath("/root/PlayScene/WorldUI/BarsRoot")
+## 承载所有头顶条的 UI 根节点路径（相对本组件节点或绝对路径均可）。
+## 留空时：先尝试 `current_scene` 下的 `WorldUI/BarsRoot`，否则在 `current_scene` 下创建 `OverheadBarCanvas/BarsRoot`。
+@export var bars_root_path: NodePath = NodePath("")
 
 @export_group("布局")
 ## 状态条相对实体的世界坐标偏移
@@ -329,13 +330,18 @@ func _resolve_bars_root() -> Control:
 	if is_instance_valid(_shared_bars_root):
 		return _shared_bars_root
 	
-	var root := get_node_or_null(bars_root_path) as Control
-	if root:
-		_shared_bars_root = root
-		return root
+	if not bars_root_path.is_empty():
+		var root := get_node_or_null(bars_root_path) as Control
+		if root:
+			_shared_bars_root = root
+			return root
 	
 	var current_scene := get_tree().current_scene
 	if current_scene:
+		var world_bars := current_scene.get_node_or_null("WorldUI/BarsRoot") as Control
+		if world_bars:
+			_shared_bars_root = world_bars
+			return world_bars
 		var canvas := current_scene.get_node_or_null("OverheadBarCanvas") as CanvasLayer
 		if not canvas:
 			canvas = CanvasLayer.new()

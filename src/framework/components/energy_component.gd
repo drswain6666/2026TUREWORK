@@ -329,22 +329,18 @@ func _emit_event_bus_energy_changed(current_energy: float, max_energy: float) ->
 
 
 func _emit_event_bus_signal(signal_name: String, args: Array = []) -> void:
-	var tree := get_tree()
-	if tree == null:
+	if not is_instance_valid(EventBus):
 		return
-	var bus := tree.root.get_node_or_null("EventBus")
-	if bus == null:
-		return
-	if not bus.has_signal(signal_name):
+	if not EventBus.has_signal(signal_name):
 		return
 	match args.size():
 		EVENT_ARG_COUNT_NONE:
-			bus.emit_signal(signal_name)
+			EventBus.emit_signal(signal_name)
 		EVENT_ARG_COUNT_ONE:
-			bus.emit_signal(signal_name, args[0])
+			EventBus.emit_signal(signal_name, args[0])
 		EVENT_ARG_COUNT_TWO:
-			bus.emit_signal(signal_name, args[0], args[1])
+			EventBus.emit_signal(signal_name, args[0], args[1])
 		EVENT_ARG_COUNT_THREE:
-			bus.emit_signal(signal_name, args[0], args[1], args[2])
+			EventBus.emit_signal(signal_name, args[0], args[1], args[2])
 		_:
 			push_warning("[EnergyComponent] EventBus signal args too many: %s" % signal_name)

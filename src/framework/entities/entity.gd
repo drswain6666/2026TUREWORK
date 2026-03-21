@@ -566,10 +566,7 @@ func _get_level_entry_from_stats(level: int) -> LevelBaseStatsEntry:
 
 
 func _get_skill_repository() -> Node:
-	var tree := get_tree()
-	if tree == null:
-		return null
-	return tree.root.get_node_or_null("SkillRepository")
+	return SkillRepository
 
 
 func _physics_process(delta: float) -> void:

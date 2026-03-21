@@ -728,10 +728,7 @@ func _emit_cast_failed(reason: int, ability: Ability, hint: int, debounce: bool)
 
 
 func _get_skill_repository() -> Node:
-	var tree := get_tree()
-	if tree == null:
-		return null
-	return tree.root.get_node_or_null("SkillRepository")
+	return SkillRepository
 
 
 func _resolve_skill_type(stats: AbilityStats, skill_repo: Node, skill_id: StringName) -> StringName:

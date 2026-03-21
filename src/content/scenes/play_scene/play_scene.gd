@@ -10,10 +10,6 @@ const BATTLE_BGM_STREAM: AudioStream = preload("res://assets/audio/Minifantasy_D
 ## 英雄选择界面场景
 @export var hero_select_scene: PackedScene
 
-@export_group("英雄场景配置")
-@export var garen_scene: PackedScene
-@export var vayne_scene: PackedScene
-
 ## 角色生成位置
 @export var character_spawn_position: Vector2 = Vector2(0, 0)
 
@@ -26,6 +22,8 @@ var _battle_hud: BattleHUD = null
 var _level_manager: Node = null
 var _entity_layer: Node2D = null
 var _level_ended: bool = false
+
+const DEFAULT_HERO_ID: String = "garen"
 
 
 func _ready() -> void:
@@ -91,17 +89,12 @@ func _on_hero_selected(hero_id: String) -> void:
 
 func _spawn_hero(hero_id: String) -> void:
 	var hero_scene_to_use: PackedScene = null
-	
-	match hero_id:
-		"garen":
-			hero_scene_to_use = garen_scene
-		"vayne":
-			hero_scene_to_use = vayne_scene
-		_:
-			hero_scene_to_use = garen_scene
-	
-	if not hero_scene_to_use:
-		push_warning("[PlayScene] 未配置英雄场景: %s" % hero_id)
+	if is_instance_valid(CharacterRepository):
+		hero_scene_to_use = CharacterRepository.get_hero_packed_scene(hero_id)
+		if hero_scene_to_use == null and hero_id.strip_edges().to_lower() != DEFAULT_HERO_ID:
+			hero_scene_to_use = CharacterRepository.get_hero_packed_scene(DEFAULT_HERO_ID)
+	if hero_scene_to_use == null:
+		push_warning("[PlayScene] 无法从 CharacterRepository 解析英雄场景: %s" % hero_id)
 		return
 	
 	_current_character = hero_scene_to_use.instantiate()

@@ -32,6 +32,7 @@ EventBus="*res://src/core/autoload/event_bus.gd"
 CursorManager="*res://src/core/autoload/cursor_manager.gd"
 GameFlow="*res://src/core/autoload/game_flow.gd"
 BuffRepository="*res://src/core/autoload/buff_repository.gd"
+CharacterRepository="*res://src/core/autoload/character_repository.gd"
 SkillRepository="*res://src/core/autoload/skill_repository.gd"
 
 [display]

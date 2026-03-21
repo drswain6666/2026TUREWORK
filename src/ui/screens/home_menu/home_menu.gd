@@ -14,7 +14,6 @@ const SETTINGS_MAX_DB: float = 6.0
 const SETTINGS_STEP_DB: float = 1.0
 
 @onready var settings_dialog: AcceptDialog = %SettingsDialog
-@onready var _audio_settings: Node = get_node("/root/AudioSettings")
 @onready var main_card: Control = %MainCard
 @onready var play_btn: Button = %PlayBtn
 @onready var settings_btn: Button = %SettingsBtn
@@ -215,12 +214,12 @@ func _add_volume_row(parent: VBoxContainer, label_text: String, bus_key: String)
 
 
 func _refresh_settings_values() -> void:
-	if settings_dialog == null or _audio_settings == null:
+	if settings_dialog == null or not is_instance_valid(AudioSettings):
 		return
-	_set_slider_value("master", float(_audio_settings.call("get_master_volume_db")))
-	_set_slider_value("music", float(_audio_settings.call("get_music_volume_db")))
-	_set_slider_value("sfx", float(_audio_settings.call("get_sfx_volume_db")))
-	_set_slider_value("ui", float(_audio_settings.call("get_ui_volume_db")))
+	_set_slider_value("master", AudioSettings.get_master_volume_db())
+	_set_slider_value("music", AudioSettings.get_music_volume_db())
+	_set_slider_value("sfx", AudioSettings.get_sfx_volume_db())
+	_set_slider_value("ui", AudioSettings.get_ui_volume_db())
 
 
 func _set_slider_value(bus_key: String, value_db: float) -> void:
@@ -231,17 +230,17 @@ func _set_slider_value(bus_key: String, value_db: float) -> void:
 
 
 func _on_volume_slider_changed(value_db: float, bus_key: String) -> void:
-	if _audio_settings == null:
+	if not is_instance_valid(AudioSettings):
 		return
 	match bus_key:
 		"master":
-			_audio_settings.call("set_master_volume_db", value_db)
+			AudioSettings.set_master_volume_db(value_db)
 		"music":
-			_audio_settings.call("set_music_volume_db", value_db)
+			AudioSettings.set_music_volume_db(value_db)
 		"sfx":
-			_audio_settings.call("set_sfx_volume_db", value_db)
+			AudioSettings.set_sfx_volume_db(value_db)
 		"ui":
-			_audio_settings.call("set_ui_volume_db", value_db)
+			AudioSettings.set_ui_volume_db(value_db)
 		_:
 			push_warning("[HomeScene] 未知音量通道: %s" % bus_key)
 			return
