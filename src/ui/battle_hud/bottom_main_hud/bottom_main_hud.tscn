@@ -6,6 +6,7 @@
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="4_pixel_theme"]
 
 [node name="BottomMainHud" type="PanelContainer" unique_id=2043732902]
+texture_filter = 1
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -78,24 +79,13 @@ radial_initial_angle = 270.0
 tint_under = Color(0.2, 0.2, 0.23, 0.95)
 tint_progress = Color(0.87, 0.72, 0.28, 1)
 
-[node name="AvatarCore" type="PanelContainer" parent="BottomContent/CenterPanel/CenterVBox/AvatarWrap" unique_id=1031934755]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -28.0
-offset_top = -28.0
-offset_right = 28.0
-offset_bottom = 28.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_type_variation = &"PanelInset"
-
-[node name="AvatarMark" type="Label" parent="BottomContent/CenterPanel/CenterVBox/AvatarWrap/AvatarCore" unique_id=911758465]
-layout_mode = 2
-theme_type_variation = &"Label_12"
+[node name="AvatarMark" type="Label" parent="BottomContent/CenterPanel/CenterVBox/AvatarWrap" unique_id=911758465]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 26.0
+offset_right = 98.0
+offset_bottom = 63.0
+theme_type_variation = &"Label_28"
 text = "Hero"
 horizontal_alignment = 1
 vertical_alignment = 1

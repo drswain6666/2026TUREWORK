@@ -1,17 +1,28 @@
 [gd_resource type="Theme" format=3 uid="uid://cnm8go3t54js8"]
 
 [ext_resource type="FontFile" uid="uid://cr8ny48m4pfh0" path="res://assets/fonts/Nightgazer13.ttf" id="2_0f088"]
-[ext_resource type="Texture2D" uid="uid://bfg86u1ecdn0a" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0017.png" id="2_btn_normal"]
 [ext_resource type="Texture2D" uid="uid://djqtyuttlqf65" path="res://assets/ui/2D Pixel Quest Vol.3 - The UI-GUI/Menu Buttons And Switch/Menu Buttons/F_UI_MenuButton_A1.png" id="3_l8h40"]
 [ext_resource type="Texture2D" uid="uid://beao3n1fn52mt" path="res://assets/ui/2D Pixel Quest Vol.3 - The UI-GUI/Menu Buttons And Switch/Menu Buttons/F_UI_MenuButton_A2.png" id="4_tm40q"]
-[ext_resource type="Texture2D" uid="uid://dtvra1bej352y" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0001.png" id="5_0xx6x"]
-[ext_resource type="Texture2D" uid="uid://b8b150be3oinl" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0021.png" id="5_btn_disabled"]
-[ext_resource type="Texture2D" uid="uid://u6b86ibyiipu" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0031.png" id="6_5v17k"]
 [ext_resource type="Texture2D" uid="uid://cjwr82cbo73el" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0057.png" id="8_banner_tile"]
 [ext_resource type="Texture2D" uid="uid://n535ssugkbsm" path="res://assets/ui/2D Pixel Quest Vol.3 - The UI-GUI/Panels/Panels/F_UI_Banner_A4.png" id="8_l8h40"]
+[ext_resource type="Texture2D" uid="uid://bj013ioeikwo5" path="res://assets/ui/2D Pixel Quest Vol.3 - The UI-GUI/Panels/Panels/F_UI_Panel_Q_2.png" id="9_tm40q"]
+[ext_resource type="Texture2D" uid="uid://xv2v1vfh3rd1" path="res://assets/ui/2D Pixel Quest Vol.3 - The UI-GUI/Panels/Panels/F_UI_Panel_L.png" id="9_tmtuj"]
+[ext_resource type="Texture2D" uid="uid://ceykb3kmyqflm" path="res://assets/ui/2D Pixel Quest Vol.3 - The UI-GUI/Panels/Panels/F_UI_Panel_A.png" id="11_tmtuj"]
+[ext_resource type="Texture2D" uid="uid://bfg86u1ecdn0a" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0017.png" id="12_buff_icon_tile"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_title_banner_panel"]
 texture = ExtResource("8_banner_tile")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_buff_icon_button"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+texture = ExtResource("12_buff_icon_tile")
 texture_margin_left = 8.0
 texture_margin_top = 8.0
 texture_margin_right = 8.0
@@ -47,33 +58,25 @@ texture = ExtResource("4_tm40q")
 modulate_color = Color(0.6839676, 0.6839676, 0.6839676, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_mini_accent_hover"]
-content_margin_left = 6.0
-content_margin_top = 2.0
-content_margin_right = 6.0
-content_margin_bottom = 2.0
-texture = ExtResource("2_btn_normal")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("4_tm40q")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_mini_accent_normal"]
 content_margin_left = 6.0
 content_margin_top = 2.0
 content_margin_right = 6.0
 content_margin_bottom = 2.0
-texture = ExtResource("5_0xx6x")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
+texture = ExtResource("3_l8h40")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_mini_accent_pressed"]
-content_margin_left = 6.0
-content_margin_top = 3.0
-content_margin_right = 6.0
-content_margin_bottom = 1.0
-texture = ExtResource("6_5v17k")
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("4_tm40q")
 texture_margin_left = 8.0
 texture_margin_top = 8.0
 texture_margin_right = 8.0
@@ -96,18 +99,20 @@ content_margin_left = 18.0
 content_margin_top = 14.0
 content_margin_right = 18.0
 content_margin_bottom = 12.0
-texture = ExtResource("6_5v17k")
-texture_margin_left = 18.0
-texture_margin_top = 18.0
-texture_margin_right = 18.0
-texture_margin_bottom = 18.0
+texture = ExtResource("9_tmtuj")
+texture_margin_left = 16.485924
+texture_margin_top = 15.352209
+texture_margin_right = 16.452656
+texture_margin_bottom = 15.310288
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel_inset"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-texture = ExtResource("5_btn_disabled")
+texture = ExtResource("9_tm40q")
 texture_margin_left = 8.0
 texture_margin_top = 8.0
 texture_margin_right = 8.0
@@ -118,7 +123,7 @@ content_margin_left = 24.0
 content_margin_top = 18.0
 content_margin_right = 24.0
 content_margin_bottom = 18.0
-texture = ExtResource("6_5v17k")
+texture = ExtResource("9_tmtuj")
 texture_margin_left = 20.0
 texture_margin_top = 20.0
 texture_margin_right = 20.0
@@ -129,7 +134,7 @@ content_margin_left = 8.0
 content_margin_top = 6.0
 content_margin_right = 8.0
 content_margin_bottom = 6.0
-texture = ExtResource("5_0xx6x")
+texture = ExtResource("11_tmtuj")
 texture_margin_left = 10.0
 texture_margin_top = 10.0
 texture_margin_right = 10.0
@@ -140,7 +145,7 @@ content_margin_left = 6.0
 content_margin_top = 6.0
 content_margin_right = 6.0
 content_margin_bottom = 6.0
-texture = ExtResource("2_btn_normal")
+texture = ExtResource("11_tmtuj")
 texture_margin_left = 10.0
 texture_margin_top = 10.0
 texture_margin_right = 10.0
@@ -149,6 +154,12 @@ texture_margin_bottom = 10.0
 [resource]
 BannerPanel/base_type = &"PanelContainer"
 BannerPanel/styles/panel = SubResource("StyleBoxTexture_title_banner_panel")
+BuffIconButton/base_type = &"Button"
+BuffIconButton/styles/disabled = SubResource("StyleBoxTexture_buff_icon_button")
+BuffIconButton/styles/focus = SubResource("StyleBoxTexture_buff_icon_button")
+BuffIconButton/styles/hover = SubResource("StyleBoxTexture_buff_icon_button")
+BuffIconButton/styles/normal = SubResource("StyleBoxTexture_buff_icon_button")
+BuffIconButton/styles/pressed = SubResource("StyleBoxTexture_buff_icon_button")
 Button/colors/font_color = Color(0.96, 0.98, 1, 1)
 Button/colors/font_disabled_color = Color(0.62, 0.66, 0.7, 1)
 Button/colors/font_hover_color = Color(1, 1, 1, 1)

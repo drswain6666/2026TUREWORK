@@ -2,13 +2,13 @@
 ## 显示单个 Buff 的图标、剩余时间和堆叠层数
 ## 参考 SpellButton 的实现模式
 class_name BuffIcon
-extends TextureButton
+extends Button
 
 ## 关联的 Buff 实例
 var buff_instance: BuffInstance
 
 ## Buff 图标纹理显示节点
-@export var icon: TextureRect
+@export var icon_texture: TextureRect
 
 ## 冷却进度条（用于显示剩余时间遮罩）
 @export var progress_bar: TextureProgressBar
@@ -35,11 +35,11 @@ func setup(instance: BuffInstance) -> void:
 
 	# 设置图标
 	if buff_instance.buff_data.icon:
-		icon.texture = buff_instance.buff_data.icon
+		icon_texture.texture = buff_instance.buff_data.icon
 	elif not String(buff_instance.buff_data.icon_path).is_empty():
 		var loaded_icon := load(buff_instance.buff_data.icon_path) as Texture2D
 		if loaded_icon:
-			icon.texture = loaded_icon
+			icon_texture.texture = loaded_icon
 
 	# 设置进度条最大值（用于遮罩效果）
 	if not buff_instance.is_permanent:
@@ -48,12 +48,6 @@ func setup(instance: BuffInstance) -> void:
 		progress_bar.visible = true
 	else:
 		progress_bar.visible = false
-
-	# 根据 Buff 类型设置颜色调
-	if buff_instance.buff_data.buff_type == BuffData.BuffType.DEBUFF:
-		modulate = Color(1.0, 0.7, 0.7)  # 红色调
-	else:
-		modulate = Color(0.7, 1.0, 0.7)  # 绿色调
 
 	# 更新堆叠显示
 	_update_stack_display()

@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://d125bdculmnui" path="res://src/ui/battle_hud/components/target_info/target_info_panel.tscn" id="4_target_panel"]
 [ext_resource type="PackedScene" uid="uid://bxm4n8k2p0q1r" path="res://src/ui/battle_hud/bottom_main_hud/bottom_main_hud.tscn" id="5_bottom_main"]
 [ext_resource type="PackedScene" uid="uid://orl8u3sphcw4" path="res://src/ui/battle_hud/components/buff_bar/buff_bar.tscn" id="6_buff_bar"]
+[ext_resource type="PackedScene" uid="uid://bsa3idlfo5o1" path="res://src/ui/common_components/shadow_text_button/shadow_text_button.tscn" id="7_shadow_text_button"]
 
 [node name="BattleHUD" type="CanvasLayer" unique_id=1642506468 node_paths=PackedStringArray("fps_label", "spell_bar", "screen_transition", "timer_label", "exp_bar", "level_inline_label", "exp_text_label", "stats_panel", "player_vitals_panel", "upgrade_hint_label", "next_wave_panel", "next_wave_label", "next_wave_button")]
 layer = 100
@@ -99,14 +100,14 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -433.0
-offset_top = -286.0
-offset_right = -233.0
-offset_bottom = -230.0
+offset_left = -431.0
+offset_top = -266.0
+offset_right = -231.0
+offset_bottom = -210.0
 grow_horizontal = 2
 grow_vertical = 0
 
-[node name="PauseBtn" type="Button" parent="Control" unique_id=884061478]
+[node name="PauseBtn" parent="Control" unique_id=884061478 instance=ExtResource("7_shadow_text_button")]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -116,8 +117,7 @@ offset_top = 20.0
 offset_right = -19.0
 offset_bottom = 70.0
 grow_horizontal = 0
-theme_type_variation = &"ButtonMedium"
-text = "Pause"
+display_text = "Pause"
 
 [node name="NextWavePanel" type="Control" parent="Control" unique_id=811013312]
 layout_mode = 1
@@ -164,11 +164,11 @@ text = "第 1 波已结束
 确认开始第 2 波"
 horizontal_alignment = 1
 
-[node name="StartNextWaveButton" type="Button" parent="Control/NextWavePanel/PanelContainer/VBoxContainer" unique_id=1594677749]
+[node name="StartNextWaveButton" parent="Control/NextWavePanel/PanelContainer/VBoxContainer" unique_id=1594677749 instance=ExtResource("7_shadow_text_button")]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"ButtonAccent"
-text = "下一波"
+display_text = "下一波"
 
 [node name="ScreenTransition" type="ColorRect" parent="Control" unique_id=273216622]
 visible = false

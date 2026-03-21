@@ -26,8 +26,6 @@ var _skill_id: StringName = &""
 
 ## 快捷键绑定标签
 @export var keybind_label: Label
-## 快捷键显示容器（用于在场景里自由调位置与样式）
-@export var keybind_container: Control
 ## 是否强制隐藏键位显示（用于左侧专属被动槽）
 @export var hide_keybind: bool = false
 ## 是否强制隐藏等级点（用于左侧专属被动槽）
@@ -114,8 +112,7 @@ var _current_energy: float = 99999.0
 var _tracked_character: Entity = null
 var _upgrade_attention_time: float = 0.0
 var _upgrade_button_base_scale: Vector2 = Vector2.ONE
-var _upgrade_button_base_modulate: Color = Color.WHITE
-var _level_dots_base_modulate: Color = Color.WHITE
+var _is_locked_visual_applied: bool = false
 var _can_upgrade_now: bool = false
 const TOOLTIP_VERTICAL_GAP: float = 14.0
 const TOOLTIP_SCREEN_PADDING: float = 16.0
@@ -129,9 +126,6 @@ func _ready() -> void:
 		upgrade_button.pressed.connect(_on_upgrade_button_pressed)
 	if upgrade_button:
 		_upgrade_button_base_scale = upgrade_button.scale
-		_upgrade_button_base_modulate = upgrade_button.modulate
-	if level_dots_label:
-		_level_dots_base_modulate = level_dots_label.modulate
 	if not EventBus.character_energy_changed.is_connected(_on_character_energy_changed):
 		EventBus.character_energy_changed.connect(_on_character_energy_changed)
 	if not EventBus.character_ready.is_connected(_on_character_ready):
@@ -170,13 +164,15 @@ func _process(_delta: float):
 		return
 
 	if _is_skill_unactivated:
+		_apply_locked_visual(true)
 		if passive_ring:
 			passive_ring.visible = false
 		var locked_modulate := Color(0.45, 0.45, 0.45, 1.0)
 		if _last_modulate != locked_modulate:
 			_last_modulate = locked_modulate
-			modulate = locked_modulate
+			self_modulate = locked_modulate
 		return
+	_apply_locked_visual(false)
 
 	# 被动技能显示环绕旋转线条，不处理冷却显示。
 	if _is_passive_skill:
@@ -224,7 +220,7 @@ func _process(_delta: float):
 		next_modulate = Color(0.5, 0.5, 0.5, 1.0)  # 灰色
 	if _last_modulate != next_modulate:
 		_last_modulate = next_modulate
-		modulate = next_modulate
+		self_modulate = next_modulate
 
 	if not _is_hovering and scale != _base_scale:
 		_animate_scale(_base_scale, 0.1)
@@ -238,7 +234,7 @@ func set_ability(_ability: Ability) -> void:
 
 	# 自带的禁用技能按钮功能，disabled=false表示启用按钮
 	disabled = false
-	modulate = Color.WHITE
+	self_modulate = Color.WHITE
 	ability = _ability
 	_skill_id = &""
 	_is_skill_unactivated = false
@@ -302,6 +298,7 @@ func set_ability(_ability: Ability) -> void:
 		upgrade_button.visible = false
 	_hide_tooltip(true)
 	set_process(true)
+	_apply_locked_visual(false)
 
 
 func set_upgrade_state(current_level: int, max_level: int, can_upgrade: bool) -> void:
@@ -320,10 +317,13 @@ func set_upgrade_state(current_level: int, max_level: int, can_upgrade: bool) ->
 		_play_upgrade_available_feedback()
 	_can_upgrade_now = new_can_upgrade
 	if _is_skill_unactivated:
+		_apply_locked_visual(true)
 		var locked_modulate := Color(0.45, 0.45, 0.45, 1.0)
 		if _last_modulate != locked_modulate:
 			_last_modulate = locked_modulate
-			modulate = locked_modulate
+			self_modulate = locked_modulate
+	else:
+		_apply_locked_visual(false)
 
 
 func _build_level_dots(current_level: int, max_level: int) -> String:
@@ -423,9 +423,7 @@ func _update_passive_ring(delta: float) -> void:
 
 func _refresh_keybind_visibility() -> void:
 	var should_show_keybind: bool = (not hide_keybind) and (not _bound_key.is_empty())
-	if keybind_container:
-		keybind_container.visible = should_show_keybind
-	elif keybind_label:
+	if keybind_label:
 		keybind_label.visible = should_show_keybind
 
 
@@ -491,8 +489,6 @@ func _play_upgrade_feedback() -> void:
 		upgrade_tween.tween_property(upgrade_button, "scale", _upgrade_button_base_scale * 0.86, 0.04)
 		upgrade_tween.tween_property(upgrade_button, "scale", _upgrade_button_base_scale * 1.28, 0.1)
 		upgrade_tween.tween_property(upgrade_button, "scale", _upgrade_button_base_scale, 0.14)
-		upgrade_tween.tween_property(upgrade_button, "modulate", Color(0.88, 1.0, 0.9, 1.0), 0.06)
-		upgrade_tween.tween_property(upgrade_button, "modulate", _upgrade_button_base_modulate, 0.12)
 	if _feedback_tween and _feedback_tween.is_valid():
 		_feedback_tween.kill()
 	if _scale_tween and _scale_tween.is_valid():
@@ -510,11 +506,6 @@ func _play_upgrade_feedback() -> void:
 	_feedback_tween = create_tween()
 	_feedback_tween.tween_property(self, "self_modulate", Color(0.80, 1.0, 0.82, 1.0), 0.06)
 	_feedback_tween.tween_property(self, "self_modulate", Color(1.0, 1.0, 1.0, 1.0), 0.16)
-	if level_dots_label:
-		level_dots_label.modulate = Color(1.0, 1.0, 1.0, 1.0)
-		var dots_tween := create_tween()
-		dots_tween.tween_property(level_dots_label, "modulate", Color(0.86, 1.0, 0.86, 1.0), 0.07)
-		dots_tween.tween_property(level_dots_label, "modulate", _level_dots_base_modulate, 0.16)
 
 
 func _play_blocked_feedback(feedback_color: Color) -> void:
@@ -645,16 +636,10 @@ func _update_upgrade_attention(delta: float, is_on_cooldown: bool, is_casting: b
 	if not should_attention:
 		_upgrade_attention_time = 0.0
 		upgrade_button.scale = _upgrade_button_base_scale
-		upgrade_button.modulate = _upgrade_button_base_modulate
-		if level_dots_label:
-			level_dots_label.modulate = _level_dots_base_modulate
 		return
 	_upgrade_attention_time += delta
 	var pulse: float = 0.5 + 0.5 * sin(_upgrade_attention_time * 6.4)
 	upgrade_button.scale = _upgrade_button_base_scale * (1.0 + pulse * 0.1)
-	upgrade_button.modulate = _upgrade_button_base_modulate.lerp(Color(0.78, 1.0, 0.82, 1.0), pulse * 0.65)
-	if level_dots_label:
-		level_dots_label.modulate = _level_dots_base_modulate.lerp(Color(0.86, 1.0, 0.86, 1.0), pulse * 0.55)
 
 
 func _play_upgrade_available_feedback() -> void:
@@ -664,7 +649,24 @@ func _play_upgrade_available_feedback() -> void:
 	appear_tween.set_ease(Tween.EASE_OUT)
 	appear_tween.set_trans(Tween.TRANS_BACK)
 	upgrade_button.scale = _upgrade_button_base_scale * 0.82
-	upgrade_button.modulate = Color(0.72, 1.0, 0.78, 1.0)
 	appear_tween.tween_property(upgrade_button, "scale", _upgrade_button_base_scale * 1.22, 0.11)
 	appear_tween.tween_property(upgrade_button, "scale", _upgrade_button_base_scale, 0.14)
-	appear_tween.tween_property(upgrade_button, "modulate", _upgrade_button_base_modulate, 0.18)
+
+
+func _apply_locked_visual(locked: bool) -> void:
+	if _is_locked_visual_applied == locked:
+		return
+	_is_locked_visual_applied = locked
+	var tint: Color = Color(0.45, 0.45, 0.45, 1.0) if locked else Color.WHITE
+	if icon:
+		icon.self_modulate = tint
+	if progress_bar:
+		progress_bar.self_modulate = tint
+	if cooldownlabel:
+		cooldownlabel.self_modulate = tint
+	if keybind_label:
+		keybind_label.self_modulate = tint
+	if level_dots_label:
+		level_dots_label.self_modulate = tint
+	if energy_cost_label:
+		energy_cost_label.self_modulate = tint if locked else Color.WHITE

@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://bfg86u1ecdn0a" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0017.png" id="1_stfrp"]
 [ext_resource type="Script" uid="uid://dy72ixgmeu7pt" path="res://src/ui/battle_hud/components/spell_button/spell_button.gd" id="2_7lo0i"]
+[ext_resource type="Texture2D" uid="uid://ceykb3kmyqflm" path="res://assets/ui/2D Pixel Quest Vol.3 - The UI-GUI/Panels/Panels/F_UI_Panel_A.png" id="2_iot7v"]
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="3_pixel_theme"]
 
 [sub_resource type="Shader" id="Shader_passive_ring"]
@@ -50,26 +51,25 @@ void fragment() {
 shader = SubResource("Shader_passive_ring")
 shader_parameter/line_color = Color(1, 0.86, 0.35, 0.95)
 shader_parameter/angle_deg = 0.0
-shader_parameter/thickness = 0.1
+shader_parameter/thickness = 0.05
 shader_parameter/softness = 0.01
 shader_parameter/segment_ratio = 0.22
 shader_parameter/segment_softness = 0.03
 
-[node name="SpellButton" type="TextureButton" unique_id=960449118 node_paths=PackedStringArray("icon", "progress_bar", "cooldownlabel", "keybind_label", "keybind_container", "passive_ring", "energy_cost_label", "upgrade_button", "level_dots_label", "tooltip_panel", "tooltip_title_label", "tooltip_desc_label", "tooltip_meta_label")]
+[node name="SpellButton" type="TextureButton" unique_id=960449118 node_paths=PackedStringArray("icon", "progress_bar", "cooldownlabel", "keybind_label", "passive_ring", "energy_cost_label", "upgrade_button", "level_dots_label", "tooltip_panel", "tooltip_title_label", "tooltip_desc_label", "tooltip_meta_label")]
 texture_filter = 1
 custom_minimum_size = Vector2(78, 78)
-offset_right = 78.0
-offset_bottom = 78.0
+offset_right = 96.0
+offset_bottom = 96.0
 mouse_default_cursor_shape = 2
 theme = ExtResource("3_pixel_theme")
-texture_normal = ExtResource("1_stfrp")
+texture_normal = ExtResource("2_iot7v")
 stretch_mode = 0
 script = ExtResource("2_7lo0i")
 icon = NodePath("MarginContainer/TextureRect")
 progress_bar = NodePath("TextureProgressBar")
 cooldownlabel = NodePath("CooldownLabel")
-keybind_label = NodePath("KeybindContainer/KeybindLabel")
-keybind_container = NodePath("KeybindContainer")
+keybind_label = NodePath("KeybindLabel")
 passive_ring = NodePath("PassiveRing")
 energy_cost_label = NodePath("EnergyCostLabel")
 upgrade_button = NodePath("UpgradeButton")
@@ -97,8 +97,10 @@ layout_mode = 2
 
 [node name="TextureProgressBar" type="TextureProgressBar" parent="." unique_id=792588725]
 layout_mode = 0
-offset_right = 78.0
-offset_bottom = 78.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 86.0
+offset_bottom = 86.0
 step = 0.1
 fill_mode = 5
 nine_patch_stretch = true
@@ -123,18 +125,13 @@ theme_type_variation = &"Label_16"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="KeybindContainer" type="PanelContainer" parent="." unique_id=1889393252]
+[node name="KeybindLabel" type="Label" parent="." unique_id=560894596]
 layout_mode = 0
 offset_left = 4.0
 offset_top = 4.0
 offset_right = 26.0
 offset_bottom = 22.0
-mouse_filter = 2
-theme_type_variation = &"PanelPrimary"
-
-[node name="KeybindLabel" type="Label" parent="KeybindContainer" unique_id=560894596]
-layout_mode = 2
-theme_type_variation = &"Label_12"
+theme_type_variation = &"Label_28"
 text = "Q"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -159,7 +156,7 @@ offset_top = 5.0
 offset_right = -8.0
 offset_bottom = 27.0
 grow_horizontal = 0
-theme_type_variation = &"Label_16"
+theme_type_variation = &"Label_28"
 text = "0"
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -171,10 +168,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -30.0
-offset_top = -108.0
-offset_right = 30.0
-offset_bottom = -78.0
+offset_left = -32.0
+offset_top = -104.0
+offset_right = 28.0
+offset_bottom = -74.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"ButtonMiniAccent"
@@ -204,14 +201,14 @@ layout_mode = 0
 offset_left = -126.0
 offset_top = -234.0
 offset_right = 254.0
-offset_bottom = -24.0
+offset_bottom = -22.0
 mouse_filter = 2
 theme_type_variation = &"PanelPopup"
 
 [node name="TooltipMargin" type="MarginContainer" parent="TooltipPanel" unique_id=1276451133]
 layout_mode = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 12
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 12
 
