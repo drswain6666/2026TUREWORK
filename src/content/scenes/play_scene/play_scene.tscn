@@ -12,7 +12,7 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y8go1"]
 size = Vector2(1214.5, 30.970139)
 
-[node name="PlayScene" type="Node2D" unique_id=74807699]
+[node name="PlayScene" type="Node2D" unique_id=74807699 groups=["play_scene_root"]]
 script = ExtResource("1_d3f3g")
 hero_select_scene = ExtResource("18_hero_select")
 

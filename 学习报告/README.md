@@ -16,7 +16,8 @@
 
 - **Excel 表源**为仓库根 `tables/`，Luban 合并 `*_db.json` 在 `resources/luban_json/`（术语说明见 [`tools/luban/README.md`](../tools/luban/README.md)）
 - 统一导表与回写：[系统指南/统一导表与回写说明.md](./系统指南/统一导表与回写说明.md)
-- Buff 系统：[系统指南/Buff系统指南.md](./系统指南/Buff系统指南.md)
+- Buff 系统：[系统指南/Buff系统指南.md](./系统指南/Buff系统指南.md) · 数据流与 Excel/Luban：[系统指南/Buff配置数据流程文档.md](./系统指南/Buff配置数据流程文档.md)
+- 场景根与 `PlayScene` 解析约定：[规范协议/节点访问约定.md](./规范协议/节点访问约定.md) §3.1
 - 技能与 Skill 配置：[系统指南/技能系统指南.md](./系统指南/技能系统指南.md) · [Skill配置数据流程文档.md](./系统指南/Skill配置数据流程文档.md)
 - 实体与组件：[架构设计/实体系统架构.md](./架构设计/实体系统架构.md)
 - UI 主题（Pixel）：[`docs/ui_theme_guidelines.md`](../docs/ui_theme_guidelines.md)

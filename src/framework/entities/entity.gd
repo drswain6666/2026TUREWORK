@@ -23,6 +23,9 @@
 ## [br]• [signal attack_landed] - 攻击命中（消耗型Buff用）
 ## [br]• [signal animation_requested] - 动画请求
 ## [br]• [signal fsm_state_changed] - 状态机变化
+## [br]成长数值表解析与按级应用见 `entity_progression_resolver.gd` / `entity_progression_applier.gd`；
+## [br]死亡剥除碰撞见 `entity_collision_lifecycle.gd`；受击结算、击杀经验、尸体淡出见 `entity_damage_applier` / `entity_kill_reward` / `entity_corpse_cleanup`；
+## [br]击退每帧叠加与衰减见 `entity_knockback_motion.gd`。
 ## @tutorial(实体系统架构): res://学习报告/架构设计/实体系统架构.md
 class_name Entity
 extends CharacterBody2D
@@ -36,6 +39,13 @@ const VISUAL_MOVE_SPEED_THRESHOLD: float = 10.0
 const ShieldComponentScript = preload("res://src/framework/components/shield_component.gd")
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
 const AbilityControllerScript = preload("res://src/framework/abilities/base/ability_controller.gd")
+const _EntityProgressionResolverScript = preload("res://src/framework/entities/entity_progression_resolver.gd")
+const _EntityProgressionApplierScript = preload("res://src/framework/entities/entity_progression_applier.gd")
+const _EntityCollisionLifecycleScript = preload("res://src/framework/entities/entity_collision_lifecycle.gd")
+const _EntityDamageApplierScript = preload("res://src/framework/entities/entity_damage_applier.gd")
+const _EntityKillRewardScript = preload("res://src/framework/entities/entity_kill_reward.gd")
+const _EntityCorpseCleanupScript = preload("res://src/framework/entities/entity_corpse_cleanup.gd")
+const _EntityKnockbackMotionScript = preload("res://src/framework/entities/entity_knockback_motion.gd")
 
 ## 默认击退阻力（决定推力衰减速度）
 const DEFAULT_KNOCKBACK_DRAG: float = 12.0
@@ -208,7 +218,7 @@ func _ready() -> void:
 	if has_meta("spawn_level_override"):
 		spawn_level_override = int(get_meta("spawn_level_override"))
 		remove_meta("spawn_level_override")
-	initialize_progression_from_entity(spawn_level_override)
+	_initialize_progression(spawn_level_override)
 	if is_in_group("character"):
 		EventBus.character_ready.emit(self)
 
@@ -333,29 +343,33 @@ func _setup_energy_component() -> void:
 
 
 func initialize_progression_from_entity(level_override: int = -1) -> void:
+	_initialize_progression(level_override)
+
+
+func _initialize_progression(level_override: int = -1) -> void:
 	if stats == null or not ("profession_id" in stats):
 		return
 	var profession_id: StringName = stats.profession_id
 	if profession_id.is_empty():
 		return
-	var entries := _get_stats_level_entries()
+	var entries: Array[LevelBaseStatsEntry] = _EntityProgressionResolverScript.get_level_entries(stats)
 	if entries.is_empty():
 		return
-	current_level = _resolve_initial_level_from_entries(entries)
-	max_level = _resolve_max_level_from_entries(entries)
+	current_level = _EntityProgressionResolverScript.resolve_initial_level(entries)
+	max_level = _EntityProgressionResolverScript.resolve_max_level(entries)
 	if level_override < 1 and ("level" in stats):
 		level_override = maxi(1, int(stats.level))
 	if level_override >= 1:
 		current_level = clampi(level_override, 1, max_level)
 	current_exp = 0
-	required_exp = _get_required_exp_for_level(current_level)
+	required_exp = _EntityProgressionResolverScript.get_required_exp(stats, current_level, current_level, max_level)
 	var initial_skill_points: int = 0
 	var upgrade_cost_constant: int = 1
 	var skill_repo = _get_skill_repository()
 	if skill_repo:
 		initial_skill_points = skill_repo.get_initial_skill_points()
 		upgrade_cost_constant = skill_repo.get_upgrade_cost_constant()
-	_apply_level_stats(current_level, false)
+	_EntityProgressionApplierScript.apply_level(self, stats, current_level, false)
 	var ac = get_component(AbilityControllerScript)
 	if ac and ac.has_method("initialize_skill_progression"):
 		ac.initialize_skill_progression(initial_skill_points, upgrade_cost_constant)
@@ -374,9 +388,9 @@ func add_experience(amount: int) -> void:
 		var old_level := current_level
 		current_exp = maxi(0, current_exp - required_exp) if CARRY_OVERFLOW_EXP else 0
 		current_level = mini(max_level, current_level + 1)
-		_apply_level_stats(current_level, true)
+		_EntityProgressionApplierScript.apply_level(self, stats, current_level, true)
 		_grant_level_skill_points()
-		required_exp = _get_required_exp_for_level(current_level)
+		required_exp = _EntityProgressionResolverScript.get_required_exp(stats, current_level, current_level, max_level)
 		EventBus.level_up.emit(self, old_level, current_level)
 		EventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
 		if current_level >= max_level:
@@ -384,6 +398,8 @@ func add_experience(amount: int) -> void:
 			required_exp = 0
 			EventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
 			break
+
+
 func try_upgrade_skill(skill_id: StringName) -> bool:
 	var ac = get_component(AbilityControllerScript)
 	if ac == null or not ac.has_method("try_upgrade_skill"):
@@ -432,146 +448,14 @@ func get_global_can_upgrade() -> bool:
 
 func _grant_level_skill_points() -> void:
 	var gain: int = 0
-	var skill_repo = _get_skill_repository()
+	var skill_repo: Node = _get_skill_repository()
 	if skill_repo:
 		gain = skill_repo.get_skill_points_per_level()
 	if gain <= 0:
 		return
-	var ac = get_component(AbilityControllerScript)
+	var ac: Node = get_component(AbilityControllerScript)
 	if ac and ac.has_method("grant_skill_points"):
 		ac.grant_skill_points(gain)
-
-
-func _apply_level_stats(level: int, preserve_current_vitals: bool = false) -> void:
-	var stats_entry := _get_level_entry_from_stats(level)
-	if stats_entry == null:
-		return
-	var hp = get_component(HealthComponent)
-	var shield = get_component(ShieldComponentScript)
-	var energy = get_component(EnergyComponentScript)
-	var preserved_hp_current: float = hp.current_health if (preserve_current_vitals and hp) else 0.0
-	var preserved_energy_current: float = energy.get_current_energy() if (preserve_current_vitals and energy) else 0.0
-	_sync_stats_resource(stats_entry)
-	var stat_container = get_component(StatContainer)
-	if stat_container:
-		stat_container.set_base_stat(StatType.Type.MAX_HEALTH, stats_entry.max_health)
-		stat_container.set_base_stat(StatType.Type.MAX_ENERGY, stats_entry.energy_max)
-		var current_energy_base: float = stats_entry.energy_current
-		if preserve_current_vitals and energy:
-			current_energy_base = preserved_energy_current
-		stat_container.set_base_stat(StatType.Type.CURRENT_ENERGY, current_energy_base)
-		stat_container.set_base_stat(StatType.Type.ENERGY_REGEN, stats_entry.energy_regen_per_second)
-		stat_container.set_base_stat(StatType.Type.MOVE_SPEED, stats_entry.speed)
-		stat_container.set_base_stat(StatType.Type.ATTACK_POWER, stats_entry.attack_power)
-		stat_container.set_base_stat(StatType.Type.ATTACK_SPEED, stats_entry.attack_speed)
-		stat_container.set_base_stat(StatType.Type.DEFENSE, stats_entry.defense)
-		stat_container.set_base_stat(StatType.Type.CRIT_RATE, stats_entry.crit_rate)
-		stat_container.set_base_stat(StatType.Type.CRIT_DAMAGE, stats_entry.crit_damage)
-		EventBus.character_stat_changed.emit(StatType.Type.MAX_HEALTH, 0.0, stats_entry.max_health)
-	if hp:
-		hp.max_health = maxf(1.0, stats_entry.max_health)
-		if preserve_current_vitals:
-			hp.current_health = clampf(preserved_hp_current, 0.0, hp.max_health)
-		else:
-			hp.current_health = clampf(hp.max_health, 0.0, hp.max_health)
-		hp.health_changed.emit(hp.current_health, hp.max_health)
-	if shield and stats:
-		if preserve_current_vitals and shield.has_method("apply_level_stats_preserve_current"):
-			shield.apply_level_stats_preserve_current(stats)
-		else:
-			shield.initialize_from_stats(stats)
-	if energy and stats:
-		if preserve_current_vitals and energy.has_method("apply_level_stats_preserve_current"):
-			energy.apply_level_stats_preserve_current(stats)
-		else:
-			energy.initialize_from_stats(stats)
-
-
-func _sync_stats_resource(entry: Resource) -> void:
-	if stats == null:
-		return
-	stats.max_health = entry.max_health
-	stats.speed = entry.speed
-	stats.attack_power = entry.attack_power
-	stats.attack_speed = entry.attack_speed
-	stats.defense = entry.defense
-	stats.crit_rate = entry.crit_rate
-	stats.crit_damage = entry.crit_damage
-	stats.shield_max = entry.shield_max
-	stats.shield_current = entry.shield_current
-	stats.shield_regen_per_second = entry.shield_regen_per_second
-	stats.shield_unbroken_recovery_delay = entry.shield_unbroken_recovery_delay
-	stats.shield_broken_recovery_delay = entry.shield_broken_recovery_delay
-	stats.shield_type = entry.shield_type
-	stats.shield_priority = entry.shield_priority
-	stats.energy_max = entry.energy_max
-	stats.energy_current = entry.energy_current
-	stats.energy_regen_per_second = entry.energy_regen_per_second
-
-
-func _get_required_exp_for_level(level: int) -> int:
-	if current_level >= max_level:
-		return 0
-	var entry := _get_level_entry_from_stats(level)
-	if entry == null:
-		return 0
-	return maxi(0, int(entry.required_exp))
-
-
-func _resolve_initial_level_from_entries(entries: Array[LevelBaseStatsEntry]) -> int:
-	var min_level: int = 1
-	var has_positive_level: bool = false
-	for entry in entries:
-		if entry == null or entry.level <= 0:
-			continue
-		if not has_positive_level:
-			min_level = entry.level
-			has_positive_level = true
-		elif entry.level < min_level:
-			min_level = entry.level
-	if not has_positive_level:
-		return 1
-	return maxi(1, min_level)
-
-
-func _resolve_max_level_from_entries(entries: Array[LevelBaseStatsEntry]) -> int:
-	var max_from_entries: int = 1
-	for entry in entries:
-		if entry and entry.level > max_from_entries:
-			max_from_entries = entry.level
-	return max_from_entries
-
-
-func _get_stats_level_entries() -> Array[LevelBaseStatsEntry]:
-	if stats == null or not ("level_entries" in stats):
-		return []
-	var entries_variant = stats.level_entries
-	if typeof(entries_variant) != TYPE_ARRAY:
-		return []
-	var result: Array[LevelBaseStatsEntry] = []
-	for item in entries_variant:
-		var entry := item as LevelBaseStatsEntry
-		if entry:
-			result.append(entry)
-	return result
-
-
-func _get_level_entry_from_stats(level: int) -> LevelBaseStatsEntry:
-	var entries := _get_stats_level_entries()
-	if entries.is_empty():
-		return null
-	var exact: LevelBaseStatsEntry = null
-	var fallback: LevelBaseStatsEntry = null
-	for entry in entries:
-		if entry.level == level:
-			exact = entry
-			break
-		if entry.level <= level:
-			if fallback == null or entry.level > fallback.level:
-				fallback = entry
-	if exact:
-		return exact
-	return fallback
 
 
 func _get_skill_repository() -> Node:
@@ -585,17 +469,8 @@ func _physics_process(delta: float) -> void:
 	# 处理僵直计时
 	if stun_timer > 0:
 		stun_timer -= delta
-	
-	# 处理推力速度衰减
-	if knockback_velocity.length() > 1.0:
-		# 注意：这里我们直接叠加到当前帧的 velocity 上执行移动
-		# 如果处于僵直状态，基础 velocity 应该已经被 FSM 或者 Mover 清零了
-		velocity += knockback_velocity
-		knockback_velocity = knockback_velocity.lerp(Vector2.ZERO, knockback_drag * delta)
-	else:
-		knockback_velocity = Vector2.ZERO
-	
-	# 统一执行移动滑动逻辑
+
+	_EntityKnockbackMotionScript.integrate(self, delta)
 	move_and_slide()
 
 ## 碰撞形状同步：将子组件（受击盒、交互盒）的形状强制同步为根节点的 PhysicsCollision
@@ -648,68 +523,9 @@ func _on_component_tree_changed(_node: Node) -> void:
 	_component_cache.clear()
 
 func apply_damage(damage: float, damage_data: DamageData = null) -> void:
-	var hp_comp = get_component(HealthComponent)
-	if is_dead or not hp_comp:
-		return
-
-	# 处理僵直时间：仅当打击效果明确配置了 stun_duration 时才僵直，避免受击时默认顿一下
-	if damage_data and damage_data.hit_effect and damage_data.hit_effect.stun_duration > 0.0:
-		stun_timer = max(stun_timer, damage_data.hit_effect.stun_duration)
 	if damage_data and is_instance_valid(damage_data.source_node):
 		_last_damage_source = damage_data.source_node
-
-	# 应用击退（DamageData 的 knockback_force 来自 Hitbox/HitEffectData，此前未应用导致击退消失）
-	if damage_data and damage_data.knockback_force > 0.0 and damage_data.direction.length() > 0.01:
-		knockback_velocity += damage_data.direction * damage_data.knockback_force
-
-	# 应用防御力减免（根据伤害类型）
-	var final_damage: float = damage
-	
-	# 检查伤害类型：真实伤害跳过防御减免
-	var damage_type: int = DamageType.Type.PHYSICAL
-	if damage_data:
-		damage_type = damage_data.damage_type
-	
-	if damage_type == DamageType.Type.PHYSICAL:
-		# 物理伤害：应用防御力减免（DEFENSE = 4，因为移除了MASS后索引前移）
-		var defense: float = get_stat(StatType.Type.DEFENSE)
-		var defense_multiplier: float = DamageCalculator.calculate_defense_multiplier(defense)
-		final_damage = damage * defense_multiplier
-	# 真实伤害（TRUE）：跳过防御减免，直接使用原始伤害值
-
-	# 伤害统一在此处四舍五入取整（飘字、扣血等所有下游都得到整数）
-	final_damage = int(round(final_damage))
-	if damage_data:
-		damage_data.amount = final_damage
-
-	# 护盾先吃伤害，剩余伤害再传递给生命值系统
-	var remaining_damage: float = final_damage
-	var shield_comp = get_component(ShieldComponentScript)
-	if shield_comp:
-		if _is_enemy_damage_source(damage_data):
-			shield_comp.notify_enemy_damage_taken()
-		remaining_damage = shield_comp.apply_damage(final_damage)
-
-	if remaining_damage > 0.0:
-		hp_comp.apply_damage(remaining_damage)
-	damaged.emit(final_damage, damage_data)
-
-
-func _is_enemy_damage_source(damage_data: DamageData) -> bool:
-	if damage_data == null:
-		return false
-	if not is_instance_valid(damage_data.source_node):
-		return false
-
-	var source := damage_data.source_node
-	if source == self:
-		return false
-
-	if is_in_group("character"):
-		return source.is_in_group("enemy")
-	if is_in_group("enemy"):
-		return source.is_in_group("character")
-	return false
+	_EntityDamageApplierScript.apply_damage(self, damage, damage_data)
 
 func heal(amount: float) -> void:
 	var comp = get_component(HealthComponent)
@@ -723,7 +539,7 @@ func die(entity_ref: Node = self) -> void:
 	
 	is_dead = true
 	died.emit(self)
-	_try_grant_kill_exp()
+	_EntityKillRewardScript.try_grant_from_enemy_death(stats, _last_damage_source)
 	play_anim("die", true)
 	
 	# 清除所有可驱散的 Buff
@@ -739,25 +555,11 @@ func die(entity_ref: Node = self) -> void:
 		ability_controller.on_owner_died()
 	
 	# MOBA 核心机制：死亡瞬间立即剥离物理/交互层，防止尸体挡路
-	_disable_all_collisions()
+	_EntityCollisionLifecycleScript.disable_for_death(self)
 	
 	if should_cleanup_on_death:
 		_cleanup_corpse()
 
-
-func _try_grant_kill_exp() -> void:
-	var enemy_stats = stats as EnemyStats
-	if enemy_stats == null:
-		return
-	var exp_reward: int = 0
-	if "exp_reward" in enemy_stats:
-		exp_reward = maxi(0, int(enemy_stats.exp_reward))
-	if exp_reward <= 0:
-		return
-	if not is_instance_valid(_last_damage_source):
-		return
-	if _last_damage_source.has_method("add_experience"):
-		_last_damage_source.add_experience(exp_reward)
 
 ## 复活逻辑：恢复状态并重新开启物理层
 func revive() -> void:
@@ -782,7 +584,7 @@ func revive() -> void:
 	
 	# 恢复物理层与碰撞
 	_setup_collision_identity()
-	_enable_all_collisions()
+	_EntityCollisionLifecycleScript.restore_after_revive(self)
 	
 	# 重置状态机
 	var fsm_comp = get_component(FiniteStateMachine)
@@ -799,62 +601,8 @@ func revive() -> void:
 	# 播放初始动画
 	play_anim("idle")
 
-func _disable_all_collisions() -> void:
-	# 1. 立即清除实体的物理层级，使其不再参与寻路、阻挡或受击
-	collision_layer = 0
-	collision_mask = 0
-	
-	# 2. 递归搜索并关闭所有子碰撞节点与 Area
-	_disable_nodes_recursive(self)
-
-func _disable_nodes_recursive(node: Node) -> void:
-	if node is Area2D:
-		node.set_deferred("monitorable", false)
-		node.set_deferred("monitoring", false)
-		if "input_pickable" in node:
-			node.set_deferred("input_pickable", false)
-	
-	if node is CollisionShape2D or node is CollisionPolygon2D:
-		node.set_deferred("disabled", true)
-	
-	for child in node.get_children():
-		_disable_nodes_recursive(child)
-
-func _enable_all_collisions() -> void:
-	_enable_nodes_recursive(self)
-
-func _enable_nodes_recursive(node: Node) -> void:
-	# 某些特定组件有自己的开关逻辑，这里执行基础恢复
-	if node is Area2D:
-		# 根据组件类型恢复默认的监测状态
-		if node is Hurtbox:
-			node.set_deferred("monitoring", false)
-			node.set_deferred("monitorable", true)
-		elif node is SensorComponent:
-			node.set_deferred("monitoring", true)
-			node.set_deferred("monitorable", false)
-		else:
-			node.set_deferred("monitoring", true)
-			node.set_deferred("monitorable", true)
-			
-		if "input_pickable" in node:
-			node.set_deferred("input_pickable", true)
-	
-	if node is CollisionShape2D or node is CollisionPolygon2D:
-		node.set_deferred("disabled", false)
-	
-	for child in node.get_children():
-		_enable_nodes_recursive(child)
-
 func _cleanup_corpse() -> void:
-	# 延时后消失，给死亡动画留出时间
-	var timer = get_tree().create_timer(CORPSE_CLEANUP_DELAY)
-	await timer.timeout
-	
-	# 渐变消失特效
-	var tween = create_tween()
-	tween.tween_property(self, "modulate:a", 0.0, CORPSE_FADE_DURATION)
-	tween.tween_callback(queue_free)
+	_EntityCorpseCleanupScript.schedule(self)
 
 func play_anim(anim_name: String, is_high_priority: bool = false) -> void:
 	if is_high_priority:

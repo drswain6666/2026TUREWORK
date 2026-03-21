@@ -9,7 +9,8 @@
   - 中间数据：`tools/luban/generated/tb_buff_base.json`、`tools/luban/generated/tb_buff_effects.json`
   - 运行时总表：`resources/luban_json/buff_db.json`
 - 调试资源：`resources/stats/buffs/*.tres`（用于可视化调试，非权威）
-- 运行时读取：`src/core/autoload/buff_repository.gd` 扫描 `resources/stats/buffs/*.tres` 构建 `BuffData` 索引（`buff_db.json` 为导表合并总表，供校验与其它工具使用）
+- **运行时读取（权威）**：`src/core/autoload/buff_repository.gd` 递归扫描 `resources/stats/buffs/**/*.tres` 构建 `buff_id -> BuffData` 索引；**游戏内逻辑请以该索引为准**。
+- **`buff_db.json` 角色**：Luban 合并总表，用于导表链路、 diff、工具脚本与文档对照；**不要**在运行时把它当作唯一数据源（除非未来改为 JSON 直读并删除 `.tres` 索引路径）。
 
 ## 2. 一次导表完整链路
 

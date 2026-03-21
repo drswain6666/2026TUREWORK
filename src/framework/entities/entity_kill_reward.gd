@@ -1,0 +1,16 @@
+## 敌人死亡时按 [EnemyStats.exp_reward] 向最后攻击者发放经验。
+extends RefCounted
+class_name EntityKillReward
+
+
+static func try_grant_from_enemy_death(stats: EntityStats, last_attacker: Node) -> void:
+	var enemy_stats: EnemyStats = stats as EnemyStats
+	if enemy_stats == null:
+		return
+	var exp_reward: int = maxi(0, int(enemy_stats.exp_reward))
+	if exp_reward <= 0:
+		return
+	if not is_instance_valid(last_attacker):
+		return
+	if last_attacker.has_method("add_experience"):
+		last_attacker.add_experience(exp_reward)

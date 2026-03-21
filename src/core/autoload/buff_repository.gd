@@ -1,7 +1,8 @@
 ## Buff 数据仓库（BuffRepository）
 ##
-## 负责递归扫描 `resources/stats/buffs` 下的 BuffData 资源，
-## 并以 `buff_id -> BuffData` 建立只读索引，供运行时快速查询。
+## 运行时权威索引：`resources/stats/buffs/**/*.tres`（[BuffData]）。
+## [br]这些 `.tres` 由 Luban 导表链路从 Excel 生成/同步；合并总表 `resources/luban_json/buff_db.json` 为中间产物（校验、工具、合并），**游戏内查询 Buff 定义以本仓库扫描结果为准**。
+## [br]完整数据流见：`学习报告/系统指南/Buff配置数据流程文档.md`。
 extends Node
 
 const BUFF_RESOURCE_DIR: String = "res://resources/stats/buffs"
