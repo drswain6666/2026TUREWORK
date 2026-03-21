@@ -8,6 +8,8 @@
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="10"]
 [ext_resource type="Resource" uid="uid://dpnwggs8vjf07" path="res://resources/system/hit_effects/standard_hit.tres" id="10_qyidc"]
 [ext_resource type="Resource" uid="uid://cip8rxusjwdx8" path="res://resources/stats/abilities/20002.tres" id="12_stats"]
+[ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="13_play_sound"]
+[ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_melee.tres" id="14_sound_cfg"]
 
 [node name="SkeletonStash" type="Node" unique_id=782983721]
 script = ExtResource("1")
@@ -35,3 +37,7 @@ metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"
 script = ExtResource("9_0ixre")
 hit_effect_data = ExtResource("10_qyidc")
 metadata/_custom_type_script = "uid://y0q2kn21cvmv"
+
+[node name="AbilityPlaySound" type="Node" parent="." unique_id=1535306874]
+script = ExtResource("13_play_sound")
+audio_config = ExtResource("14_sound_cfg")

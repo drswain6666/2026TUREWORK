@@ -5,6 +5,8 @@
 class_name PlayScene
 extends Node
 
+const BATTLE_BGM_STREAM: AudioStream = preload("res://assets/audio/Minifantasy_Dungeon_Music/Music/Goblins_Dance_(Battle).wav")
+
 ## 英雄选择界面场景
 @export var hero_select_scene: PackedScene
 
@@ -28,6 +30,7 @@ var _level_ended: bool = false
 
 func _ready() -> void:
 	Engine.max_fps = 60
+	AudioController.play_bgm(BATTLE_BGM_STREAM, 0.5, true)
 	
 	# 从 BattleHUD 获取转场遮罩
 	var hud_node: Node = get_node_or_null("BattleHUD")

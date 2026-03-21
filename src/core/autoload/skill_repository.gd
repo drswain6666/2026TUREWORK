@@ -31,24 +31,24 @@ func reload() -> void:
 		return
 
 	var json_text := FileAccess.get_file_as_string(SKILL_DB_PATH)
-	var parsed = JSON.parse_string(json_text)
+	var parsed: Variant = JSON.parse_string(json_text)
 	if typeof(parsed) != TYPE_DICTIONARY:
 		push_warning("[SkillRepository] invalid root structure")
 		return
 
 	var root: Dictionary = parsed
-	var skills_variant = root.get("skills", {})
+	var skills_variant: Variant = root.get("skills", {})
 	if typeof(skills_variant) == TYPE_DICTIONARY:
 		var skills: Dictionary = skills_variant
 		for raw_key in skills.keys():
-			var row_variant = skills[raw_key]
+			var row_variant: Variant = skills[raw_key]
 			if typeof(row_variant) == TYPE_DICTIONARY:
 				_skill_rows[StringName(String(raw_key))] = row_variant
 
-	var bindings_variant = root.get("bindings", [])
+	var bindings_variant: Variant = root.get("bindings", [])
 	if typeof(bindings_variant) == TYPE_ARRAY:
 		_bindings = bindings_variant
-	var constants_variant = root.get("progression_constants", {})
+	var constants_variant: Variant = root.get("progression_constants", {})
 	if typeof(constants_variant) == TYPE_DICTIONARY:
 		_progression_constants = constants_variant
 
@@ -60,7 +60,7 @@ func has_skill(skill_id: StringName) -> bool:
 
 ## 获取技能原始配置行；不存在时返回空字典。
 func get_skill_row(skill_id: StringName) -> Dictionary:
-	var row_variant = _skill_rows.get(skill_id, null)
+	var row_variant: Variant = _skill_rows.get(skill_id, null)
 	if row_variant == null or typeof(row_variant) != TYPE_DICTIONARY:
 		return {}
 	return row_variant

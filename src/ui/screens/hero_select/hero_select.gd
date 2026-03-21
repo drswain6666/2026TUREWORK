@@ -4,6 +4,9 @@
 class_name HeroSelect
 extends Control
 
+const UI_CLICK_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_click.tres")
+const UI_HOVER_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_hover.tres")
+
 ## 英雄选择完成信号（传递 hero_id）
 signal hero_selected(hero_id: String)
 
@@ -43,6 +46,7 @@ func _ready() -> void:
 func _on_garen_button_pressed() -> void:
 	if _is_transitioning:
 		return
+	_play_ui_click()
 	_is_transitioning = true
 	hero_selected.emit("garen")
 
@@ -51,6 +55,7 @@ func _on_garen_button_pressed() -> void:
 func _on_vayne_button_pressed() -> void:
 	if _is_transitioning:
 		return
+	_play_ui_click()
 	_is_transitioning = true
 	hero_selected.emit("vayne")
 
@@ -76,6 +81,7 @@ func _wire_button_feedback(btn: Button) -> void:
 func _on_button_mouse_entered(btn: Button) -> void:
 	if _is_transitioning:
 		return
+	_play_ui_hover()
 	_animate_button_scale(btn, HOVER_SCALE, 0.09)
 
 
@@ -127,6 +133,14 @@ func _play_click_pulse(btn: Button) -> void:
 	tween.set_trans(Tween.TRANS_BACK)
 	tween.tween_property(btn, "scale", Vector2(1.08, 1.08), 0.07)
 	tween.tween_property(btn, "scale", Vector2.ONE, 0.12)
+
+
+func _play_ui_click() -> void:
+	AudioController.play_ui(UI_CLICK_CONFIG)
+
+
+func _play_ui_hover() -> void:
+	AudioController.play_ui(UI_HOVER_CONFIG)
 
 
 ## UI 尺寸变化后更新 pivot，确保缩放反馈围绕中心。

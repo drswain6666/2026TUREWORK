@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AudioConfig" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/framework/resources/audio_config.gd" id="1_b0w2p"]
+[ext_resource type="AudioStream" path="res://assets/audio/DSGNImpt_EXPLOSION-Fire Hit_HY_PC-002.wav" id="2_ult1"]
+
+[resource]
+script = ExtResource("1_b0w2p")
+audio_streams = Array[AudioStream]([ExtResource("2_ult1")])
+volume_db = -1.0
+max_distance = 320.0
+pitch_scale = 0.95
+bus = &"sfx"

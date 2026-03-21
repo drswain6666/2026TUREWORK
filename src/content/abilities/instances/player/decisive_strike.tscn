@@ -7,6 +7,8 @@
 [ext_resource type="Script" uid="uid://conblm46oyvdc" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="6_animation"]
 [ext_resource type="Script" uid="uid://ci7f4rcjapq7t" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="9_spawn_manifest"]
 [ext_resource type="PackedScene" uid="uid://beiebs7ep2n3g" path="res://src/content/vfx/decisive_strike_vfx.tscn" id="10_decisive_vfx"]
+[ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="11_play_sound"]
+[ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_melee.tres" id="12_sound_cfg"]
 
 [node name="DecisiveStrike" type="Node" unique_id=575800722]
 script = ExtResource("1_ability")
@@ -27,3 +29,7 @@ script = ExtResource("6_animation")
 script = ExtResource("9_spawn_manifest")
 manifest_scene = ExtResource("10_decisive_vfx")
 set_as_child = true
+
+[node name="AbilityPlaySound" type="Node" parent="." unique_id=1512743001]
+script = ExtResource("11_play_sound")
+audio_config = ExtResource("12_sound_cfg")

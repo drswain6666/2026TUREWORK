@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AudioConfig" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/framework/resources/audio_config.gd" id="1_script"]
+[ext_resource type="AudioStream" path="res://assets/audio/Super Dialogue Audio Pack v1/Step 2 - Audio Files/8 - Death/Female/Karen Cenon/death_1_karen.wav" id="2_lose"]
+
+[resource]
+script = ExtResource("1_script")
+audio_streams = Array[AudioStream]([ExtResource("2_lose")])
+volume_db = -5.0
+pitch_scale = 1.0
+bus = &"ui"

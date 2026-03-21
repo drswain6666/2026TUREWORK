@@ -6,6 +6,12 @@
 ## - 点击开始后的场景切换入口
 extends Control
 
+const HOME_BGM_STREAM: AudioStream = preload("res://assets/audio/Minifantasy_Dungeon_Music/Music/Goblins_Den_(Regular).wav")
+const UI_CLICK_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_click.tres")
+const UI_HOVER_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_hover.tres")
+const SETTINGS_MIN_DB: float = -40.0
+const SETTINGS_MAX_DB: float = 6.0
+const SETTINGS_STEP_DB: float = 1.0
 
 @onready var settings_dialog: AcceptDialog = %SettingsDialog
 @onready var main_card: Control = %MainCard
@@ -23,22 +29,27 @@ const DEFAULT_SCALE: Vector2 = Vector2.ONE
 var _button_tweens: Dictionary = {}
 ## 过场期间禁止重复触发交互，避免重复切场/动画重入
 var _is_transitioning: bool = false
+var _volume_sliders: Dictionary = {}
+var _volume_value_labels: Dictionary = {}
 
 
 func _ready() -> void:
 	# 直接显示，不做界面过渡动画。
 	modulate.a = 1.0
+	AudioController.play_bgm(HOME_BGM_STREAM, 0.4, true)
 	if main_card:
 		main_card.scale = Vector2.ONE
 		main_card.modulate.a = 1.0
 	for btn in _buttons:
 		_wire_button_feedback(btn)
+	_setup_settings_dialog()
 
 
 ## 开始游戏：播放退出动画后交给 GameFlow（若存在）或直接切 Play 场景。
 func _on_play_btn_pressed() -> void:
 	if _is_transitioning:
 		return
+	_play_ui_click()
 	_is_transitioning = true
 	if get_node_or_null("/root/GameFlow"):
 		GameFlow.start_game_flow()
@@ -48,8 +59,10 @@ func _on_play_btn_pressed() -> void:
 
 ## 打开设置弹窗；未接入时给出开发期提示。
 func _on_settings_btn_pressed() -> void:
+	_play_ui_click()
 	_play_click_pulse(settings_btn)
 	if settings_dialog:
+		_refresh_settings_values()
 		settings_dialog.popup_centered()
 	else:
 		push_warning("[HomeScene] 设置功能制作中")
@@ -59,6 +72,7 @@ func _on_settings_btn_pressed() -> void:
 func _on_exit_btn_pressed() -> void:
 	if _is_transitioning:
 		return
+	_play_ui_click()
 	_play_click_pulse(exit_btn)
 	get_tree().quit()
 
@@ -84,6 +98,7 @@ func _wire_button_feedback(btn: Button) -> void:
 func _on_button_mouse_entered(btn: Button) -> void:
 	if _is_transitioning:
 		return
+	_play_ui_hover()
 	_animate_button_scale(btn, HOVER_SCALE, 0.09)
 
 
@@ -135,6 +150,106 @@ func _play_click_pulse(btn: Button) -> void:
 	tween.set_trans(Tween.TRANS_BACK)
 	tween.tween_property(btn, "scale", Vector2(1.08, 1.08), 0.07)
 	tween.tween_property(btn, "scale", Vector2.ONE, 0.12)
+
+
+func _play_ui_click() -> void:
+	AudioController.play_ui(UI_CLICK_CONFIG)
+
+
+func _play_ui_hover() -> void:
+	AudioController.play_ui(UI_HOVER_CONFIG)
+
+
+func _setup_settings_dialog() -> void:
+	if settings_dialog == null:
+		return
+	settings_dialog.title = "音频设置"
+	settings_dialog.dialog_text = ""
+	settings_dialog.min_size = Vector2(620.0, 420.0)
+	var content := settings_dialog.get_node_or_null("AudioSettingsVBox") as VBoxContainer
+	if content == null:
+		content = VBoxContainer.new()
+		content.name = "AudioSettingsVBox"
+		content.set_anchors_preset(Control.PRESET_FULL_RECT)
+		content.offset_left = 16.0
+		content.offset_top = 16.0
+		content.offset_right = -16.0
+		content.offset_bottom = -56.0
+		content.add_theme_constant_override("separation", 10)
+		settings_dialog.add_child(content)
+		_add_volume_row(content, "主音量", "master")
+		_add_volume_row(content, "音乐", "music")
+		_add_volume_row(content, "音效", "sfx")
+		_add_volume_row(content, "界面", "ui")
+	_refresh_settings_values()
+
+
+func _add_volume_row(parent: VBoxContainer, label_text: String, bus_key: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	parent.add_child(row)
+
+	var title_label := Label.new()
+	title_label.custom_minimum_size = Vector2(110.0, 0.0)
+	title_label.text = label_text
+	row.add_child(title_label)
+
+	var slider := HSlider.new()
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.min_value = SETTINGS_MIN_DB
+	slider.max_value = SETTINGS_MAX_DB
+	slider.step = SETTINGS_STEP_DB
+	slider.value_changed.connect(_on_volume_slider_changed.bind(bus_key))
+	row.add_child(slider)
+
+	var value_label := Label.new()
+	value_label.custom_minimum_size = Vector2(74.0, 0.0)
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(value_label)
+
+	slider.name = "Slider_%s" % bus_key
+	value_label.name = "Value_%s" % bus_key
+	_volume_sliders[bus_key] = slider
+	_volume_value_labels[bus_key] = value_label
+
+
+func _refresh_settings_values() -> void:
+	if settings_dialog == null:
+		return
+	_set_slider_value("master", AudioSettingsService.get_master_volume_db())
+	_set_slider_value("music", AudioSettingsService.get_music_volume_db())
+	_set_slider_value("sfx", AudioSettingsService.get_sfx_volume_db())
+	_set_slider_value("ui", AudioSettingsService.get_ui_volume_db())
+
+
+func _set_slider_value(bus_key: String, value_db: float) -> void:
+	var slider := _volume_sliders.get(bus_key, null) as HSlider
+	if slider:
+		slider.set_value_no_signal(value_db)
+	_update_volume_value_label(bus_key, value_db)
+
+
+func _on_volume_slider_changed(value_db: float, bus_key: String) -> void:
+	match bus_key:
+		"master":
+			AudioSettingsService.set_master_volume_db(value_db)
+		"music":
+			AudioSettingsService.set_music_volume_db(value_db)
+		"sfx":
+			AudioSettingsService.set_sfx_volume_db(value_db)
+		"ui":
+			AudioSettingsService.set_ui_volume_db(value_db)
+		_:
+			push_warning("[HomeScene] 未知音量通道: %s" % bus_key)
+			return
+	_update_volume_value_label(bus_key, value_db)
+
+
+func _update_volume_value_label(bus_key: String, value_db: float) -> void:
+	var label := _volume_value_labels.get(bus_key, null) as Label
+	if label == null:
+		return
+	label.text = "%+d dB" % int(round(value_db))
 
 
 ## UI 尺寸变化时更新 pivot，确保缩放动画始终围绕中心。

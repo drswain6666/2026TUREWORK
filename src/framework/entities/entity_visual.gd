@@ -19,6 +19,7 @@ var _attack_weapon_base_angle: float = NAN
 ## 格式: { "动画名": { 帧序号: "事件名" } }
 ## 例如: { "slash": { 3: "impact" } }
 var frame_event_map: Dictionary = {}
+@export var hurt_sound: AudioConfig = preload("res://resources/audio/configs/entity_hurt_common.tres")
 
 
 func _ready() -> void:
@@ -140,6 +141,8 @@ func _on_health_changed(_current: float, _max: float) -> void:
 func _on_damaged(amount: float, damage_data: DamageData = null) -> void:
 	# 触发受击视觉反馈（闪白、抖动、定向粒子）
 	_show_hurt_effect(damage_data)
+	if hurt_sound:
+		AudioController.play_sfx(hurt_sound, global_position)
 	
 	# 表现层决定飘字位置：在实体中心点上方浮动；颜色由飘字管理器默认提供
 	var spawn_pos: Vector2 = global_position + Vector2(0, -20)

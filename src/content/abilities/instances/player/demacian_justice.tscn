@@ -8,6 +8,8 @@
 [ext_resource type="Script" uid="uid://y0q2kn21cvmv" path="res://src/framework/components/combat/hit_effect_component.gd" id="7_iemaj"]
 [ext_resource type="PackedScene" uid="uid://6cbb60pcwmw7" path="res://src/content/vfx/demacian_justice_target_vfx.tscn" id="7_target_vfx"]
 [ext_resource type="Resource" uid="uid://dnkvm5m1chukl" path="res://resources/system/hit_effects/heavy_hit.tres" id="8_trc87"]
+[ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="9_play_sound"]
+[ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_ultimate.tres" id="10_sound_cfg"]
 
 [node name="DemacianJustice" type="Node" unique_id=1231914983]
 script = ExtResource("1_ability")
@@ -29,3 +31,7 @@ spawn_offset = Vector2(0, 8)
 script = ExtResource("7_iemaj")
 hit_effect_data = ExtResource("8_trc87")
 metadata/_custom_type_script = "uid://y0q2kn21cvmv"
+
+[node name="AbilityPlaySound" type="Node" parent="." unique_id=420236857]
+script = ExtResource("9_play_sound")
+audio_config = ExtResource("10_sound_cfg")

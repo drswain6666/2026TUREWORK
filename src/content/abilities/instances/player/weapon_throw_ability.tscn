@@ -10,6 +10,8 @@
 [ext_resource type="Resource" path="res://resources/stats/abilities/20003.tres" id="7_stats_res"]
 [ext_resource type="Script" uid="uid://y0q2kn21cvmv" path="res://src/framework/components/combat/hit_effect_component.gd" id="10_effect"]
 [ext_resource type="Resource" path="res://resources/system/hit_effects/heavy_hit.tres" id="11_heavy_hit"]
+[ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="12_play_sound"]
+[ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_magic.tres" id="13_sound_cfg"]
 
 [node name="WeaponThrowAbility" type="Node"]
 script = ExtResource("1_dmgyh")
@@ -36,3 +38,7 @@ manifest_scene = ExtResource("6_uncve")
 [node name="HitEffectComponent" type="Node" parent="."]
 script = ExtResource("10_effect")
 hit_effect_data = ExtResource("11_heavy_hit")
+
+[node name="AbilityPlaySound" type="Node" parent="."]
+script = ExtResource("12_play_sound")
+audio_config = ExtResource("13_sound_cfg")

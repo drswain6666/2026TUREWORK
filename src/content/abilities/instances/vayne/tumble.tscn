@@ -6,6 +6,8 @@
 [ext_resource type="Resource" uid="uid://erjvcl82vlxe" path="res://resources/stats/abilities/vayne/20012.tres" id="5_stats"]
 [ext_resource type="Resource" uid="uid://ccota8g4a80rh" path="res://resources/stats/buffs/1009.tres" id="6_buff"]
 [ext_resource type="Script" uid="uid://p0nkcdttbmvs" path="res://src/framework/abilities/components/ability_apply_shield.gd" id="7_apply_shield"]
+[ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="8_play_sound"]
+[ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_magic.tres" id="9_sound_cfg"]
 
 [node name="Tumble" type="Node" unique_id=960627919]
 script = ExtResource("1_ability")
@@ -30,3 +32,7 @@ shield_id_prefix = &"vayne_q"
 source_type = &"vayne_q"
 shield_value = 120.0
 duration = 2.0
+
+[node name="AbilityPlaySound" type="Node" parent="." unique_id=1563078089]
+script = ExtResource("8_play_sound")
+audio_config = ExtResource("9_sound_cfg")

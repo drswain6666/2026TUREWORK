@@ -27,4 +27,4 @@ extends Resource
 @export var autoplay: bool = false
 
 ## 音频总线名称
-@export var bus: StringName = "Master"
+@export var bus: StringName = "sfx"

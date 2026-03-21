@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AudioConfig" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/framework/resources/audio_config.gd" id="1_09wta"]
+[ext_resource type="AudioStream" path="res://assets/audio/DSGNMisc_CAST-Slime Ball_HY_PC-001.wav" id="2_magic1"]
+[ext_resource type="AudioStream" path="res://assets/audio/DSGNMisc_CAST-Slime Ball_HY_PC-002.wav" id="3_magic2"]
+
+[resource]
+script = ExtResource("1_09wta")
+audio_streams = Array[AudioStream]([ExtResource("2_magic1"), ExtResource("3_magic2")])
+volume_db = -1.5
+max_distance = 260.0
+pitch_scale = 1.0
+bus = &"sfx"

@@ -50,6 +50,13 @@ signal global_skill_upgrade_state_changed(entity: Node, can_upgrade_any: bool)
 ## 请求屏幕震动
 signal screen_shake(strength: float, duration: float)
 
+# ========== 音频相关信号 ==========
+
+## 请求播放音效（category: sfx/ui/bgm）
+signal request_play_sound(audio_config: AudioConfig, category: StringName, world_position: Vector2)
+## 请求播放 BGM
+signal request_play_bgm(audio_stream: AudioStream, fade_sec: float)
+
 # ========== 实体交互信号 ==========
 
 ## 实体被选中（用于查看信息）

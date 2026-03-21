@@ -12,6 +12,7 @@ extends EntityVisual
 ## 可选：死亡时播放的一次性特效场景（方式1：表现层节点特效）
 @export var death_vfx_scene: PackedScene
 @export var death_vfx_offset: Vector2 = Vector2.ZERO
+@export var death_sound: AudioConfig = preload("res://resources/audio/configs/enemy_death_common.tres")
 
 ## 驱动怪物基础行走/待机表现。
 func _process(_delta: float) -> void:
@@ -79,6 +80,8 @@ func _play_first_available(candidates: Array[String]) -> void:
 
 func _on_died(entity_node: Node) -> void:
 	super._on_died(entity_node)
+	if death_sound:
+		AudioController.play_sfx(death_sound, global_position)
 	_play_death_vfx_once()
 
 

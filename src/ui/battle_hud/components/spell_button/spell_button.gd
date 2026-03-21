@@ -116,6 +116,8 @@ var _is_locked_visual_applied: bool = false
 var _can_upgrade_now: bool = false
 const TOOLTIP_VERTICAL_GAP: float = 14.0
 const TOOLTIP_SCREEN_PADDING: float = 16.0
+const UI_CLICK_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_click.tres")
+const UI_HOVER_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_hover.tres")
 
 
 func _ready() -> void:
@@ -378,12 +380,14 @@ func _show_energy_block_hint() -> void:
 func _on_upgrade_button_pressed() -> void:
 	if _skill_id.is_empty():
 		return
+	AudioController.play_ui(UI_CLICK_CONFIG)
 	_play_upgrade_feedback()
 	upgrade_requested.emit(_skill_id)
 
 
 func _on_mouse_entered() -> void:
 	_is_hovering = true
+	AudioController.play_ui(UI_HOVER_CONFIG)
 	_show_tooltip()
 	if disabled:
 		return
@@ -399,6 +403,7 @@ func _on_mouse_exited() -> void:
 func _on_button_down() -> void:
 	if disabled:
 		return
+	AudioController.play_ui(UI_CLICK_CONFIG)
 	_animate_scale(_base_scale * 0.97, 0.05)
 
 
