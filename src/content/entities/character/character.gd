@@ -15,11 +15,6 @@ extends Entity
 var character_stats: CharacterStats:
 	get: return stats as CharacterStats
 
-var is_moving: bool = false
-
-## 移动速度阀值，用于判断播放脚步声
-const MOVE_SPEED_THRESHOLD: float = 10.0
-
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	# 英雄死亡后不执行自动销毁，以便后续实现复活逻辑
@@ -69,18 +64,6 @@ func _exit_tree() -> void:
 		EventBus.request_upgrade_skill.disconnect(_handle_upgrade_skill)
 	if health_changed.is_connected(_on_health_changed_bus_sync):
 		health_changed.disconnect(_on_health_changed_bus_sync)
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(_delta: float) -> void:
-	if is_dead: return
-
-	# 更新移动状态，供表现层（如脚步声）使用
-	is_moving = velocity.length() > MOVE_SPEED_THRESHOLD
-
-	# MOBA 模式下，逻辑完全由组件和状态机接管
-	# 外部 InputController 会向 CommandReceiver 填充数据
-	# 状态机读取 CommandReceiver 执行动作
-	pass
 
 func _handle_ability(ability: Ability) -> void:
 	var ac = get_component(AbilityController)

@@ -122,6 +122,7 @@ func _ready() -> void:
 	# 延迟激活被动技能，确保 BuffComponent 已初始化
 	# 使用 call_deferred 确保在 Entity._ready() 完成后再激活
 	call_deferred("activate_passive")
+	set_process(false)
 
 
 func initialize_skill_progression(initial_skill_points: int, upgrade_cost: int) -> void:
@@ -474,7 +475,21 @@ func _process(_delta: float) -> void:
 		var basic_lock_remaining: float = _get_basic_attack_lock_remaining()
 		cooldowns[basic_attack] = basic_lock_remaining
 		basic_attack.current_cooldown = basic_lock_remaining
+	if not _needs_cooldown_display_process():
+		set_process(false)
 
+
+## 是否存在需要每帧刷新的冷却显示（技能 CD 或普攻锁）。
+func _needs_cooldown_display_process() -> bool:
+	if _get_basic_attack_lock_remaining() > 0.0:
+		return true
+	for ability in _cooldown_end_msec.keys():
+		if not is_instance_valid(ability):
+			continue
+		var end_msec: int = int(_cooldown_end_msec[ability])
+		if Time.get_ticks_msec() < end_msec:
+			return true
+	return false
 
 
 func trigger_ability_by_idx(idx: int) -> void:
@@ -644,6 +659,8 @@ func _on_cooldown_expired(ability: Ability) -> void:
 	cooldowns[ability] = 0.0
 	ability.current_cooldown = 0.0
 	_cooldown_end_msec.erase(ability)
+	if not _needs_cooldown_display_process():
+		set_process(false)
 
 
 func is_in_locked_cast_phase() -> bool:
@@ -690,6 +707,8 @@ func on_owner_died() -> void:
 			ability.interrupt(true)
 	_active_ability = null
 	_basic_attack_lock_end_msec = 0
+	if not _needs_cooldown_display_process():
+		set_process(false)
 
 
 ## 检查技能是否是单位目标技能
@@ -773,6 +792,7 @@ func _on_basic_attack_cast_phase_changed(new_phase: int, _old_phase: int) -> voi
 		return
 	var now_msec: int = Time.get_ticks_msec()
 	_basic_attack_lock_end_msec = maxi(_basic_attack_lock_end_msec, now_msec + int(lock_duration * 1000.0))
+	set_process(true)
 
 
 func _get_basic_attack_lock_duration() -> float:

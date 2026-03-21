@@ -73,9 +73,9 @@ func _play_visual_animation(anim_name: String) -> void:
 
 ## 按移动状态与配置间隔触发脚步特效。
 func _handle_footstep_visuals(delta: float) -> void:
-	if not "is_moving" in entity: return
-	
-	if entity.is_moving:
+	if entity == null or not entity.has_method("is_moving_for_visual"):
+		return
+	if entity.is_moving_for_visual():
 		_footstep_timer += delta
 		var interval: float = 0.3 # 默认间隔
 		if "garen_stats" in entity and entity.garen_stats:

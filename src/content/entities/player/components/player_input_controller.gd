@@ -13,6 +13,9 @@
 class_name PlayerInputController
 extends Node
 
+## 攻击修饰键（A 键范围指示等）开关变化时发出，供 RangeIndicator 等订阅，避免每帧轮询。
+signal attack_modifier_changed(active: bool)
+
 @export_group("Collision Config")
 
 ## 用于检测敌人的碰撞层 (Collision Mask)
@@ -56,6 +59,7 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack_modifier"):
 		is_attack_modifier_active = !is_attack_modifier_active
 		_update_cursor()
+		attack_modifier_changed.emit(is_attack_modifier_active)
 		return
 
 	# 2. 处理鼠标点击
@@ -84,6 +88,7 @@ func _process_right_click(pos: Vector2, target: Node) -> void:
 	if is_attack_modifier_active:
 		is_attack_modifier_active = false
 		_update_cursor()
+		attack_modifier_changed.emit(false)
 
 
 ## 处理左键点击
@@ -100,6 +105,7 @@ func _process_left_click(pos: Vector2, target: Node) -> void:
 			command_receiver.current_command = PlayerCommand.attack_move(pos)
 		
 		is_attack_modifier_active = false
+		attack_modifier_changed.emit(false)
 	else:
 		# 普通左键点击：选中目标查看信息
 		if target and target.is_in_group("enemy"):

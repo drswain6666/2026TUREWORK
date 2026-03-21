@@ -82,7 +82,7 @@ var active_hitbox: Hitbox
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	
+	set_process(false)
 	# 检查是否直接挂载在 Ability 下，开启自动管理模式
 	var p = get_parent()
 	if p is Ability:
@@ -91,8 +91,8 @@ func _ready() -> void:
 		_on_ability_hitbox_toggle(p.hitbox_toggle)
 
 func _process(_delta: float) -> void:
-	if Engine.is_editor_hint(): return
-	
+	if Engine.is_editor_hint():
+		return
 	# 自动跟随实体的朝向旋转 (仅在自动管理模式下生效)
 	if active_hitbox and is_instance_valid(active_hitbox):
 		var ent = _get_caster_entity()
@@ -121,6 +121,7 @@ func _on_ability_hitbox_toggle(state: bool):
 		if active_hitbox:
 			active_hitbox.monitoring = false
 			active_hitbox.monitorable = false
+		set_process(false)
 
 ## 内部方法：递归向上寻找负责施法的实体
 func _get_caster_entity() -> Entity:

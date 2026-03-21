@@ -101,6 +101,7 @@ func _ready() -> void:
 	var character := get_tree().get_first_node_in_group("character") as Entity
 	if character:
 		_on_character_ready(character)
+	_refresh_hud_process_state()
 
 
 func _exit_tree() -> void:
@@ -141,7 +142,15 @@ func _unbind_event_bus() -> void:
 func _process(_delta: float) -> void:
 	if fps_label and show_fps:
 		fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
-	_update_upgrade_hint_attention(_delta)
+	if upgrade_hint_label and upgrade_hint_label.visible:
+		_update_upgrade_hint_attention(_delta)
+
+
+func _refresh_hud_process_state() -> void:
+	var need: bool = show_fps and fps_label != null
+	if upgrade_hint_label and upgrade_hint_label.visible:
+		need = true
+	set_process(need)
 
 
 ## 暂停按钮回调
@@ -426,6 +435,7 @@ func _refresh_upgrade_hint() -> void:
 			upgrade_hint_label.scale = _upgrade_hint_base_scale
 			upgrade_hint_label.modulate = _upgrade_hint_base_modulate
 	upgrade_hint_label.visible = should_show
+	_refresh_hud_process_state()
 
 
 func _update_upgrade_hint_attention(delta: float) -> void:

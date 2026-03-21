@@ -31,6 +31,8 @@ extends CharacterBody2D
 
 ## 默认传感器半径（会被 AbilityController 同步覆盖）
 const DEFAULT_SENSOR_RADIUS: float = 100.0
+## 表现层用速度判断「是否在移动」（脚步、待机动画等），与逻辑层移动阈值一致即可。
+const VISUAL_MOVE_SPEED_THRESHOLD: float = 10.0
 const ShieldComponentScript = preload("res://src/framework/components/shield_component.gd")
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
 const AbilityControllerScript = preload("res://src/framework/abilities/base/ability_controller.gd")
@@ -132,6 +134,13 @@ func get_stat(stat_type: int) -> float:
 			StatType.Type.ENERGY_REGEN:
 				return stats.energy_regen_per_second if "energy_regen_per_second" in stats else 0.0
 	return 0.0
+
+
+## 供表现层判断是否在移动（脚步等），避免实体再开 `_process` 仅维护 `is_moving`。
+func is_moving_for_visual() -> bool:
+	if is_dead:
+		return false
+	return velocity.length() > VISUAL_MOVE_SPEED_THRESHOLD
 
 
 # 向后兼容的存取器
