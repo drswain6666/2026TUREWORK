@@ -115,12 +115,12 @@ func _on_ability_hitbox_toggle(state: bool):
 			# 每次开启时重新同步一次战斗数据，防止数值在运行时变化没更新
 			_refresh_hitbox_data(active_hitbox)
 		
-		active_hitbox.monitoring = true
-		active_hitbox.monitorable = true
+		active_hitbox.set_deferred("monitoring", true)
+		active_hitbox.set_deferred("monitorable", true)
 	else:
 		if active_hitbox:
-			active_hitbox.monitoring = false
-			active_hitbox.monitorable = false
+			active_hitbox.set_deferred("monitoring", false)
+			active_hitbox.set_deferred("monitorable", false)
 		set_process(false)
 
 ## 内部方法：递归向上寻找负责施法的实体
@@ -275,9 +275,9 @@ func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = n
 		TargetMode.ALL:
 			hitbox.team = "Neutral"
 	
-	# 设置 Hitbox 为监控模式
-	hitbox.monitoring = true
-	hitbox.monitorable = false
+	# 设置 Hitbox 为监控模式（避免在信号链路中同步改 Area2D 监控属性）
+	hitbox.set_deferred("monitoring", true)
+	hitbox.set_deferred("monitorable", false)
 	
 	# 3. 创建物理形状
 	var poly = CollisionPolygon2D.new()

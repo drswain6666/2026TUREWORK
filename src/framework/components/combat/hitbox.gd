@@ -33,9 +33,10 @@ const DEFAULT_HIT_EFFECT_PATH := "res://resources/system/hit_effects/standard_hi
 			_update_collision_masks()
 
 func _ready() -> void:
-	# 自动设置监控属性
-	monitoring = true
-	monitorable = false # 攻击盒不需要被别人监控，它去监控别人
+	# 自动设置监控属性（若在信号/物理回调链路中 add_child，同步赋值会报错：
+	# "Function blocked during in/out signal"，故延迟到帧末）
+	set_deferred("monitoring", true)
+	set_deferred("monitorable", false) # 攻击盒不需要被别人监控，它去监控别人
 	
 	_update_collision_masks()
 	
