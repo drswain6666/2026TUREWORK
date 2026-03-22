@@ -40,6 +40,9 @@ signal buff_stacks_changed(buff_id: StringName, stacks: int)
 ## Buff 刷新时触发
 signal buff_refreshed(buff_id: StringName)
 
+const DISPEL_ALL_TYPES: int = -1
+const DISPEL_ALL_COUNT: int = -1
+
 ## 活跃的 Buff 实例
 var _active_buffs: Dictionary = {}
 
@@ -121,15 +124,15 @@ func remove_buffs_by_source(source: Node) -> void:
 
 ## 驱散 Buff。
 ## [br][br]
-## @param buff_type 要驱散的类型，-1 表示全部
-## @param max_count 最多驱散数量，-1 表示全部
+## @param buff_type 要驱散的类型，DISPEL_ALL_TYPES 表示全部
+## @param max_count 最多驱散数量，DISPEL_ALL_COUNT 表示全部
 ## @return 实际驱散的数量
-func dispel(buff_type: int = -1, max_count: int = -1) -> int:
+func dispel(buff_type: int = DISPEL_ALL_TYPES, max_count: int = DISPEL_ALL_COUNT) -> int:
 	var to_remove: Array[StringName] = []
 	var count := 0
 	
 	for key in _active_buffs:
-		if max_count >= 0 and count >= max_count:
+		if max_count > DISPEL_ALL_COUNT and count >= max_count:
 			break
 		
 		var instance: BuffInstance = _active_buffs[key]
@@ -138,7 +141,7 @@ func dispel(buff_type: int = -1, max_count: int = -1) -> int:
 		if not data.is_dispellable:
 			continue
 		
-		if buff_type >= 0 and data.buff_type != buff_type:
+		if buff_type > DISPEL_ALL_TYPES and data.buff_type != buff_type:
 			continue
 		
 		to_remove.append(key)

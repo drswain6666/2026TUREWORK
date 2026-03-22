@@ -1,0 +1,64 @@
+[gd_scene format=3 uid="uid://orl8u3sphcw4"]
+
+[ext_resource type="Script" uid="uid://gybu4m785bdk" path="res://src/ui/battle_hud/components/buff_bar/buff_bar.gd" id="1_buff_bar"]
+[ext_resource type="PackedScene" uid="uid://dxtcokc3au3me" path="res://src/ui/battle_hud/components/buff_bar/buff_icon.tscn" id="2_buff_icon"]
+[ext_resource type="Texture2D" uid="uid://pctgj502ey86" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc725.png" id="3_icon1"]
+[ext_resource type="Texture2D" uid="uid://bneslya88jjy1" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc726.png" id="4_icon2"]
+[ext_resource type="Texture2D" uid="uid://bfg86u1ecdn0a" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0017.png" id="4_p1a0b"]
+[ext_resource type="Texture2D" uid="uid://dbbdt71djcrf0" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc727.png" id="5_icon3"]
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="6_pixel_theme"]
+
+[node name="BuffBar" type="HBoxContainer" unique_id=572118586]
+offset_right = 200.0
+offset_bottom = 48.0
+scale = Vector2(1.0140845, 0.9990143)
+theme = ExtResource("6_pixel_theme")
+theme_override_constants/separation = 6
+script = ExtResource("1_buff_bar")
+buff_icon_scene = ExtResource("2_buff_icon")
+
+[node name="PreviewBuff1" parent="." unique_id=1945298973 instance=ExtResource("2_buff_icon")]
+layout_mode = 2
+theme_type_variation = &""
+texture_normal = ExtResource("4_p1a0b")
+
+[node name="IconTexture" parent="PreviewBuff1/MarginContainer" index="0"]
+texture = ExtResource("3_icon1")
+
+[node name="TimeLabel" parent="PreviewBuff1" index="2"]
+text = "5.0"
+
+[node name="StackLabel" parent="PreviewBuff1" index="3"]
+visible = false
+
+[node name="PreviewBuff2" parent="." unique_id=2114874380 instance=ExtResource("2_buff_icon")]
+layout_mode = 2
+theme_type_variation = &""
+texture_normal = ExtResource("4_p1a0b")
+
+[node name="IconTexture" parent="PreviewBuff2/MarginContainer" index="0"]
+texture = ExtResource("4_icon2")
+
+[node name="TimeLabel" parent="PreviewBuff2" index="2"]
+text = "12.3"
+
+[node name="StackLabel" parent="PreviewBuff2" index="3"]
+text = "x3"
+
+[node name="PreviewDebuff" parent="." unique_id=48595672 instance=ExtResource("2_buff_icon")]
+layout_mode = 2
+theme_type_variation = &""
+texture_normal = ExtResource("4_p1a0b")
+
+[node name="IconTexture" parent="PreviewDebuff/MarginContainer" index="0"]
+texture = ExtResource("5_icon3")
+
+[node name="TimeLabel" parent="PreviewDebuff" index="2"]
+text = "2.5"
+
+[node name="StackLabel" parent="PreviewDebuff" index="3"]
+visible = false
+
+[editable path="PreviewBuff1"]
+[editable path="PreviewBuff2"]
+[editable path="PreviewDebuff"]

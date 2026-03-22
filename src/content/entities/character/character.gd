@@ -15,21 +15,13 @@ extends Entity
 var character_stats: CharacterStats:
 	get: return stats as CharacterStats
 
-var is_moving: bool = false
-var spawn_location: Vector2
-
-## 移动速度阀值，用于判断播放脚步声
-const MOVE_SPEED_THRESHOLD: float = 10.0
-
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	# 英雄死亡后不执行自动销毁，以便后续实现复活逻辑
 	should_cleanup_on_death = false
-	super._ready()
-
-	# 将玩家实体添加到“player”组，以便敌人可以轻松找到玩家实例
+	# 需要在 super._ready 前入组，确保 Entity 在初始化后能正确发出 character_ready
 	add_to_group("character")
-	spawn_location = position
+	super._ready()
 
 func _setup_collision_identity() -> void:
 	# 英雄身份：第 2 格
@@ -51,6 +43,8 @@ func _setup_collision_identity() -> void:
 
 	if not EventBus.play_cast_ability.is_connected(_handle_ability):
 		EventBus.play_cast_ability.connect(_handle_ability)
+	if not EventBus.request_upgrade_skill.is_connected(_handle_upgrade_skill):
+		EventBus.request_upgrade_skill.connect(_handle_upgrade_skill)
 	
 	# 连接生命值变化到全局信号
 	if not health_changed.is_connected(_on_health_changed_bus_sync):
@@ -58,28 +52,25 @@ func _setup_collision_identity() -> void:
 	
 	# 被动技能现在由 AbilityController 管理
 	
-	# 通知 UI 角色已就绪
-	EventBus.character_ready.emit(self)
 
 func _on_health_changed_bus_sync(curr: float, m: float) -> void:
 	EventBus.character_health_changed.emit(curr, m)
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(_delta: float) -> void:
-	if is_dead: return
 
-	# 更新移动状态，供表现层（如脚步声）使用
-	is_moving = velocity.length() > MOVE_SPEED_THRESHOLD
-
-	# MOBA 模式下，逻辑完全由组件和状态机接管
-	# 外部 InputController 会向 CommandReceiver 填充数据
-	# 状态机读取 CommandReceiver 执行动作
-	pass
-
-# 移除 Legacy WASD 处理
-func _handle_input() -> void:
-	pass
+func _exit_tree() -> void:
+	if EventBus.play_cast_ability.is_connected(_handle_ability):
+		EventBus.play_cast_ability.disconnect(_handle_ability)
+	if EventBus.request_upgrade_skill.is_connected(_handle_upgrade_skill):
+		EventBus.request_upgrade_skill.disconnect(_handle_upgrade_skill)
+	if health_changed.is_connected(_on_health_changed_bus_sync):
+		health_changed.disconnect(_on_health_changed_bus_sync)
 
 func _handle_ability(ability: Ability) -> void:
 	var ac = get_component(AbilityController)
 	if ac: ac.trigger_ability(ability)
+
+
+func _handle_upgrade_skill(target_entity: Node, skill_id: StringName) -> void:
+	if target_entity != self:
+		return
+	try_upgrade_skill(skill_id)

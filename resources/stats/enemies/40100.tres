@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://de1kr1xge5h1m"]
+
+[ext_resource type="Script" uid="uid://biw5jtfjtac2i" path="res://src/framework/stats/entity/enemy_stats.gd" id="1_stats"]
+[ext_resource type="Script" uid="uid://cqdj42xirpshm" path="res://src/framework/stats/entity/level_base_stats_entry.gd" id="2_level_entry"]
+
+[sub_resource type="Resource" id="LevelEntry_1"]
+script = ExtResource("2_level_entry")
+level = 1
+required_exp = 0
+max_health = 100
+speed = 0
+attack_power = 0
+attack_speed = 0
+defense = 0
+crit_rate = 0
+crit_damage = 1.5
+energy_max = 0
+energy_current = 0
+energy_regen_per_second = 0
+
+[resource]
+script = ExtResource("1_stats")
+monster_id = 40100
+enemy_scene_path = "res://src/content/entities/enemies/chest/chest.tscn"
+exp_reward = 35
+profession_id = &"chest_basic"
+level_entries = Array[ExtResource("2_level_entry")]([SubResource("LevelEntry_1")])
+max_health = 1000
+speed = 0
+attack_power = 0
+attack_speed = 0
+
+monster_level = 1

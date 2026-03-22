@@ -20,6 +20,8 @@ var states: Dictionary = {}
 @onready var entity: Node = NodeUtils.get_first_parent_of_type(self, Entity)
 
 func _ready() -> void:
+	# 当前项目状态逻辑仅走 physics_update，关闭空转 _process 链路。
+	set_process(false)
 	for child in get_children():
 		if child is State:
 			states[child.name.to_lower()] = child
@@ -28,10 +30,6 @@ func _ready() -> void:
 	
 	if initial_state:
 		change_state(initial_state.name)
-
-func _process(delta: float) -> void:
-	if current_state:
-		current_state.update(delta)
 
 func _physics_process(delta: float) -> void:
 	if current_state:

@@ -1,0 +1,238 @@
+[gd_scene format=3 uid="uid://df8ks0sgvfok0"]
+
+[ext_resource type="Texture2D" uid="uid://bfg86u1ecdn0a" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0017.png" id="1_stfrp"]
+[ext_resource type="Script" uid="uid://dy72ixgmeu7pt" path="res://src/ui/battle_hud/components/spell_button/spell_button.gd" id="2_7lo0i"]
+[ext_resource type="Texture2D" uid="uid://ceykb3kmyqflm" path="res://assets/ui/2D Pixel Quest Vol.3 - The UI-GUI/Panels/Panels/F_UI_Panel_A.png" id="2_iot7v"]
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="3_pixel_theme"]
+
+[sub_resource type="Shader" id="Shader_passive_ring"]
+code = "shader_type canvas_item;
+
+uniform vec4 line_color : source_color = vec4(1.0, 0.86, 0.35, 0.95);
+uniform float angle_deg = 0.0;
+uniform float thickness = 0.065;
+uniform float softness = 0.008;
+uniform float segment_ratio = 0.22;
+uniform float segment_softness = 0.03;
+
+float perimeter_t(vec2 uv) {
+	float top_d = uv.y;
+	float right_d = 1.0 - uv.x;
+	float bottom_d = 1.0 - uv.y;
+	float left_d = uv.x;
+	float min_d = min(min(top_d, right_d), min(bottom_d, left_d));
+	if (min_d == top_d) {
+		return uv.x * 0.25;
+	}
+	if (min_d == right_d) {
+		return 0.25 + uv.y * 0.25;
+	}
+	if (min_d == bottom_d) {
+		return 0.5 + (1.0 - uv.x) * 0.25;
+	}
+	return 0.75 + (1.0 - uv.y) * 0.25;
+}
+
+void fragment() {
+	vec2 uv = UV;
+	float edge_dist = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
+	float border = 1.0 - smoothstep(thickness, thickness + softness, edge_dist);
+	float t = perimeter_t(uv);
+	float center = fract(angle_deg / 360.0);
+	float diff = abs(t - center);
+	diff = min(diff, 1.0 - diff);
+	float segment = 1.0 - smoothstep(segment_ratio * 0.5, segment_ratio * 0.5 + segment_softness, diff);
+	float alpha = border * segment * line_color.a;
+	COLOR = vec4(line_color.rgb, alpha);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_passive_ring"]
+shader = SubResource("Shader_passive_ring")
+shader_parameter/line_color = Color(1, 0.86, 0.35, 0.95)
+shader_parameter/angle_deg = 0.0
+shader_parameter/thickness = 0.05
+shader_parameter/softness = 0.01
+shader_parameter/segment_ratio = 0.22
+shader_parameter/segment_softness = 0.03
+
+[node name="SpellButton" type="TextureButton" unique_id=960449118 node_paths=PackedStringArray("icon", "progress_bar", "cooldownlabel", "keybind_label", "passive_ring", "energy_cost_label", "upgrade_button", "level_dots_label", "tooltip_panel", "tooltip_title_label", "tooltip_desc_label", "tooltip_meta_label")]
+texture_filter = 1
+custom_minimum_size = Vector2(78, 78)
+offset_right = 96.0
+offset_bottom = 96.0
+mouse_default_cursor_shape = 2
+theme = ExtResource("3_pixel_theme")
+texture_normal = ExtResource("2_iot7v")
+stretch_mode = 0
+script = ExtResource("2_7lo0i")
+icon = NodePath("MarginContainer/TextureRect")
+progress_bar = NodePath("TextureProgressBar")
+cooldownlabel = NodePath("CooldownLabel")
+keybind_label = NodePath("KeybindLabel")
+passive_ring = NodePath("PassiveRing")
+energy_cost_label = NodePath("EnergyCostLabel")
+upgrade_button = NodePath("UpgradeButton")
+level_dots_label = NodePath("LevelDotsLabel")
+tooltip_panel = NodePath("TooltipPanel")
+tooltip_title_label = NodePath("TooltipPanel/TooltipMargin/TooltipVBox/TooltipTitle")
+tooltip_desc_label = NodePath("TooltipPanel/TooltipMargin/TooltipVBox/TooltipDesc")
+tooltip_meta_label = NodePath("TooltipPanel/TooltipMargin/TooltipVBox/TooltipMeta")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=85143111]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="TextureRect" type="TextureRect" parent="MarginContainer" unique_id=419490714]
+texture_filter = 1
+layout_mode = 2
+
+[node name="TextureProgressBar" type="TextureProgressBar" parent="." unique_id=792588725]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 86.0
+offset_bottom = 86.0
+step = 0.1
+fill_mode = 5
+nine_patch_stretch = true
+texture_progress = ExtResource("1_stfrp")
+tint_progress = Color(0, 0, 0, 0.78039217)
+
+[node name="CooldownLabel" type="Label" parent="." unique_id=1045518492]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -38.0
+offset_top = -28.0
+offset_right = -8.0
+offset_bottom = -6.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"Label_16"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeybindLabel" type="Label" parent="." unique_id=560894596]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 26.0
+offset_bottom = 22.0
+theme_type_variation = &"Label_28"
+text = "Q"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PassiveRing" type="ColorRect" parent="." unique_id=2081134567]
+material = SubResource("ShaderMaterial_passive_ring")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="EnergyCostLabel" type="Label" parent="." unique_id=2072447954]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -45.0
+offset_top = 5.0
+offset_right = -8.0
+offset_bottom = 27.0
+grow_horizontal = 0
+theme_type_variation = &"Label_28"
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="UpgradeButton" type="Button" parent="." unique_id=120070611]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -32.0
+offset_top = -104.0
+offset_right = 28.0
+offset_bottom = -74.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ButtonMiniAccent"
+text = "▲"
+
+[node name="LevelDotsLabel" type="Label" parent="." unique_id=448210632]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -5.0
+offset_right = -13.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"Label_12"
+text = "●●○○○"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TooltipPanel" type="PanelContainer" parent="." unique_id=177451772]
+visible = false
+custom_minimum_size = Vector2(380, 210)
+layout_mode = 0
+offset_left = -126.0
+offset_top = -234.0
+offset_right = 254.0
+offset_bottom = -22.0
+mouse_filter = 2
+theme_type_variation = &"PanelPopup"
+
+[node name="TooltipMargin" type="MarginContainer" parent="TooltipPanel" unique_id=1276451133]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="TooltipVBox" type="VBoxContainer" parent="TooltipPanel/TooltipMargin" unique_id=857544102]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TooltipTitle" type="Label" parent="TooltipPanel/TooltipMargin/TooltipVBox" unique_id=1568450112]
+layout_mode = 2
+theme_type_variation = &"Label_28"
+text = "技能名称"
+autowrap_mode = 3
+
+[node name="TooltipDesc" type="Label" parent="TooltipPanel/TooltipMargin/TooltipVBox" unique_id=1807789935]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_type_variation = &"Label_20"
+text = "技能描述"
+autowrap_mode = 3
+
+[node name="TooltipMeta" type="Label" parent="TooltipPanel/TooltipMargin/TooltipVBox" unique_id=872114333]
+layout_mode = 2
+theme_type_variation = &"Label_16"
+text = "冷却 0.0s | 消耗 0"
+autowrap_mode = 3
+
+[connection signal="pressed" from="." to="." method="_on_pressed"]

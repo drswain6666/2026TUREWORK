@@ -31,16 +31,16 @@ func _ready() -> void:
 	if not mouse_exited.is_connected(_on_mouse_exited):
 		mouse_exited.connect(_on_mouse_exited)
 	
-	# 连接父实体的死亡信号，确保死亡时清理状态
+	# 连接父实体的死亡信号，确保死亡时清理状态（避免 lambda 捕获在对象释放后失效）
 	if entity:
-		entity.died.connect(func(_e): _on_mouse_exited())
+		if not entity.died.is_connected(_on_owner_entity_died):
+			entity.died.connect(_on_owner_entity_died)
 
 func _on_mouse_entered() -> void:
 	# print(">>> [INTERACTION] MOUSE ENTERED: ", entity.name if entity else name)
 	hovered_started.emit()
 	
-	# 如果存在 CursorManager 单例，直接通知切换
-	if get_tree().root.has_node("CursorManager"):
+	if is_instance_valid(CursorManager):
 		CursorManager.set_hover_cursor(cursor_type)
 	
 	# 可以在这里触发父级 Visual 的高亮逻辑
@@ -50,10 +50,16 @@ func _on_mouse_exited() -> void:
 	# print("<<< [INTERACTION] MOUSE EXITED: ", get_parent().name)
 	hovered_ended.emit()
 	
-	if get_tree().root.has_node("CursorManager"):
+	if is_instance_valid(CursorManager):
 		CursorManager.clear_hover_cursor()
 		
 	_toggle_highlight(false)
+
+
+func _on_owner_entity_died(_dead_entity: Node) -> void:
+	if not is_instance_valid(self):
+		return
+	_on_mouse_exited()
 
 func _toggle_highlight(active: bool) -> void:
 	if entity:

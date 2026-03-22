@@ -1,0 +1,128 @@
+[gd_scene load_steps=5 format=3 uid="uid://cpoxj8gqsygnb"]
+
+[ext_resource type="Script" uid="uid://xkkgywq0rh5v" path="res://src/framework/vfx/float_text/float_text_instance.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
+
+[sub_resource type="Animation" id="Animation_RESET"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AnimOffset:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("AnimOffset/Label:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("AnimOffset/Label:scale")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_level_up_burst"]
+resource_name = "level_up_burst"
+length = 0.95
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("AnimOffset:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.3, 0.95),
+"transitions": PackedFloat32Array(0.4, 1.8, 1.2, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(0, -20), Vector2(0, -14), Vector2(0, -62)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("AnimOffset/Label:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.55, 0.95),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("AnimOffset/Label:scale")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.14, 0.26, 0.95),
+"transitions": PackedFloat32Array(0.2, 2.6, 1.2, 1, 1),
+"update": 0,
+"values": [Vector2(0.35, 0.35), Vector2(1.45, 1.45), Vector2(1.02, 1.02), Vector2(1.12, 1.12), Vector2(0.85, 0.85)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("AnimOffset:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.08, 0.12, 0.18, 0.95),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.1, -0.08, 0.05, 0.0, 0.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_level_up"]
+_data = {
+&"RESET": SubResource("Animation_RESET"),
+&"level_up_burst": SubResource("Animation_level_up_burst")
+}
+
+[node name="LevelUpTextInstance" type="Node2D"]
+z_index = 1000
+script = ExtResource("1_script")
+
+[node name="AnimOffset" type="Node2D" parent="."]
+scale = Vector2(1.05, 1.05)
+
+[node name="Label" type="Label" parent="AnimOffset"]
+texture_filter = 1
+offset_left = -100.0
+offset_top = -20.0
+offset_right = 133.0
+offset_bottom = 42.0
+rotation = -0.0037718725
+pivot_offset = Vector2(100, 20)
+theme = ExtResource("2_pixel_theme")
+theme_type_variation = &"FloatTextLevelUp"
+text = "飘字效果"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_level_up")
+}

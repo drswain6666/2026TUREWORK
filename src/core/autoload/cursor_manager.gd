@@ -10,6 +10,7 @@ enum CursorType {
 	ATTACK,   ## 攻击样式
 	SELECT    ## 选择样式
 }
+const CURSOR_TYPE_NONE: int = -1
 
 ## 默认光标纹理
 @export var default_cursor: Texture2D = preload("res://assets/ui/cursor/StoneCursorWenrexa/PNG/01.png")
@@ -21,13 +22,13 @@ enum CursorType {
 @export var select_cursor: Texture2D = preload("res://assets/ui/cursor/StoneCursorWenrexa/PNG/15.png")
 
 ## 当前显示的光标类型
-var current_type: int = -1
+var current_type: int = CURSOR_TYPE_NONE
 
 ## 系统级光标类型（如 A-move 模式）
 var system_type: int = CursorType.DEFAULT
 
 ## 悬停级光标类型（临时覆盖）
-var hover_type: int = -1
+var hover_type: int = CURSOR_TYPE_NONE
 
 func _ready() -> void:
 	# 设置默认光标
@@ -45,28 +46,28 @@ func set_hover_cursor(type: int) -> void:
 
 ## 清除悬停样式并回到系统样式
 func clear_hover_cursor() -> void:
-	hover_type = -1
+	hover_type = CURSOR_TYPE_NONE
 	_refresh_cursor()
 
 ## 快捷重置
 func reset_to_default() -> void:
 	system_type = CursorType.DEFAULT
-	hover_type = -1
+	hover_type = CURSOR_TYPE_NONE
 	_refresh_cursor()
 
 func _refresh_cursor() -> void:
-	var target_type = hover_type if hover_type != -1 else system_type
+	var target_type: int = hover_type if hover_type != CURSOR_TYPE_NONE else system_type
 	
 	if current_type == target_type:
 		return
 		
 	current_type = target_type
-	var tex = _get_texture_for_type(target_type)
+	var tex: Texture2D = _get_texture_for_type(target_type)
 	
 	if tex:
 		# MOBA 样式的准星 (ATTACK=1, SELECT=2) 通常推荐使用中心热点 Vector2(16, 16)
 		# 普通箭头推荐使用左上角 Vector2(0, 0)
-		var hotspot = Vector2(0, 0)
+		var hotspot: Vector2 = Vector2(0, 0)
 		if target_type == CursorType.ATTACK or target_type == CursorType.SELECT:
 			hotspot = Vector2(16, 16) # 假设贴图是 32x32
 			

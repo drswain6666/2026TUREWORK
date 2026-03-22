@@ -2,7 +2,8 @@
 
 [ext_resource type="Script" uid="uid://bsj2fod3whlxr" path="res://src/core/autoload/audio_controller.gd" id="1_bijex"]
 
-[node name="AudioController" type="Node2D"]
+[node name="AudioController" type="Node"]
 script = ExtResource("1_bijex")
 
-[node name="BGM" type="AudioStreamPlayer2D" parent="."]
+[node name="BGM" type="AudioStreamPlayer" parent="."]
+bus = &"music"

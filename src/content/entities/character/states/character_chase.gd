@@ -10,71 +10,76 @@
 class_name CharacterChaseState
 extends State
 
-var command_receiver: CommandReceiverComponent
-var pathfinding: PathfindingComponent
-var ability_controller: AbilityController
-var mover: MoverComponent
+var _command_receiver: CommandReceiverComponent
+var _pathfinding: PathfindingComponent
+var _ability_controller: AbilityController
+var _mover: MoverComponent
 
 func enter() -> void:
-    if entity:
-        command_receiver = entity.get_component(CommandReceiverComponent)
-        pathfinding = entity.get_component(PathfindingComponent)
-        ability_controller = entity.get_component(AbilityController) as AbilityController
-        mover = entity.get_component(MoverComponent) as MoverComponent
-        
-        entity.play_anim("run")
+	if entity:
+		_command_receiver = entity.get_component(CommandReceiverComponent)
+		_pathfinding = entity.get_component(PathfindingComponent)
+		_ability_controller = entity.get_component(AbilityController) as AbilityController
+		_mover = entity.get_component(MoverComponent) as MoverComponent
+		
+		entity.play_anim("run")
 
 func physics_update(_delta: float) -> void:
-    if not command_receiver or not command_receiver.has_command():
-        fsm.change_state("idle")
-        return
-        
-    var cmd = command_receiver.current_command
-    if cmd.type == PlayerCommand.Type.MOVE_TO_POS:
-        fsm.change_state("move")
-        return
-        
-    var target = command_receiver.get_target_entity() as Node
-    if not target or target.is_dead or target == entity:
-        command_receiver.clear_command()
-        fsm.change_state("idle")
-        return
-    
-    var attack_range = 100.0
-    var basic_atk = null
-    
-    if ability_controller:
-        attack_range = ability_controller.get_basic_attack_range()
-        basic_atk = ability_controller.basic_attack
-    
-    var dist = entity.get_physics_position().distance_to(target.get_physics_position())
-    if dist <= attack_range:
-        var can_attack = true
-        if basic_atk:
-            if ability_controller.cooldowns.get(basic_atk, 0.0) > 0.0:
-                can_attack = false
-        
-        if can_attack:
-            fsm.change_state("attack")
-            return
-        else:
-            entity.play_anim("idle")
-            if mover:
-                mover.stop()
-            return
-        
-    if pathfinding:
-        entity.play_anim("run")
-        # 设置目标位置用 PhysicsCollision（更准确），但路径点和方向计算用根节点（NavigationAgent2D 基于根节点）
-        pathfinding.set_target_position(target.get_physics_position())
-        var next_pos = pathfinding.get_next_path_position()
-        var direction = (next_pos - entity.global_position).normalized()
-        
-        if mover:
-            mover.move_in_direction(direction)
+	if _ability_controller and not _ability_controller.can_move_now():
+		if _mover:
+			_mover.stop()
+		entity.play_anim("idle")
+		return
+
+	if not _command_receiver or not _command_receiver.has_command():
+		fsm.change_state("idle")
+		return
+		
+	var current_command: PlayerCommand = _command_receiver.current_command
+	if current_command.type == PlayerCommand.Type.MOVE_TO_POS:
+		fsm.change_state("move")
+		return
+		
+	var target := _command_receiver.get_target_entity()
+	if not is_instance_valid(target) or target == entity:
+		_command_receiver.clear_command()
+		fsm.change_state("idle")
+		return
+	if "is_dead" in target and target.is_dead:
+		_command_receiver.clear_command()
+		fsm.change_state("idle")
+		return
+	
+	var attack_range := 100.0
+
+	if _ability_controller:
+		attack_range = _ability_controller.get_basic_attack_range()
+	
+	var dist: float = entity.get_physics_position().distance_to(target.get_physics_position())
+	if dist <= attack_range:
+		var can_attack: bool = _ability_controller.is_basic_attack_ready()
+
+		if can_attack:
+			fsm.change_state("attack")
+			return
+		else:
+			entity.play_anim("idle")
+			if _mover:
+				_mover.stop()
+			return
+		
+	if _pathfinding:
+		entity.play_anim("run")
+		# 设置目标位置用 PhysicsCollision（更准确），但路径点和方向计算用根节点（NavigationAgent2D 基于根节点）
+		_pathfinding.set_target_position(target.get_physics_position())
+		var next_pos: Vector2 = _pathfinding.get_next_path_position()
+		var direction: Vector2 = (next_pos - entity.global_position).normalized()
+		
+		if _mover:
+			_mover.move_in_direction(direction)
 
 func exit() -> void:
-    if entity:
-        entity.velocity = Vector2.ZERO
-        if mover:
-            mover.stop()
+	if entity:
+		entity.velocity = Vector2.ZERO
+		if _mover:
+			_mover.stop()

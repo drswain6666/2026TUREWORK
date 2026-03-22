@@ -1,0 +1,656 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-03-21T13:51:19.615613+00:00",
+  "progression_constants": {
+    "upgrade_cost_constant": 1,
+    "initial_skill_points": 1,
+    "skill_points_per_level": 1
+  },
+  "skills": {
+    "20001": {
+      "skill_id": "20001",
+      "initial_level": 1,
+      "max_level": 1,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/20001_lv1.tres"
+      },
+      "skill_type": "active_skill",
+      "skill_name": "火球术",
+      "description": "恶魔发射火球",
+      "is_passive": false,
+      "cooldown": 2.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 0.0,
+      "tracking_range": 200.0,
+      "ability_range": 150.0,
+      "icon_path": "",
+      "stats_path": "res://resources/stats/abilities/20001.tres",
+      "ability_scene_path": "res://src/content/abilities/instances/enemy/fireball_ability.tscn",
+      "damage_strategy": {
+        "sub_resource_id": "DamageCalculationStrategy_1",
+        "scalings": [
+          {
+            "sub_resource_id": "DamageScaling_1",
+            "coefficient": 8.0
+          },
+          {
+            "sub_resource_id": "DamageScaling_2",
+            "source": 1
+          }
+        ]
+      },
+      "parameters": {}
+    },
+    "20002": {
+      "skill_id": "20002",
+      "initial_level": 1,
+      "max_level": 1,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/20002_lv1.tres"
+      },
+      "skill_type": "active_skill",
+      "skill_name": "骨簇攻击",
+      "description": "骷髅投掷骨簇",
+      "is_passive": false,
+      "cooldown": 1.2,
+      "windup_duration": 0.4,
+      "active_duration": 0.1,
+      "recovery_duration": 0.5,
+      "can_move_during_recovery": true,
+      "energy_cost": 0.0,
+      "tracking_range": 1000.0,
+      "ability_range": 40.0,
+      "icon_path": "",
+      "stats_path": "res://resources/stats/abilities/20002.tres",
+      "ability_scene_path": "res://src/content/abilities/instances/enemy/skeleton_stash.tscn",
+      "damage_strategy": {
+        "sub_resource_id": "DamageCalculationStrategy_1",
+        "scalings": [
+          {
+            "sub_resource_id": "DamageScaling_1",
+            "coefficient": 5.0
+          },
+          {
+            "sub_resource_id": "DamageScaling_2",
+            "source": 1
+          }
+        ]
+      },
+      "parameters": {}
+    },
+    "20003": {
+      "skill_id": "20003",
+      "initial_level": 1,
+      "max_level": 1,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/20003_lv1.tres"
+      },
+      "skill_type": "active_skill",
+      "skill_name": "飞剑",
+      "description": "远程投掷武器",
+      "is_passive": false,
+      "cooldown": 1.2,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 20.0,
+      "tracking_range": 300.0,
+      "ability_range": 100.0,
+      "icon_path": "",
+      "stats_path": "res://resources/stats/abilities/20003.tres",
+      "ability_scene_path": "res://src/content/heroes/garen/abilities/weapon_throw_ability.tscn",
+      "damage_strategy": {
+        "sub_resource_id": "DamageCalculationStrategy_1",
+        "scalings": [
+          {
+            "sub_resource_id": "DamageScaling_1",
+            "coefficient": 8.0
+          },
+          {
+            "sub_resource_id": "DamageScaling_2",
+            "source": 1
+          }
+        ]
+      },
+      "parameters": {
+        "range": 300.0,
+        "speed": 400.0
+      }
+    },
+    "20004": {
+      "skill_id": "20004",
+      "initial_level": 1,
+      "max_level": 1,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/garen_20004_lv1.tres"
+      },
+      "skill_type": "passive_ability",
+      "skill_name": "坚韧",
+      "description": "被动：每2秒回复5点生命",
+      "is_passive": true,
+      "cooldown": 0.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 0.0,
+      "tracking_range": 300.0,
+      "ability_range": 100.0,
+      "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1264.png",
+      "stats_path": "res://resources/stats/abilities/garen/20004.tres",
+      "ability_scene_path": "res://src/content/heroes/garen/abilities/passive_perseverance.tscn",
+      "damage_strategy": {},
+      "parameters": {}
+    },
+    "20005": {
+      "skill_id": "20005",
+      "initial_level": 1,
+      "max_level": 5,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/garen_20005_lv1.tres",
+        "2": "res://resources/stats/abilities/levels/garen_20005_lv2.tres",
+        "3": "res://resources/stats/abilities/levels/garen_20005_lv3.tres",
+        "4": "res://resources/stats/abilities/levels/garen_20005_lv4.tres",
+        "5": "res://resources/stats/abilities/levels/garen_20005_lv5.tres"
+      },
+      "skill_type": "active_skill",
+      "skill_name": "致命打击",
+      "description": "移动速度提升并强化攻击",
+      "is_passive": false,
+      "cooldown": 0.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 25.0,
+      "tracking_range": 300.0,
+      "ability_range": 100.0,
+      "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1255.png",
+      "stats_path": "res://resources/stats/abilities/garen/20005.tres",
+      "ability_scene_path": "res://src/content/heroes/garen/abilities/decisive_strike.tscn",
+      "damage_strategy": {
+        "sub_resource_id": "DamageCalculationStrategy_1",
+        "scalings": [
+          {
+            "sub_resource_id": "DamageScaling_1",
+            "coefficient": 30.0
+          },
+          {
+            "sub_resource_id": "DamageScaling_2",
+            "source": 1
+          }
+        ]
+      },
+      "parameters": {}
+    },
+    "20006": {
+      "skill_id": "20006",
+      "initial_level": 1,
+      "max_level": 5,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/garen_20006_lv1.tres",
+        "2": "res://resources/stats/abilities/levels/garen_20006_lv2.tres",
+        "3": "res://resources/stats/abilities/levels/garen_20006_lv3.tres",
+        "4": "res://resources/stats/abilities/levels/garen_20006_lv4.tres",
+        "5": "res://resources/stats/abilities/levels/garen_20006_lv5.tres"
+      },
+      "skill_type": "active_skill",
+      "skill_name": "勇气",
+      "description": "防御提升并获得更强生存",
+      "is_passive": false,
+      "cooldown": 0.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 30.0,
+      "tracking_range": 300.0,
+      "ability_range": 100.0,
+      "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1256.png",
+      "stats_path": "res://resources/stats/abilities/garen/20006.tres",
+      "ability_scene_path": "res://src/content/heroes/garen/abilities/courage.tscn",
+      "damage_strategy": {},
+      "parameters": {}
+    },
+    "20007": {
+      "skill_id": "20007",
+      "initial_level": 1,
+      "max_level": 5,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/garen_20007_lv1.tres",
+        "2": "res://resources/stats/abilities/levels/garen_20007_lv2.tres",
+        "3": "res://resources/stats/abilities/levels/garen_20007_lv3.tres",
+        "4": "res://resources/stats/abilities/levels/garen_20007_lv4.tres",
+        "5": "res://resources/stats/abilities/levels/garen_20007_lv5.tres"
+      },
+      "skill_type": "active_skill",
+      "skill_name": "审判",
+      "description": "持续旋转造成更高伤害",
+      "is_passive": false,
+      "cooldown": 0.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 35.0,
+      "tracking_range": 300.0,
+      "ability_range": 100.0,
+      "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1287.png",
+      "stats_path": "res://resources/stats/abilities/garen/20007.tres",
+      "ability_scene_path": "res://src/content/heroes/garen/abilities/judgment.tscn",
+      "damage_strategy": {
+        "sub_resource_id": "DamageCalculationStrategy_1",
+        "scalings": [
+          {
+            "sub_resource_id": "DamageScaling_1",
+            "coefficient": 15.0
+          },
+          {
+            "sub_resource_id": "DamageScaling_2",
+            "source": 1,
+            "coefficient": 0.5
+          }
+        ]
+      },
+      "parameters": {
+        "duration": 7.0
+      }
+    },
+    "20008": {
+      "skill_id": "20008",
+      "initial_level": 1,
+      "max_level": 5,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/garen_20008_lv1.tres",
+        "2": "res://resources/stats/abilities/levels/garen_20008_lv2.tres",
+        "3": "res://resources/stats/abilities/levels/garen_20008_lv3.tres",
+        "4": "res://resources/stats/abilities/levels/garen_20008_lv4.tres",
+        "5": "res://resources/stats/abilities/levels/garen_20008_lv5.tres"
+      },
+      "skill_type": "active_skill",
+      "skill_name": "德玛西亚正义",
+      "description": "终结技伤害提升",
+      "is_passive": false,
+      "cooldown": 0.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 70.0,
+      "tracking_range": 300.0,
+      "ability_range": 100.0,
+      "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1281.png",
+      "stats_path": "res://resources/stats/abilities/garen/20008.tres",
+      "ability_scene_path": "res://src/content/heroes/garen/abilities/demacian_justice.tscn",
+      "damage_strategy": {
+        "sub_resource_id": "DamageCalculationStrategy_1",
+        "damage_type": 1,
+        "scalings": [
+          {
+            "sub_resource_id": "DamageScaling_1",
+            "coefficient": 150.0
+          },
+          {
+            "sub_resource_id": "DamageScaling_2",
+            "source": 2,
+            "coefficient": 0.25
+          }
+        ]
+      },
+      "parameters": {}
+    },
+    "20009": {
+      "skill_id": "20009",
+      "initial_level": 1,
+      "max_level": 1,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/garen_20009_lv1.tres"
+      },
+      "skill_type": "basic_attack",
+      "skill_name": "挥砍",
+      "description": "近身范围攻击",
+      "is_passive": false,
+      "cooldown": 0.5,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 0.0,
+      "tracking_range": 50.0,
+      "ability_range": 50.0,
+      "icon_path": "",
+      "stats_path": "res://resources/stats/abilities/garen/20009.tres",
+      "ability_scene_path": "res://src/content/heroes/garen/abilities/slash_ability.tscn",
+      "damage_strategy": {
+        "sub_resource_id": "DamageCalculationStrategy_1",
+        "scalings": [
+          {
+            "sub_resource_id": "DamageScaling_1",
+            "coefficient": 10.0
+          },
+          {
+            "sub_resource_id": "DamageScaling_2",
+            "source": 1
+          }
+        ]
+      },
+      "parameters": {}
+    },
+    "20010": {
+      "skill_id": "20010",
+      "initial_level": 1,
+      "max_level": 1,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/vayne_20010_lv1.tres"
+      },
+      "skill_type": "passive_ability",
+      "skill_name": "暗影猎手",
+      "description": "被动：移动速度+15%",
+      "is_passive": true,
+      "cooldown": 0.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 0.0,
+      "tracking_range": 0.0,
+      "ability_range": 0.0,
+      "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1229.png",
+      "stats_path": "res://resources/stats/abilities/vayne/20010.tres",
+      "ability_scene_path": "res://src/content/heroes/vayne/abilities/passive_night_hunter.tscn",
+      "damage_strategy": {},
+      "parameters": {}
+    },
+    "20011": {
+      "skill_id": "20011",
+      "initial_level": 1,
+      "max_level": 1,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/vayne_20011_lv1.tres"
+      },
+      "skill_type": "basic_attack",
+      "skill_name": "弩箭射击",
+      "description": "远程普通攻击",
+      "is_passive": false,
+      "cooldown": -1.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.1,
+      "recovery_duration": 1.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 0.0,
+      "tracking_range": 200.0,
+      "ability_range": 200.0,
+      "icon_path": "",
+      "stats_path": "res://resources/stats/abilities/vayne/20011.tres",
+      "ability_scene_path": "res://src/content/heroes/vayne/abilities/vayne_attack.tscn",
+      "damage_strategy": {
+        "sub_resource_id": "DamageCalculationStrategy_1",
+        "scalings": [
+          {
+            "sub_resource_id": "DamageScaling_1",
+            "coefficient": 15.0
+          },
+          {
+            "sub_resource_id": "DamageScaling_2",
+            "source": 1
+          }
+        ]
+      },
+      "parameters": {
+        "speed": 400.0
+      }
+    },
+    "20012": {
+      "skill_id": "20012",
+      "initial_level": 1,
+      "max_level": 5,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/vayne_20012_lv1.tres",
+        "2": "res://resources/stats/abilities/levels/vayne_20012_lv2.tres",
+        "3": "res://resources/stats/abilities/levels/vayne_20012_lv3.tres",
+        "4": "res://resources/stats/abilities/levels/vayne_20012_lv4.tres",
+        "5": "res://resources/stats/abilities/levels/vayne_20012_lv5.tres"
+      },
+      "skill_type": "active_skill",
+      "skill_name": "翻滚突袭",
+      "description": "向鼠标方向翻滚，强化下次攻击",
+      "is_passive": false,
+      "cooldown": 3.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 30.0,
+      "tracking_range": 0.0,
+      "ability_range": 0.0,
+      "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1234.png",
+      "stats_path": "res://resources/stats/abilities/vayne/20012.tres",
+      "ability_scene_path": "res://src/content/heroes/vayne/abilities/tumble.tscn",
+      "damage_strategy": {},
+      "parameters": {}
+    },
+    "20013": {
+      "skill_id": "20013",
+      "initial_level": 1,
+      "max_level": 5,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/vayne_20013_lv1.tres",
+        "2": "res://resources/stats/abilities/levels/vayne_20013_lv2.tres",
+        "3": "res://resources/stats/abilities/levels/vayne_20013_lv3.tres",
+        "4": "res://resources/stats/abilities/levels/vayne_20013_lv4.tres",
+        "5": "res://resources/stats/abilities/levels/vayne_20013_lv5.tres"
+      },
+      "skill_type": "passive_skill",
+      "skill_name": "圣银弩箭",
+      "description": "被动：第三次攻击触发额外伤害",
+      "is_passive": true,
+      "cooldown": 0.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 0.0,
+      "tracking_range": 0.0,
+      "ability_range": 0.0,
+      "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1232.png",
+      "stats_path": "res://resources/stats/abilities/vayne/20013.tres",
+      "ability_scene_path": "res://src/content/heroes/vayne/abilities/silver_bolts.tscn",
+      "damage_strategy": {},
+      "parameters": {}
+    },
+    "20014": {
+      "skill_id": "20014",
+      "initial_level": 1,
+      "max_level": 5,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/vayne_20014_lv1.tres",
+        "2": "res://resources/stats/abilities/levels/vayne_20014_lv2.tres",
+        "3": "res://resources/stats/abilities/levels/vayne_20014_lv3.tres",
+        "4": "res://resources/stats/abilities/levels/vayne_20014_lv4.tres",
+        "5": "res://resources/stats/abilities/levels/vayne_20014_lv5.tres"
+      },
+      "skill_type": "active_skill",
+      "skill_name": "恶魔审判",
+      "description": "击退最近的敌人",
+      "is_passive": false,
+      "cooldown": 2.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 90.0,
+      "tracking_range": 0.0,
+      "ability_range": 200.0,
+      "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1202.png",
+      "stats_path": "res://resources/stats/abilities/vayne/20014.tres",
+      "ability_scene_path": "res://src/content/heroes/vayne/abilities/condemn.tscn",
+      "damage_strategy": {},
+      "parameters": {
+        "damage": 50.0,
+        "knockback_force": 400.0,
+        "speed": 400.0
+      }
+    },
+    "20015": {
+      "skill_id": "20015",
+      "initial_level": 1,
+      "max_level": 5,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/vayne_20015_lv1.tres",
+        "2": "res://resources/stats/abilities/levels/vayne_20015_lv2.tres",
+        "3": "res://resources/stats/abilities/levels/vayne_20015_lv3.tres",
+        "4": "res://resources/stats/abilities/levels/vayne_20015_lv4.tres",
+        "5": "res://resources/stats/abilities/levels/vayne_20015_lv5.tres"
+      },
+      "skill_type": "active_skill",
+      "skill_name": "终极时刻",
+      "description": "获得攻击力加成，持续8秒",
+      "is_passive": false,
+      "cooldown": 2.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 80.0,
+      "tracking_range": 0.0,
+      "ability_range": 0.0,
+      "icon_path": "res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1183.png",
+      "stats_path": "res://resources/stats/abilities/vayne/20015.tres",
+      "ability_scene_path": "res://src/content/heroes/vayne/abilities/final_hour.tscn",
+      "damage_strategy": {},
+      "parameters": {}
+    }
+  },
+  "bindings": [
+    {
+      "owner_id": "garen",
+      "owner_scene_path": "res://src/content/heroes/garen/entity/garen.tscn",
+      "slot_name": "basic_attack",
+      "skill_id": "20009",
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/slash_ability.tscn"
+    },
+    {
+      "owner_id": "garen",
+      "owner_scene_path": "res://src/content/heroes/garen/entity/garen.tscn",
+      "slot_name": "passive_ability",
+      "skill_id": "20004",
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/passive_perseverance.tscn"
+    },
+    {
+      "owner_id": "garen",
+      "owner_scene_path": "res://src/content/heroes/garen/entity/garen.tscn",
+      "slot_name": "slot_1",
+      "skill_id": "20005",
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/decisive_strike.tscn"
+    },
+    {
+      "owner_id": "garen",
+      "owner_scene_path": "res://src/content/heroes/garen/entity/garen.tscn",
+      "slot_name": "slot_2",
+      "skill_id": "20006",
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/courage.tscn"
+    },
+    {
+      "owner_id": "garen",
+      "owner_scene_path": "res://src/content/heroes/garen/entity/garen.tscn",
+      "slot_name": "slot_3",
+      "skill_id": "20007",
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/judgment.tscn"
+    },
+    {
+      "owner_id": "garen",
+      "owner_scene_path": "res://src/content/heroes/garen/entity/garen.tscn",
+      "slot_name": "slot_4",
+      "skill_id": "20008",
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/demacian_justice.tscn"
+    },
+    {
+      "owner_id": "vayne",
+      "owner_scene_path": "res://src/content/heroes/vayne/entity/vayne.tscn",
+      "slot_name": "basic_attack",
+      "skill_id": "20011",
+      "skill_scene_path": "res://src/content/heroes/vayne/abilities/vayne_attack.tscn"
+    },
+    {
+      "owner_id": "vayne",
+      "owner_scene_path": "res://src/content/heroes/vayne/entity/vayne.tscn",
+      "slot_name": "passive_ability",
+      "skill_id": "20010",
+      "skill_scene_path": "res://src/content/heroes/vayne/abilities/passive_night_hunter.tscn"
+    },
+    {
+      "owner_id": "vayne",
+      "owner_scene_path": "res://src/content/heroes/vayne/entity/vayne.tscn",
+      "slot_name": "slot_1",
+      "skill_id": "20012",
+      "skill_scene_path": "res://src/content/heroes/vayne/abilities/tumble.tscn"
+    },
+    {
+      "owner_id": "vayne",
+      "owner_scene_path": "res://src/content/heroes/vayne/entity/vayne.tscn",
+      "slot_name": "slot_2",
+      "skill_id": "20013",
+      "skill_scene_path": "res://src/content/heroes/vayne/abilities/silver_bolts.tscn"
+    },
+    {
+      "owner_id": "vayne",
+      "owner_scene_path": "res://src/content/heroes/vayne/entity/vayne.tscn",
+      "slot_name": "slot_3",
+      "skill_id": "20014",
+      "skill_scene_path": "res://src/content/heroes/vayne/abilities/condemn.tscn"
+    },
+    {
+      "owner_id": "vayne",
+      "owner_scene_path": "res://src/content/heroes/vayne/entity/vayne.tscn",
+      "slot_name": "slot_4",
+      "skill_id": "20015",
+      "skill_scene_path": "res://src/content/heroes/vayne/abilities/final_hour.tscn"
+    },
+    {
+      "owner_id": "character",
+      "owner_scene_path": "res://src/content/entities/character/character.tscn",
+      "slot_name": "basic_attack",
+      "skill_id": "20009",
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/slash_ability.tscn"
+    },
+    {
+      "owner_id": "character",
+      "owner_scene_path": "res://src/content/entities/character/character.tscn",
+      "slot_name": "passive_ability",
+      "skill_id": "20004",
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/passive_perseverance.tscn"
+    },
+    {
+      "owner_id": "character",
+      "owner_scene_path": "res://src/content/entities/character/character.tscn",
+      "slot_name": "slot_1",
+      "skill_id": "20005",
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/decisive_strike.tscn"
+    },
+    {
+      "owner_id": "character",
+      "owner_scene_path": "res://src/content/entities/character/character.tscn",
+      "slot_name": "slot_2",
+      "skill_id": "20006",
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/courage.tscn"
+    },
+    {
+      "owner_id": "character",
+      "owner_scene_path": "res://src/content/entities/character/character.tscn",
+      "slot_name": "slot_3",
+      "skill_id": "20007",
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/judgment.tscn"
+    },
+    {
+      "owner_id": "character",
+      "owner_scene_path": "res://src/content/entities/character/character.tscn",
+      "slot_name": "slot_4",
+      "skill_id": "20008",
+      "skill_scene_path": "res://src/content/heroes/garen/abilities/demacian_justice.tscn"
+    }
+  ]
+}

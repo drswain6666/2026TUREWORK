@@ -71,4 +71,7 @@ func handle_hit(damage_data: DamageData) -> void:
 	elif health_component:
 		health_component.apply_damage(damage_data.amount)
 	else:
-		push_warning("[Hurtbox] 在实体上未找到生命组件: %s" % [entity.name if entity else "未知"])
+		var entity_label: String = "未知"
+		if entity:
+			entity_label = entity.name
+		push_warning("[Hurtbox] 在实体上未找到生命组件: %s" % [entity_label])

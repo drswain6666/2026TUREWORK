@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://ccya6etx3l6a8"]
+
+[ext_resource type="Script" uid="uid://cqra2a1mjkkp7" path="res://src/content/vfx/chest_death_vfx.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://s6rm22kqhg4g" path="res://assets/effect/Retro Impact Effect Pack 2 A.png" id="2_sfhqp"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1pf7b"]
+atlas = ExtResource("2_sfhqp")
+region = Rect2(320, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_psf7b"]
+atlas = ExtResource("2_sfhqp")
+region = Rect2(384, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i7eub"]
+atlas = ExtResource("2_sfhqp")
+region = Rect2(448, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5q5a5"]
+atlas = ExtResource("2_sfhqp")
+region = Rect2(512, 64, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_phtk6"]
+atlas = ExtResource("2_sfhqp")
+region = Rect2(576, 64, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_chest_death_vfx"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1pf7b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_psf7b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i7eub")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5q5a5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_phtk6")
+}, {
+"duration": 1.0,
+"texture": null
+}],
+"loop": false,
+"name": &"default",
+"speed": 14.0
+}]
+
+[node name="ChestDeathVFX" type="Node2D" unique_id=489040493]
+z_index = 120
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2031629500]
+texture_filter = 1
+scale = Vector2(1.6, 1.6)
+sprite_frames = SubResource("SpriteFrames_chest_death_vfx")
+autoplay = "default"
+frame = 5
+frame_progress = 1.0
+
+[node name="CleanupTimer" type="Timer" parent="."]
+wait_time = 0.8
+one_shot = true

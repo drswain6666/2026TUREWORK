@@ -6,6 +6,7 @@ extends Node2D
 @onready var entity: Node = NodeUtils.get_first_parent_of_type(self, CharacterBody2D)
 @onready var weapon_animation: AnimationPlayer = get_node_or_null("WeaponAnimation")
 
+## 是否正在播放高优先级动画（如受击/死亡）
 var _is_high_priority_playing: bool = false
 
 ## 武器在场景中的初始旋转（非攻击状态下保持此角度）
@@ -18,6 +19,7 @@ var _attack_weapon_base_angle: float = NAN
 ## 格式: { "动画名": { 帧序号: "事件名" } }
 ## 例如: { "slash": { 3: "impact" } }
 var frame_event_map: Dictionary = {}
+@export var hurt_sound: AudioConfig = preload("res://resources/audio/configs/entity_hurt_common.tres")
 
 
 func _ready() -> void:
@@ -56,35 +58,34 @@ func _ready() -> void:
 		_weapon_default_rotation = weapon_node.rotation
 
 
+func _exit_tree() -> void:
+	_disconnect_entity_signals()
+	_disconnect_visual_node_signals()
+
+
 ## 设置高光显示
 func set_highlight(active: bool) -> void:
-	var sprite = get_node_or_null("AnimatedSprite2D")
-	if sprite:
-		if sprite.material:
-			sprite.material.set_shader_parameter("is_highlighted", active)
-			# print("[%s] Shader parameter is_highlighted set to: %s" % [entity.name if entity else name, active])
-		else:
-			# print("[%s] Sprite found but has NO material!" % [entity.name if entity else name])
-			pass
-	else:
-		# print("[%s] AnimatedSprite2D NOT found in Visual!" % [entity.name if entity else name])
-		pass
+	var sprite: AnimatedSprite2D = get_sprite_node()
+	if not sprite or not sprite.material:
+		return
+	sprite.material.set_shader_parameter("is_highlighted", active)
 
 func _on_sprite_frame_changed() -> void:
-	var sprite = get_sprite_node()
-	if not sprite: return
+	var sprite: AnimatedSprite2D = get_sprite_node()
+	if not sprite:
+		return
 	
-	var anim = sprite.animation
-	var frame = sprite.frame
+	var anim_name: StringName = sprite.animation
+	var frame_index: int = sprite.frame
 	
-	if frame_event_map.has(anim):
-		var events = frame_event_map[anim]
-		if events.has(frame):
-			trigger_visual_event(events[frame])
+	if frame_event_map.has(anim_name):
+		var events: Dictionary = frame_event_map[anim_name]
+		if events.has(frame_index):
+			trigger_visual_event(events[frame_index])
 
 func _setup_visual() -> void:
 	# 关键修复：物理复制材质，防止所有实例共享同一个 ShaderMaterial 导致“一被打全闪红”
-	var sprite = get_node_or_null("AnimatedSprite2D")
+	var sprite: AnimatedSprite2D = get_sprite_node()
 	if sprite and sprite.material:
 		sprite.material = sprite.material.duplicate()
 		# 启用默认的黑色常驻描边
@@ -140,9 +141,11 @@ func _on_health_changed(_current: float, _max: float) -> void:
 func _on_damaged(amount: float, damage_data: DamageData = null) -> void:
 	# 触发受击视觉反馈（闪白、抖动、定向粒子）
 	_show_hurt_effect(damage_data)
+	if hurt_sound:
+		AudioController.play_sfx(hurt_sound, global_position)
 	
 	# 表现层决定飘字位置：在实体中心点上方浮动；颜色由飘字管理器默认提供
-	var spawn_pos = global_position + Vector2(0, -20)
+	var spawn_pos: Vector2 = global_position + Vector2(0, -20)
 	FloatText.show_damage_text(str(amount), spawn_pos)
 
 
@@ -156,16 +159,16 @@ func _show_hurt_effect(damage_data: DamageData = null) -> void:
 	var shake_dur: float = effect.shake_duration if effect else 0.12
 	var flash_dur: float = effect.hit_flash_duration if effect else 0.12
 
-	# 1. Shader 闪白反馈
-	var sprite = get_node_or_null("AnimatedSprite2D")
+	# 1. Shader 闪白反馈（勿在 lambda 中捕获 sprite：对象释放后会出现 “Lambda capture was freed”）
+	var sprite: AnimatedSprite2D = get_sprite_node()
 	if sprite and sprite.material:
 		sprite.material.set_shader_parameter("is_hurt", true)
-		get_tree().create_timer(flash_dur).timeout.connect(func(): sprite.material.set_shader_parameter("is_hurt", false))
+		get_tree().create_timer(flash_dur).timeout.connect(_end_hurt_flash_shader, CONNECT_ONE_SHOT)
 
 	# 2. 快速抖动反馈 (Hit Shake)
-	var tween = create_tween()
-	var original_pos = position
-	var shake_offset = Vector2(randf_range(-shake_val, shake_val), randf_range(-shake_val*0.5, shake_val*0.5))
+	var tween: Tween = create_tween()
+	var original_pos: Vector2 = position
+	var shake_offset: Vector2 = Vector2(randf_range(-shake_val, shake_val), randf_range(-shake_val * 0.5, shake_val * 0.5))
 	tween.tween_property(self, "position", original_pos + shake_offset, shake_dur * 0.33)
 	tween.tween_property(self, "position", original_pos - shake_offset * 0.5, shake_dur * 0.33)
 	tween.tween_property(self, "position", original_pos, shake_dur * 0.33)
@@ -173,23 +176,24 @@ func _show_hurt_effect(damage_data: DamageData = null) -> void:
 	# 3. 定向粒子噴出 (Directional Hit Particles)
 	# 检查是否需要生成覆盖型的专用特效粒子
 	if effect and effect.override_particles and effect.hit_particle_scene:
-		var scene_instance = effect.hit_particle_scene.instantiate()
+		var scene_instance: Node = effect.hit_particle_scene.instantiate()
 		if scene_instance is Node2D:
 			add_child(scene_instance)
 			scene_instance.global_position = global_position
 			if scene_instance.has_method("restart"): scene_instance.restart()
-			# 自动清理：如果场景里没有自销毁逻辑，简单延迟后删除
-			get_tree().create_timer(2.0).timeout.connect(func(): scene_instance.queue_free())
+			# 自动清理：用 WeakRef 避免定时器 lambda 捕获已释放的 Node
+			var particle_wr: WeakRef = weakref(scene_instance)
+			get_tree().create_timer(2.0).timeout.connect(_queue_free_if_weakref_valid.bind(particle_wr), CONNECT_ONE_SHOT)
 	else:
 		# 播放通用受击粒子
-		var particles = NodeUtils.get_child_of_type(self, CPUParticles2D, true)
+		var particles: CPUParticles2D = NodeUtils.get_child_of_type(self, CPUParticles2D, true)
 		if particles is CPUParticles2D:
 			if damage_data and damage_data.direction.length() > 0.1:
-				var hit_dir = damage_data.direction
+				var hit_dir: Vector2 = damage_data.direction
 				hit_dir.x *= sign(scale.x)
 				particles.direction = hit_dir
 			else:
-				var backward = -entity.facing_direction if entity else Vector2.UP
+				var backward: Vector2 = -entity.facing_direction if entity else Vector2.UP
 				backward.x *= sign(scale.x)
 				particles.direction = backward
 				
@@ -208,26 +212,26 @@ func update_weapon_rotation() -> void:
 	var weapon_node := get_weapon_node()
 	if not weapon_node or not entity:
 		return
-	var cmd = entity.get_component(CommandReceiverComponent)
-	if not cmd:
+	var command_receiver: CommandReceiverComponent = entity.get_component(CommandReceiverComponent)
+	if not command_receiver:
 		weapon_node.rotation = _weapon_default_rotation
 		return
-	var target = cmd.get_target_entity()
-	var fsm = entity.get_component(FiniteStateMachine)
+	var target_entity: Node = command_receiver.get_target_entity()
+	var state_machine: FiniteStateMachine = entity.get_component(FiniteStateMachine)
 	var state_name: String = ""
-	if fsm and fsm.current_state:
-		state_name = str(fsm.current_state.name).to_lower()
+	if state_machine and state_machine.current_state:
+		state_name = str(state_machine.current_state.name).to_lower()
 
 	# 离开 attack 时清空缓存，下次攻击再算一次
 	if state_name != "attack":
 		_attack_weapon_base_angle = NAN
 
-	if target and is_instance_valid(target) and (state_name == "attack" or state_name == "chase"):
+	if target_entity and is_instance_valid(target_entity) and (state_name == "attack" or state_name == "chase"):
 		var target_pos: Vector2
-		if target.has_method("get_physics_position"):
-			target_pos = target.get_physics_position()
+		if target_entity.has_method("get_physics_position"):
+			target_pos = target_entity.get_physics_position()
 		else:
-			target_pos = target.global_position
+			target_pos = target_entity.global_position
 		var from_pos: Vector2
 		if entity.has_method("get_physics_position"):
 			from_pos = entity.get_physics_position()
@@ -250,7 +254,7 @@ func update_weapon_rotation() -> void:
 			base_angle = atan2(global_dir.y, global_dir.x * scale.x) - deg_to_rad(45)
 
 		var offset: float = 0.0
-		var offset_node = weapon_node.get_node_or_null("RotationOffset")
+		var offset_node: Node = weapon_node.get_node_or_null("RotationOffset")
 		if offset_node and "rotation_offset" in offset_node:
 			offset = offset_node.rotation_offset
 		weapon_node.rotation = base_angle + offset
@@ -265,3 +269,46 @@ func set_weapon_visible(p_visible: bool) -> void:
 	var weapon = get_node_or_null("Weapon") as CanvasItem
 	if weapon:
 		weapon.visible = p_visible
+
+
+## 断开与实体之间的动态信号连接，避免节点销毁后残留回调。
+func _disconnect_entity_signals() -> void:
+	if not entity:
+		return
+	if entity.health_changed.is_connected(_on_health_changed):
+		entity.health_changed.disconnect(_on_health_changed)
+	if entity.damaged.is_connected(_on_damaged):
+		entity.damaged.disconnect(_on_damaged)
+	if entity.died.is_connected(_on_died):
+		entity.died.disconnect(_on_died)
+	if entity.animation_requested.is_connected(_on_animation_requested):
+		entity.animation_requested.disconnect(_on_animation_requested)
+	if entity.fsm_state_changed.is_connected(_on_fsm_state_changed):
+		entity.fsm_state_changed.disconnect(_on_fsm_state_changed)
+
+
+## 断开 Sprite 与 WeaponAnimation 的回调连接。
+func _disconnect_visual_node_signals() -> void:
+	var sprite: AnimatedSprite2D = get_sprite_node()
+	if sprite:
+		if sprite.frame_changed.is_connected(_on_sprite_frame_changed):
+			sprite.frame_changed.disconnect(_on_sprite_frame_changed)
+		if sprite.has_signal("animation_finished") and sprite.animation_finished.is_connected(_on_animated_sprite_2d_animation_finished):
+			sprite.animation_finished.disconnect(_on_animated_sprite_2d_animation_finished)
+	if weapon_animation and weapon_animation.animation_finished.is_connected(_on_weapon_animation_finished):
+		weapon_animation.animation_finished.disconnect(_on_weapon_animation_finished)
+
+
+func _end_hurt_flash_shader() -> void:
+	if not is_instance_valid(self):
+		return
+	var s: AnimatedSprite2D = get_sprite_node()
+	if s == null or not is_instance_valid(s) or s.material == null:
+		return
+	s.material.set_shader_parameter("is_hurt", false)
+
+
+func _queue_free_if_weakref_valid(wr: WeakRef) -> void:
+	var n: Variant = wr.get_ref()
+	if n is Node and is_instance_valid(n):
+		(n as Node).queue_free()

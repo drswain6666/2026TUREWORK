@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://u3143990676d3"]
+
+[ext_resource type="Texture2D" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1183.png" id="1_icon"]
+[ext_resource type="Script" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+skill_id = &"20015"
+ability_name = "终极时刻"
+icon = ExtResource("1_icon")
+description = "获得攻击力加成，持续8秒"
+cooldown = 2.0
+energy_cost = 80.0
+parameters = {}
+is_passive = false
+tracking_range = 0.0
+ability_range = 0.0
+
+skill_type = &"active_skill"
+
+windup_duration = 0.0
+
+active_duration = 0.0
+
+recovery_duration = 0.0
+
+can_move_during_recovery = true
+
+inspector_growth_mode = false

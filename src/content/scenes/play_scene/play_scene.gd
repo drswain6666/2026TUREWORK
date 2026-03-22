@@ -5,12 +5,10 @@
 class_name PlayScene
 extends Node
 
+const BATTLE_BGM_STREAM: AudioStream = preload("res://assets/audio/Minifantasy_Dungeon_Music/Music/Goblins_Dance_(Battle).wav")
+
 ## 英雄选择界面场景
 @export var hero_select_scene: PackedScene
-
-@export_group("英雄场景配置")
-@export var garen_scene: PackedScene
-@export var vayne_scene: PackedScene
 
 ## 角色生成位置
 @export var character_spawn_position: Vector2 = Vector2(0, 0)
@@ -21,33 +19,38 @@ var _current_character: Node = null
 var _hero_select_ui: Control = null
 var _screen_transition: ColorRect = null
 var _battle_hud: BattleHUD = null
-var _wave_manager: Node = null
+var _level_manager: Node = null
 var _entity_layer: Node2D = null
-var _level_started: bool = false
 var _level_ended: bool = false
-const WAVE_STATE_WAITING_CONFIRM: int = 2
+
+const DEFAULT_HERO_ID: String = "garen"
 
 
 func _ready() -> void:
 	Engine.max_fps = 60
+	AudioController.play_bgm(BATTLE_BGM_STREAM, 0.5, true)
 	
 	# 从 BattleHUD 获取转场遮罩
-	var battle_hud_node: Node = get_node_or_null("BattleHUD")
-	_battle_hud = battle_hud_node as BattleHUD
+	var hud_node: Node = get_node_or_null("BattleHUD")
+	_battle_hud = hud_node as BattleHUD
 	if _battle_hud:
 		if _battle_hud.screen_transition:
 			_screen_transition = _battle_hud.screen_transition
 			_screen_transition.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_screen_transition.color.a = 1.0
+			var enter_tween := fade_out_overlay()
+			if enter_tween:
+				enter_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		if not _battle_hud.next_wave_confirmed.is_connected(_on_next_wave_confirmed):
 			_battle_hud.next_wave_confirmed.connect(_on_next_wave_confirmed)
 
-	var wave_manager_node: Node = get_node_or_null("EnemyWaveManager")
-	_wave_manager = wave_manager_node
+	var level_manager_node: Node = get_node_or_null("EnemyLevelManager")
+	_level_manager = level_manager_node
 	_apply_configured_map_scene_if_needed()
 	_entity_layer = get_node_or_null("EntityLayer") as Node2D
 	
 	# 检查现有角色（通过 character 组查找，不依赖节点名称）
-	var existing_character = get_tree().get_first_node_in_group("character")
+	var existing_character: Node = get_tree().get_first_node_in_group("character")
 	
 	if existing_character:
 		_current_character = existing_character
@@ -59,18 +62,13 @@ func _ready() -> void:
 	else:
 		_spawn_hero("garen")
 
-
-func _process(_delta: float) -> void:
-	pass
-
-
 func _show_hero_select() -> void:
 	_hero_select_ui = hero_select_scene.instantiate()
 	
 	# 添加到 BattleHUD 上层
-	var battle_hud = get_node_or_null("BattleHUD")
-	if battle_hud:
-		battle_hud.add_child(_hero_select_ui)
+	var hud_node: Node = get_node_or_null("BattleHUD")
+	if hud_node:
+		hud_node.add_child(_hero_select_ui)
 	else:
 		add_child(_hero_select_ui)
 	
@@ -91,17 +89,12 @@ func _on_hero_selected(hero_id: String) -> void:
 
 func _spawn_hero(hero_id: String) -> void:
 	var hero_scene_to_use: PackedScene = null
-	
-	match hero_id:
-		"garen":
-			hero_scene_to_use = garen_scene
-		"vayne":
-			hero_scene_to_use = vayne_scene
-		_:
-			hero_scene_to_use = garen_scene
-	
-	if not hero_scene_to_use:
-		push_warning("[PlayScene] 未配置英雄场景: %s" % hero_id)
+	if is_instance_valid(CharacterRepository):
+		hero_scene_to_use = CharacterRepository.get_hero_packed_scene(hero_id)
+		if hero_scene_to_use == null and hero_id.strip_edges().to_lower() != DEFAULT_HERO_ID:
+			hero_scene_to_use = CharacterRepository.get_hero_packed_scene(DEFAULT_HERO_ID)
+	if hero_scene_to_use == null:
+		push_warning("[PlayScene] 无法从 CharacterRepository 解析英雄场景: %s" % hero_id)
 		return
 	
 	_current_character = hero_scene_to_use.instantiate()
@@ -130,16 +123,15 @@ func handle_game_over(character: Entity) -> void:
 
 
 func _begin_level() -> void:
-	_level_started = true
 	_level_ended = false
-	if _wave_manager:
-		_bind_wave_manager_signals()
-		var started: bool = _wave_manager.start_level()
+	if _level_manager:
+		_bind_level_manager_signals()
+		var started: bool = _level_manager.start_level()
 		if not started:
 			push_warning("[PlayScene] 波次系统启动失败")
 	else:
-		push_warning("[PlayScene] 缺少 EnemyWaveManager 节点")
-	if get_node_or_null("/root/GameFlow"):
+		push_warning("[PlayScene] 缺少 EnemyLevelManager 节点")
+	if is_instance_valid(GameFlow):
 		GameFlow.on_level_started()
 
 
@@ -166,7 +158,7 @@ func _handle_level_win() -> void:
 
 
 func _notify_level_result(is_win: bool) -> void:
-	if get_node_or_null("/root/GameFlow"):
+	if is_instance_valid(GameFlow):
 		if is_win:
 			GameFlow.on_level_win()
 		else:
@@ -175,15 +167,15 @@ func _notify_level_result(is_win: bool) -> void:
 		ResourceLocator.go_to_home_scene()
 
 
-func _bind_wave_manager_signals() -> void:
-	if not _wave_manager:
+func _bind_level_manager_signals() -> void:
+	if not _level_manager:
 		return
-	if not _wave_manager.wave_timer_updated.is_connected(_on_wave_timer_updated):
-		_wave_manager.wave_timer_updated.connect(_on_wave_timer_updated)
-	if not _wave_manager.next_wave_confirmation_requested.is_connected(_on_next_wave_confirmation_requested):
-		_wave_manager.next_wave_confirmation_requested.connect(_on_next_wave_confirmation_requested)
-	if not _wave_manager.all_waves_finished.is_connected(_on_all_waves_finished):
-		_wave_manager.all_waves_finished.connect(_on_all_waves_finished)
+	if not _level_manager.wave_timer_updated.is_connected(_on_wave_timer_updated):
+		_level_manager.wave_timer_updated.connect(_on_wave_timer_updated)
+	if not _level_manager.next_wave_confirmation_requested.is_connected(_on_next_wave_confirmation_requested):
+		_level_manager.next_wave_confirmation_requested.connect(_on_next_wave_confirmation_requested)
+	if not _level_manager.all_waves_finished.is_connected(_on_all_waves_finished):
+		_level_manager.all_waves_finished.connect(_on_all_waves_finished)
 
 
 func _on_wave_timer_updated(_wave_index: int, remaining_seconds: float) -> void:
@@ -198,8 +190,8 @@ func _on_next_wave_confirmation_requested(next_wave_index: int) -> void:
 
 func _on_next_wave_confirmed() -> void:
 	_reset_character_for_new_wave()
-	if _wave_manager and _wave_manager.get_state() == WAVE_STATE_WAITING_CONFIRM:
-		_wave_manager.confirm_start_next_wave()
+	if _level_manager and _level_manager.get_state() == EnemyLevelManager.ManagerState.WAITING_CONFIRM:
+		_level_manager.confirm_start_next_wave()
 
 
 func _on_all_waves_finished() -> void:
@@ -225,11 +217,11 @@ func _reset_character_for_new_wave() -> void:
 
 
 func _apply_configured_map_scene_if_needed() -> void:
-	if not _wave_manager:
+	if not _level_manager:
 		return
-	if not ("level_wave_config" in _wave_manager):
+	if not ("level_config" in _level_manager):
 		return
-	var level_cfg: Resource = _wave_manager.level_wave_config
+	var level_cfg: Resource = _level_manager.level_config
 	if not level_cfg:
 		return
 	if not ("map_scene" in level_cfg):

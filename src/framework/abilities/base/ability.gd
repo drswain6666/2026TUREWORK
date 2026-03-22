@@ -16,6 +16,13 @@
 class_name Ability
 extends Node
 
+enum CastPhase {
+	IDLE,
+	WINDUP,
+	ACTIVE,
+	RECOVERY,
+}
+
 ## 技能数值配置资源
 @export var stats: AbilityStats
 
@@ -27,12 +34,20 @@ extends Node
 			hitbox_toggle_changed.emit(v)
 
 signal hitbox_toggle_changed(state: bool)
-signal ability_hit(target: Node, context: AbilityContext) # 技能命中信号：用于命中时施加Buff等机制
+@warning_ignore("unused_signal")
+signal ability_hit(target: Node, context: AbilityContext) # 技能命中信号：用于命中时施加Buff等机制（由 Manifest 等外部 emit）
 signal ability_finished() # 技能结束信号：当技能持续时间结束时发出，用于延迟冷却时间
+signal cast_phase_changed(new_phase: CastPhase, old_phase: CastPhase)
 
 var current_cooldown: float
 var _is_finished: bool = false # 标记技能是否已结束
 var is_casting: bool = false # 标记技能是否正在施放中
+var _current_phase: CastPhase = CastPhase.IDLE
+var _cast_serial: int = 0
+var _cached_context: AbilityContext = null
+var _current_windup_duration: float = 0.0
+var _current_active_duration: float = 0.0
+var _current_recovery_duration: float = 0.0
 
 ## 获取该技能定义的范围组件
 func get_range_component() -> AbilityRange:
@@ -49,30 +64,119 @@ func get_target_searcher() -> AbilityTargetSearcher:
 	return null
 
 ## 激活技能
-## [br]创建 [AbilityContext] 并触发所有子组件的 [method AbilityComponent.activate]。
+## [br]若 [param injected_context] 非空，则直接使用该上下文（目标已由调用方预填）；
+## [br]否则创建新 [AbilityContext] 并自行执行目标搜索。
 ## [br][br]
 ## @param entity 释放技能的实体
-func activate(entity: Node) -> void:
-	# .new会自动调用_init函数
-	var context = AbilityContext.new(entity, self)
+## @param injected_context 由 AbilityController 预构建并预填目标的上下文（可选）
+func activate(entity: Node, injected_context: AbilityContext = null) -> void:
+	if is_casting:
+		return
 
-	_activate_components(context)
+	var context: AbilityContext
+	if injected_context != null:
+		context = injected_context
+	else:
+		context = AbilityContext.new(entity, self)
+	_cached_context = context
 
-func _activate_components(context: AbilityContext):
-	# 重置结束标志
-	_is_finished = false
-	# 标记为正在施放
-	is_casting = true
-	
-	# 优先执行目标搜索器，确保 context.targets 被填充
+	if is_passive_skill():
+		_activate_passive_components(context)
+		return
+
+	_prepare_cast_durations(entity)
+	_reset_cast_state()
+
+	# 仅当 context 中没有预填目标时才执行目标搜索，避免与 trigger_ability 的搜索重复。
 	var target_searcher = get_target_searcher()
-	if target_searcher:
+	if target_searcher and not context.has_targets():
 		target_searcher.activate(context)
-	
-	# 然后执行其他组件
+
+	_run_cast_timeline(_cast_serial)
+
+func _activate_all_non_target_components(context: AbilityContext) -> void:
+	var target_searcher = get_target_searcher()
 	for child in get_children():
 		if child is AbilityComponent and child != target_searcher:
 			child.activate(context)
+
+
+func _activate_phase_components(context: AbilityContext, phase: CastPhase) -> void:
+	var target_searcher = get_target_searcher()
+	for child in get_children():
+		if not (child is AbilityComponent) or child == target_searcher:
+			continue
+		var component := child as AbilityComponent
+		if component.should_execute_in_phase(phase):
+			component.activate(context)
+
+
+func _activate_passive_components(context: AbilityContext) -> void:
+	_activate_all_non_target_components(context)
+
+
+func _reset_cast_state() -> void:
+	_is_finished = false
+	is_casting = true
+	hitbox_toggle = false
+	_cast_serial += 1
+
+
+func _prepare_cast_durations(entity: Node) -> void:
+	var windup: float = 0.0
+	var active: float = 0.0
+	var recovery: float = 0.0
+	if stats:
+		var timeline: Vector3 = stats.resolve_timeline_durations()
+		windup = timeline.x
+		active = timeline.y
+		recovery = timeline.z
+
+	# 普攻三阶段时长按攻速等比缩放，不依赖反查 AbilityController。
+	if stats and stats.is_basic_attack_skill():
+		var attack_speed: float = 1.0
+		if entity and entity.has_method("get_stat"):
+			attack_speed = maxf(0.01, float(entity.get_stat(StatType.Type.ATTACK_SPEED)))
+		windup /= attack_speed
+		active /= attack_speed
+		recovery /= attack_speed
+
+	_current_windup_duration = maxf(0.0, windup)
+	_current_active_duration = maxf(0.0, active)
+	_current_recovery_duration = maxf(0.0, recovery)
+
+
+func _run_cast_timeline(serial: int) -> void:
+	_set_phase(CastPhase.WINDUP)
+	_activate_phase_components(_cached_context, CastPhase.WINDUP)
+	if not _is_serial_valid(serial):
+		return
+	if _current_windup_duration > 0.0:
+		await get_tree().create_timer(_current_windup_duration, false).timeout
+	if not _is_serial_valid(serial):
+		return
+
+	_set_phase(CastPhase.ACTIVE)
+	_activate_phase_components(_cached_context, CastPhase.ACTIVE)
+	if not _is_serial_valid(serial):
+		return
+	hitbox_toggle = true
+	if _current_active_duration > 0.0:
+		await get_tree().create_timer(_current_active_duration, false).timeout
+	if not _is_serial_valid(serial):
+		return
+
+	hitbox_toggle = false
+	_set_phase(CastPhase.RECOVERY)
+	_activate_phase_components(_cached_context, CastPhase.RECOVERY)
+	if not _is_serial_valid(serial):
+		return
+	if _current_recovery_duration > 0.0:
+		await get_tree().create_timer(_current_recovery_duration, false).timeout
+	if not _is_serial_valid(serial):
+		return
+
+	finish()
 
 ## 通知技能结束（由组件调用）
 ## [br]当技能的持续时间结束时，组件应调用此方法通知技能结束。
@@ -80,5 +184,54 @@ func _activate_components(context: AbilityContext):
 func finish() -> void:
 	if not _is_finished:
 		_is_finished = true
+		_cast_serial += 1
+		_cached_context = null
+		hitbox_toggle = false
+		_set_phase(CastPhase.IDLE)
 		is_casting = false # 清除施放状态
 		ability_finished.emit()
+
+
+func interrupt(force_close_hitbox: bool = true) -> void:
+	if not is_casting:
+		return
+	_cast_serial += 1
+	_cached_context = null
+	_is_finished = false
+	if force_close_hitbox:
+		hitbox_toggle = false
+	finish()
+
+
+func is_in_windup_or_active() -> bool:
+	return _current_phase == CastPhase.WINDUP or _current_phase == CastPhase.ACTIVE
+
+
+func is_in_recovery() -> bool:
+	return _current_phase == CastPhase.RECOVERY
+
+
+func can_move_during_recovery() -> bool:
+	if not stats:
+		return true
+	return stats.can_move_during_recovery
+
+
+func get_current_phase() -> CastPhase:
+	return _current_phase
+
+
+func _set_phase(new_phase: CastPhase) -> void:
+	if _current_phase == new_phase:
+		return
+	var old_phase: CastPhase = _current_phase
+	_current_phase = new_phase
+	cast_phase_changed.emit(new_phase, old_phase)
+
+
+func _is_serial_valid(serial: int) -> bool:
+	return is_casting and serial == _cast_serial
+
+
+func is_passive_skill() -> bool:
+	return stats != null and stats.is_passive_skill_type()

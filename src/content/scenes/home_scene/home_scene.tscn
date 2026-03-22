@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://did67af7jfllu"]
 
-[ext_resource type="PackedScene" path="res://src/ui/menus/home_menu.tscn" id="1_home_menu"]
+[ext_resource type="PackedScene" path="res://src/ui/screens/home_menu/home_menu.tscn" id="1_home_menu"]
 
 [node name="HomeScene" type="Control"]
 layout_mode = 3

@@ -1,0 +1,123 @@
+[gd_scene format=3 uid="uid://bxm4n8k2p0q1r"]
+
+[ext_resource type="PackedScene" uid="uid://bvo2c6r75js6" path="res://src/ui/battle_hud/components/spell_bar/spell_bar.tscn" id="1_spell_bar"]
+[ext_resource type="PackedScene" uid="uid://dvxe037p0o8lp" path="res://src/ui/battle_hud/components/player_stats_panel/player_stats_panel.tscn" id="2_player_stats"]
+[ext_resource type="PackedScene" uid="uid://tte264qfg6nh" path="res://src/ui/battle_hud/components/player_vitals_panel/player_vitals_panel.tscn" id="3_player_vitals"]
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="4_pixel_theme"]
+
+[node name="BottomMainHud" type="PanelContainer" unique_id=2043732902]
+texture_filter = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -405.0
+offset_top = -182.0
+offset_right = 405.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("4_pixel_theme")
+theme_type_variation = &"PanelEmphasis"
+
+[node name="BottomContent" type="HBoxContainer" parent="." unique_id=172635830]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="LeftStatsPanel" parent="BottomContent" unique_id=1637816656 instance=ExtResource("2_player_stats")]
+layout_mode = 2
+
+[node name="CenterPanel" type="PanelContainer" parent="BottomContent" unique_id=1938145048]
+custom_minimum_size = Vector2(130, 130)
+layout_mode = 2
+theme_type_variation = &"PanelRound"
+
+[node name="CenterVBox" type="VBoxContainer" parent="BottomContent/CenterPanel" unique_id=98489443]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="AvatarWrap" type="Control" parent="BottomContent/CenterPanel/CenterVBox" unique_id=95130157]
+custom_minimum_size = Vector2(112, 90)
+layout_mode = 2
+
+[node name="AvatarOuter" type="PanelContainer" parent="BottomContent/CenterPanel/CenterVBox/AvatarWrap" unique_id=767689425]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -44.0
+offset_top = -44.0
+offset_right = 44.0
+offset_bottom = 44.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"PanelRound"
+
+[node name="ExpRing" type="TextureProgressBar" parent="BottomContent/CenterPanel/CenterVBox/AvatarWrap" unique_id=1996809139]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -41.0
+offset_top = -41.0
+offset_right = 41.0
+offset_bottom = 41.0
+grow_horizontal = 2
+grow_vertical = 2
+max_value = 1.0
+step = 0.01
+fill_mode = 4
+radial_initial_angle = 270.0
+tint_under = Color(0.2, 0.2, 0.23, 0.95)
+tint_progress = Color(0.87, 0.72, 0.28, 1)
+
+[node name="AvatarMark" type="Label" parent="BottomContent/CenterPanel/CenterVBox/AvatarWrap" unique_id=911758465]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 26.0
+offset_right = 98.0
+offset_bottom = 63.0
+theme_type_variation = &"Label_28"
+text = "Hero"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ExpInfoRow" type="HBoxContainer" parent="BottomContent/CenterPanel/CenterVBox" unique_id=2108418786]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="LevelText" type="Label" parent="BottomContent/CenterPanel/CenterVBox/ExpInfoRow" unique_id=1794903789]
+layout_mode = 2
+theme_type_variation = &"Label_20"
+text = "Lv.1"
+horizontal_alignment = 1
+
+[node name="ExpText" type="Label" parent="BottomContent/CenterPanel/CenterVBox/ExpInfoRow" unique_id=1327342409]
+layout_mode = 2
+theme_type_variation = &"Label_16"
+text = "0 / 0"
+horizontal_alignment = 1
+
+[node name="RightPanel" type="PanelContainer" parent="BottomContent" unique_id=888683719]
+custom_minimum_size = Vector2(450, 108)
+layout_mode = 2
+theme_type_variation = &"PanelPrimary"
+
+[node name="VBox" type="VBoxContainer" parent="BottomContent/RightPanel" unique_id=671680239]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SpellBar" parent="BottomContent/RightPanel/VBox" unique_id=1655953859 instance=ExtResource("1_spell_bar")]
+layout_mode = 2
+
+[node name="PlayerVitalsPanel" parent="BottomContent/RightPanel/VBox" unique_id=99390725 instance=ExtResource("3_player_vitals")]
+layout_mode = 2

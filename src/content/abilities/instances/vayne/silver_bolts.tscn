@@ -1,8 +1,0 @@
-[gd_scene format=3 uid="uid://dul82i2he4bw6"]
-
-[ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
-[ext_resource type="Resource" uid="uid://fype8ugfptl4" path="res://resources/stats/abilities/vayne/silver_bolts.tres" id="3_stats"]
-
-[node name="SilverBolts" type="Node" unique_id=1912012789]
-script = ExtResource("1_ability")
-stats = ExtResource("3_stats")

@@ -27,15 +27,28 @@ buses/default_bus_layout="res://resources/audio/default_bus_layout.tres"
 ResourceLocator="*res://src/core/autoload/resource_locator.gd"
 FloatText="*res://src/core/autoload/float_text.gd"
 AudioController="*res://src/core/autoload/audio_controller.tscn"
+AudioSettings="*res://src/core/autoload/audio_settings_service.gd"
 EventBus="*res://src/core/autoload/event_bus.gd"
 CursorManager="*res://src/core/autoload/cursor_manager.gd"
 GameFlow="*res://src/core/autoload/game_flow.gd"
+BuffRepository="*res://src/core/autoload/buff_repository.gd"
+CharacterRepository="*res://src/core/autoload/character_repository.gd"
+SkillRepository="*res://src/core/autoload/skill_repository.gd"
 
 [display]
 
 window/size/viewport_width=1980
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/excel_update/plugin.cfg")
+
+[gui]
+
+theme/custom="res://src/ui/theme/pixel_ui_theme.tres"
 
 [input]
 

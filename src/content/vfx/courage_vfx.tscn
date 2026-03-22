@@ -77,4 +77,4 @@ texture_filter = 1
 material = SubResource("CanvasItemMaterial_30205")
 sprite_frames = SubResource("SpriteFrames_courage")
 autoplay = "default"
-frame_progress = 0.852546
+frame_progress = 0.8145296

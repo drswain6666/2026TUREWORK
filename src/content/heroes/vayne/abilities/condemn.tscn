@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://byte8ph7wdpdh"]
+
+[ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
+[ext_resource type="Resource" uid="uid://djubpd5st23ue" path="res://resources/stats/abilities/vayne/20014.tres" id="3_stats"]
+[ext_resource type="Script" uid="uid://c16btl481tngq" path="res://src/framework/abilities/components/ability_target_unit_under_cursor.gd" id="5_target_searcher"]
+[ext_resource type="Script" uid="uid://ci7f4rcjapq7t" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="6_spawn"]
+[ext_resource type="PackedScene" uid="uid://condemnbolt01" path="res://src/content/manifestation/condemn_bolt/condemn_bolt.tscn" id="7_bolt"]
+[ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="8_play_sound"]
+[ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_magic.tres" id="9_sound_cfg"]
+
+[node name="Condemn" type="Node" unique_id=2006957153]
+script = ExtResource("1_ability")
+stats = ExtResource("3_stats")
+
+[node name="AbilityTargetUnitUnderCursor" type="Node" parent="." unique_id=1137456288]
+script = ExtResource("5_target_searcher")
+
+[node name="AbilitySpawnManifest" type="Node" parent="." unique_id=1366437574]
+script = ExtResource("6_spawn")
+manifest_scene = ExtResource("7_bolt")
+
+[node name="AbilityPlaySound" type="Node" parent="." unique_id=1703501918]
+script = ExtResource("8_play_sound")
+audio_config = ExtResource("9_sound_cfg")

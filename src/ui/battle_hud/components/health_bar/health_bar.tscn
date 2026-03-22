@@ -1,0 +1,66 @@
+[gd_scene load_steps=3 format=3 uid="uid://btea2d5y3v43o"]
+
+[ext_resource type="Script" uid="uid://cy77q31wri4go" path="res://src/ui/battle_hud/components/health_bar/health_bar.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
+
+[node name="HealthBar" type="Control" node_paths=PackedStringArray("health_fill", "delayed_fill", "health_label")]
+custom_minimum_size = Vector2(400, 36)
+theme = ExtResource("2_pixel_theme")
+layout_mode = 3
+anchors_preset = 0
+offset_right = 200.0
+offset_bottom = 24.0
+script = ExtResource("1_script")
+health_fill = NodePath("Background/HealthFill")
+delayed_fill = NodePath("Background/DelayedFill")
+health_label = NodePath("HealthLabel")
+
+[node name="Border" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.08, 0.13, 0.95)
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1, 0.14, 0.2, 0.95)
+
+[node name="DelayedFill" type="ColorRect" parent="Background"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 196.0
+grow_vertical = 2
+color = Color(0.98, 0.99, 1, 0.42)
+
+[node name="HealthFill" type="ColorRect" parent="Background"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 196.0
+grow_vertical = 2
+color = Color(0.28, 0.84, 0.37, 1)
+
+[node name="HealthLabel" type="Label" parent="."]
+layout_mode = 1
+theme_type_variation = &"Label_12"
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "100 / 100"
+horizontal_alignment = 1
+vertical_alignment = 1

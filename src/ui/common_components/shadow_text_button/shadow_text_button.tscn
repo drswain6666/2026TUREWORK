@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://bsa3idlfo5o1"]
+
+[ext_resource type="Script" uid="uid://5ldc3rixim0i" path="res://src/ui/common_components/shadow_text_button/shadow_text_button.gd" id="1_shadow_text_button_script"]
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
+[ext_resource type="Texture2D" uid="uid://digl5mb65gkah" path="res://assets/ui/2D Pixel Quest Vol.3 - The UI-GUI/Menu Buttons And Switch/Menu Buttons/F_UI_ButtonSelector_1.png" id="3_selector_texture"]
+
+[node name="ShadowTextButton" type="Button" unique_id=1873830844]
+theme = ExtResource("2_pixel_theme")
+theme_type_variation = &"ButtonMedium"
+script = ExtResource("1_shadow_text_button_script")
+shadow_offset = Vector2(10, 10)
+selector_extra_width = 40.0
+
+[node name="FocusSelector" type="NinePatchRect" parent="." unique_id=1857016443]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_selector_texture")
+draw_center = false
+patch_margin_left = 20
+patch_margin_right = 20
+
+[node name="TextShadow" type="Label" parent="." unique_id=470762221]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"Label_36"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TextMain" type="Label" parent="." unique_id=902514424]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"Label_36"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -125,17 +125,8 @@ func _get_duration(context: AbilityContext) -> float:
 		var params = context.ability.stats.parameters
 		if params.has("duration"):
 			return params["duration"]
-	
-	# 2. 尝试从同技能下的 AbilityHitboxToggle 获取（如果是周期性模式）
-	var ability = context.ability
-	if ability:
-		for child in ability.get_children():
-			if child is AbilityHitboxToggle:
-				var hitbox_toggle = child as AbilityHitboxToggle
-				if hitbox_toggle.periodic_mode:
-					return hitbox_toggle.total_duration
-	
-	# 3. 检查 Manifest 场景路径：如果是即时技能（如 SlashManifest），不等待 duration
+
+	# 2. 检查 Manifest 场景路径：如果是即时技能（如 SlashManifest），不等待 duration
 	# 这些技能会在动画结束时自行销毁，不需要等待固定的 duration
 	if manifest_scene:
 		var scene_path = manifest_scene.resource_path
@@ -143,7 +134,7 @@ func _get_duration(context: AbilityContext) -> float:
 		if "slash" in scene_path.to_lower() or "projectile" in scene_path.to_lower():
 			return 0.0  # 不等待 duration，让 Manifest 自行销毁
 	
-	# 4. 使用默认值
+	# 3. 使用默认值
 	return duration
 
 

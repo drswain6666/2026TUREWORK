@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://b4telgflk2jko" path="res://src/content/abilities/instances/enemy/skeleton_stash.tscn" id="6_lm2m6"]
 [ext_resource type="PackedScene" uid="uid://df7mjlhl8x386" path="res://src/content/vfx/hit_particles.tscn" id="7_jafab"]
 [ext_resource type="Script" uid="uid://dxrpi2hjaj7tl" path="res://src/framework/components/pathfinding.gd" id="10_tgcwm"]
-[ext_resource type="Resource" uid="uid://jnfkq14bpcv8" path="res://resources/stats/enemies/skeleton_basic.tres" id="12_stats_res"]
+[ext_resource type="Resource" uid="uid://jnfkq14bpcv8" path="res://resources/stats/enemies/40001.tres" id="12_stats_res"]
 [ext_resource type="Script" uid="uid://qwhp10hubtcj" path="res://src/framework/components/health_component.gd" id="13_health"]
 [ext_resource type="Script" uid="uid://cppidkpmix460" path="res://src/framework/components/mover_component.gd" id="14_mover"]
 [ext_resource type="Script" uid="uid://cv55q2fa1c8lp" path="res://src/framework/components/state_machine/fsm.gd" id="15_fsm"]
@@ -21,6 +21,7 @@
 [ext_resource type="Script" uid="uid://bgq0ja7443jo" path="res://src/framework/components/combat/hurtbox.gd" id="19_hurtbox"]
 [ext_resource type="Script" uid="uid://ci61dn7b6vkfu" path="res://src/framework/components/interactable_component.gd" id="20_interact"]
 [ext_resource type="Script" uid="uid://dxe6yvkhcqq17" path="res://src/framework/components/shadow_component.gd" id="23_shadow"]
+[ext_resource type="Script" uid="uid://cr4aa6ueqcrpw" path="res://src/framework/components/overhead_vitals_bar_component.gd" id="24_overhead_bar_comp"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_kjshh"]
 
@@ -399,6 +400,11 @@ shape = SubResource("CapsuleShape2D_kjshh")
 [node name="ShadowComponent" type="Node2D" parent="Components" unique_id=248235574]
 script = ExtResource("23_shadow")
 shadow_width_ratio = 1.3
+
+[node name="OverheadVitalsBarComponent" type="Node" parent="Components" unique_id=198853141]
+script = ExtResource("24_overhead_bar_comp")
+bar_offset = Vector2(0, -20)
+bar_size = Vector2(90, 10)
 
 [node name="FSM" type="Node" parent="." unique_id=953608626 node_paths=PackedStringArray("initial_state")]
 script = ExtResource("15_fsm")

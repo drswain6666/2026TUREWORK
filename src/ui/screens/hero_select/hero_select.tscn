@@ -1,0 +1,116 @@
+[gd_scene format=3 uid="uid://d1xnjtso3dpd"]
+
+[ext_resource type="Script" uid="uid://drwp04vdla1d7" path="res://src/ui/screens/hero_select/hero_select.gd" id="1_hero_select"]
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
+[ext_resource type="Texture2D" uid="uid://dn41cc3ghacaj" path="res://assets/ui/kenney_fantasy-ui-borders/Default/Border/panel-border-000.png" id="4_bg_scroll_tex"]
+[ext_resource type="Shader" uid="uid://bya6n0uv8icgy" path="res://src/ui/screens/home_menu/background_scroll_fx.gdshader" id="5_bg_shader"]
+[ext_resource type="PackedScene" uid="uid://bsa3idlfo5o1" path="res://src/ui/common_components/shadow_text_button/shadow_text_button.tscn" id="7_shadow_text_button"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bg_fx"]
+shader = ExtResource("5_bg_shader")
+shader_parameter/scroll_speed = Vector2(-0.1, -0.1)
+shader_parameter/tiling = Vector2(6, 3)
+shader_parameter/layer_alpha = 0.3
+shader_parameter/enable_pulse = false
+shader_parameter/pulse_speed = 0.25
+shader_parameter/pulse_amplitude = 0.08
+shader_parameter/tint = Color(1, 1, 1, 1)
+
+[node name="HeroSelect" type="Control" unique_id=1244857559]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_pixel_theme")
+script = ExtResource("1_hero_select")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=685407941]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.21960784, 0.16862746, 0.2, 1)
+
+[node name="BackgroundFx" type="TextureRect" parent="." unique_id=498274000]
+texture_filter = 1
+texture_repeat = 2
+material = SubResource("ShaderMaterial_bg_fx")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_bg_scroll_tex")
+
+[node name="CenterLayer" type="CenterContainer" parent="." unique_id=661382521]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainCard" type="PanelContainer" parent="CenterLayer" unique_id=340893379]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(700, 520)
+layout_mode = 2
+theme_type_variation = &"HomeMenu"
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterLayer/MainCard" unique_id=1711804611]
+layout_mode = 2
+theme_override_constants/margin_left = 42
+theme_override_constants/margin_top = 80
+theme_override_constants/margin_right = 42
+theme_override_constants/margin_bottom = 30
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterLayer/MainCard/MarginContainer" unique_id=1181114782]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TitleLabel" type="Label" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer" unique_id=704810572]
+texture_filter = 1
+layout_mode = 2
+theme_type_variation = &"Label_36"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 20
+theme_override_font_sizes/font_size = 60
+text = "选择你的英雄"
+horizontal_alignment = 1
+
+[node name="SeparatorSlot" type="MarginContainer" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer" unique_id=11898577]
+layout_mode = 2
+theme_override_constants/margin_left = 120
+theme_override_constants/margin_top = -20
+theme_override_constants/margin_right = 120
+theme_override_constants/margin_bottom = 0
+
+[node name="HSeparator" type="HSeparator" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer/SeparatorSlot" unique_id=862600035]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Buttons" type="VBoxContainer" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer" unique_id=956432729]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="GarenButton" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons" unique_id=1601013048 instance=ExtResource("7_shadow_text_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 84)
+layout_mode = 2
+size_flags_horizontal = 4
+display_text = "近战战士"
+
+[node name="VayneButton" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons" unique_id=368886670 instance=ExtResource("7_shadow_text_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 84)
+layout_mode = 2
+size_flags_horizontal = 4
+display_text = "远程射手"

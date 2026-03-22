@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://pekxdmravmts"]
+
+[ext_resource type="Texture2D" uid="uid://237dyyrhk1vr" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1229.png" id="1_dkent"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20010_lv1.tres" id="lvl_sync_1"]
+
+[resource]
+script = ExtResource("1_stats")
+inspector_growth_mode = true
+skill_id = &"20010"
+ability_name = "暗影猎手"
+icon = ExtResource("1_dkent")
+description = "被动：移动速度+15%"
+is_passive = true
+skill_type = &"passive_ability"
+cooldown = 0.0
+parameters = {}
+level_stats = {1: ExtResource("lvl_sync_1")}
+
+initial_level = 1
+
+max_level = 1

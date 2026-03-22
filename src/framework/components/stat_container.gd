@@ -13,6 +13,7 @@ signal stat_changed(stat_type: int, old_value: float, new_value: float)
 signal modifier_added(modifier)
 ## 修饰器被移除时触发
 signal modifier_removed(source_id: String, stat_type: int)
+const ALL_STAT_TYPES: int = -1
 
 ## 基础属性值缓存（从 EntityStats 读取）
 var _base_stats: Dictionary = {}
@@ -42,12 +43,15 @@ func initialize(stats) -> void:
 	_dirty_flags.clear()
 	
 	# 使用 StatType.Type 枚举值确保一致性
-	# 0=MAX_HEALTH, 1=CURRENT_HEALTH, 2=MOVE_SPEED
-	# 3=ATTACK_POWER, 4=ATTACK_SPEED, 5=DEFENSE, 6=CRIT_RATE, 7=CRIT_DAMAGE
-	# 8=ABILITY_RANGE_BONUS
+	# 0=MAX_HEALTH, 1=CURRENT_HEALTH, 2=MAX_ENERGY, 3=CURRENT_ENERGY, 4=MOVE_SPEED
+	# 5=ATTACK_POWER, 6=ATTACK_SPEED, 7=DEFENSE, 8=CRIT_RATE, 9=CRIT_DAMAGE
+	# 10=ENERGY_REGEN, 11=ABILITY_RANGE_BONUS
 	
 	# 映射 EntityStats 的属性
 	_base_stats[StatType.Type.MAX_HEALTH] = stats.max_health
+	_base_stats[StatType.Type.MAX_ENERGY] = stats.energy_max if "energy_max" in stats else 0.0
+	_base_stats[StatType.Type.CURRENT_ENERGY] = stats.energy_current if "energy_current" in stats else _base_stats[StatType.Type.MAX_ENERGY]
+	_base_stats[StatType.Type.ENERGY_REGEN] = stats.energy_regen_per_second if "energy_regen_per_second" in stats else 0.0
 	_base_stats[StatType.Type.MOVE_SPEED] = stats.speed
 	
 	# 战斗属性（如果 EntityStats 已扩展）
@@ -87,9 +91,6 @@ func initialize(stats) -> void:
 
 ## 获取属性的最终计算值
 func get_stat(stat_type: int) -> float:
-	# 攻速逻辑先屏蔽：未接入前统一返回 1.0，配置与 Buff 仍保留
-	if stat_type == StatType.Type.ATTACK_SPEED:
-		return 1.0
 	# 如果标记为脏，重新计算
 	if _dirty_flags.get(stat_type, true):
 		_recalculate(stat_type)
@@ -110,7 +111,7 @@ func set_base_stat(stat_type: int, value: float) -> void:
 
 ## 添加一个修饰器
 func add_modifier(mod) -> void:
-	var stat_type: int = mod.stat_type
+	var stat_type: int = int(mod.stat_type)
 	
 	# 确保该属性有修饰器栈
 	if not _modifier_stacks.has(stat_type):
@@ -130,9 +131,9 @@ func add_modifier(mod) -> void:
 
 ## 根据来源 ID 移除修饰器
 ## @param source_id: 来源标识符
-## @param stat_type: 可选，指定只移除某个属性的修饰器。-1 表示移除所有属性
-func remove_modifier(source_id: String, stat_type: int = -1) -> void:
-	if stat_type >= 0:
+## @param stat_type: 可选，指定只移除某个属性的修饰器。ALL_STAT_TYPES 表示移除所有属性
+func remove_modifier(source_id: String, stat_type: int = ALL_STAT_TYPES) -> void:
+	if stat_type > ALL_STAT_TYPES:
 		# 只移除指定属性的修饰器
 		if _modifier_stacks.has(stat_type):
 			_modifier_stacks[stat_type].remove_modifier_by_source(source_id)
@@ -141,7 +142,7 @@ func remove_modifier(source_id: String, stat_type: int = -1) -> void:
 		# 移除所有属性中该来源的修饰器
 		for st in _modifier_stacks.keys():
 			_modifier_stacks[st].remove_modifier_by_source(source_id)
-		modifier_removed.emit(source_id, -1)
+		modifier_removed.emit(source_id, ALL_STAT_TYPES)
 
 
 ## 清空指定属性的所有修饰器
@@ -180,12 +181,15 @@ func debug_print_stat(stat_type: int) -> String:
 	var stat_names: Dictionary = {
 		StatType.Type.MAX_HEALTH: "MAX_HEALTH",
 		StatType.Type.CURRENT_HEALTH: "CURRENT_HEALTH",
+		StatType.Type.MAX_ENERGY: "MAX_ENERGY",
+		StatType.Type.CURRENT_ENERGY: "CURRENT_ENERGY",
 		StatType.Type.MOVE_SPEED: "MOVE_SPEED",
 		StatType.Type.ATTACK_POWER: "ATTACK_POWER",
 		StatType.Type.ATTACK_SPEED: "ATTACK_SPEED",
 		StatType.Type.DEFENSE: "DEFENSE",
 		StatType.Type.CRIT_RATE: "CRIT_RATE",
 		StatType.Type.CRIT_DAMAGE: "CRIT_DAMAGE",
+		StatType.Type.ENERGY_REGEN: "ENERGY_REGEN",
 		StatType.Type.ABILITY_RANGE_BONUS: "ABILITY_RANGE_BONUS",
 	}
 	var stat_name: String = stat_names.get(stat_type, "UNKNOWN")

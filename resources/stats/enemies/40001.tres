@@ -1,0 +1,166 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3 uid="uid://jnfkq14bpcv8"]
+
+[ext_resource type="Script" uid="uid://biw5jtfjtac2i" path="res://src/framework/stats/entity/enemy_stats.gd" id="1_stats"]
+[ext_resource type="Script" uid="uid://cqdj42xirpshm" path="res://src/framework/stats/entity/level_base_stats_entry.gd" id="2_level_entry"]
+
+[sub_resource type="Resource" id="LevelEntry_1"]
+script = ExtResource("2_level_entry")
+level = 1
+required_exp = 0
+max_health = 1000
+speed = 50
+attack_power = 10
+attack_speed = 1
+defense = 0
+crit_rate = 0
+crit_damage = 1.5
+energy_max = 0
+energy_current = 0
+energy_regen_per_second = 0
+
+[sub_resource type="Resource" id="LevelEntry_2"]
+script = ExtResource("2_level_entry")
+level = 2
+required_exp = 0
+max_health = 1000
+speed = 50
+attack_power = 10
+attack_speed = 1
+defense = 0
+crit_rate = 0
+crit_damage = 1.5
+energy_max = 0
+energy_current = 0
+energy_regen_per_second = 0
+
+[sub_resource type="Resource" id="LevelEntry_3"]
+script = ExtResource("2_level_entry")
+level = 3
+required_exp = 0
+max_health = 1000
+speed = 50
+attack_power = 10
+attack_speed = 1
+defense = 0
+crit_rate = 0
+crit_damage = 1.5
+energy_max = 0
+energy_current = 0
+energy_regen_per_second = 0
+
+[sub_resource type="Resource" id="LevelEntry_4"]
+script = ExtResource("2_level_entry")
+level = 4
+required_exp = 0
+max_health = 1000
+speed = 50
+attack_power = 10
+attack_speed = 1
+defense = 0
+crit_rate = 0
+crit_damage = 1.5
+energy_max = 0
+energy_current = 0
+energy_regen_per_second = 0
+
+[sub_resource type="Resource" id="LevelEntry_5"]
+script = ExtResource("2_level_entry")
+level = 5
+required_exp = 0
+max_health = 1000
+speed = 50
+attack_power = 10
+attack_speed = 1
+defense = 0
+crit_rate = 0
+crit_damage = 1.5
+energy_max = 0
+energy_current = 0
+energy_regen_per_second = 0
+
+[sub_resource type="Resource" id="LevelEntry_6"]
+script = ExtResource("2_level_entry")
+level = 6
+required_exp = 0
+max_health = 1000
+speed = 50
+attack_power = 10
+attack_speed = 1
+defense = 0
+crit_rate = 0
+crit_damage = 1.5
+energy_max = 0
+energy_current = 0
+energy_regen_per_second = 0
+
+[sub_resource type="Resource" id="LevelEntry_7"]
+script = ExtResource("2_level_entry")
+level = 7
+required_exp = 0
+max_health = 1000
+speed = 50
+attack_power = 10
+attack_speed = 1
+defense = 0
+crit_rate = 0
+crit_damage = 1.5
+energy_max = 0
+energy_current = 0
+energy_regen_per_second = 0
+
+[sub_resource type="Resource" id="LevelEntry_8"]
+script = ExtResource("2_level_entry")
+level = 8
+required_exp = 0
+max_health = 1000
+speed = 50
+attack_power = 10
+attack_speed = 1
+defense = 0
+crit_rate = 0
+crit_damage = 1.5
+energy_max = 0
+energy_current = 0
+energy_regen_per_second = 0
+
+[sub_resource type="Resource" id="LevelEntry_9"]
+script = ExtResource("2_level_entry")
+level = 9
+required_exp = 0
+max_health = 1000
+speed = 50
+attack_power = 10
+attack_speed = 1
+defense = 0
+crit_rate = 0
+crit_damage = 1.5
+energy_max = 0
+energy_current = 0
+energy_regen_per_second = 0
+
+[sub_resource type="Resource" id="LevelEntry_10"]
+script = ExtResource("2_level_entry")
+level = 10
+required_exp = 0
+max_health = 1000
+speed = 50
+attack_power = 10
+attack_speed = 1
+defense = 0
+crit_rate = 0
+crit_damage = 1.5
+energy_max = 0
+energy_current = 0
+energy_regen_per_second = 0
+
+[resource]
+script = ExtResource("1_stats")
+monster_id = 40001
+enemy_scene_path = "res://src/content/entities/enemies/skeleton/skeleton.tscn"
+exp_reward = 35
+profession_id = &"skeleton"
+level_entries = Array[ExtResource("2_level_entry")]([SubResource("LevelEntry_1"), SubResource("LevelEntry_2"), SubResource("LevelEntry_3"), SubResource("LevelEntry_4"), SubResource("LevelEntry_5"), SubResource("LevelEntry_6"), SubResource("LevelEntry_7"), SubResource("LevelEntry_8"), SubResource("LevelEntry_9"), SubResource("LevelEntry_10")])
+max_health = 9999
+speed = 50
+
+monster_level = 1

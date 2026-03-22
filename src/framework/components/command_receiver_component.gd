@@ -11,7 +11,15 @@ var current_command: PlayerCommand = null : set = _set_command
 
 ## 检查是否拥有有效指令
 func has_command() -> bool:
-	return current_command != null and current_command.type != PlayerCommand.Type.NONE
+	if current_command == null:
+		return false
+	if current_command.type == PlayerCommand.Type.NONE:
+		return false
+	# ATTACK_TARGET 若目标已失效，视为无效指令，避免状态机在 chase/idle 间空转。
+	if current_command.type == PlayerCommand.Type.ATTACK_TARGET:
+		var target_valid: bool = get_target_entity() != null
+		return target_valid
+	return true
 
 ## 设置新指令（通常由输入层或AI层调用）
 func _set_command(cmd: PlayerCommand) -> void:
@@ -31,7 +39,18 @@ func get_target_position() -> Vector2:
 	return current_command.target_position if current_command else Vector2.ZERO
 
 func get_target_entity() -> Node2D:
-	return current_command.target_entity if current_command else null
+	if current_command == null:
+		return null
+	var target := current_command.target_entity
+	if target and not is_instance_valid(target):
+		# 目标已释放，清理悬空引用，避免上层状态机触发 freed object 访问。
+		current_command.target_entity = null
+		return null
+	return target
 
 func get_command_type() -> int:
-	return current_command.type if current_command else PlayerCommand.Type.NONE
+	if current_command == null:
+		return PlayerCommand.Type.NONE
+	if current_command.type == PlayerCommand.Type.ATTACK_TARGET and get_target_entity() == null:
+		return PlayerCommand.Type.NONE
+	return current_command.type

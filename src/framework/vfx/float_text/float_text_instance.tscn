@@ -1,13 +1,7 @@
-[gd_scene load_steps=10 format=3 uid="uid://f6n47wofypa6"]
+[gd_scene load_steps=8 format=3 uid="uid://f6n47wofypa6"]
 
 [ext_resource type="Script" uid="uid://xkkgywq0rh5v" path="res://src/framework/vfx/float_text/float_text_instance.gd" id="1_script"]
-[ext_resource type="FontFile" uid="uid://caa63v7a5ypei" path="res://assets/fonts/Nightgazer12.ttf" id="2_bhsoi"]
-
-[sub_resource type="LabelSettings" id="LabelSettings_1"]
-font = ExtResource("2_bhsoi")
-font_size = 28
-outline_size = 16
-outline_color = Color(0, 0, 0, 1)
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
 
 [sub_resource type="Animation" id="Animation_RESET"]
 resource_name = "RESET"
@@ -230,9 +224,9 @@ offset_top = -20.0
 offset_right = 100.0
 offset_bottom = 20.0
 pivot_offset = Vector2(100, 20)
-theme_override_font_sizes/font_size = 22
+theme = ExtResource("2_pixel_theme")
+theme_type_variation = &"FloatTextDefault"
 text = "飘字效果"
-label_settings = SubResource("LabelSettings_1")
 horizontal_alignment = 1
 vertical_alignment = 1
 

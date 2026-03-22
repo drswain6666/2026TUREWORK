@@ -43,7 +43,7 @@ var max_speed: float = 200.0
 
 var _external_velocity_set: bool = false
 
-const STAT_MOVE_SPEED: int = 2
+const STAT_MOVE_SPEED: int = StatType.Type.MOVE_SPEED
 
 
 func _ready() -> void:

@@ -1,0 +1,184 @@
+[gd_scene format=3 uid="uid://dervl6rpudb5q"]
+
+[ext_resource type="Script" uid="uid://dk3vusw0rpthu" path="res://src/ui/battle_hud/battle_hud.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
+[ext_resource type="PackedScene" uid="uid://d125bdculmnui" path="res://src/ui/battle_hud/components/target_info/target_info_panel.tscn" id="4_target_panel"]
+[ext_resource type="PackedScene" uid="uid://bxm4n8k2p0q1r" path="res://src/ui/battle_hud/bottom_main_hud/bottom_main_hud.tscn" id="5_bottom_main"]
+[ext_resource type="PackedScene" uid="uid://orl8u3sphcw4" path="res://src/ui/battle_hud/components/buff_bar/buff_bar.tscn" id="6_buff_bar"]
+[ext_resource type="PackedScene" uid="uid://bsa3idlfo5o1" path="res://src/ui/common_components/shadow_text_button/shadow_text_button.tscn" id="7_shadow_text_button"]
+
+[node name="BattleHUD" type="CanvasLayer" unique_id=1642506468 node_paths=PackedStringArray("fps_label", "spell_bar", "screen_transition", "timer_label", "exp_bar", "level_inline_label", "exp_text_label", "stats_panel", "player_vitals_panel", "upgrade_hint_label", "next_wave_panel", "next_wave_label", "next_wave_button")]
+layer = 100
+script = ExtResource("1_script")
+fps_label = NodePath("Control/FPSLabel")
+spell_bar = NodePath("Control/BottomMainHud/BottomContent/RightPanel/VBox/SpellBar")
+screen_transition = NodePath("Control/ScreenTransition")
+timer_label = NodePath("Control/TimerLabel")
+exp_bar = NodePath("Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/AvatarWrap/ExpRing")
+level_inline_label = NodePath("Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/ExpInfoRow/LevelText")
+exp_text_label = NodePath("Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/ExpInfoRow/ExpText")
+stats_panel = NodePath("Control/BottomMainHud/BottomContent/LeftStatsPanel")
+player_vitals_panel = NodePath("Control/BottomMainHud/BottomContent/RightPanel/VBox/PlayerVitalsPanel")
+upgrade_hint_label = NodePath("Control/UpgradeHintLabel")
+next_wave_panel = NodePath("Control/NextWavePanel")
+next_wave_label = NodePath("Control/NextWavePanel/PanelContainer/VBoxContainer/NextWaveLabel")
+next_wave_button = NodePath("Control/NextWavePanel/PanelContainer/VBoxContainer/StartNextWaveButton")
+
+[node name="Control" type="Control" parent="." unique_id=1430830075]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_pixel_theme")
+
+[node name="UpgradeHintLabel" type="Label" parent="Control" unique_id=641217694]
+layout_mode = 0
+offset_left = 599.0
+offset_top = 753.0
+offset_right = 1827.0
+offset_bottom = 809.0
+theme_type_variation = &"Label_36"
+text = "升级！+1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomMainHud" parent="Control" unique_id=1634152595 instance=ExtResource("5_bottom_main")]
+layout_mode = 0
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 549.0
+offset_top = 870.0
+offset_right = 1447.0
+offset_bottom = 1065.0
+grow_horizontal = 1
+grow_vertical = 1
+
+[node name="FPSLabel" type="Label" parent="Control" unique_id=188705140]
+layout_mode = 0
+offset_left = 1820.0
+offset_top = 82.0
+offset_right = 1960.0
+offset_bottom = 124.0
+theme_type_variation = &"Label_12"
+text = "FPS: 60"
+
+[node name="TimerLabel" type="Label" parent="Control" unique_id=79192600]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -132.0
+offset_top = 26.0
+offset_right = 132.0
+offset_bottom = 72.0
+grow_horizontal = 2
+theme_type_variation = &"Label_28"
+text = "Time: 0"
+horizontal_alignment = 1
+
+[node name="TargetInfoPanel" parent="Control" unique_id=1363696829 instance=ExtResource("4_target_panel")]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 6.000122
+offset_top = -1067.0
+offset_right = 406.00012
+offset_bottom = -838.0
+grow_vertical = 0
+
+[node name="BuffBar" parent="Control" unique_id=1015684334 instance=ExtResource("6_buff_bar")]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -431.0
+offset_top = -266.0
+offset_right = -231.0
+offset_bottom = -210.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="PauseBtn" parent="Control" unique_id=884061478 instance=ExtResource("7_shadow_text_button")]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -159.0
+offset_top = 20.0
+offset_right = -19.0
+offset_bottom = 70.0
+grow_horizontal = 0
+display_text = "Pause"
+
+[node name="NextWavePanel" type="Control" parent="Control" unique_id=811013312]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dimmer" type="ColorRect" parent="Control/NextWavePanel" unique_id=32711480]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.35)
+
+[node name="PanelContainer" type="PanelContainer" parent="Control/NextWavePanel" unique_id=1106478944]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -90.0
+offset_right = 200.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+rotation = 0.0011579144
+theme_type_variation = &"PanelPopup"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/NextWavePanel/PanelContainer" unique_id=1497757814]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="NextWaveLabel" type="Label" parent="Control/NextWavePanel/PanelContainer/VBoxContainer" unique_id=363190545]
+layout_mode = 2
+theme_type_variation = &"Label_28"
+text = "第 1 波已结束
+确认开始第 2 波"
+horizontal_alignment = 1
+
+[node name="StartNextWaveButton" parent="Control/NextWavePanel/PanelContainer/VBoxContainer" unique_id=1594677749 instance=ExtResource("7_shadow_text_button")]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"ButtonAccent"
+display_text = "下一波"
+
+[node name="ScreenTransition" type="ColorRect" parent="Control" unique_id=273216622]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[connection signal="pressed" from="Control/PauseBtn" to="." method="_on_pause_btn_pressed"]

@@ -12,6 +12,9 @@
 class_name AbilityController
 extends Node
 
+const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
+const NO_TARGET_TYPE: int = AbilityTargetSearcher.TargetType.NONE
+
 ## 技能槽位枚举（中性编号，与键位解耦）
 enum Slot {
 	PASSIVE,  ## 被动技能槽
@@ -21,14 +24,40 @@ enum Slot {
 	SLOT_4,   ## 技能槽4（大招）
 }
 
+## 施放失败原因枚举
+enum CastFailReason {
+	NO_TARGET,           ## 没有有效目标
+	TARGET_OUT_OF_RANGE, ## 目标超出范围
+	ENERGY_NOT_ENOUGH,   ## 能量不足
+	COOLDOWN,            ## 技能冷却中
+	SKILL_NOT_ACTIVATED, ## 技能未激活（等级为 0）
+}
+
+## 技能施放失败信号：逻辑层发出，表现层（BattleHUD）负责飘字展示。
+## @param reason CastFailReason 枚举值
+## @param ability 尝试施放的技能
+## @param hint 附加提示（NO_TARGET 时传入 AbilityTargetSearcher.TargetType）
+signal cast_failed(reason: int, ability: Ability, hint: int)
+
 var abilities: Array[Ability] = []
 var cooldowns: Dictionary = {}
+## 事件驱动冷却：记录每个技能冷却到期的绝对时间（毫秒）
+var _cooldown_end_msec: Dictionary = {}
 var entity: Node = null
+var available_skill_points: int = 0
+var upgrade_cost_constant: int = 1
+var global_can_upgrade: bool = false
+## key=skill_id, value={current_level,max_level,can_upgrade}
+var _skill_states: Dictionary = {}
 
 ## 防抖：记录上次显示"目标超出范围"提示的时间
 var _last_out_of_range_warning_time: int = 0
 ## 防抖时间间隔（毫秒）
 var _warning_debounce_ms: int = 500
+var _last_not_activated_warning_time: int = 0
+var _active_ability: Ability = null
+## 普攻锁计时结束时间（毫秒）
+var _basic_attack_lock_end_msec: int = 0
 
 @export_group("键位配置")
 
@@ -79,13 +108,71 @@ func _ready() -> void:
 	# 如果没有在 Inspector 中指定普攻，默认使用第一个技能
 	if basic_attack == null and abilities.size() > 0:
 		basic_attack = abilities[0]
-	
+
+	# 为所有技能（含普攻）应用初始 lv1 配置。
+	# 此处与技能升级逻辑解耦：_build_skill_states 只处理成长系统（升级/加点），
+	# 而 lv1.tres 中的三阶段时长等运行时配置需要在此统一初始化。
+	for ability in _get_all_abilities():
+		_apply_initial_stats(ability)
+
 	# MOBA 核心机制：同步感知范围与普攻范围
 	_sync_sensor_range()
+	_bind_basic_attack_phase_signal()
 	
 	# 延迟激活被动技能，确保 BuffComponent 已初始化
 	# 使用 call_deferred 确保在 Entity._ready() 完成后再激活
 	call_deferred("activate_passive")
+	set_process(false)
+
+
+func initialize_skill_progression(initial_skill_points: int, upgrade_cost: int) -> void:
+	available_skill_points = maxi(0, initial_skill_points)
+	upgrade_cost_constant = maxi(0, upgrade_cost)
+	_build_skill_states()
+	EventBus.skill_points_changed.emit(entity, available_skill_points)
+	_recompute_upgrade_states(true)
+
+
+func grant_skill_points(points: int) -> void:
+	if points <= 0:
+		return
+	available_skill_points = maxi(0, available_skill_points + points)
+	EventBus.skill_points_changed.emit(entity, available_skill_points)
+	_recompute_upgrade_states(true)
+
+
+func try_upgrade_skill(skill_id: StringName) -> bool:
+	if skill_id.is_empty() or not _skill_states.has(skill_id):
+		return false
+	var state: Dictionary = _skill_states[skill_id]
+	var current_skill_level: int = int(state.get("current_level", 0))
+	var skill_max_level: int = int(state.get("max_level", 1))
+	if current_skill_level >= skill_max_level:
+		return false
+	var cost: int = maxi(0, upgrade_cost_constant)
+	if available_skill_points < cost:
+		return false
+	available_skill_points = maxi(0, available_skill_points - cost)
+	var old_level: int = current_skill_level
+	var new_level: int = clampi(current_skill_level + 1, 1, skill_max_level)
+	state["current_level"] = new_level
+	_skill_states[skill_id] = state
+	apply_skill_level_stats(skill_id, new_level)
+	EventBus.skill_level_changed.emit(entity, skill_id, old_level, new_level)
+	EventBus.skill_points_changed.emit(entity, available_skill_points)
+	_recompute_upgrade_states(true)
+	return true
+
+
+func get_all_skill_states() -> Dictionary:
+	return _skill_states.duplicate(true)
+
+
+func get_skill_level(skill_id: StringName) -> int:
+	if skill_id.is_empty() or not _skill_states.has(skill_id):
+		return 0
+	var state: Dictionary = _skill_states[skill_id]
+	return maxi(0, int(state.get("current_level", 0)))
 
 
 ## 自动填充槽位（从子节点顺序推断，向后兼容）
@@ -108,6 +195,61 @@ func _auto_fill_slots() -> void:
 		idx += 1
 	if not slot_4 and idx < available.size():
 		slot_4 = available[idx]
+
+
+func _build_skill_states() -> void:
+	_skill_states.clear()
+	var skill_repo = _get_skill_repository()
+	if skill_repo == null:
+		return
+	var slot_data: Array[Dictionary] = get_ui_slot_data()
+	for item in slot_data:
+		var ability = item.get("ability", null)
+		if ability == null or ability.stats == null:
+			continue
+		var skill_id: StringName = ability.stats.skill_id
+		if skill_id.is_empty():
+			continue
+		var init_level: int = skill_repo.get_skill_initial_level(skill_id)
+		var max_skill_level: int = skill_repo.get_skill_max_level(skill_id)
+		var skill_type: StringName = _resolve_skill_type(ability.stats, skill_repo, skill_id)
+		var current_skill_level: int = init_level
+		# 技能类型驱动：
+		# - basic_attack: 不参与技能成长（UI槽位中通常也不会进入这里）
+		# - passive_ability: 英雄初始自带，且不升级
+		# - active_skill / passive_skill: 开局未激活，需要加点解锁
+		if skill_type == &"basic_attack":
+			continue
+		if skill_type == &"passive_ability":
+			current_skill_level = maxi(1, init_level)
+			max_skill_level = current_skill_level
+		else:
+			current_skill_level = 0
+		_skill_states[skill_id] = {
+			"current_level": current_skill_level,
+			"max_level": max_skill_level,
+			"can_upgrade": false
+		}
+		if current_skill_level > 0:
+			apply_skill_level_stats(skill_id, current_skill_level)
+
+
+func _recompute_upgrade_states(should_emit: bool) -> void:
+	var any_can_upgrade: bool = false
+	var need_cost: int = maxi(0, upgrade_cost_constant)
+	for skill_id in _skill_states.keys():
+		var state: Dictionary = _skill_states[skill_id]
+		var current_skill_level: int = int(state.get("current_level", 0))
+		var skill_max_level: int = int(state.get("max_level", 1))
+		var can_upgrade: bool = current_skill_level < skill_max_level and available_skill_points >= need_cost
+		state["can_upgrade"] = can_upgrade
+		_skill_states[skill_id] = state
+		any_can_upgrade = any_can_upgrade or can_upgrade
+		if should_emit:
+			EventBus.skill_upgrade_state_changed.emit(entity, skill_id, can_upgrade, current_skill_level, skill_max_level)
+	if global_can_upgrade != any_can_upgrade:
+		global_can_upgrade = any_can_upgrade
+		EventBus.global_skill_upgrade_state_changed.emit(entity, global_can_upgrade)
 
 
 ## 激活被动技能
@@ -172,10 +314,77 @@ func get_ui_slot_data() -> Array[Dictionary]:
 			result.append({
 				"slot": slot,
 				"ability": ability,
-				"key": get_key_for_slot(slot)
+				"key": get_key_for_slot(slot),
+				"skill_id": ability.stats.skill_id if ability.stats else &""
 			})
 	
 	return result
+
+
+## 为单个技能应用初始 lv1 配置（初始化职责，与升级职责解耦）。
+## [br]所有技能（含普攻）在 _ready 时均会调用此方法；
+## [br]若该技能没有 lv1 数据，则静默跳过，不影响流程。
+func _apply_initial_stats(ability: Ability) -> void:
+	if ability == null or ability.stats == null:
+		return
+	var skill_id: StringName = ability.stats.skill_id
+	if skill_id.is_empty():
+		return
+	apply_skill_level_stats(skill_id, 1)
+
+
+## 检查普攻是否已就绪（冷却结束且未在施放中）
+func is_basic_attack_ready() -> bool:
+	if basic_attack == null:
+		return false
+	if basic_attack.is_casting:
+		return false
+	if _get_basic_attack_lock_remaining() > 0.0:
+		return false
+	return cooldowns.get(basic_attack, 0.0) <= 0.0
+
+
+## 获取普攻当前剩余冷却时间（秒）
+func get_basic_attack_cooldown_remaining() -> float:
+	if basic_attack == null:
+		return 0.0
+	return maxf(_get_basic_attack_lock_remaining(), maxf(0.0, cooldowns.get(basic_attack, 0.0)))
+
+
+## 按技能ID应用指定等级的数值资源（不改变原释放逻辑）
+func apply_skill_level_stats(skill_id: StringName, level: int) -> void:
+	if skill_id.is_empty():
+		return
+	for ability in _get_all_abilities():
+		if ability == null or ability.stats == null:
+			continue
+		if ability.stats.skill_id != skill_id:
+			continue
+		var source_stats: AbilityStats = ability.stats
+		var stats_for_level: AbilityStats = source_stats.get_stats_for_level(level)
+		if stats_for_level == null:
+			continue
+		var duplicated_stats: AbilityStats = stats_for_level.duplicate(true)
+		# 等级切片 .tres 常不写 damage_strategy：若为空则沿用技能基座，避免 Hitbox 走 fallback 并丢失加成逻辑。
+		if duplicated_stats.damage_strategy == null and source_stats.damage_strategy != null:
+			duplicated_stats.damage_strategy = source_stats.damage_strategy.duplicate(true)
+		# 保留成长元数据，避免切换到某级后丢失后续等级映射。
+		duplicated_stats.initial_level = source_stats.initial_level
+		duplicated_stats.max_level = source_stats.max_level
+		duplicated_stats.level_stats = source_stats.level_stats.duplicate(true)
+		ability.stats = duplicated_stats
+
+
+func _get_all_abilities() -> Array[Ability]:
+	var list: Array[Ability] = []
+	for ability in abilities:
+		if ability:
+			list.append(ability)
+	for slot in [passive_ability, basic_attack, slot_1, slot_2, slot_3, slot_4]:
+		var a: Ability = slot
+		if a and not list.has(a):
+			list.append(a)
+	return list
 
 
 ## 获取用于在 UI（技能栏）中显示的技能列表（向后兼容）
@@ -249,18 +458,44 @@ func get_ability_targets(ability: Ability) -> Array:
 	# 如果技能没配搜索器，默认使用实体的通用传感器寻找最近敌人
 	var sensor := entity.get_component(SensorComponent) as SensorComponent
 	if sensor:
-		var t = sensor.get_nearest_enemy()
-		return [t] if t else []
+		var t: CharacterBody2D = sensor.get_nearest_enemy()
+		if t:
+			return [t]
+		return []
 		
 	return []
 
 
-func _process(delta: float) -> void:
-	for ability in cooldowns.keys():
-		if cooldowns[ability] > 0.0:
-			cooldowns[ability] = max(cooldowns[ability] - delta, 0.0)
-			ability.current_cooldown = cooldowns[ability]
- 
+func _process(_delta: float) -> void:
+	# 仅用于平滑更新 current_cooldown 供 UI 倒计时显示；
+	# 冷却到期的逻辑判断由 SceneTreeTimer 事件驱动（见 _apply_cooldown）。
+	var now_msec: int = Time.get_ticks_msec()
+	for ability in _cooldown_end_msec.keys():
+		if not is_instance_valid(ability):
+			continue
+		var remaining: float = maxf(0.0, (_cooldown_end_msec[ability] - now_msec) / 1000.0)
+		cooldowns[ability] = remaining
+		ability.current_cooldown = remaining
+	if basic_attack and is_instance_valid(basic_attack):
+		var basic_lock_remaining: float = _get_basic_attack_lock_remaining()
+		cooldowns[basic_attack] = basic_lock_remaining
+		basic_attack.current_cooldown = basic_lock_remaining
+	if not _needs_cooldown_display_process():
+		set_process(false)
+
+
+## 是否存在需要每帧刷新的冷却显示（技能 CD 或普攻锁）。
+func _needs_cooldown_display_process() -> bool:
+	if _get_basic_attack_lock_remaining() > 0.0:
+		return true
+	for ability in _cooldown_end_msec.keys():
+		if not is_instance_valid(ability):
+			continue
+		var end_msec: int = int(_cooldown_end_msec[ability])
+		if Time.get_ticks_msec() < end_msec:
+			return true
+	return false
+
 
 func trigger_ability_by_idx(idx: int) -> void:
 	if idx < 0 or idx >= abilities.size():
@@ -283,40 +518,87 @@ func trigger_ability(ability: Ability) -> void:
 		push_warning("[AbilityController] Ability is null!")
 		return
 
-	# 被动技能不能手动触发
-	if ability.stats and ability.stats.is_passive:
+	if _is_basic_attack_ability(ability) and _get_basic_attack_lock_remaining() > 0.0:
 		return
 
-	# 健壮性检查：使用字典 get 方法并提供默认值 0.0，避免空值导致比较报错
-	if cooldowns.get(ability, 0.0) > 0.0:
+	if ability.stats:
+		var current_skill_level: int = get_skill_level(ability.stats.skill_id)
+		if current_skill_level <= 0 and not _is_basic_attack_ability(ability):
+			_emit_cast_failed(CastFailReason.SKILL_NOT_ACTIVATED, ability, 0, true)
+			return
+
+	# 被动技能不能手动触发
+	if _is_passive_ability(ability):
 		return
-	
+
+	# 冷却检查
+	if cooldowns.get(ability, 0.0) > 0.0:
+		_emit_cast_failed(CastFailReason.COOLDOWN, ability, 0, false)
+		return
+
 	# 检查技能是否正在施放中
 	if ability.is_casting:
 		return
 
-	# 统一的目标检查：检查技能是否需要目标
-	var searcher = ability.get_target_searcher()
-	if searcher and searcher.requires_target:
-		# 创建临时 context 用于检查
-		var context = AbilityContext.new(entity, ability)
-		# 先检查是否有目标但超出范围
-		if searcher.has_target_out_of_range(context):
-			_show_target_out_of_range_message()
-			return
-		# 再检查是否有有效目标
-		var targets = get_ability_targets(ability)
-		if targets.is_empty():
-			# 没有目标，显示飘字提示，不进入CD
-			_show_no_target_message(searcher.target_type)
-			return
+	# 三阶段规则：
+	# - 若当前是普攻：允许被新技能打断；但攻点触发后会启动普攻锁计时，限制下一次普攻时机
+	# - 若当前是非普攻：维持原规则（前摇/生效期锁定，后摇可取消）
+	if _active_ability and _active_ability != ability and _active_ability.is_casting:
+		var active_is_basic_attack: bool = _is_basic_attack_ability(_active_ability)
+		if active_is_basic_attack:
+			# 普攻允许被其他技能打断；攻点后的下一次普攻时机由普攻锁计时控制。
+			_active_ability.interrupt(true)
+		else:
+			if _active_ability.is_in_windup_or_active():
+				return
+			if _active_ability.is_in_recovery():
+				_active_ability.interrupt(true)
 
-	ability.activate(entity)
-	
-	# 延迟冷却时间：等待技能结束信号
-	# 如果技能有持续时间（如Buff持续时间、Manifest持续时间），会在持续时间结束后发出 ability_finished 信号
-	# 如果没有持续时间，立即设置冷却时间
+	# 预构建 context，统一完成目标搜索与验证，避免 activate() 内重复搜索。
+	var context := AbilityContext.new(entity, ability)
+	var searcher := ability.get_target_searcher()
+	if searcher and searcher.requires_target:
+		if searcher.has_target_out_of_range(context):
+			_emit_cast_failed(CastFailReason.TARGET_OUT_OF_RANGE, ability, 0, true)
+			return
+		var found: Array = searcher.search_targets(context)
+		if found.is_empty():
+			_emit_cast_failed(CastFailReason.NO_TARGET, ability, searcher.target_type, false)
+			return
+		context.targets.assign(found)
+
+	if not _try_consume_energy_for_ability(ability):
+		_emit_cast_failed(CastFailReason.ENERGY_NOT_ENOUGH, ability, 0, false)
+		return
+
+	_active_ability = ability
+	ability.activate(entity, context)
+
 	_set_cooldown_on_finish(ability)
+
+
+func _try_consume_energy_for_ability(ability: Ability) -> bool:
+	if not entity or not ability:
+		return true
+
+	if not entity.has_method("get_component"):
+		return true
+
+	var energy_comp = entity.get_component(EnergyComponentScript)
+	if not energy_comp:
+		return true
+
+	# 右键普攻保持与旧版本一致：不走能量扣除，避免影响基础移动/攻击手感。
+	if ability == basic_attack:
+		energy_comp.set_reference_cost(0.0)
+		return true
+
+	var energy_cost: float = 0.0
+	if ability.stats:
+		energy_cost = float(ability.stats.energy_cost)
+
+	energy_comp.set_reference_cost(energy_cost)
+	return energy_comp.try_consume(energy_cost)
 
 
 ## 设置冷却时间（延迟到技能结束）
@@ -324,56 +606,114 @@ func trigger_ability(ability: Ability) -> void:
 func _set_cooldown_on_finish(ability: Ability) -> void:
 	if not ability:
 		return
-	
-	# 检查技能是否有需要等待的组件
-	var has_duration_component = false
-	
-	# 检查是否有 AbilityApplyBuff（Buff持续时间）
-	for child in ability.get_children():
-		if child is AbilityApplyBuff:
-			var apply_buff = child as AbilityApplyBuff
-			if apply_buff.notify_ability_finish_on_buff_removed:
-				has_duration_component = true
-				break
-	
-	# 检查是否有 AbilitySpawnManifest with use_toggle_control（Manifest持续时间）
-	if not has_duration_component:
-		for child in ability.get_children():
-			if child is AbilitySpawnManifest:
-				var spawn_manifest = child as AbilitySpawnManifest
-				if spawn_manifest.use_toggle_control:
-					has_duration_component = true
-					break
-	
-	if has_duration_component:
-		# 有持续时间组件，等待技能结束信号
-		if not ability.ability_finished.is_connected(_on_ability_finished.bind(ability)):
-			ability.ability_finished.connect(_on_ability_finished.bind(ability), CONNECT_ONE_SHOT)
-	else:
-		# 没有持续时间组件，立即设置冷却时间并清除施放状态
-		ability.is_casting = false
-		_apply_cooldown(ability)
+
+	if not ability.ability_finished.is_connected(_on_ability_finished.bind(ability)):
+		ability.ability_finished.connect(_on_ability_finished.bind(ability), CONNECT_ONE_SHOT)
+
+	if not ability.is_casting:
+		_on_ability_finished(ability)
 
 
 ## 技能结束回调：设置冷却时间
 func _on_ability_finished(ability: Ability) -> void:
 	# is_casting 已在 ability.finish() 中清除
+	if _active_ability == ability:
+		_active_ability = null
 	_apply_cooldown(ability)
 
 
-## 应用冷却时间
+## 应用冷却时间，并注册 SceneTreeTimer 到期事件。
 func _apply_cooldown(ability: Ability) -> void:
 	if not ability:
 		return
-	
-	# 数据驱动：强制从 AbilityStats 获取冷却时间，缺失则报错或使用 fallback
+
+	# 普攻不走额外技能冷却：节奏完全由前摇/生效/后摇三阶段计时器控制。
+	if _is_basic_attack_ability(ability):
+		cooldowns[ability] = 0.0
+		ability.current_cooldown = 0.0
+		_cooldown_end_msec.erase(ability)
+		return
+
+	# 主动/被动技能：使用 AbilityStats.cooldown
+	# 约定：cooldown = -1 表示该技能不受冷却影响（无冷却）。
 	var cd: float = 1.0
 	if ability.stats:
 		cd = ability.stats.cooldown
 	else:
 		push_error("[%s] Ability %s has no AbilityStats resource!" % [entity.name, ability.name])
-	
+
+	if cd < 0.0:
+		cooldowns[ability] = 0.0
+		ability.current_cooldown = 0.0
+		_cooldown_end_msec.erase(ability)
+		return
+
 	cooldowns[ability] = cd
+	ability.current_cooldown = cd
+	_cooldown_end_msec[ability] = Time.get_ticks_msec() + int(cd * 1000.0)
+
+	# 事件驱动到期：SceneTreeTimer 精确触发，确保 cooldowns 在到期时归零。
+	get_tree().create_timer(cd, false).timeout.connect(
+		_on_cooldown_expired.bind(ability), CONNECT_ONE_SHOT
+	)
+
+
+func _on_cooldown_expired(ability: Ability) -> void:
+	if not is_instance_valid(ability):
+		return
+	cooldowns[ability] = 0.0
+	ability.current_cooldown = 0.0
+	_cooldown_end_msec.erase(ability)
+	if not _needs_cooldown_display_process():
+		set_process(false)
+
+
+func is_in_locked_cast_phase() -> bool:
+	return _active_ability != null and _active_ability.is_casting and _active_ability.is_in_windup_or_active()
+
+
+func can_move_now() -> bool:
+	if _active_ability == null or not _active_ability.is_casting:
+		return true
+	if _active_ability.is_in_windup_or_active():
+		return false
+	if _active_ability.is_in_recovery():
+		return _active_ability.can_move_during_recovery()
+	return true
+
+
+func try_interrupt_recovery_for_move() -> bool:
+	if _active_ability == null or not _active_ability.is_casting:
+		return true
+
+	# 普攻规则：生效期与前摇不允许通过移动中断；后摇仅在配置允许移动时放行，
+	# 且不打断当前普攻计时，避免通过移动重置攻速节奏。
+	if _is_basic_attack_ability(_active_ability):
+		if _active_ability.get_current_phase() == Ability.CastPhase.ACTIVE:
+			return false
+		# 不打断普攻计时，避免移动导致普攻重置；仅在后摇允许移动时放行。
+		if _active_ability.is_in_windup_or_active():
+			return false
+		return _active_ability.can_move_during_recovery()
+
+	# 非普攻沿用原有规则：前摇/生效期锁定；后摇可移动时才能打断。
+	if _active_ability.is_in_windup_or_active():
+		return false
+	if _active_ability.is_in_recovery():
+		if not _active_ability.can_move_during_recovery():
+			return false
+		_active_ability.interrupt(true)
+	return true
+
+
+func on_owner_died() -> void:
+	for ability in _get_all_abilities():
+		if ability and ability.is_casting:
+			ability.interrupt(true)
+	_active_ability = null
+	_basic_attack_lock_end_msec = 0
+	if not _needs_cooldown_display_process():
+		set_process(false)
 
 
 ## 检查技能是否是单位目标技能
@@ -390,44 +730,88 @@ func _is_target_unit_ability(ability: Ability) -> bool:
 	return false
 
 
-## 显示"没有目标"的飘字提示
-## [br]根据目标类型显示不同的提示信息
-## [br][br]
-## @param target_type 目标类型（AbilityTargetSearcher.TargetType）
-func _show_no_target_message(target_type: int = -1) -> void:
-	if not entity or not (entity is Node2D):
-		return
-	
-	var entity_pos = (entity as Node2D).global_position
-	var message: String = ""
-	
-	# 根据目标类型显示不同的提示
-	match target_type:
-		AbilityTargetSearcher.TargetType.UNIT_TARGET:
-			message = "需要选中敌人"
-		AbilityTargetSearcher.TargetType.AUTO_NEAREST:
-			message = "周围没有目标"
-		AbilityTargetSearcher.TargetType.GROUND_TARGET:
-			message = "请选择目标位置"
-		AbilityTargetSearcher.TargetType.DIRECTION:
-			message = "请选择方向"
-		_:
-			message = "无法施放"
-	
-	FloatText.show(message, entity_pos, Color.YELLOW)
+## 发射施放失败信号（含防抖支持）。
+## [br]表现层（BattleHUD）监听此信号负责飘字展示，控制层不再直接调用 FloatText。
+## @param reason CastFailReason 枚举值
+## @param ability 尝试施放的技能
+## @param hint 附加提示（NO_TARGET 时为 target_type）
+## @param debounce 是否应用防抖间隔
+func _emit_cast_failed(reason: int, ability: Ability, hint: int, debounce: bool) -> void:
+	if debounce:
+		var now: int = Time.get_ticks_msec()
+		match reason:
+			CastFailReason.TARGET_OUT_OF_RANGE:
+				if now - _last_out_of_range_warning_time < _warning_debounce_ms:
+					return
+				_last_out_of_range_warning_time = now
+			CastFailReason.SKILL_NOT_ACTIVATED:
+				if now - _last_not_activated_warning_time < _warning_debounce_ms:
+					return
+				_last_not_activated_warning_time = now
+	cast_failed.emit(reason, ability, hint)
 
 
-## 显示"目标超出范围"的飘字提示
-func _show_target_out_of_range_message() -> void:
-	# 防抖检查：短时间内只提示1次
-	var current_time = Time.get_ticks_msec()
-	if current_time - _last_out_of_range_warning_time < _warning_debounce_ms:
-		return  # 防抖期内，忽略
-	
-	_last_out_of_range_warning_time = current_time
-	
-	if not entity or not (entity is Node2D):
+func _get_skill_repository() -> Node:
+	return SkillRepository
+
+
+func _resolve_skill_type(stats: AbilityStats, skill_repo: Node, skill_id: StringName) -> StringName:
+	if stats != null and stats.has_method("get_skill_type"):
+		var from_stats: StringName = stats.get_skill_type()
+		if not from_stats.is_empty():
+			return from_stats
+	if skill_repo != null and skill_repo.has_method("get_skill_type"):
+		return skill_repo.get_skill_type(skill_id)
+	return &"active_skill"
+
+
+func _is_basic_attack_ability(ability: Ability) -> bool:
+	if ability == null:
+		return false
+	if ability == basic_attack:
+		return true
+	if ability.stats == null:
+		return false
+	return _resolve_skill_type(ability.stats, _get_skill_repository(), ability.stats.skill_id) == &"basic_attack"
+
+
+func _is_passive_ability(ability: Ability) -> bool:
+	if ability == null or ability.stats == null:
+		return false
+	var skill_type: StringName = _resolve_skill_type(ability.stats, _get_skill_repository(), ability.stats.skill_id)
+	return skill_type == &"passive_ability" or skill_type == &"passive_skill"
+
+
+func _bind_basic_attack_phase_signal() -> void:
+	if basic_attack == null:
 		return
-	
-	var entity_pos = (entity as Node2D).global_position
-	FloatText.show("目标超出范围", entity_pos, Color.ORANGE)
+	if not basic_attack.cast_phase_changed.is_connected(_on_basic_attack_cast_phase_changed):
+		basic_attack.cast_phase_changed.connect(_on_basic_attack_cast_phase_changed)
+
+
+func _on_basic_attack_cast_phase_changed(new_phase: Ability.CastPhase, _old_phase: Ability.CastPhase) -> void:
+	if new_phase != Ability.CastPhase.ACTIVE:
+		return
+	var lock_duration: float = _get_basic_attack_lock_duration()
+	if lock_duration <= 0.0:
+		return
+	var now_msec: int = Time.get_ticks_msec()
+	_basic_attack_lock_end_msec = maxi(_basic_attack_lock_end_msec, now_msec + int(lock_duration * 1000.0))
+	set_process(true)
+
+
+func _get_basic_attack_lock_duration() -> float:
+	if basic_attack == null or basic_attack.stats == null:
+		return 0.0
+	var recovery: float = basic_attack.stats.get_clamped_recovery_duration()
+	if basic_attack.stats.is_basic_attack_skill() and entity and entity.has_method("get_stat"):
+		var attack_speed: float = maxf(0.01, float(entity.get_stat(StatType.Type.ATTACK_SPEED)))
+		recovery /= attack_speed
+	return maxf(0.0, recovery)
+
+
+func _get_basic_attack_lock_remaining() -> float:
+	var now_msec: int = Time.get_ticks_msec()
+	if now_msec >= _basic_attack_lock_end_msec:
+		return 0.0
+	return float(_basic_attack_lock_end_msec - now_msec) / 1000.0

@@ -34,10 +34,12 @@ func setup(text: String, color: Color = Color.WHITE, font_size: int = 0) -> void
 	
 	label.text = text
 	label.modulate = color
-	
-	if font_size > 0 and label.label_settings:
-		label.label_settings = label.label_settings.duplicate()
-		label.label_settings.font_size = font_size
+
+	## 动态字号：飘字为项目允许的少数场景，可用 Theme 字号覆盖（见 docs/ui_theme_guidelines.md）。
+	if font_size > 0:
+		label.add_theme_font_size_override("font_size", font_size)
+	elif label.has_theme_font_size_override("font_size"):
+		label.remove_theme_font_size_override("font_size")
 
 
 ## 播放飘字动画

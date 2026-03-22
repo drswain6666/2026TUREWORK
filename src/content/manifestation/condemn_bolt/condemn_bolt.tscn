@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="3_spawner"]
 [ext_resource type="Script" uid="uid://y0q2kn21cvmv" path="res://src/framework/components/combat/hit_effect_component.gd" id="4_klay3"]
 [ext_resource type="Resource" uid="uid://cyeaw280v8k4t" path="res://resources/system/hit_effects/condemn_hit.tres" id="5_an0c3"]
+[ext_resource type="Resource" path="res://resources/audio/configs/projectile_hit_common.tres" id="6_hit_sound"]
 
 [node name="CondemnBolt" type="Node2D" unique_id=97887802]
 z_index = 100
@@ -14,6 +15,7 @@ target_offset = Vector2(0, 0)
 speed = 400.0
 target_group = "enemy"
 max_distance = 600.0
+hit_sound = ExtResource("6_hit_sound")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=933149139]
 texture_filter = 1

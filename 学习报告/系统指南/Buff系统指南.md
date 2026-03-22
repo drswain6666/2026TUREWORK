@@ -20,11 +20,17 @@ BuffComponent.apply_buff(buff_data, source)
 发出信号 → UI/表现层更新
 ```
 
+## 1.5 数据源、导表与运行时读取
+
+- **策划编辑**：Excel 表源在仓库根 `tables/buffs/`（见 `学习报告/系统指南/Buff配置数据流程文档.md`）。
+- **导表产物**：`resources/luban_json/buff_db.json`（合并总表，勿手改）；同步生成的 **`resources/stats/buffs/*.tres`** 供编辑器与运行时加载。
+- **运行时查询**：自动加载单例 `BuffRepository` **只扫描 `resources/stats/buffs/` 下的 `BuffData` `.tres`** 建索引；代码中按 `buff_id` 取定义时请走 `BuffRepository.get_buff_data()`（或已封装的上层 API），勿假设直接读 JSON。
+
 ## 2. 配置流程
 
 ### 步骤一：创建 Buff 配置资源
 
-1. 在 `resources/buffs/` 目录创建 `.tres` 文件
+1. 在 `resources/stats/buffs/` 目录创建 `.tres` 文件
 2. 资源类型选择 `BuffData`
 3. 配置基础属性（见下方表格）
 
@@ -38,7 +44,7 @@ BuffComponent.apply_buff(buff_data, source)
 | `duration` | 持续时间（秒，-1=永久） | `5.0` |
 | `max_stacks` | 最大堆叠层数 | `3` |
 | `stack_behavior` | 堆叠行为（见下方） | `STACK` |
-| `dispel_level` | 驱散等级（见下方） | `BASIC` |
+| `is_dispellable` | 是否可被 `BuffComponent.dispel` / 死亡驱散移除 | `true` |
 | `effects` | 效果列表（数组） | 添加 `StatModifierEffect` |
 
 ### 步骤三：添加效果
@@ -69,7 +75,7 @@ StatModifierEffect
 var buff_comp = target.get_component(BuffComponent)
 if buff_comp:
     # 加载 Buff 配置
-    var buff_data = load("res://resources/buffs/debuffs/slow.tres")
+    var buff_data = load("res://resources/stats/buffs/1002.tres")
     # 应用 Buff（source 为来源实体）
     buff_comp.apply_buff(buff_data, source)
 ```
@@ -89,18 +95,15 @@ if buff_comp:
 - 护盾、持续治疗 → `REFRESH`
 - 装备加成 → `INDEPENDENT`
 
-## 4. 驱散等级配置
+## 4. 驱散与 `is_dispellable`
 
-| 枚举值 | 说明 | 可被驱散 |
-|--------|------|----------|
-| `BASIC` | 基础驱散 | 普通净化技能 |
-| `STRONG` | 强力驱散 | 终极技能 |
-| `DEATH` | 死亡驱散 | 只有死亡能移除 |
+当前 `BuffData` 使用布尔字段 **`is_dispellable`**（是否可被驱散），与 `BuffComponent.dispel` 配合：
 
-**配置建议**:
-- 普通 Buff/Debuff → `BASIC`
-- 重要效果（如无敌） → `STRONG`
-- 死亡标记 → `DEATH`
+- `BuffComponent.dispel(buff_type, max_count)`：`buff_type` 为 `BuffComponent.DISPEL_ALL_TYPES`（`-1`）时按类型不过滤；否则只驱散 `BuffData.buff_type` 匹配项。
+- `is_dispellable == false` 的 Buff **不会**被 `dispel()` 移除。
+- 实体死亡时（`Entity.die`）会对 Buff 调用 `dispel(-1)`，同样**仅移除可驱散**的实例；不可驱散 Buff 会保留到实例被其它逻辑清理。
+
+若后续引入「驱散等级」等细分字段，需同步改 `BuffData` / `BuffComponent` 与本节文档。
 
 ## 5. 与技能系统集成
 
@@ -240,9 +243,9 @@ if instance:
 
 ### Q: 死亡后 Buff 还在？
 
-**说明**: Entity 基类会在死亡时自动驱散所有 `BASIC` 和 `STRONG` 等级的 Buff。
+**说明**: `Entity.die` 会调用 `BuffComponent.dispel(-1)`，移除所有 **`is_dispellable == true`** 的 Buff。
 
-**检查**: `BuffData.dispel_level` 是否设置为 `DEATH`（死亡无法驱散）。
+**检查**: 若希望死亡后仍保留（如复活相关标记），将该 Buff 的 `is_dispellable` 设为 `false`，并确认是否有其它系统负责超时清理。
 
 ## 8. 扩展新效果类型
 
@@ -282,13 +285,15 @@ func tick(context: BuffContext, delta: float) -> void:
 | `src/framework/buffs/buff_component.gd` | 实体 Buff 管理器（运行时组件） |
 | `src/framework/buffs/buff_effect.gd` | 效果基类（扩展点） |
 | `src/framework/buffs/effects/stat_modifier_effect.gd` | 属性修改效果（常用） |
-| `resources/buffs/` | Buff 配置资源目录 |
+| `resources/stats/buffs/` | Buff `BuffData` `.tres`（运行时由 `BuffRepository` 索引） |
+| `resources/luban_json/buff_db.json` | Luban 合并总表（导表产物；查询定义以 `.tres` 为准） |
+| `src/core/autoload/buff_repository.gd` | 运行时 Buff 定义索引 |
 
 ## 10. 配置速查表
 
 ### 新建 Buff 检查项
 
-- [ ] 在 `resources/buffs/` 创建 `.tres` 文件
+- [ ] 在 `resources/stats/buffs/` 创建 `.tres` 文件
 - [ ] 资源类型为 `BuffData`
 - [ ] 配置 `buff_id`（唯一标识）
 - [ ] 配置 `duration`（-1 为永久）

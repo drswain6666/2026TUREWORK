@@ -1,0 +1,88 @@
+[gd_scene format=3 uid="uid://tte264qfg6nh"]
+
+[ext_resource type="Script" uid="uid://c2f7oi4sgimgw" path="res://src/ui/battle_hud/components/player_vitals_panel/player_vitals_panel.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
+
+[node name="PlayerVitalsPanel" type="PanelContainer" unique_id=1911293414 node_paths=PackedStringArray("health_fill", "energy_fill", "health_label", "energy_label")]
+custom_minimum_size = Vector2(450, 50)
+mouse_filter = 2
+theme = ExtResource("2_pixel_theme")
+theme_type_variation = &"PanelPrimary"
+script = ExtResource("1_script")
+health_fill = NodePath("Margin/VBox/HealthRow/HealthFill")
+energy_fill = NodePath("Margin/VBox/EnergyRow/EnergyFill")
+health_label = NodePath("Margin/VBox/HealthRow/HealthLabel")
+energy_label = NodePath("Margin/VBox/EnergyRow/EnergyLabel")
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=823825306]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="VBox" type="VBoxContainer" parent="Margin" unique_id=1057389804]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="HealthRow" type="ColorRect" parent="Margin/VBox" unique_id=372441801]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+color = Color(0.09, 0.13, 0.19, 0.95)
+
+[node name="HealthFill" type="ColorRect" parent="Margin/VBox/HealthRow" unique_id=1796358345]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 410.0
+grow_vertical = 2
+color = Color(0.28, 0.84, 0.37, 1)
+
+[node name="HealthLabel" type="Label" parent="Margin/VBox/HealthRow" unique_id=1449616215]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"Label_20"
+theme_override_colors/font_color = Color(0.8509804, 0.8509804, 0.8509804, 1)
+theme_override_constants/line_spacing = 0
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+text = "0 / 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EnergyRow" type="ColorRect" parent="Margin/VBox" unique_id=863975]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+color = Color(0.09, 0.13, 0.19, 0.95)
+
+[node name="EnergyFill" type="ColorRect" parent="Margin/VBox/EnergyRow" unique_id=1516947801]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 410.0
+grow_vertical = 2
+color = Color(0.25, 0.62, 1, 1)
+
+[node name="EnergyLabel" type="Label" parent="Margin/VBox/EnergyRow" unique_id=1960773370]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"Label_20"
+theme_override_colors/font_color = Color(0.85, 0.85, 0.85, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 0
+theme_override_constants/outline_size = 0
+text = "0 / 0"
+horizontal_alignment = 1
+vertical_alignment = 1

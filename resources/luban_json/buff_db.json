@@ -1,0 +1,521 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-03-21T13:28:24.860156+00:00",
+  "buffs": {
+    "1001": {
+      "buff_id": "1001",
+      "buff_name": "中毒",
+      "description": "每秒受到5点伤害",
+      "icon_path": "",
+      "buff_type": "DEBUFF",
+      "duration": 3.0,
+      "max_stacks": 1,
+      "stack_behavior": "REFRESH",
+      "is_dispellable": true,
+      "show_float_text": true,
+      "float_text_content": "中毒",
+      "float_text_animation": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
+      "vfx_scene": "",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "damage_over_time_effect",
+          "enabled": true,
+          "params": {}
+        }
+      ]
+    },
+    "1002": {
+      "buff_id": "1002",
+      "buff_name": "减速",
+      "description": "移动速度降低30%",
+      "icon_path": "",
+      "buff_type": "DEBUFF",
+      "duration": 3.0,
+      "max_stacks": 1,
+      "stack_behavior": "REFRESH",
+      "is_dispellable": true,
+      "show_float_text": true,
+      "float_text_content": "减速",
+      "float_text_animation": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
+      "vfx_scene": "",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "stat_modifier_effect",
+          "enabled": true,
+          "params": {
+            "modifiers": {
+              "type": "json",
+              "value": [
+                {
+                  "stat_type": "MAX_ENERGY",
+                  "layer": "PERCENT_ADD",
+                  "value": -0.3
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "1003": {
+      "buff_id": "1003",
+      "buff_name": "勇气",
+      "description": "防御力+50",
+      "icon_path": "",
+      "buff_type": "BUFF",
+      "duration": 10.0,
+      "max_stacks": 1,
+      "stack_behavior": "REFRESH",
+      "is_dispellable": true,
+      "show_float_text": true,
+      "float_text_content": "勇气",
+      "float_text_animation": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
+      "vfx_scene": "res://src/content/vfx/courage_vfx.tscn",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 12.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "stat_modifier_effect",
+          "enabled": true,
+          "params": {
+            "modifiers": {
+              "type": "json",
+              "value": [
+                {
+                  "stat_type": "ATTACK_POWER",
+                  "layer": "FLAT_ADD",
+                  "value": 50.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "effect_order": 2,
+          "effect_type": "duration_vfx_effect",
+          "enabled": true,
+          "params": {}
+        }
+      ]
+    },
+    "1004": {
+      "buff_id": "1004",
+      "buff_name": "致命打击",
+      "description": "移动速度+30%，攻击力+30，下次攻击后消失",
+      "icon_path": "",
+      "buff_type": "BUFF",
+      "duration": 3.0,
+      "max_stacks": 1,
+      "stack_behavior": "REFRESH",
+      "is_dispellable": true,
+      "show_float_text": true,
+      "float_text_content": "致命打击",
+      "float_text_animation": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
+      "vfx_scene": "",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "stat_modifier_effect",
+          "enabled": true,
+          "params": {
+            "modifiers": {
+              "type": "json",
+              "value": [
+                {
+                  "stat_type": "MAX_ENERGY",
+                  "layer": "PERCENT_ADD",
+                  "value": 0.3
+                },
+                {
+                  "stat_type": "CURRENT_ENERGY",
+                  "layer": "FLAT_ADD",
+                  "value": 30.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "effect_order": 2,
+          "effect_type": "consume_on_hit_effect",
+          "enabled": true,
+          "params": {}
+        },
+        {
+          "effect_order": 3,
+          "effect_type": "weapon_glow_effect",
+          "enabled": true,
+          "params": {}
+        },
+        {
+          "effect_order": 4,
+          "effect_type": "trail_effect",
+          "enabled": true,
+          "params": {}
+        }
+      ]
+    },
+    "1005": {
+      "buff_id": "1005",
+      "buff_name": "坚韧",
+      "description": "每2秒回复5点生命",
+      "icon_path": "",
+      "buff_type": "HIDDEN",
+      "duration": -1.0,
+      "max_stacks": 1,
+      "stack_behavior": "REFRESH",
+      "is_dispellable": false,
+      "show_float_text": true,
+      "float_text_content": "坚韧",
+      "float_text_animation": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
+      "vfx_scene": "",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "heal_over_time_effect",
+          "enabled": true,
+          "params": {}
+        }
+      ]
+    },
+    "1006": {
+      "buff_id": "1006",
+      "buff_name": "终极时刻",
+      "description": "攻击力+40",
+      "icon_path": "",
+      "buff_type": "BUFF",
+      "duration": 8.0,
+      "max_stacks": 1,
+      "stack_behavior": "REFRESH",
+      "is_dispellable": true,
+      "show_float_text": true,
+      "float_text_content": "终极时刻",
+      "float_text_animation": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
+      "vfx_scene": "res://src/content/vfx/final_hour_vfx.tscn",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "stat_modifier_effect",
+          "enabled": true,
+          "params": {
+            "modifiers": {
+              "type": "json",
+              "value": [
+                {
+                  "stat_type": "CURRENT_ENERGY",
+                  "layer": "FLAT_ADD",
+                  "value": 40.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "effect_order": 2,
+          "effect_type": "duration_vfx_effect",
+          "enabled": true,
+          "params": {}
+        },
+        {
+          "effect_order": 3,
+          "effect_type": "trail_effect",
+          "enabled": true,
+          "params": {
+            "ghost_interval": {
+              "type": "float",
+              "value": "0.06"
+            },
+            "ghost_lifetime": {
+              "type": "float",
+              "value": "0.25"
+            }
+          }
+        }
+      ]
+    },
+    "1007": {
+      "buff_id": "1007",
+      "buff_name": "暗影猎手",
+      "description": "移动速度+15%",
+      "icon_path": "",
+      "buff_type": "HIDDEN",
+      "duration": -1.0,
+      "max_stacks": 1,
+      "stack_behavior": "REFRESH",
+      "is_dispellable": false,
+      "show_float_text": true,
+      "float_text_content": "暗影猎手",
+      "float_text_animation": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
+      "vfx_scene": "",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "stat_modifier_effect",
+          "enabled": true,
+          "params": {
+            "modifiers": {
+              "type": "json",
+              "value": [
+                {
+                  "stat_type": "MAX_ENERGY",
+                  "layer": "PERCENT_ADD",
+                  "value": 0.15
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "1008": {
+      "buff_id": "1008",
+      "buff_name": "圣银弩箭",
+      "description": "3层时触发额外伤害",
+      "icon_path": "",
+      "buff_type": "DEBUFF",
+      "duration": 3.0,
+      "max_stacks": 3,
+      "stack_behavior": "STACK",
+      "is_dispellable": true,
+      "show_float_text": false,
+      "float_text_content": "圣银弩箭",
+      "float_text_animation": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
+      "vfx_scene": "",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "silver_bolts_effect",
+          "enabled": true,
+          "params": {}
+        },
+        {
+          "effect_order": 2,
+          "effect_type": "stacked_ring_visual_effect",
+          "enabled": true,
+          "params": {
+            "ring_scene": {
+              "type": "string",
+              "value": "res://src/content/vfx/silver_bolt_ring.tscn"
+            },
+            "base_scale": {
+              "type": "float",
+              "value": "0.2"
+            },
+            "scale_increment": {
+              "type": "float",
+              "value": "0.1"
+            },
+            "y_offset": {
+              "type": "float",
+              "value": "30.0"
+            },
+            "ring_spacing": {
+              "type": "float",
+              "value": "1.0"
+            },
+            "ring_color": {
+              "type": "string",
+              "value": "Color(0.7, 0.8, 1, 0.8)"
+            }
+          }
+        }
+      ]
+    },
+    "1009": {
+      "buff_id": "1009",
+      "buff_name": "翻滚突袭",
+      "description": "下次攻击伤害+30",
+      "icon_path": "",
+      "buff_type": "BUFF",
+      "duration": 3.0,
+      "max_stacks": 1,
+      "stack_behavior": "REFRESH",
+      "is_dispellable": true,
+      "show_float_text": true,
+      "float_text_content": "翻滚突袭",
+      "float_text_animation": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
+      "vfx_scene": "",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "stat_modifier_effect",
+          "enabled": true,
+          "params": {
+            "modifiers": {
+              "type": "json",
+              "value": [
+                {
+                  "stat_type": "CURRENT_ENERGY",
+                  "layer": "FLAT_ADD",
+                  "value": 30.0
+                }
+              ]
+            }
+          }
+        },
+        {
+          "effect_order": 2,
+          "effect_type": "consume_on_hit_effect",
+          "enabled": true,
+          "params": {}
+        },
+        {
+          "effect_order": 3,
+          "effect_type": "weapon_glow_effect",
+          "enabled": true,
+          "params": {
+            "glow_color": {
+              "type": "string",
+              "value": "Color(0.7, 0.6, 1, 1)"
+            }
+          }
+        }
+      ]
+    },
+    "1010": {
+      "buff_id": "1010",
+      "buff_name": "疾风",
+      "description": "冲刺后移动速度提升50%",
+      "icon_path": "",
+      "buff_type": "BUFF",
+      "duration": 2.0,
+      "max_stacks": 1,
+      "stack_behavior": "REFRESH",
+      "is_dispellable": true,
+      "show_float_text": true,
+      "float_text_content": "疾风",
+      "float_text_animation": "",
+      "float_text_color": "Color(-1, -1, -1, -1)",
+      "vfx_scene": "",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "stat_modifier_effect",
+          "enabled": true,
+          "params": {
+            "modifiers": {
+              "type": "json",
+              "value": [
+                {
+                  "stat_type": "MAX_ENERGY",
+                  "layer": "PERCENT_ADD",
+                  "value": 0.5
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

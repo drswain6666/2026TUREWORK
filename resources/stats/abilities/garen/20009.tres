@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://du876atmyi8iu"]
+
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_ub5d2"]
+[ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
+[ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/garen_20009_lv1.tres" id="lvl_sync_1"]
+
+[sub_resource type="Resource" id="DamageScaling_1"]
+script = ExtResource("2_scaling")
+coefficient = 10.0
+
+[sub_resource type="Resource" id="DamageScaling_2"]
+script = ExtResource("2_scaling")
+source = 1
+
+[sub_resource type="Resource" id="DamageCalculationStrategy_1"]
+script = ExtResource("3_strategy")
+scalings = Array[ExtResource("2_scaling")]([SubResource("DamageScaling_1"), SubResource("DamageScaling_2")])
+
+[resource]
+script = ExtResource("1_ub5d2")
+inspector_growth_mode = true
+skill_id = &"20009"
+ability_name = "挥砍"
+description = "近身范围攻击"
+skill_type = &"basic_attack"
+cooldown = 0.5
+windup_duration = 0.08
+active_duration = 0.08
+recovery_duration = 0.24
+tracking_range = 50.0
+ability_range = 50.0
+damage_strategy = SubResource("DamageCalculationStrategy_1")
+parameters = {}
+level_stats = {1: ExtResource("lvl_sync_1")}
+
+initial_level = 1
+
+max_level = 1

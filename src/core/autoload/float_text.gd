@@ -15,6 +15,8 @@ extends Node
 const FLOAT_TEXT_SCENE_PATH := "res://src/framework/vfx/float_text/float_text_instance.tscn"
 const DAMAGE_TEXT_SCENE_PATH := "res://src/framework/vfx/float_text/damage_text_instance.tscn"
 const HEAL_TEXT_SCENE_PATH := "res://src/framework/vfx/float_text/heal_text_instance.tscn"
+const EXP_TEXT_SCENE_PATH := "res://src/framework/vfx/float_text/exp_text_instance.tscn"
+const LEVEL_UP_TEXT_SCENE_PATH := "res://src/framework/vfx/float_text/level_up_text_instance.tscn"
 
 ## Buff/Debuff 默认颜色
 const BUFF_COLOR := Color(0.4, 1.0, 0.4, 1.0)      # 绿色
@@ -36,6 +38,8 @@ const DAMAGE_Y_OFFSET_RANGE: float = 50.0
 var _float_text_scene: PackedScene
 var _damage_text_scene: PackedScene
 var _heal_text_scene: PackedScene
+var _exp_text_scene: PackedScene
+var _level_up_text_scene: PackedScene
 
 ## 飘字显示层（屏幕空间）
 var _canvas_layer: CanvasLayer
@@ -61,6 +65,10 @@ func _load_resources() -> void:
 		_damage_text_scene = load(DAMAGE_TEXT_SCENE_PATH)
 	if ResourceLoader.exists(HEAL_TEXT_SCENE_PATH):
 		_heal_text_scene = load(HEAL_TEXT_SCENE_PATH)
+	if ResourceLoader.exists(EXP_TEXT_SCENE_PATH):
+		_exp_text_scene = load(EXP_TEXT_SCENE_PATH)
+	if ResourceLoader.exists(LEVEL_UP_TEXT_SCENE_PATH):
+		_level_up_text_scene = load(LEVEL_UP_TEXT_SCENE_PATH)
 
 
 # ========== 主要 API ==========
@@ -72,16 +80,21 @@ func _load_resources() -> void:
 ## @param color 文字颜色
 ## @param animation 动画名称（已废弃，保留兼容）
 ## @param custom_scene 自定义飘字场景（留空使用默认场景）
-func show(text: String, spawn_pos: Vector2, color: Color = Color.WHITE, animation: String = "", custom_scene: PackedScene = null) -> void:
-	var scene: PackedScene = custom_scene if custom_scene else _float_text_scene
-	
-	if not scene:
-		push_warning("[FloatText] 飘字场景未加载")
-		return
-	
-	var instance: Node2D = scene.instantiate() as Node2D
-	if not instance:
-		push_warning("[FloatText] 场景实例化失败")
+## @param font_size 字体大小（0 表示沿用场景默认）
+func show(
+	text: String,
+	spawn_pos: Vector2,
+	color: Color = Color.WHITE,
+	animation: String = "",
+	custom_scene: PackedScene = null,
+	font_size: int = 0
+) -> void:
+	var scene: PackedScene = _float_text_scene
+	if custom_scene:
+		scene = custom_scene
+
+	var instance: Node2D = _instantiate_text_instance(scene, "飘字")
+	if instance == null:
 		return
 	
 	# 添加到 CanvasLayer（屏幕空间）
@@ -96,7 +109,7 @@ func show(text: String, spawn_pos: Vector2, color: Color = Color.WHITE, animatio
 	
 	# 配置并播放
 	if instance.has_method("setup"):
-		instance.setup(text, color)
+		instance.setup(text, color, font_size)
 	if instance.has_method("play"):
 		instance.play(animation)
 
@@ -128,7 +141,8 @@ func show_buff(text: String, spawn_pos: Vector2, buff_type: BuffData.BuffType = 
 		_:
 			color = Color.WHITE
 	
-	show(text, spawn_pos, color)
+	# 兼容旧调用：保留自定义动画参数透传能力
+	show(text, spawn_pos, color, _custom_animation)
 
 
 ## 显示伤害飘字
@@ -136,17 +150,16 @@ func show_buff(text: String, spawn_pos: Vector2, buff_type: BuffData.BuffType = 
 ## @param damage 伤害数值文本
 ## @param spawn_pos 生成位置（世界坐标）
 ## @param color 文字颜色（可选，不传或传 null 时使用 DEFAULT_DAMAGE_COLOR；Color 分量会被钳制到 0–1，不能用负值做哨兵）
-func show_damage_text(damage: String, spawn_pos: Vector2, color = null) -> void:
-	var use_color: Color = DEFAULT_DAMAGE_COLOR if color == null else color as Color
+func show_damage_text(damage: String, spawn_pos: Vector2, color: Variant = null) -> void:
+	var use_color: Color
+	if color == null:
+		use_color = DEFAULT_DAMAGE_COLOR
+	else:
+		use_color = color as Color
 	var scene: PackedScene = _damage_text_scene
-	
-	if not scene:
-		push_warning("[FloatText] 伤害飘字场景未加载")
-		return
-	
-	var instance: Node2D = scene.instantiate() as Node2D
-	if not instance:
-		push_warning("[FloatText] 场景实例化失败")
+
+	var instance: Node2D = _instantiate_text_instance(scene, "伤害飘字")
+	if instance == null:
 		return
 	
 	# 添加到 CanvasLayer（屏幕空间）
@@ -178,3 +191,64 @@ func show_heal_text(heal: String, spawn_pos: Vector2, color: Color = Color(0.4, 
 	if not heal_text.begins_with("+"):
 		heal_text = "+" + heal_text
 	show(heal_text, spawn_pos, color, "heal_pop", _heal_text_scene)
+
+
+## 显示经验获取飘字（样式由 exp_text_instance.tscn 决定）
+func show_experience_gain_text(exp_amount: int, spawn_pos: Vector2) -> void:
+	if exp_amount <= 0:
+		return
+	var exp_scene: PackedScene = _float_text_scene
+	if _exp_text_scene:
+		exp_scene = _exp_text_scene
+	_show_with_scene(
+		"+%d EXP" % exp_amount,
+		spawn_pos,
+		exp_scene,
+		"exp_gain_pop"
+	)
+
+
+## 显示升级飘字（样式由 level_up_text_instance.tscn 决定）
+func show_level_up_text(new_level: int, spawn_pos: Vector2) -> void:
+	var text := "升级！"
+	if new_level > 0:
+		text = "升级！Lv.%d" % new_level
+	var level_scene: PackedScene = _float_text_scene
+	if _level_up_text_scene:
+		level_scene = _level_up_text_scene
+	_show_with_scene(
+		text,
+		spawn_pos,
+		level_scene,
+		"level_up_burst"
+	)
+
+
+func _show_with_scene(text: String, spawn_pos: Vector2, scene: PackedScene, animation: String = "") -> void:
+	var instance: Node2D = _instantiate_text_instance(scene, "飘字")
+	if instance == null:
+		return
+
+	_canvas_layer.add_child(instance)
+
+	var screen_pos := _world_to_screen(spawn_pos)
+	var x_offset: float = randf_range(-X_OFFSET_RANGE, X_OFFSET_RANGE)
+	instance.position = screen_pos + Vector2(x_offset, 0)
+
+	# 颜色/字号由 `pixel_ui_theme.tres` 的飘字变体决定，这里只设置文本与动画
+	if instance.has_method("setup"):
+		instance.setup(text)
+	if instance.has_method("play"):
+		instance.play(animation)
+
+
+## 统一实例化飘字节点并处理告警。
+func _instantiate_text_instance(scene: PackedScene, scene_name: String) -> Node2D:
+	if scene == null:
+		push_warning("[FloatText] %s场景未加载" % scene_name)
+		return null
+	var instance: Node2D = scene.instantiate() as Node2D
+	if instance == null:
+		push_warning("[FloatText] %s场景实例化失败" % scene_name)
+	return instance
+

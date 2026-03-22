@@ -106,7 +106,7 @@ func on_stack_changed(_context: BuffContext, old_stacks: int, new_stacks: int) -
 ## @param stack_level 堆叠层数（1-based）
 func _add_ring(stack_level: int) -> void:
 	if not _container or not is_instance_valid(_container):
-		push_warning("[StackedRingVisualEffect] 容器节点无效，无法添加环")
+		# Buff 切换/移除边界帧里可能触发延后回调，容器失效时静默跳过。
 		return
 	
 	var ring: Node2D = null
