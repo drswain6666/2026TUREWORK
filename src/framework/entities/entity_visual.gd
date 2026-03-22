@@ -159,18 +159,11 @@ func _show_hurt_effect(damage_data: DamageData = null) -> void:
 	var shake_dur: float = effect.shake_duration if effect else 0.12
 	var flash_dur: float = effect.hit_flash_duration if effect else 0.12
 
-	# 1. Shader 闪白反馈
+	# 1. Shader 闪白反馈（勿在 lambda 中捕获 sprite：对象释放后会出现 “Lambda capture was freed”）
 	var sprite: AnimatedSprite2D = get_sprite_node()
 	if sprite and sprite.material:
 		sprite.material.set_shader_parameter("is_hurt", true)
-		get_tree().create_timer(flash_dur).timeout.connect(func() -> void:
-			# 定时回调时 sprite 可能已被销毁，先做有效性检查避免 Nil.material 报错。
-			if not is_instance_valid(sprite):
-				return
-			if not sprite.material:
-				return
-			sprite.material.set_shader_parameter("is_hurt", false)
-		)
+		get_tree().create_timer(flash_dur).timeout.connect(_end_hurt_flash_shader, CONNECT_ONE_SHOT)
 
 	# 2. 快速抖动反馈 (Hit Shake)
 	var tween: Tween = create_tween()
@@ -188,11 +181,9 @@ func _show_hurt_effect(damage_data: DamageData = null) -> void:
 			add_child(scene_instance)
 			scene_instance.global_position = global_position
 			if scene_instance.has_method("restart"): scene_instance.restart()
-			# 自动清理：如果场景里没有自销毁逻辑，简单延迟后删除
-			get_tree().create_timer(2.0).timeout.connect(func() -> void:
-				if is_instance_valid(scene_instance):
-					scene_instance.queue_free()
-			)
+			# 自动清理：用 WeakRef 避免定时器 lambda 捕获已释放的 Node
+			var particle_wr: WeakRef = weakref(scene_instance)
+			get_tree().create_timer(2.0).timeout.connect(_queue_free_if_weakref_valid.bind(particle_wr), CONNECT_ONE_SHOT)
 	else:
 		# 播放通用受击粒子
 		var particles: CPUParticles2D = NodeUtils.get_child_of_type(self, CPUParticles2D, true)
@@ -306,3 +297,18 @@ func _disconnect_visual_node_signals() -> void:
 			sprite.animation_finished.disconnect(_on_animated_sprite_2d_animation_finished)
 	if weapon_animation and weapon_animation.animation_finished.is_connected(_on_weapon_animation_finished):
 		weapon_animation.animation_finished.disconnect(_on_weapon_animation_finished)
+
+
+func _end_hurt_flash_shader() -> void:
+	if not is_instance_valid(self):
+		return
+	var s: AnimatedSprite2D = get_sprite_node()
+	if s == null or not is_instance_valid(s) or s.material == null:
+		return
+	s.material.set_shader_parameter("is_hurt", false)
+
+
+func _queue_free_if_weakref_valid(wr: WeakRef) -> void:
+	var n: Variant = wr.get_ref()
+	if n is Node and is_instance_valid(n):
+		(n as Node).queue_free()

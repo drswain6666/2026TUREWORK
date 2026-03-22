@@ -49,5 +49,5 @@ func _activate(context: AbilityContext) -> void:
 			visual.play_weapon_animation(weapon_animation_name)
 
 
-func should_execute_in_phase(phase: int) -> bool:
+func should_execute_in_phase(phase: Ability.CastPhase) -> bool:
 	return phase == Ability.CastPhase.WINDUP

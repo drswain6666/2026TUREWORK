@@ -102,7 +102,7 @@ func _on_area_entered(area: Area2D) -> void:
 		
 		# 3. 计算伤害值
 		var final_damage: float = damage_amount
-		var damage_type: int = DamageType.Type.PHYSICAL
+		var damage_type: DamageType.Type = DamageType.Type.PHYSICAL
 
 		# 如果存在动态策略，使用动态计算
 		if damage_strategy and damage_strategy.requires_target():
@@ -119,7 +119,11 @@ func _on_area_entered(area: Area2D) -> void:
 		var damage_data = DamageData.new()
 		damage_data.amount = final_damage
 		damage_data.damage_type = damage_type
-		damage_data.source_node = caster if caster else owner  # 优先使用 caster Entity
+		# 优先使用 caster Entity（避免三元两侧 Node 子类型推断不一致）
+		if caster:
+			damage_data.source_node = caster
+		else:
+			damage_data.source_node = owner
 		damage_data.knockback_force = effect_data.knockback_force if effect_data else knockback_force
 		damage_data.hit_effect = effect_data # 注入打击反馈数据
 		

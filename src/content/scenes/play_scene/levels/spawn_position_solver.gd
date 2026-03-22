@@ -134,9 +134,72 @@ func find_spawn_positions(
 			if result.size() >= monster_count:
 				return result
 		if current_radius >= radius_cap:
+			if result.is_empty():
+				result = _fallback_spawn_positions(
+					spawn_points,
+					monster_count,
+					player_position,
+					min_face_distance,
+					min_monster_spacing,
+					spawn_timeout_seconds,
+					seed_positions
+				)
+			if result.is_empty():
+				result = _scatter_spawn_points(spawn_points, monster_count)
 			return result
 		current_radius = minf(radius_cap, current_radius + RADIUS_EXPAND_STEP)
+	# 解析器无法证明 while 内必 return；逻辑上不应到达此处
 	return result
+
+
+## 主算法无解时的宽松重试（缩短防脸距与间距、缩小安全区采样半径）。
+func _fallback_spawn_positions(
+	spawn_points: Array[Vector2],
+	monster_count: int,
+	player_position: Vector2,
+	min_face_distance: float,
+	min_monster_spacing: float,
+	spawn_timeout_seconds: float,
+	seed_positions: Array[Vector2]
+) -> Array[Vector2]:
+	var relaxed_face: float = maxf(4.0, min_face_distance * 0.35)
+	var relaxed_spacing: float = maxf(4.0, min_monster_spacing * 0.45)
+	var tiny_radius: float = maxf(6.0, min_monster_spacing * 0.2)
+	var zones: Array[Vector2] = []
+	for raw_point: Vector2 in spawn_points:
+		var c: Vector2 = _clamp_center_inside_boundary(raw_point, tiny_radius)
+		if _is_inside_map(c):
+			zones.append(c)
+	if zones.is_empty():
+		return []
+	return _allocate_positions(
+		zones,
+		monster_count,
+		player_position,
+		relaxed_face,
+		relaxed_spacing,
+		tiny_radius,
+		spawn_timeout_seconds * 2.0,
+		seed_positions
+	)
+
+
+## 最后兜底：在配置的刷怪点附近微抖动落点，仅保证在地图内（可能略近玩家或略重叠，优于整批不刷）。
+func _scatter_spawn_points(spawn_points: Array[Vector2], monster_count: int) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if spawn_points.is_empty() or monster_count <= 0:
+		return out
+	for i: int in range(monster_count):
+		var base: Vector2 = spawn_points[i % spawn_points.size()]
+		var jitter: Vector2 = Vector2(randf_range(-12.0, 12.0), randf_range(-12.0, 12.0))
+		var p: Vector2 = base + jitter
+		if _is_inside_map(p):
+			out.append(p)
+		else:
+			p = _clamp_center_inside_boundary(base, 1.0)
+			if _is_inside_map(p):
+				out.append(p)
+	return out
 
 
 ## 单点合法性检测（地图内 + 防脸刷）。

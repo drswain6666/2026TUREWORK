@@ -31,9 +31,10 @@ func _ready() -> void:
 	if not mouse_exited.is_connected(_on_mouse_exited):
 		mouse_exited.connect(_on_mouse_exited)
 	
-	# 连接父实体的死亡信号，确保死亡时清理状态
+	# 连接父实体的死亡信号，确保死亡时清理状态（避免 lambda 捕获在对象释放后失效）
 	if entity:
-		entity.died.connect(func(_e): _on_mouse_exited())
+		if not entity.died.is_connected(_on_owner_entity_died):
+			entity.died.connect(_on_owner_entity_died)
 
 func _on_mouse_entered() -> void:
 	# print(">>> [INTERACTION] MOUSE ENTERED: ", entity.name if entity else name)
@@ -53,6 +54,12 @@ func _on_mouse_exited() -> void:
 		CursorManager.clear_hover_cursor()
 		
 	_toggle_highlight(false)
+
+
+func _on_owner_entity_died(_dead_entity: Node) -> void:
+	if not is_instance_valid(self):
+		return
+	_on_mouse_exited()
 
 func _toggle_highlight(active: bool) -> void:
 	if entity:

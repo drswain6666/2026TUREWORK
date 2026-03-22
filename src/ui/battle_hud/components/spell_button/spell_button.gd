@@ -81,9 +81,10 @@ func _set_bound_key_internal(key: String) -> void:
 	# 同步创建/更新快捷键
 	var new_shortcut := Shortcut.new()
 	var input_key := InputEventKey.new()
-	# 注意：unicode_at(0)仅适用于单字符（如 "a"），多字符需额外处理
+	# 注意：仅适用于单字符（如 Q/W/E/R）。Key 枚举对 A–Z、0–9 与 ASCII 码一致，需统一大写以便匹配 KEY_Q 等。
 	if key != "":
-		input_key.keycode = key.unicode_at(0)
+		var code: int = key.to_upper().unicode_at(0)
+		input_key.keycode = code as Key
 		new_shortcut.events = [input_key]
 		self.shortcut = new_shortcut
 
@@ -572,10 +573,14 @@ func _hide_tooltip(immediate: bool = false) -> void:
 	_tooltip_tween.set_ease(Tween.EASE_OUT)
 	_tooltip_tween.set_trans(Tween.TRANS_CUBIC)
 	_tooltip_tween.tween_property(tooltip_panel, "modulate:a", 0.0, 0.08)
-	_tooltip_tween.tween_callback(func() -> void:
-		if tooltip_panel:
-			tooltip_panel.visible = false
-	)
+	_tooltip_tween.tween_callback(_on_tooltip_hide_tween_finished)
+
+
+func _on_tooltip_hide_tween_finished() -> void:
+	if not is_instance_valid(self):
+		return
+	if tooltip_panel and is_instance_valid(tooltip_panel):
+		tooltip_panel.visible = false
 
 
 func _layout_tooltip_position() -> void:

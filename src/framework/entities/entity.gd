@@ -166,12 +166,15 @@ var current_health: float:
 signal health_changed(current_health: float, max_health: float)
 signal shield_changed(current_shield: float, max_shield: float)
 signal energy_changed(current_energy: float, max_energy: float)
-signal damaged(amount: float, damage_data: DamageData) # 传递受到的伤害数值及详细数据
+@warning_ignore("unused_signal")
+signal damaged(amount: float, damage_data: DamageData) # 由 EntityDamageApplier 等外部 emit，非本脚本内转发
 signal died(entity: Node)
 signal animation_requested(anim_name: String, is_high_priority: bool) # 旧的动画请求，建议逐渐弃用
 signal fsm_state_changed(new_state: String, old_state: String) # 转发 FSM 信号，供 Visual 层使用
-signal visual_event(event_name: String) # 表现同步信号：由表现层触发，逻辑层监听（如同步攻击判定点）
-signal attack_landed(target: Node) # 攻击命中信号：用于消耗型Buff等机制监听攻击完成事件
+@warning_ignore("unused_signal")
+signal visual_event(event_name: String) # 由 EntityVisual 等外部 emit
+@warning_ignore("unused_signal")
+signal attack_landed(target: Node) # 由 Hitbox 等外部 emit
 
 func _ready() -> void:
 	# MOBA 2D 设置：启用 Top-Down 模式（不考虑重力）
@@ -275,9 +278,9 @@ func _setup_health_component() -> void:
 		comp.name = "HealthComponent"
 		add_child(comp)
 	
-	# 连接组件信号到实体的转发信号（维持中介身份）
-	if not comp.health_changed.is_connected(health_changed.emit):
-		comp.health_changed.connect(func(c, m): health_changed.emit(c, m))
+	# 连接组件信号到实体的转发信号（维持中介身份；勿用 lambda 转发，避免捕获在极端析构顺序下失效）
+	if not comp.health_changed.is_connected(_forward_health_changed):
+		comp.health_changed.connect(_forward_health_changed)
 	# 核心修复：移除重复转发 damaged 信号。
 	# Entity.apply_damage 会手动发出带 DamageData 的信号，转发 health_component 的信号会导致重复。
 	# health_component.damaged.connect(func(a): damaged.emit(a))
@@ -296,8 +299,8 @@ func _setup_mover_component() -> void:
 func _setup_fsm() -> void:
 	var comp = get_component(FiniteStateMachine)
 	if comp:
-		if not comp.state_changed.is_connected(fsm_state_changed.emit):
-			comp.state_changed.connect(func(n, o): fsm_state_changed.emit(n, o))
+		if not comp.state_changed.is_connected(_forward_fsm_state_changed):
+			comp.state_changed.connect(_forward_fsm_state_changed)
 
 func _setup_combat_components() -> void:
 	# 寻找 Hurtbox，它通常是 Area2D
@@ -325,8 +328,8 @@ func _setup_shield_component() -> void:
 		add_child(comp)
 
 	# 转发 Shield 信号给实体，维持中介身份
-	if not comp.shield_changed.is_connected(shield_changed.emit):
-		comp.shield_changed.connect(func(c, m): shield_changed.emit(c, m))
+	if not comp.shield_changed.is_connected(_forward_shield_changed):
+		comp.shield_changed.connect(_forward_shield_changed)
 
 
 func _setup_energy_component() -> void:
@@ -338,8 +341,24 @@ func _setup_energy_component() -> void:
 		add_child(comp)
 
 	# 转发能量变化信号给实体，维持中介身份
-	if not comp.energy_changed.is_connected(energy_changed.emit):
-		comp.energy_changed.connect(func(c, m): energy_changed.emit(c, m))
+	if not comp.energy_changed.is_connected(_forward_energy_changed):
+		comp.energy_changed.connect(_forward_energy_changed)
+
+
+func _forward_health_changed(health_current: float, health_max: float) -> void:
+	health_changed.emit(health_current, health_max)
+
+
+func _forward_fsm_state_changed(new_state_name: String, old_state_name: String) -> void:
+	fsm_state_changed.emit(new_state_name, old_state_name)
+
+
+func _forward_shield_changed(current_shield: float, max_shield: float) -> void:
+	shield_changed.emit(current_shield, max_shield)
+
+
+func _forward_energy_changed(current_energy: float, max_energy: float) -> void:
+	energy_changed.emit(current_energy, max_energy)
 
 
 func initialize_progression_from_entity(level_override: int = -1) -> void:

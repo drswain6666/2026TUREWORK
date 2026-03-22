@@ -19,9 +19,9 @@ const BUS_UI: StringName = &"ui"
 @export var sfx_max_players: int = 24
 
 ## UI 对象池参数
-@export var ui_initial_pool_size: int = 4
-@export var ui_expand_step: int = 1
-@export var ui_max_players: int = 12
+@export var ui_initial_pool_size: int = 6
+@export var ui_expand_step: int = 2
+@export var ui_max_players: int = 20
 
 var _sfx_players: Array[AudioStreamPlayer2D] = []
 var _ui_players: Array[AudioStreamPlayer] = []
@@ -124,7 +124,10 @@ func _prepare_bgm_stream(source_stream: AudioStream, loop_enabled: bool) -> Audi
 		return null
 	if source_stream is AudioStreamWAV:
 		var wav_stream: AudioStreamWAV = source_stream.duplicate()
-		wav_stream.loop_mode = AudioStreamWAV.LOOP_FORWARD if loop_enabled else AudioStreamWAV.LOOP_DISABLED
+		if loop_enabled:
+			wav_stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		else:
+			wav_stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
 		return wav_stream
 	return source_stream
 
@@ -181,6 +184,12 @@ func _acquire_ui_player() -> AudioStreamPlayer:
 		var grow_count: int = mini(ui_expand_step, ui_max_players - _ui_players.size())
 		_setup_ui_players(grow_count)
 		return _acquire_ui_player()
+
+	# 已达上限且均在播放：打断最早入池的一条，避免 UI 音效被静默丢弃
+	if not _ui_players.is_empty():
+		var victim: AudioStreamPlayer = _ui_players[0]
+		victim.stop()
+		return victim
 
 	push_warning("AudioController: UI 播放器已达上限，忽略本次请求。")
 	return null

@@ -50,7 +50,7 @@ func _activate(_context: AbilityContext) -> void:
 			caster_team = "Enemy"
 		
 		# 直接传递 ability 引用确保能正确获取 damage_strategy
-		_generated_hitbox = hitbox_spawner.spawn_hitbox(caster_team, context.ability if context else null)
+		_generated_hitbox = hitbox_spawner.spawn_hitbox(caster_team, context.ability)
 		if _generated_hitbox:
 			# 触发盒会跟随宝剑的位置和旋转（因为 HitboxSpawner 是宝剑的子节点）
 			_generated_hitbox.monitoring = true
@@ -74,7 +74,10 @@ func _process(delta: float) -> void:
 	
 	# 更新触发盒旋转（跟随宝剑朝向）
 	if _generated_hitbox and is_instance_valid(_generated_hitbox):
-		_generated_hitbox.rotation = sword_sprite.rotation if sword_sprite else 0.0
+		if sword_sprite:
+			_generated_hitbox.rotation = sword_sprite.rotation
+		else:
+			_generated_hitbox.rotation = 0.0
 
 
 ## 更新宝剑位置（围绕角色旋转）

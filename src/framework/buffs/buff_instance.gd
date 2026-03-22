@@ -122,7 +122,7 @@ func handle_reapply() -> bool:
 			extend(buff_data.duration)
 			return true
 		BuffData.StackBehavior.STACK:
-			var added := try_add_stack()
+			try_add_stack()
 			refresh()
 			return true
 		BuffData.StackBehavior.INDEPENDENT:

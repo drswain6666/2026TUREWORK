@@ -8,12 +8,6 @@
 class_name ShieldComponent
 extends Node
 
-signal shield_changed(current_total: float, max_total: float)
-signal shield_state_changed(new_state: int, old_state: int)
-signal shield_broken
-signal temporary_shield_added(shield_id: StringName)
-signal temporary_shield_removed(shield_id: StringName)
-
 enum ShieldState {
 	NORMAL,
 	RECOVERING,
@@ -24,6 +18,12 @@ enum ShieldType {
 	NORMAL,
 	CUSTOM,
 }
+
+signal shield_changed(current_total: float, max_total: float)
+signal shield_state_changed(new_state: ShieldState, old_state: ShieldState)
+signal shield_broken
+signal temporary_shield_added(shield_id: StringName)
+signal temporary_shield_removed(shield_id: StringName)
 
 class TemporaryShield extends RefCounted:
 	var shield_id: StringName = &""
@@ -61,7 +61,7 @@ var _base_sfx_on_hit: StringName = &""
 var _base_sfx_on_break: StringName = &""
 var _base_sfx_on_recover: StringName = &""
 
-var _state: int = ShieldState.NORMAL
+var _state: ShieldState = ShieldState.NORMAL
 var _unbroken_delay_remaining: float = 0.0
 var _broken_delay_remaining: float = 0.0
 var _total_current: float = 0.0
@@ -237,7 +237,7 @@ func get_total_max() -> float:
 	return _total_max
 
 
-func get_state() -> int:
+func get_state() -> ShieldState:
 	return _state
 
 

@@ -66,7 +66,7 @@ func activate(context: AbilityContext) -> void:
 	_activate(context)
 
 
-func should_execute_in_phase(phase: int) -> bool:
+func should_execute_in_phase(phase: Ability.CastPhase) -> bool:
 	match phase:
 		Ability.CastPhase.WINDUP:
 			return execute_phase == ExecutePhase.WINDUP

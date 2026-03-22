@@ -111,7 +111,7 @@ func set_base_stat(stat_type: int, value: float) -> void:
 
 ## 添加一个修饰器
 func add_modifier(mod) -> void:
-	var stat_type: int = mod.stat_type
+	var stat_type: int = int(mod.stat_type)
 	
 	# 确保该属性有修饰器栈
 	if not _modifier_stacks.has(stat_type):

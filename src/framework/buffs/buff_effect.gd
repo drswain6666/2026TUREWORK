@@ -57,7 +57,7 @@ extends Resource
 ## [br]• 生成视觉效果
 ## [br][br]
 ## @param context 包含目标、来源、Buff实例等信息的上下文对象
-func apply(context: BuffContext) -> void:
+func apply(_context: BuffContext) -> void:
 	pass
 
 
@@ -67,7 +67,7 @@ func apply(context: BuffContext) -> void:
 ## [b]注意：[/b] 必须清理 [method apply] 中创建的所有内容
 ## [br][br]
 ## @param context 上下文对象
-func remove(context: BuffContext) -> void:
+func remove(_context: BuffContext) -> void:
 	pass
 
 
@@ -78,7 +78,7 @@ func remove(context: BuffContext) -> void:
 ## [br][br]
 ## @param context 上下文对象
 ## @param delta 帧间隔时间（秒）
-func tick(context: BuffContext, delta: float) -> void:
+func tick(_context: BuffContext, _delta: float) -> void:
 	pass
 
 
@@ -93,7 +93,7 @@ func tick(context: BuffContext, delta: float) -> void:
 ## @param context 上下文对象
 ## @param old_stacks 变化前的层数
 ## @param new_stacks 变化后的层数
-func on_stack_changed(context: BuffContext, old_stacks: int, new_stacks: int) -> void:
+func on_stack_changed(_context: BuffContext, _old_stacks: int, _new_stacks: int) -> void:
 	pass
 
 

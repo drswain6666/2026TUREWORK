@@ -133,17 +133,17 @@ func _calculate_shake_offset(delta: float) -> Vector2:
 	var progress: float = _shake_timer / _shake_duration
 	var current_strength: float = _shake_strength * ease(progress, 0.5)
 	
-	# 根据模式生成偏移
-	var offset: Vector2
+	# 根据模式生成偏移（勿命名 offset，避免遮蔽 Camera2D.offset）
+	var shake_direction: Vector2
 	match _shake_mode:
 		ShakeMode.RANDOM:
-			offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized()
+			shake_direction = Vector2(randf_range(-1, 1), randf_range(-1, 1)).normalized()
 		ShakeMode.HORIZONTAL:
-			offset = Vector2(randf_range(-1, 1), 0)
+			shake_direction = Vector2(randf_range(-1, 1), 0)
 		ShakeMode.VERTICAL:
-			offset = Vector2(0, randf_range(-1, 1))
+			shake_direction = Vector2(0, randf_range(-1, 1))
 	
-	return offset * current_strength
+	return shake_direction * current_strength
 
 
 ## 立即停止震动

@@ -60,7 +60,11 @@ func _setup_shadow() -> void:
 	if not enabled: return
 	
 	# 1. 获取物理数据作为参考标准
-	var shape_node = target_shape if target_shape else _find_physics_shape()
+	var shape_node: CollisionShape2D = null
+	if target_shape:
+		shape_node = target_shape
+	else:
+		shape_node = _find_physics_shape()
 	
 	# 如果找不到物理形状，给一个默认大小
 	var shape_rect = Rect2(-10, -5, 20, 10)

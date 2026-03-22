@@ -34,14 +34,15 @@ enum CastPhase {
 			hitbox_toggle_changed.emit(v)
 
 signal hitbox_toggle_changed(state: bool)
-signal ability_hit(target: Node, context: AbilityContext) # 技能命中信号：用于命中时施加Buff等机制
+@warning_ignore("unused_signal")
+signal ability_hit(target: Node, context: AbilityContext) # 技能命中信号：用于命中时施加Buff等机制（由 Manifest 等外部 emit）
 signal ability_finished() # 技能结束信号：当技能持续时间结束时发出，用于延迟冷却时间
-signal cast_phase_changed(new_phase: int, old_phase: int)
+signal cast_phase_changed(new_phase: CastPhase, old_phase: CastPhase)
 
 var current_cooldown: float
 var _is_finished: bool = false # 标记技能是否已结束
 var is_casting: bool = false # 标记技能是否正在施放中
-var _current_phase: int = CastPhase.IDLE
+var _current_phase: CastPhase = CastPhase.IDLE
 var _cast_serial: int = 0
 var _cached_context: AbilityContext = null
 var _current_windup_duration: float = 0.0
@@ -100,7 +101,7 @@ func _activate_all_non_target_components(context: AbilityContext) -> void:
 			child.activate(context)
 
 
-func _activate_phase_components(context: AbilityContext, phase: int) -> void:
+func _activate_phase_components(context: AbilityContext, phase: CastPhase) -> void:
 	var target_searcher = get_target_searcher()
 	for child in get_children():
 		if not (child is AbilityComponent) or child == target_searcher:
@@ -216,14 +217,14 @@ func can_move_during_recovery() -> bool:
 	return stats.can_move_during_recovery
 
 
-func get_current_phase() -> int:
+func get_current_phase() -> CastPhase:
 	return _current_phase
 
 
-func _set_phase(new_phase: int) -> void:
+func _set_phase(new_phase: CastPhase) -> void:
 	if _current_phase == new_phase:
 		return
-	var old_phase: int = _current_phase
+	var old_phase: CastPhase = _current_phase
 	_current_phase = new_phase
 	cast_phase_changed.emit(new_phase, old_phase)
 

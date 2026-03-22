@@ -11,12 +11,15 @@ static func schedule(target: Entity) -> void:
 
 	var delay: float = Entity.CORPSE_CLEANUP_DELAY
 	var fade: float = Entity.CORPSE_FADE_DURATION
+	var wr: WeakRef = weakref(target)
 	var timer: SceneTreeTimer = tree.create_timer(delay)
-	timer.timeout.connect(
-		func () -> void:
-			if not is_instance_valid(target):
-				return
-			var tween: Tween = target.create_tween()
-			tween.tween_property(target, "modulate:a", 0.0, fade)
-			tween.tween_callback(target.queue_free)
-	)
+	# 勿直接捕获 Entity：延时后可能已释放，会触发 “Lambda capture was freed”
+	timer.timeout.connect(func() -> void:
+		var ent: Variant = wr.get_ref()
+		if not ent is Entity or not is_instance_valid(ent):
+			return
+		var e: Entity = ent as Entity
+		var tween: Tween = e.create_tween()
+		tween.tween_property(e, "modulate:a", 0.0, fade)
+		tween.tween_callback(e.queue_free)
+	, CONNECT_ONE_SHOT)

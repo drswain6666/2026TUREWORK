@@ -365,6 +365,9 @@ func apply_skill_level_stats(skill_id: StringName, level: int) -> void:
 		if stats_for_level == null:
 			continue
 		var duplicated_stats: AbilityStats = stats_for_level.duplicate(true)
+		# 等级切片 .tres 常不写 damage_strategy：若为空则沿用技能基座，避免 Hitbox 走 fallback 并丢失加成逻辑。
+		if duplicated_stats.damage_strategy == null and source_stats.damage_strategy != null:
+			duplicated_stats.damage_strategy = source_stats.damage_strategy.duplicate(true)
 		# 保留成长元数据，避免切换到某级后丢失后续等级映射。
 		duplicated_stats.initial_level = source_stats.initial_level
 		duplicated_stats.max_level = source_stats.max_level
@@ -455,8 +458,10 @@ func get_ability_targets(ability: Ability) -> Array:
 	# 如果技能没配搜索器，默认使用实体的通用传感器寻找最近敌人
 	var sensor := entity.get_component(SensorComponent) as SensorComponent
 	if sensor:
-		var t = sensor.get_nearest_enemy()
-		return [t] if t else []
+		var t: CharacterBody2D = sensor.get_nearest_enemy()
+		if t:
+			return [t]
+		return []
 		
 	return []
 
@@ -784,7 +789,7 @@ func _bind_basic_attack_phase_signal() -> void:
 		basic_attack.cast_phase_changed.connect(_on_basic_attack_cast_phase_changed)
 
 
-func _on_basic_attack_cast_phase_changed(new_phase: int, _old_phase: int) -> void:
+func _on_basic_attack_cast_phase_changed(new_phase: Ability.CastPhase, _old_phase: Ability.CastPhase) -> void:
 	if new_phase != Ability.CastPhase.ACTIVE:
 		return
 	var lock_duration: float = _get_basic_attack_lock_duration()

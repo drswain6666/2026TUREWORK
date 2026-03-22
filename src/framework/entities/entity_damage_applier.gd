@@ -20,9 +20,9 @@ static func apply_damage(entity: Entity, damage: float, damage_data: DamageData 
 		entity.knockback_velocity += damage_data.direction * damage_data.knockback_force
 
 	var final_damage: float = damage
-	var damage_type: int = DamageType.Type.PHYSICAL
+	var damage_type: DamageType.Type = DamageType.Type.PHYSICAL
 	if damage_data:
-		damage_type = damage_data.damage_type
+		damage_type = damage_data.damage_type as DamageType.Type
 
 	if damage_type == DamageType.Type.PHYSICAL:
 		var defense: float = entity.get_stat(StatType.Type.DEFENSE)

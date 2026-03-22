@@ -89,7 +89,9 @@ func show(
 	custom_scene: PackedScene = null,
 	font_size: int = 0
 ) -> void:
-	var scene: PackedScene = custom_scene if custom_scene else _float_text_scene
+	var scene: PackedScene = _float_text_scene
+	if custom_scene:
+		scene = custom_scene
 
 	var instance: Node2D = _instantiate_text_instance(scene, "飘字")
 	if instance == null:
@@ -148,8 +150,12 @@ func show_buff(text: String, spawn_pos: Vector2, buff_type: BuffData.BuffType = 
 ## @param damage 伤害数值文本
 ## @param spawn_pos 生成位置（世界坐标）
 ## @param color 文字颜色（可选，不传或传 null 时使用 DEFAULT_DAMAGE_COLOR；Color 分量会被钳制到 0–1，不能用负值做哨兵）
-func show_damage_text(damage: String, spawn_pos: Vector2, color = null) -> void:
-	var use_color: Color = DEFAULT_DAMAGE_COLOR if color == null else color as Color
+func show_damage_text(damage: String, spawn_pos: Vector2, color: Variant = null) -> void:
+	var use_color: Color
+	if color == null:
+		use_color = DEFAULT_DAMAGE_COLOR
+	else:
+		use_color = color as Color
 	var scene: PackedScene = _damage_text_scene
 
 	var instance: Node2D = _instantiate_text_instance(scene, "伤害飘字")
@@ -191,10 +197,13 @@ func show_heal_text(heal: String, spawn_pos: Vector2, color: Color = Color(0.4, 
 func show_experience_gain_text(exp_amount: int, spawn_pos: Vector2) -> void:
 	if exp_amount <= 0:
 		return
+	var exp_scene: PackedScene = _float_text_scene
+	if _exp_text_scene:
+		exp_scene = _exp_text_scene
 	_show_with_scene(
 		"+%d EXP" % exp_amount,
 		spawn_pos,
-		_exp_text_scene if _exp_text_scene else _float_text_scene,
+		exp_scene,
 		"exp_gain_pop"
 	)
 
@@ -204,10 +213,13 @@ func show_level_up_text(new_level: int, spawn_pos: Vector2) -> void:
 	var text := "升级！"
 	if new_level > 0:
 		text = "升级！Lv.%d" % new_level
+	var level_scene: PackedScene = _float_text_scene
+	if _level_up_text_scene:
+		level_scene = _level_up_text_scene
 	_show_with_scene(
 		text,
 		spawn_pos,
-		_level_up_text_scene if _level_up_text_scene else _float_text_scene,
+		level_scene,
 		"level_up_burst"
 	)
 

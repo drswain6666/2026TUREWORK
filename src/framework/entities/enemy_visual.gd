@@ -103,8 +103,12 @@ func _play_death_vfx_once() -> void:
 	if vfx_node.has_method("restart"):
 		vfx_node.call("restart")
 		return
-	# 兼容无自销毁能力的通用特效场景。
-	get_tree().create_timer(1.5).timeout.connect(func() -> void:
-		if is_instance_valid(vfx_node):
-			vfx_node.queue_free()
-	)
+	# 兼容无自销毁能力的通用特效场景（WeakRef 避免捕获已释放节点）
+	var vfx_wr: WeakRef = weakref(vfx_node)
+	get_tree().create_timer(1.5).timeout.connect(_queue_free_death_vfx.bind(vfx_wr), CONNECT_ONE_SHOT)
+
+
+func _queue_free_death_vfx(wr: WeakRef) -> void:
+	var n: Variant = wr.get_ref()
+	if n is Node and is_instance_valid(n):
+		(n as Node).queue_free()
