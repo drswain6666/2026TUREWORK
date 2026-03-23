@@ -1,0 +1,41 @@
+[remap]
+
+importer="font_data_dynamic"
+type="FontFile"
+uid="uid://cejhtej7rxu0q"
+path="res://.godot/imported/unifont_t-17.0.04.otf-9b4377670fc6f325f7c15340445fe5b6.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/third_party/unifont/unifont_t-17.0.04.otf"
+dest_files=["res://.godot/imported/unifont_t-17.0.04.otf-9b4377670fc6f325f7c15340445fe5b6.fontdata"]
+
+[params]
+
+Rendering=null
+antialiasing=0
+generate_mipmaps=false
+disable_embedded_bitmaps=false
+multichannel_signed_distance_field=false
+msdf_pixel_range=8
+msdf_size=48
+allow_system_fallback=true
+force_autohinter=false
+modulate_color_glyphs=false
+hinting=0
+subpixel_positioning=0
+keep_rounding_remainders=true
+oversampling=0.0
+Fallbacks=null
+fallbacks=[]
+Compress=null
+compress=true
+preload=[{
+"chars": [],
+"glyphs": [],
+"name": "新建配置",
+"size": Vector2i(16, 0)
+}]
+language_support={}
+script_support={}
+opentype_features={}

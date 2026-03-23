@@ -1,0 +1,4 @@
+寒蝉点阵体 7px（ChillBitmap7x）
+来源: https://github.com/Warren2060/ChillBitmap
+本目录内嵌副本: ChillBitmap7x.ttf（与上游 ChillBitmap7x_v2.500 包一致）
+许可证: 见同目录 License-ChillBitmap-OFL.txt（SIL Open Font License 1.1）

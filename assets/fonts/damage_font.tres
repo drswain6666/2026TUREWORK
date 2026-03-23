@@ -1,0 +1,6 @@
+[gd_resource type="FontVariation" format=3 uid="uid://cv0ka2ag52bmp"]
+
+[ext_resource type="FontFile" uid="uid://cejhtej7rxu0q" path="res://assets/fonts/third_party/unifont/unifont_t-17.0.04.otf" id="1_yejfp"]
+
+[resource]
+base_font = ExtResource("1_yejfp")
