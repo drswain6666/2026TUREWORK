@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ciwrm8giu4mm5"
-path="res://.godot/imported/Path_Tile.png-2c2aa119bbaa156021c99e418ef1bc37.ctex"
+path="res://.godot/imported/Path_Tile.png-9c131b1f07b74d82b6579ee65f384080.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/map/Cute_Fantasy_Free/Tiles/Path_Tile.png"
-dest_files=["res://.godot/imported/Path_Tile.png-2c2aa119bbaa156021c99e418ef1bc37.ctex"]
+dest_files=["res://.godot/imported/Path_Tile.png-9c131b1f07b74d82b6579ee65f384080.ctex"]
 
 [params]
 

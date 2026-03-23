@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cmtc3v8pamdss"
-path="res://.godot/imported/fc219.png-4349e4a0e89732f4baf7ca14ee6acb2e.ctex"
+path="res://.godot/imported/fc219.png-7b23ce9a3bbad894fb724814a8d3516a.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/icon/Separated Files/64x64/fc219.png"
-dest_files=["res://.godot/imported/fc219.png-4349e4a0e89732f4baf7ca14ee6acb2e.ctex"]
+dest_files=["res://.godot/imported/fc219.png-7b23ce9a3bbad894fb724814a8d3516a.ctex"]
 
 [params]
 

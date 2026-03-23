@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cko5xt0d8etye"
-path="res://.godot/imported/fa1065.png-b4504e8d39d3774d8df694591633b0af.ctex"
+path="res://.godot/imported/fa1065.png-05618d42a2cf65ff9060c789159c6551.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/icon/Separated Files/16x16/fa1065.png"
-dest_files=["res://.godot/imported/fa1065.png-b4504e8d39d3774d8df694591633b0af.ctex"]
+dest_files=["res://.godot/imported/fa1065.png-05618d42a2cf65ff9060c789159c6551.ctex"]
 
 [params]
 

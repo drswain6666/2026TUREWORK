@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnom4pkgp3i70"
-path="res://.godot/imported/IDLE.png-2e73b8132c0f805972b36fc79e60b27b.ctex"
+path="res://.godot/imported/IDLE.png-95cba3046bcba7a6b6c2277bc58379b0.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/enemies/demon/IDLE.png"
-dest_files=["res://.godot/imported/IDLE.png-2e73b8132c0f805972b36fc79e60b27b.ctex"]
+dest_files=["res://.godot/imported/IDLE.png-95cba3046bcba7a6b6c2277bc58379b0.ctex"]
 
 [params]
 

@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://nmsoqrodh73l"
-path="res://.godot/imported/Skeleton_01_White_Idle.png-7894446e5b3acbe2909f84c1b9fa142e.ctex"
+path="res://.godot/imported/Skeleton_01_White_Idle.png-81c36b2842f6435b14227ad6921389d9.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/enemies/skeleton/Skeleton_01_White_Idle.png"
-dest_files=["res://.godot/imported/Skeleton_01_White_Idle.png-7894446e5b3acbe2909f84c1b9fa142e.ctex"]
+dest_files=["res://.godot/imported/Skeleton_01_White_Idle.png-81c36b2842f6435b14227ad6921389d9.ctex"]
 
 [params]
 
