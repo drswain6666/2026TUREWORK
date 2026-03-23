@@ -632,8 +632,14 @@ func _prime_tooltip_layout() -> void:
 	tooltip_panel.scale = Vector2.ONE
 	tooltip_panel.size = preferred_size
 	tooltip_panel.global_position = Vector2(-4096.0, -4096.0)
+	if not is_inside_tree():
+		tooltip_panel.visible = false
+		return
 	await get_tree().process_frame
 	if tooltip_panel == null:
+		return
+	if not is_inside_tree():
+		tooltip_panel.visible = false
 		return
 	tooltip_panel.size = preferred_size
 	tooltip_panel.visible = false
