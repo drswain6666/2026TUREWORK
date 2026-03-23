@@ -3,17 +3,11 @@
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_se5wr"]
 [ext_resource type="Script" uid="uid://conblm46oyvdc" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="2_xdcrg"]
 [ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="6_ycjrp"]
-[ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/data_types/audio_config.gd" id="10_3ldfj"]
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="13_y7l7i"]
 [ext_resource type="Resource" uid="uid://du876atmyi8iu" path="res://resources/stats/abilities/garen/20009.tres" id="17_stats_res"]
 [ext_resource type="Script" uid="uid://dpx5m6o4wbhyi" path="res://src/framework/abilities/components/ability_range.gd" id="18_range"]
 [ext_resource type="Script" uid="uid://b6ayx5bmoyslt" path="res://src/framework/abilities/components/ability_target_nearest.gd" id="19_targeting"]
-
-[sub_resource type="Resource" id="Resource_tj2ge"]
-script = ExtResource("10_3ldfj")
-audio_streams = Array[AudioStream]([])
-bus = &"sfx"
-metadata/_custom_type_script = "uid://clo7b3t1pq370"
+[ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_melee.tres" id="20_slash_cast"]
 
 [node name="SlashAbility" type="Node" unique_id=67987566]
 script = ExtResource("1_se5wr")
@@ -31,7 +25,7 @@ weapon_animation_name = "attack"
 
 [node name="PlaySound" type="Node" parent="." unique_id=1024551030]
 script = ExtResource("6_ycjrp")
-audio_config = SubResource("Resource_tj2ge")
+audio_config = ExtResource("20_slash_cast")
 
 [node name="HitboxSpawner" type="Node2D" parent="." unique_id=1599756781]
 script = ExtResource("13_y7l7i")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://buw0vxxhhtx3w"]
+[gd_scene load_steps=10 format=3 uid="uid://buw0vxxhhtx3w"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_16r88"]
 [ext_resource type="Texture2D" path="res://assets/textures/Free - Raven Fantasy Icons/Separated Files/64x64/fc732.png" id="2_k7jhl"]
@@ -9,14 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://b7knm8qlixf5v" path="res://src/content/manifestation/projectile/fireball_manifest.tscn" id="3_4stdu"]
 [ext_resource type="Script" uid="uid://d2hub3oknd0sn" path="res://src/framework/abilities/components/ability_component_group.gd" id="6_108xp"]
 [ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="7_l8w1q"]
-[ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/data_types/audio_config.gd" id="9_0rw3s"]
-[sub_resource type="Resource" id="Resource_tquom"]
-script = ExtResource("9_0rw3s")
-audio_streams = Array[AudioStream]([])
-volume_db = -1.0
-max_distance = 150.0
-bus = &"sfx"
-metadata/_custom_type_script = "uid://clo7b3t1pq370"
+[ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_magic.tres" id="10_cast_sfx"]
 
 [node name="FireballAbility" type="Node"]
 script = ExtResource("1_16r88")
@@ -42,5 +35,5 @@ manifest_scene = ExtResource("3_4stdu")
 
 [node name="AbilityPlaySound" type="Node" parent="."]
 script = ExtResource("7_l8w1q")
-audio_config = SubResource("Resource_tquom")
+audio_config = ExtResource("10_cast_sfx")
 metadata/_custom_type_script = "uid://devatwyxkem5y"

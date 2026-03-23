@@ -1,14 +1,9 @@
 [gd_scene format=3 uid="uid://b7knm8qlixf5v"]
 
 [ext_resource type="Script" uid="uid://dh57qs5mx5qwc" path="res://src/framework/abilities/base/projectile_manifest.gd" id="1_1pj3r"]
-[ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/data_types/audio_config.gd" id="3_ggx20"]
 [ext_resource type="Texture2D" uid="uid://dj8so2cina45g" path="res://assets/bullet/bullet_30.png" id="4_5q22i"]
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="9_u52qg"]
-
-[sub_resource type="Resource" id="Resource_oc3ko"]
-script = ExtResource("3_ggx20")
-audio_streams = Array[AudioStream]([])
-metadata/_custom_type_script = "uid://clo7b3t1pq370"
+[ext_resource type="Resource" path="res://resources/audio/configs/projectile_hit_common.tres" id="10_prj_hit"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_7hwns"]
 animations = [{
@@ -27,7 +22,7 @@ script = ExtResource("1_1pj3r")
 speed = 50.0
 target_group = "player"
 max_distance = 200.0
-hit_sound = SubResource("Resource_oc3ko")
+hit_sound = ExtResource("10_prj_hit")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=356083237]
 texture_filter = 1

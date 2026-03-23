@@ -4,7 +4,6 @@
 [ext_resource type="Shader" uid="uid://d36k77idc43f0" path="res://src/framework/shaders/entity.gdshader" id="2_hp4bs"]
 [ext_resource type="Script" uid="uid://xwap6gk02xf1" path="res://src/content/heroes/vayne/entity/vayne_visual.gd" id="2_visual"]
 [ext_resource type="Script" uid="uid://dml80icbdg7ls" path="res://src/framework/abilities/base/ability_controller.gd" id="3_u4c7w"]
-[ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/data_types/audio_config.gd" id="5_u7b46"]
 [ext_resource type="Script" uid="uid://bpuvnxlh6vwu6" path="res://src/content/vfx/footstep_effect.gd" id="12_dk1vr"]
 [ext_resource type="Resource" path="res://resources/stats/characters/30002.tres" id="14_stats_res"]
 [ext_resource type="Script" uid="uid://qwhp10hubtcj" path="res://src/framework/components/health_component.gd" id="15_health"]
@@ -47,11 +46,7 @@
 [ext_resource type="Texture2D" uid="uid://c0gfpew3au8v1" path="res://assets/character/vayne/alchemist_11_14.png" id="44_fbdbn"]
 [ext_resource type="Texture2D" uid="uid://dwmbjjik5e0af" path="res://assets/character/vayne/alchemist_11_15.png" id="45_pjq8x"]
 [ext_resource type="Texture2D" uid="uid://d1yurss74jpdb" path="res://assets/weapons/weapon_vayne.png" id="47_wye57"]
-
-[sub_resource type="Resource" id="Resource_j4wxg"]
-script = ExtResource("5_u7b46")
-audio_streams = Array[AudioStream]([])
-volume_db = -1.0
+[ext_resource type="Resource" path="res://resources/audio/configs/footstep_default.tres" id="48_footstep"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_roy55"]
 
@@ -155,7 +150,7 @@ point_count = 2
 
 [node name="Vayne" type="CharacterBody2D" unique_id=1162040876 groups=["character"]]
 script = ExtResource("1_7omxl")
-footstep_clip = SubResource("Resource_j4wxg")
+footstep_clip = ExtResource("48_footstep")
 stats = ExtResource("14_stats_res")
 
 [node name="Components" type="Node2D" parent="." unique_id=430124209]

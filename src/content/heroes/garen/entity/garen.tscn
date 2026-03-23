@@ -5,7 +5,6 @@
 [ext_resource type="Script" uid="uid://kmgdgmatfjm6" path="res://src/content/heroes/garen/entity/garen_visual.gd" id="2_visual"]
 [ext_resource type="Script" uid="uid://dml80icbdg7ls" path="res://src/framework/abilities/base/ability_controller.gd" id="3_u4c7w"]
 [ext_resource type="PackedScene" uid="uid://cdqlge8i51rl8" path="res://src/content/heroes/garen/abilities/slash_ability.tscn" id="4_hsluc"]
-[ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/data_types/audio_config.gd" id="5_u7b46"]
 [ext_resource type="Script" uid="uid://bpuvnxlh6vwu6" path="res://src/content/vfx/footstep_effect.gd" id="12_dk1vr"]
 [ext_resource type="Resource" uid="uid://c6egwairansv4" path="res://resources/stats/characters/30001.tres" id="14_stats_res"]
 [ext_resource type="Script" uid="uid://qwhp10hubtcj" path="res://src/framework/components/health_component.gd" id="15_health"]
@@ -49,13 +48,7 @@
 [ext_resource type="Texture2D" path="res://assets/weapons/weapon_garen.png" id="47_262c1"]
 [ext_resource type="Texture2D" path="res://assets/effect/sword_slash2_0.png" id="48_kfcim"]
 [ext_resource type="Script" uid="uid://cg0stwvq7w611" path="res://src/framework/entities/weapon_rotation_offset.gd" id="49_offset"]
-
-[sub_resource type="Resource" id="Resource_j4wxg"]
-script = ExtResource("5_u7b46")
-audio_streams = Array[AudioStream]([])
-volume_db = -1.0
-bus = &"sfx"
-metadata/_custom_type_script = "uid://clo7b3t1pq370"
+[ext_resource type="Resource" path="res://resources/audio/configs/footstep_default.tres" id="50_footstep"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_roy55"]
 
@@ -211,7 +204,7 @@ point_count = 2
 
 [node name="Garen" type="CharacterBody2D" unique_id=1426777360 groups=["character"]]
 script = ExtResource("1_7omxl")
-footstep_clip = SubResource("Resource_j4wxg")
+footstep_clip = ExtResource("50_footstep")
 stats = ExtResource("14_stats_res")
 
 [node name="Components" type="Node2D" parent="." unique_id=1710724667]
