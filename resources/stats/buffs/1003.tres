@@ -29,7 +29,7 @@ vfx_scene = "res://src/content/vfx/courage_vfx.tscn"
 vfx_offset = Vector2(0, 12)
 float_text_content = "勇气"
 
-icon_path = "res://assets/textures/Free - Raven Fantasy Icons/Separated Files/64x64/fc1256.png"
+icon_path = "res://assets/icon/Separated Files/64x64/fc1256.png"
 
 buff_type = 0
 

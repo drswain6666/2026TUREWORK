@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://cqd0rrc11kxyl"]
 
-[ext_resource type="Texture2D" path="res://assets/textures/Free - Raven Fantasy Icons/Separated Files/64x64/fc1287.png" id="1_8eanh"]
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1287.png" id="1_8eanh"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
 [ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
 [ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]

@@ -1,7 +1,7 @@
 [gd_scene load_steps=12 format=3 uid="uid://cjd3rf4cwyok1"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_dmgyh"]
-[ext_resource type="Texture2D" path="res://assets/textures/Free - Raven Fantasy Icons/Separated Files/64x64/fc732.png" id="2_353ni"]
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc732.png" id="2_353ni"]
 [ext_resource type="Script" uid="uid://conblm46oyvdc" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="2_xdcrg"]
 [ext_resource type="Script" uid="uid://d2hub3oknd0sn" path="res://src/framework/abilities/components/ability_component_group.gd" id="3_f6ugl"]
 [ext_resource type="Script" uid="uid://fmcldq7g6ogg" path="res://src/framework/abilities/components/ability_target_cursor.gd" id="4_uncve"]

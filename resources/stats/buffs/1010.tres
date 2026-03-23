@@ -23,7 +23,7 @@ description = "冲刺后移动速度提升50%"
 duration = 2
 effects = Array[ExtResource("1_c3l03")]([SubResource("effect_speed")])
 
-icon_path = "res://assets/textures/Free - Raven Fantasy Icons/Separated Files/64x64/fc1234.png"
+icon_path = "res://assets/icon/Separated Files/64x64/fc1234.png"
 
 buff_type = 0
 

@@ -1,9 +1,9 @@
 [gd_scene format=4 uid="uid://d2yqw3orkhukl"]
 
-[ext_resource type="Texture2D" uid="uid://bda5uthcisuw6" path="res://assets/textures/Cute_Fantasy_Free/Tiles/Cliff_Tile.png" id="1_860tg"]
-[ext_resource type="Texture2D" uid="uid://ciwrm8giu4mm5" path="res://assets/textures/Cute_Fantasy_Free/Tiles/Path_Tile.png" id="2_xu870"]
-[ext_resource type="Texture2D" uid="uid://bqx80f7rgg35i" path="res://assets/textures/Cute_Fantasy_Free/Tiles/Water_Middle.png" id="3_wm176"]
-[ext_resource type="Texture2D" uid="uid://bgxydrp3mwe10" path="res://assets/textures/Cute_Fantasy_Free/Outdoor decoration/Outdoor_Decor_Free.png" id="4_xdubi"]
+[ext_resource type="Texture2D" uid="uid://bda5uthcisuw6" path="res://assets/map/Cute_Fantasy_Free/Tiles/Cliff_Tile.png" id="1_860tg"]
+[ext_resource type="Texture2D" uid="uid://ciwrm8giu4mm5" path="res://assets/map/Cute_Fantasy_Free/Tiles/Path_Tile.png" id="2_xu870"]
+[ext_resource type="Texture2D" uid="uid://bqx80f7rgg35i" path="res://assets/map/Cute_Fantasy_Free/Tiles/Water_Middle.png" id="3_wm176"]
+[ext_resource type="Texture2D" uid="uid://bgxydrp3mwe10" path="res://assets/map/Cute_Fantasy_Free/Outdoor decoration/Outdoor_Decor_Free.png" id="4_xdubi"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_ghrb4"]
 

@@ -32,7 +32,7 @@
 
 - **必填**：每行技能须有有效图标路径（HUD/技能栏展示）。
 - 必须以 `res://` 开头。
-- 使用 Raven 免费图标包时，推荐前缀：`res://assets/textures/Free - Raven Fantasy Icons/Separated Files/64x64/`（如 `fc0001.png`）。
+- 使用 Raven 免费图标包时，推荐前缀：`res://assets/icon/Separated Files/64x64/`（如 `fc0001.png`）。
 - **禁止**再使用已废弃路径段 `.../textures/icon/Free - Raven Fantasy Icons/...`；`validate_skill_tables.py` 会报错。
 
 ## 2.2 `tables/abilities/skill_bindings.xlsx`

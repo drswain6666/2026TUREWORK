@@ -98,7 +98,7 @@
 - `buff_effects.xlsx` 中同一效果（同 `buff_id + effect_order + effect_type`）下：
   - `param_key` 不允许重复（已加校验，重复会失败并报错）。
 - Excel 才是权威来源，`.tres` 仅调试用途。
-- `icon_path`：可空；非空时须以 `res://` 开头，且**禁止**已废弃的 Raven 路径段 `.../textures/icon/Free - Raven Fantasy Icons/...`，应改为 `res://assets/textures/Free - Raven Fantasy Icons/...`（与技能表共用规则，实现见 `tools/luban/luban_asset_paths.py`）。
+- `icon_path`：可空；非空时须以 `res://` 开头，且**禁止**已废弃的 Raven 路径段（`.../textures/icon/Free - Raven Fantasy Icons/...` 或 `.../textures/Free - Raven Fantasy Icons/...`），应改为 `res://assets/icon/Separated Files/64x64/...`（与技能表共用规则，实现见 `tools/luban/luban_asset_paths.py`）。
 - 删除 Buff 前必须先清理场景引用，否则进游戏会报资源/节点错误。
 
 ## 6. 提交前检查清单

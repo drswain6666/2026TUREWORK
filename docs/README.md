@@ -5,6 +5,8 @@
 | 文档 | 说明 |
 |------|------|
 | [ui_theme_guidelines.md](./ui_theme_guidelines.md) | Pixel UI / `theme_type_variation` 与主题约束 |
+| [assets_conventions.md](./assets_conventions.md) | `assets/` 命名与目录规范（与 `resources/` 分工） |
+| [assets_inventory.md](./assets_inventory.md) | `assets/` 引用与体量盘点快照（迁移前基线） |
 
 ## 与 `学习报告/` 的关系
 
