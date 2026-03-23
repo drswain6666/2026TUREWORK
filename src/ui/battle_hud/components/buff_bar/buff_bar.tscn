@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" uid="uid://gybu4m785bdk" path="res://src/ui/battle_hud/components/buff_bar/buff_bar.gd" id="1_buff_bar"]
 [ext_resource type="PackedScene" uid="uid://dxtcokc3au3me" path="res://src/ui/battle_hud/components/buff_bar/buff_icon.tscn" id="2_buff_icon"]
-[ext_resource type="Texture2D" uid="uid://pctgj502ey86" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc725.png" id="3_icon1"]
-[ext_resource type="Texture2D" uid="uid://bneslya88jjy1" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc726.png" id="4_icon2"]
-[ext_resource type="Texture2D" uid="uid://bfg86u1ecdn0a" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0017.png" id="4_p1a0b"]
-[ext_resource type="Texture2D" uid="uid://dbbdt71djcrf0" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc727.png" id="5_icon3"]
+[ext_resource type="Texture2D" path="res://assets/textures/Free - Raven Fantasy Icons/Separated Files/64x64/fc725.png" id="3_icon1"]
+[ext_resource type="Texture2D" path="res://assets/textures/Free - Raven Fantasy Icons/Separated Files/64x64/fc726.png" id="4_icon2"]
+[ext_resource type="Texture2D" path="res://assets/ui/pixel_quest_ui_vol3/Panels/Panels/F_UI_Panel_A.png" id="4_p1a0b"]
+[ext_resource type="Texture2D" path="res://assets/textures/Free - Raven Fantasy Icons/Separated Files/64x64/fc727.png" id="5_icon3"]
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="6_pixel_theme"]
 
 [node name="BuffBar" type="HBoxContainer" unique_id=572118586]

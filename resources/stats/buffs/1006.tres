@@ -33,27 +33,4 @@ duration = 8
 effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats"), SubResource("effect_duration_vfx"), SubResource("effect_trail")])
 vfx_scene = "res://src/content/vfx/final_hour_vfx.tscn"
 float_text_content = "终极时刻"
-
-icon_path = ""
-
-buff_type = 0
-
-max_stacks = 1
-
-stack_behavior = 0
-
-is_dispellable = true
-
-show_float_text = true
-
-float_text_animation = ""
-
-float_text_color = Color(-1, -1, -1, -1)
-
-vfx_offset = Vector2(0, 0)
-
-vfx_scale = Vector2(1, 1)
-
-sfx_apply = ""
-
-sfx_remove = ""
+icon_path = "res://assets/textures/Free - Raven Fantasy Icons/Separated Files/64x64/fc1183.png"

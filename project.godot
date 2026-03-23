@@ -49,6 +49,7 @@ enabled=PackedStringArray("res://addons/excel_update/plugin.cfg")
 [gui]
 
 theme/custom="res://src/ui/theme/pixel_ui_theme.tres"
+theme/default_font="res://assets/fonts/third_party/unifont/unifont_t-17.0.04.otf"
 
 [input]
 

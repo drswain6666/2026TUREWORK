@@ -4,7 +4,6 @@
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="1_c3l03"]
 [ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="2_effect"]
 [ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/modifier/stat_modifier.gd" id="3_modifier"]
-[ext_resource type="Texture2D" uid="uid://bh7o3ff4ei826" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1109.png" id="4_5gept"]
 
 [sub_resource type="Resource" id="modifier_speed"]
 script = ExtResource("3_modifier")
@@ -21,11 +20,10 @@ script = ExtResource("1_buff_data")
 buff_id = &"1010"
 buff_name = "疾风"
 description = "冲刺后移动速度提升50%"
-icon = ExtResource("4_5gept")
 duration = 2
 effects = Array[ExtResource("1_c3l03")]([SubResource("effect_speed")])
 
-icon_path = ""
+icon_path = "res://assets/textures/Free - Raven Fantasy Icons/Separated Files/64x64/fc1234.png"
 
 buff_type = 0
 

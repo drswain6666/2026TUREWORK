@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://df8ks0sgvfok0"]
 
-[ext_resource type="Texture2D" uid="uid://bfg86u1ecdn0a" path="res://assets/ui/kenney_ui-pack-pixel-adventure/Tiles/Large tiles/Thick outline/tile_0017.png" id="1_stfrp"]
+[ext_resource type="Texture2D" path="res://assets/ui/pixel_quest_ui_vol3/Panels/Panels/F_UI_Panel_B.png" id="1_stfrp"]
 [ext_resource type="Script" uid="uid://dy72ixgmeu7pt" path="res://src/ui/battle_hud/components/spell_button/spell_button.gd" id="2_7lo0i"]
-[ext_resource type="Texture2D" uid="uid://ceykb3kmyqflm" path="res://assets/ui/2D Pixel Quest Vol.3 - The UI-GUI/Panels/Panels/F_UI_Panel_A.png" id="2_iot7v"]
+[ext_resource type="Texture2D" path="res://assets/ui/pixel_quest_ui_vol3/Panels/Panels/F_UI_Panel_A.png" id="2_iot7v"]
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="3_pixel_theme"]
 
 [sub_resource type="Shader" id="Shader_passive_ring"]

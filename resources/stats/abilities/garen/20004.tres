@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://lkeuoxifqaai"]
 
-[ext_resource type="Texture2D" uid="uid://bm7wm7nrxuraq" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1264.png" id="1_p8j3b"]
+[ext_resource type="Texture2D" path="res://assets/textures/Free - Raven Fantasy Icons/Separated Files/64x64/fc1264.png" id="1_p8j3b"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/levels/garen_20004_lv1.tres" id="lvl_sync_1"]
 

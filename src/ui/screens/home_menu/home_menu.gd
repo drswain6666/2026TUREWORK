@@ -6,7 +6,7 @@
 ## - 点击开始后的场景切换入口
 extends Control
 
-const HOME_BGM_STREAM: AudioStream = preload("res://assets/audio/Minifantasy_Dungeon_Music/Music/Goblins_Den_(Regular).wav")
+## 主菜单 BGM：音效资源暂缓接入；补充后在此 preload 并恢复 _ready 内 play_bgm。
 const UI_CLICK_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_click.tres")
 const UI_HOVER_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_hover.tres")
 const SETTINGS_MIN_DB: float = -40.0
@@ -36,7 +36,7 @@ var _volume_value_labels: Dictionary = {}
 func _ready() -> void:
 	# 直接显示，不做界面过渡动画。
 	modulate.a = 1.0
-	AudioController.play_bgm(HOME_BGM_STREAM, 0.4, true)
+	# AudioController.play_bgm(preload("res://assets/audio/..."), 0.4, true)
 	if main_card:
 		main_card.scale = Vector2.ONE
 		main_card.modulate.a = 1.0

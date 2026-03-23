@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b1ukbthaa71ng"]
 
 [ext_resource type="Script" uid="uid://bf7ji112xle3j" path="res://src/content/manifestation/slash/slash_manifest.gd" id="1_kljft"]
-[ext_resource type="Texture2D" uid="uid://cu6bi8xaugyob" path="res://assets/effect/sword_slash2_0.png" id="2_c8ovh"]
+[ext_resource type="Texture2D" path="res://assets/effect/sword_slash2_0.png" id="2_c8ovh"]
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="6_spawner"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_7hwns"]

@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3 uid="uid://cgxmblehw5cah"]
 
 [ext_resource type="Script" uid="uid://dh57qs5mx5qwc" path="res://src/framework/abilities/base/projectile_manifest.gd" id="1_biu64"]
-[ext_resource type="Texture2D" uid="uid://o011mrvlw5iq" path="res://assets/textures/weapons/Sprites/dagger.png" id="2_vq5us"]
+[ext_resource type="Texture2D" path="res://assets/textures/weapons/Sprites/dagger.png" id="2_vq5us"]
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="3_337c6"]
 [ext_resource type="Resource" path="res://resources/stats/buffs/1001.tres" id="4_poison_buff"]
 [ext_resource type="Resource" path="res://resources/audio/configs/projectile_hit_common.tres" id="5_hit_sound"]

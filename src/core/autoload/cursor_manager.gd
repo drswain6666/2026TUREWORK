@@ -12,14 +12,14 @@ enum CursorType {
 }
 const CURSOR_TYPE_NONE: int = -1
 
-## 默认光标纹理
-@export var default_cursor: Texture2D = preload("res://assets/ui/cursor/StoneCursorWenrexa/PNG/01.png")
+## 默认光标纹理（资源位于 `assets/ui/cursor/PNG/`，与 StoneCursorWenrexa 包编号一致）
+@export var default_cursor: Texture2D = preload("res://assets/ui/cursor/PNG/01.png")
 
 ## 攻击光标纹理
-@export var attack_cursor: Texture2D = preload("res://assets/ui/cursor/StoneCursorWenrexa/PNG/05.png")
+@export var attack_cursor: Texture2D = preload("res://assets/ui/cursor/PNG/05.png")
 
 ## 选择光标纹理
-@export var select_cursor: Texture2D = preload("res://assets/ui/cursor/StoneCursorWenrexa/PNG/15.png")
+@export var select_cursor: Texture2D = preload("res://assets/ui/cursor/PNG/15.png")
 
 ## 当前显示的光标类型
 var current_type: int = CURSOR_TYPE_NONE

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://5ldc3rixim0i" path="res://src/ui/common_components/shadow_text_button/shadow_text_button.gd" id="1_shadow_text_button_script"]
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
-[ext_resource type="Texture2D" uid="uid://digl5mb65gkah" path="res://assets/ui/2D Pixel Quest Vol.3 - The UI-GUI/Menu Buttons And Switch/Menu Buttons/F_UI_ButtonSelector_1.png" id="3_selector_texture"]
+[ext_resource type="Texture2D" uid="uid://cqxqjm0ucdi4a" path="res://assets/ui/pixel_quest_ui_vol3/Menu Buttons And Switch/Menu Buttons/F_UI_ButtonSelector_1.png" id="3_selector_texture"]
 
 [node name="ShadowTextButton" type="Button" unique_id=1873830844]
 theme = ExtResource("2_pixel_theme")
@@ -13,11 +13,17 @@ selector_extra_width = 40.0
 
 [node name="FocusSelector" type="NinePatchRect" parent="." unique_id=1857016443]
 unique_name_in_owner = true
+visible = false
 texture_filter = 1
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = 14
+anchor_top = 0.5
 anchor_right = 1.0
-anchor_bottom = 1.0
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -14.0
+offset_right = 20.0
+offset_bottom = 14.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("3_selector_texture")

@@ -1,10 +1,8 @@
 [gd_scene format=3 uid="uid://cd2dg8mtlpe3o"]
 
 [ext_resource type="Script" uid="uid://cxp4tk3hn5n7b" path="res://src/content/vfx/silver_bolt_ring.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://dmqahbb3behfh" path="res://assets/effect/09.png" id="2"]
 
-[node name="SilverBoltRing" type="Sprite2D" unique_id=1003934683]
-texture = ExtResource("2")
+[node name="SilverBoltRing" type="Node2D" unique_id=1003934683]
 script = ExtResource("1")
 tint_color = Color(0.8675984, 0.94831043, 0, 1)
 use_additive_blend = true

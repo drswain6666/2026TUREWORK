@@ -1,64 +1,27 @@
-[gd_scene load_steps=17 format=3 uid="uid://b7knm8qlixf5v"]
+[gd_scene format=3 uid="uid://b7knm8qlixf5v"]
 
 [ext_resource type="Script" uid="uid://dh57qs5mx5qwc" path="res://src/framework/abilities/base/projectile_manifest.gd" id="1_1pj3r"]
-[ext_resource type="Texture2D" uid="uid://vccmocgsgbvt" path="res://assets/textures/FB00_nyknck/FB001.png" id="2_1pj3r"]
-[ext_resource type="AudioStream" uid="uid://csh8nalujru7h" path="res://assets/audio/DSGNImpt_EXPLOSION-Fire Hit_HY_PC-001.wav" id="2_hg1ah"]
 [ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/data_types/audio_config.gd" id="3_ggx20"]
-[ext_resource type="Texture2D" uid="uid://dihpaljis4yma" path="res://assets/textures/FB00_nyknck/FB002.png" id="3_uv28u"]
-[ext_resource type="Texture2D" uid="uid://cs5yfgkankiuq" path="res://assets/textures/FB00_nyknck/FB003.png" id="4_hg1ah"]
-[ext_resource type="Texture2D" uid="uid://dnlvdhaifc6bx" path="res://assets/textures/FB00_nyknck/FB004.png" id="5_ggx20"]
-[ext_resource type="Texture2D" uid="uid://dcb8l320smc0h" path="res://assets/textures/FB00_nyknck/FB005.png" id="6_oc3ko"]
+[ext_resource type="Texture2D" uid="uid://dj8so2cina45g" path="res://assets/bullet/bullet_30.png" id="4_5q22i"]
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="9_u52qg"]
 
 [sub_resource type="Resource" id="Resource_oc3ko"]
 script = ExtResource("3_ggx20")
-audio_streams = Array[AudioStream]([ExtResource("2_hg1ah")])
+audio_streams = Array[AudioStream]([])
 metadata/_custom_type_script = "uid://clo7b3t1pq370"
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_vuwbt"]
-atlas = ExtResource("2_1pj3r")
-region = Rect2(0, 0, 64, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_qsw3o"]
-atlas = ExtResource("3_uv28u")
-region = Rect2(0, 0, 64, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_rskms"]
-atlas = ExtResource("4_hg1ah")
-region = Rect2(0, 0, 64, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_x5npf"]
-atlas = ExtResource("5_ggx20")
-region = Rect2(0, 0, 64, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_rguda"]
-atlas = ExtResource("6_oc3ko")
-region = Rect2(0, 0, 64, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_7hwns"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_vuwbt")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_qsw3o")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_rskms")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_x5npf")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_rguda")
+"texture": ExtResource("4_5q22i")
 }],
 "loop": true,
 "name": &"default",
 "speed": 12.0
 }]
 
-[node name="FireballAbilityManifest" type="Node2D"]
+[node name="FireballAbilityManifest" type="Node2D" unique_id=1516022117]
 z_index = 100
 script = ExtResource("1_1pj3r")
 speed = 50.0
@@ -66,13 +29,14 @@ target_group = "player"
 max_distance = 200.0
 hit_sound = SubResource("Resource_oc3ko")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=356083237]
 texture_filter = 1
+position = Vector2(10, 0)
 sprite_frames = SubResource("SpriteFrames_7hwns")
 autoplay = "default"
 frame_progress = 0.38300714
 
-[node name="HitboxSpawner" type="Node2D" parent="."]
+[node name="HitboxSpawner" type="Node2D" parent="." unique_id=1793459211]
 script = ExtResource("9_u52qg")
 shape_type = 1
 center_offset = Vector2(10, 0)

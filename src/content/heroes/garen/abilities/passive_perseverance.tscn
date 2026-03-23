@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://1005_ability"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
-[ext_resource type="Texture2D" uid="uid://pctgj502ey86" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc725.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/textures/Free - Raven Fantasy Icons/Separated Files/64x64/fc725.png" id="2_icon"]
 [ext_resource type="Resource" uid="uid://lkeuoxifqaai" path="res://resources/stats/abilities/garen/20004.tres" id="3_stats"]
 [ext_resource type="Script" uid="uid://n48yl3623cr4" path="res://src/framework/abilities/components/ability_apply_buff.gd" id="4_apply_buff"]
 [ext_resource type="Resource" uid="uid://cpv21qmllv0ap" path="res://resources/stats/buffs/1005.tres" id="5_buff"]

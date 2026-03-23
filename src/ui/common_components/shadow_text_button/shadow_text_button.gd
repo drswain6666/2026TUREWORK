@@ -15,6 +15,12 @@ extends Button
 		_apply_text_style()
 		_refresh_selector_visibility()
 
+## 双层 Label 使用的主题类型变体（默认与主菜单大按钮一致）。[br]HUD、弹窗等小尺寸按钮可改为 Label_20 / Label_28 等。
+@export var text_theme_type_variation: StringName = &"Label_36":
+	set(value):
+		text_theme_type_variation = value
+		_apply_label_theme_variation()
+
 ## 选择器相对按钮额外扩展宽度（总量，左右各一半）。数值越大，离按钮越远。
 @export var selector_extra_width: float = 64.0:
 	set(value):
@@ -37,6 +43,7 @@ var _is_hovered: bool = false
 func _ready() -> void:
 	text = ""
 	_wire_selector_feedback()
+	_apply_label_theme_variation()
 	_apply_text_style()
 	_update_selector_layout()
 	_refresh_selector_visibility()
@@ -44,11 +51,19 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_THEME_CHANGED:
+		_apply_label_theme_variation()
 		_apply_text_style()
 	elif what == NOTIFICATION_VISIBILITY_CHANGED:
 		_refresh_selector_visibility()
 	elif what == NOTIFICATION_RESIZED:
 		_update_selector_layout()
+
+
+func _apply_label_theme_variation() -> void:
+	if _text_main != null:
+		_text_main.theme_type_variation = text_theme_type_variation
+	if _text_shadow != null:
+		_text_shadow.theme_type_variation = text_theme_type_variation
 
 
 func _apply_text_style() -> void:

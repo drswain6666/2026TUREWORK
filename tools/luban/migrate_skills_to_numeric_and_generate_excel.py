@@ -80,7 +80,7 @@ BASE_COMMENTS = {
     "energy_cost": "能量消耗值。",
     "tracking_range": "追踪范围。",
     "ability_range": "释放范围。",
-    "icon_path": "图标资源路径（res://）。",
+    "icon_path": "图标路径（必填 res://；Raven 包用 textures/Free - Raven Fantasy Icons/Separated Files/64x64/，禁止 textures/icon/Free - Raven）。",
     "stats_path": "AbilityStats资源路径（res://）。",
     "ability_scene_path": "技能场景路径（res://）。",
     "damage_strategy_json": "伤害策略JSON（可空）。",

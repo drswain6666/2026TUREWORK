@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://drwp04vdla1d7" path="res://src/ui/screens/hero_select/hero_select.gd" id="1_hero_select"]
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
-[ext_resource type="Texture2D" uid="uid://dn41cc3ghacaj" path="res://assets/ui/kenney_fantasy-ui-borders/Default/Border/panel-border-000.png" id="4_bg_scroll_tex"]
+[ext_resource type="Texture2D" path="res://assets/ui/pixel_quest_ui_vol3/Panels/Panels/F_UI_Panel_A.png" id="4_bg_scroll_tex"]
 [ext_resource type="Shader" uid="uid://bya6n0uv8icgy" path="res://src/ui/screens/home_menu/background_scroll_fx.gdshader" id="5_bg_shader"]
 [ext_resource type="PackedScene" uid="uid://bsa3idlfo5o1" path="res://src/ui/common_components/shadow_text_button/shadow_text_button.tscn" id="7_shadow_text_button"]
 

@@ -1,10 +1,17 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
 from openpyxl import load_workbook
+
+_TOOLS_LUBAN_DIR = str(Path(__file__).resolve().parent)
+if _TOOLS_LUBAN_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_LUBAN_DIR)
+
+from luban_asset_paths import validate_res_icon_path
 
 
 BUFF_TYPE_SET = {"BUFF", "DEBUFF", "HIDDEN"}
@@ -129,8 +136,8 @@ def validate_base(base_path: Path) -> tuple[set[str], list[str]]:
             _err(errors, "buff_base.xlsx", row, "stack_behavior", f"invalid enum: {stack_behavior}")
 
         icon_path = _as_str(ws.cell(row=row, column=cols["icon_path"]).value)
-        if icon_path != "" and not icon_path.startswith("res://"):
-            _err(errors, "buff_base.xlsx", row, "icon_path", "must start with res:// or be empty")
+        for msg in validate_res_icon_path(icon_path, allow_empty=True, field_label="icon_path"):
+            _err(errors, "buff_base.xlsx", row, "icon_path", msg)
 
         try:
             duration = _parse_float(ws.cell(row=row, column=cols["duration"]).value)

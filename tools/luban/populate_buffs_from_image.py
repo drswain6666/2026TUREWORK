@@ -304,7 +304,7 @@ BASE_COLUMN_COMMENTS = {
     "buff_id": "唯一ID，代码按这个ID读取。",
     "buff_name": "显示名称。",
     "description": "描述文本。",
-    "icon_path": "Buff 图标路径（res://...），可空。",
+    "icon_path": "Buff 图标路径（res://...），可空；非空时禁止 .../textures/icon/Free - Raven Fantasy Icons/...",
     "buff_type": "BUFF/DEBUFF/HIDDEN。",
     "duration": "持续时间(秒)，-1表示永久。",
     "max_stacks": "最大层数。",

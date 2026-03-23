@@ -7,7 +7,7 @@
 [ext_resource type="Script" uid="uid://y0q2kn21cvmv" path="res://src/framework/components/combat/hit_effect_component.gd" id="9_0ixre"]
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="10"]
 [ext_resource type="Resource" uid="uid://dpnwggs8vjf07" path="res://resources/system/hit_effects/standard_hit.tres" id="10_qyidc"]
-[ext_resource type="Resource" uid="uid://cip8rxusjwdx8" path="res://resources/stats/abilities/20002.tres" id="12_stats"]
+[ext_resource type="Resource" uid="uid://cmx1he3lxecvi" path="res://resources/stats/abilities/20002.tres" id="12_stats"]
 [ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="13_play_sound"]
 [ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_melee.tres" id="14_sound_cfg"]
 

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://uc3cf1a9b66e9"]
 
-[ext_resource type="Texture2D" path="res://assets/textures/icon/Free - Raven Fantasy Icons/Separated Files/64x64/fc1183.png" id="1_icon"]
+[ext_resource type="Texture2D" path="res://assets/textures/Free - Raven Fantasy Icons/Separated Files/64x64/fc1183.png" id="1_icon"]
 [ext_resource type="Script" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
 
 [resource]

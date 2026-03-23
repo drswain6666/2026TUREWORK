@@ -32,10 +32,10 @@ var command_receiver: CommandReceiverComponent
 var click_vfx_scene: PackedScene = preload("res://src/framework/vfx/click_feedback.tscn")
 
 ## 移动指令图标（普通移动时显示）
-var move_icon: Texture2D = preload("res://assets/ui/cursor/StoneCursorWenrexa/PNG/16.png")
+var move_icon: Texture2D = preload("res://assets/ui/cursor/PNG/16.png")
 
 ## 攻击移动指令图标（A + 点击时显示）
-var attack_move_icon: Texture2D = preload("res://assets/ui/cursor/StoneCursorWenrexa/PNG/15.png")
+var attack_move_icon: Texture2D = preload("res://assets/ui/cursor/PNG/15.png")
 
 ## 攻击移动修饰键是否激活（按 A 键切换）
 var is_attack_modifier_active: bool = false

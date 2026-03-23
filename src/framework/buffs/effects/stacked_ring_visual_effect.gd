@@ -128,9 +128,9 @@ func _add_ring(stack_level: int) -> void:
 	var offset := (stack_level - 1) * ring_spacing
 	ring.position = Vector2(0, offset)
 	
-	# 应用颜色调制（如果节点支持）
-	if ring.has_method("set_modulate"):
-		ring.modulate = ring_color
+	# 应用颜色调制（Sprite2D / Node2D 等 CanvasItem）
+	if ring is CanvasItem:
+		(ring as CanvasItem).modulate = ring_color
 	
 	# 添加到容器并记录
 	_container.add_child(ring)

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://beosk4se1e41q"]
 
 [ext_resource type="Script" uid="uid://dyiwtco8x8i3y" path="res://src/content/vfx/final_hour_vfx.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://s6rm22kqhg4g" path="res://assets/effect/Retro Impact Effect Pack 2 A.png" id="2_u3mad"]
+[ext_resource type="Texture2D" path="res://assets/effect/Retro Impact Effect Pack 2 A.png" id="2_u3mad"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_u3mad"]
 atlas = ExtResource("2_u3mad")

@@ -1,7 +1,7 @@
 [gd_scene load_steps=13 format=3 uid="uid://6cbb60pcwmw7"]
 
 [ext_resource type="Script" uid="uid://d01pkiwdsva72" path="res://src/content/vfx/demacian_justice_target_vfx.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://bnr70b7oimkcy" path="res://assets/effect/Retro Impact Effect Pack 5 A.png" id="2_qd843"]
+[ext_resource type="Texture2D" path="res://assets/effect/Retro Impact Effect Pack 5 A.png" id="2_qd843"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_bi6i8"]
 atlas = ExtResource("2_qd843")

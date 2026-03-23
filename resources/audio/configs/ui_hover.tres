@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="AudioConfig" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="AudioConfig" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://src/framework/data_types/audio_config.gd" id="1_k8n2q"]
-[ext_resource type="AudioStream" path="res://assets/audio/DSGNTonl_INTERFACE-Tonal Click_HY_PC-002.wav" id="2_ui03"]
 
 [resource]
 script = ExtResource("1_k8n2q")
-audio_streams = Array[AudioStream]([ExtResource("2_ui03")])
+audio_streams = Array[AudioStream]([])
 volume_db = -16.0
 pitch_scale = 1.04
 bus = &"ui"

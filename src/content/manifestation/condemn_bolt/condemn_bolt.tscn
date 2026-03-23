@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://condemnbolt01"]
 
 [ext_resource type="Script" uid="uid://nd3hy6odqbeo" path="res://src/framework/abilities/base/homing_projectile_manifest.gd" id="1_homing"]
-[ext_resource type="Texture2D" uid="uid://ut14pyyomft3" path="res://assets/bullet/bullet_40.png" id="2_5q8ua"]
+[ext_resource type="Texture2D" path="res://assets/bullet/bullet_40.png" id="2_5q8ua"]
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="3_spawner"]
 [ext_resource type="Script" uid="uid://y0q2kn21cvmv" path="res://src/framework/components/combat/hit_effect_component.gd" id="4_klay3"]
 [ext_resource type="Resource" uid="uid://cyeaw280v8k4t" path="res://resources/system/hit_effects/condemn_hit.tres" id="5_an0c3"]

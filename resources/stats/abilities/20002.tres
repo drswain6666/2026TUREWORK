@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://cip8rxusjwdx8"]
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://cmx1he3lxecvi"]
 
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
 [ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
 [ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]
-[ext_resource type="Resource" path="res://resources/stats/abilities/levels/20002_lv1.tres" id="lvl_sync_1"]
+[ext_resource type="Resource" uid="uid://7v00k8bv7738" path="res://resources/stats/abilities/levels/20002_lv1.tres" id="lvl_sync_1"]
 
 [sub_resource type="Resource" id="DamageScaling_1"]
 script = ExtResource("2_scaling")
@@ -31,8 +31,6 @@ tracking_range = 1000.0
 ability_range = 40.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {}
-level_stats = {1: ExtResource("lvl_sync_1")}
-
-initial_level = 1
-
-max_level = 1
+level_stats = {
+1: ExtResource("lvl_sync_1")
+}

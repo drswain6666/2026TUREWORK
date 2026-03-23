@@ -7,7 +7,7 @@
 [ext_resource type="Script" uid="uid://xr56x4pcgnxs" path="res://src/content/scenes/play_scene/levels/enemy_level_manager.gd" id="21_wave_manager"]
 [ext_resource type="Resource" uid="uid://pesaqypa406m" path="res://resources/stats/levels/50001.tres" id="22_level_cfg"]
 [ext_resource type="Script" uid="uid://ourg48q38a82" path="res://src/content/scenes/play_scene/levels/spawn_points_preview.gd" id="24_spawn_preview"]
-[ext_resource type="PackedScene" uid="uid://cdbyg6pdnxmbb" path="res://src/content/scenes/play_scene/map/map_root.scn" id="99_map_root"]
+[ext_resource type="PackedScene" uid="uid://d2yqw3orkhukl" path="res://src/content/scenes/play_scene/map/map_root.tscn" id="99_map_root"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y8go1"]
 size = Vector2(1214.5, 30.970139)

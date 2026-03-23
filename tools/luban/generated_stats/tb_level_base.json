@@ -3,7 +3,7 @@
     "level_id": 50001,
     "level_name": "demo_10_levels",
     "level_config_path": "res://resources/stats/levels/50001.tres",
-    "map_scene": "res://src/content/scenes/play_scene/map/map_root.scn",
+    "map_scene": "res://src/content/scenes/play_scene/map/map_root.tscn",
     "x_min": -500,
     "x_max": 500,
     "y_min": -500,

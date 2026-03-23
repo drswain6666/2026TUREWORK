@@ -1,10 +1,17 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
 from openpyxl import load_workbook
+
+_TOOLS_LUBAN_DIR = str(Path(__file__).resolve().parent)
+if _TOOLS_LUBAN_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_LUBAN_DIR)
+
+from luban_asset_paths import validate_res_icon_path
 
 
 REQUIRED_BASE_COLUMNS = [
@@ -12,6 +19,7 @@ REQUIRED_BASE_COLUMNS = [
     "level",
     "skill_name",
     "description",
+    "icon_path",
     "skill_type",
     "is_passive",
     "cooldown",
@@ -263,6 +271,19 @@ def validate_skill_base(base_path: Path) -> tuple[set[str], dict[str, str], list
                 "cannot be empty",
                 skill_id=skill_id,
                 col_index=cols["ability_scene_path"],
+            )
+
+        icon_path = _as_str(ws.cell(row=row, column=cols["icon_path"]).value)
+        for msg in validate_res_icon_path(icon_path, allow_empty=False, field_label="icon_path"):
+            _err(
+                errors,
+                "skill_base.xlsx",
+                row,
+                "icon_path",
+                msg,
+                skill_id=skill_id,
+                value=icon_path,
+                col_index=cols["icon_path"],
             )
 
         try:

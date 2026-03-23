@@ -41,7 +41,7 @@ duration = 3
 effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats"), SubResource("effect_consume"), SubResource("effect_weapon_glow"), SubResource("effect_trail")])
 float_text_content = "致命打击"
 
-icon_path = ""
+icon_path = "res://assets/textures/Free - Raven Fantasy Icons/Separated Files/64x64/fc1255.png"
 
 buff_type = 0
 

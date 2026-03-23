@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://cpoxj8gqsygnb"]
+[gd_scene format=3 uid="uid://cpoxj8gqsygnb"]
 
 [ext_resource type="Script" uid="uid://xkkgywq0rh5v" path="res://src/framework/vfx/float_text/float_text_instance.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
