@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://dvxe037p0o8lp" path="res://src/ui/battle_hud/components/player_stats_panel/player_stats_panel.tscn" id="2_player_stats"]
 [ext_resource type="PackedScene" uid="uid://tte264qfg6nh" path="res://src/ui/battle_hud/components/player_vitals_panel/player_vitals_panel.tscn" id="3_player_vitals"]
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="4_pixel_theme"]
+[ext_resource type="PackedScene" uid="uid://c7452kws2h1mi" path="res://src/ui/battle_hud/components/inventory_panel/inventory_panel.tscn" id="5_inventory_panel"]
 
 [node name="BottomMainHud" type="PanelContainer" unique_id=2043732902]
 texture_filter = 1
@@ -12,9 +13,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -405.0
-offset_top = -182.0
-offset_right = 405.0
+offset_left = -449.0
+offset_top = -213.0
+offset_right = 449.0
 offset_bottom = -18.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -25,7 +26,7 @@ theme_type_variation = &"PanelEmphasis"
 [node name="BottomContent" type="HBoxContainer" parent="." unique_id=172635830]
 layout_mode = 2
 theme_override_constants/separation = 8
-alignment = 1
+alignment = 2
 
 [node name="LeftStatsPanel" parent="BottomContent" unique_id=1637816656 instance=ExtResource("2_player_stats")]
 layout_mode = 2
@@ -121,3 +122,7 @@ layout_mode = 2
 
 [node name="PlayerVitalsPanel" parent="BottomContent/RightPanel/VBox" unique_id=99390725 instance=ExtResource("3_player_vitals")]
 layout_mode = 2
+
+[node name="InventoryPanel" parent="BottomContent" unique_id=2000000003 instance=ExtResource("5_inventory_panel")]
+layout_mode = 2
+size_flags_vertical = 8

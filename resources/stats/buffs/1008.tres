@@ -23,6 +23,7 @@ script = ExtResource("1_buff_data")
 buff_id = &"1008"
 buff_name = "圣银弩箭"
 description = "3层时触发额外伤害"
+icon_path = "res://assets/icon/Separated Files/64x64/fc1232.png"
 buff_type = 1
 duration = 3
 max_stacks = 3
@@ -30,4 +31,19 @@ stack_behavior = 2
 effects = Array[ExtResource("2_effect_base")]([SubResource("effect_silver_bolts"), SubResource("effect_visual")])
 show_float_text = false
 float_text_content = "圣银弩箭"
-icon_path = "res://assets/icon/Separated Files/64x64/fc1232.png"
+
+is_dispellable = true
+
+float_text_animation = ""
+
+float_text_color = Color(-1, -1, -1, -1)
+
+vfx_scene = ""
+
+vfx_offset = Vector2(0, 0)
+
+vfx_scale = Vector2(1, 1)
+
+sfx_apply = ""
+
+sfx_remove = ""

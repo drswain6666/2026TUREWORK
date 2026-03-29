@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
+[ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_base_effect"]
+[ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3_sme"]
+[ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/modifier/stat_modifier.gd" id="4_mod"]
+
+[sub_resource type="Resource" id="modifier_energy_regen"]
+script = ExtResource("4_mod")
+stat_type = 10
+layer = 0
+value = 5.0
+
+[sub_resource type="Resource" id="effect_stat"]
+script = ExtResource("3_sme")
+modifiers = Array[ExtResource("4_mod")]([SubResource("modifier_energy_regen")])
+
+[resource]
+script = ExtResource("1_buff_data")
+buff_id = &"1013"
+buff_name = "法力涌现"
+description = "提升能量恢复速度"
+buff_type = 0
+duration = 10
+effects = Array[ExtResource("2_base_effect")]([SubResource("effect_stat")])
+icon_path = "res://assets/icon/Separated Files/64x64/fc1234.png"
+max_stacks = 1
+stack_behavior = 0
+is_dispellable = true
+show_float_text = true
+float_text_content = "法力涌现"
+float_text_animation = ""
+float_text_color = Color(-1, -1, -1, -1)
+vfx_scene = ""
+sfx_apply = ""
+sfx_remove = ""
+vfx_offset = Vector2(0, 0)
+vfx_scale = Vector2(1, 1)

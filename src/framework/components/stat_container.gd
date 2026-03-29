@@ -45,13 +45,14 @@ func initialize(stats) -> void:
 	# 使用 StatType.Type 枚举值确保一致性
 	# 0=MAX_HEALTH, 1=CURRENT_HEALTH, 2=MAX_ENERGY, 3=CURRENT_ENERGY, 4=MOVE_SPEED
 	# 5=ATTACK_POWER, 6=ATTACK_SPEED, 7=DEFENSE, 8=CRIT_RATE, 9=CRIT_DAMAGE
-	# 10=ENERGY_REGEN, 11=ABILITY_RANGE_BONUS
+	# 10=ENERGY_REGEN, 11=ABILITY_RANGE_BONUS, 12=HEALTH_REGEN
 	
 	# 映射 EntityStats 的属性
 	_base_stats[StatType.Type.MAX_HEALTH] = stats.max_health
 	_base_stats[StatType.Type.MAX_ENERGY] = stats.energy_max if "energy_max" in stats else 0.0
 	_base_stats[StatType.Type.CURRENT_ENERGY] = stats.energy_current if "energy_current" in stats else _base_stats[StatType.Type.MAX_ENERGY]
 	_base_stats[StatType.Type.ENERGY_REGEN] = stats.energy_regen_per_second if "energy_regen_per_second" in stats else 0.0
+	_base_stats[StatType.Type.HEALTH_REGEN] = stats.health_regen_per_second if "health_regen_per_second" in stats else 0.0
 	_base_stats[StatType.Type.MOVE_SPEED] = stats.speed
 	
 	# 战斗属性（如果 EntityStats 已扩展）
@@ -191,6 +192,7 @@ func debug_print_stat(stat_type: int) -> String:
 		StatType.Type.CRIT_DAMAGE: "CRIT_DAMAGE",
 		StatType.Type.ENERGY_REGEN: "ENERGY_REGEN",
 		StatType.Type.ABILITY_RANGE_BONUS: "ABILITY_RANGE_BONUS",
+		StatType.Type.HEALTH_REGEN: "HEALTH_REGEN",
 	}
 	var stat_name: String = stat_names.get(stat_type, "UNKNOWN")
 	var output := "=== %s ===\n" % stat_name

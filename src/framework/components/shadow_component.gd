@@ -1,7 +1,9 @@
+@tool
 ## 像素阴影组件 (Shadow Component)
 ##
 ## 自动根据父级或指定实体的物理碰撞盒生成像素风格的阴影。
 ## [br]挂载方式：作为 [Entity] 或其他物体的子节点即可。
+## [br]@tool：在编辑器中也会执行生成逻辑，便于对齐碰撞体与阴影。
 class_name ShadowComponent
 extends Node2D
 
@@ -11,7 +13,10 @@ extends Node2D
 	set(v):
 		enabled = v
 		if is_inside_tree():
-			_update_visibility()
+			if enabled and _shadow_sprite == null:
+				call_deferred("_setup_shadow")
+			else:
+				_update_visibility()
 
 ## 阴影不透明度
 @export_range(0, 1) var shadow_opacity: float = 0.4:
@@ -60,11 +65,7 @@ func _setup_shadow() -> void:
 	if not enabled: return
 	
 	# 1. 获取物理数据作为参考标准
-	var shape_node: CollisionShape2D = null
-	if target_shape:
-		shape_node = target_shape
-	else:
-		shape_node = _find_physics_shape()
+	var shape_node: CollisionShape2D = _resolve_target_collision_shape()
 	
 	# 如果找不到物理形状，给一个默认大小
 	var shape_rect = Rect2(-10, -5, 20, 10)
@@ -139,6 +140,19 @@ func _generate_pixel_shadow_texture(w: int, h: int) -> ImageTexture:
 			else:
 				img.set_pixel(x, y, Color(0, 0, 0, 0))
 	return ImageTexture.create_from_image(img)
+
+
+func _resolve_target_collision_shape() -> CollisionShape2D:
+	if target_shape != null and is_instance_valid(target_shape):
+		return target_shape
+	# 非 Entity（如地面掉落物）且 .tscn 未写 node_paths 时 target_shape 常为 null；常见兄弟路径兜底
+	var parent_node: Node = get_parent()
+	if parent_node:
+		var fallback: Node = parent_node.get_node_or_null(NodePath("PickupArea/CollisionShape2D"))
+		if fallback is CollisionShape2D:
+			return fallback as CollisionShape2D
+	return _find_physics_shape()
+
 
 ## 辅助：寻找物理盒
 func _find_physics_shape() -> CollisionShape2D:

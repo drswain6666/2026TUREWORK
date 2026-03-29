@@ -30,3 +30,6 @@ extends Resource
 @export var energy_max: float = 0.0
 @export var energy_current: float = 0.0
 @export var energy_regen_per_second: float = 0.0
+
+@export_group("生命恢复")
+@export var health_regen_per_second: float = 0.0

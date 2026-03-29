@@ -56,17 +56,17 @@ var _current_selected_entity: Node = null
 
 
 func _ready() -> void:
-	if not EventBus.entity_selected.is_connected(_on_entity_selected):
-		EventBus.entity_selected.connect(_on_entity_selected)
-	if not EventBus.entity_deselected.is_connected(_on_entity_deselected):
-		EventBus.entity_deselected.connect(_on_entity_deselected)
+	if not CombatEventBus.entity_selected.is_connected(_on_entity_selected):
+		CombatEventBus.entity_selected.connect(_on_entity_selected)
+	if not CombatEventBus.entity_deselected.is_connected(_on_entity_deselected):
+		CombatEventBus.entity_deselected.connect(_on_entity_deselected)
 
 
 func _exit_tree() -> void:
-	if EventBus.entity_selected.is_connected(_on_entity_selected):
-		EventBus.entity_selected.disconnect(_on_entity_selected)
-	if EventBus.entity_deselected.is_connected(_on_entity_deselected):
-		EventBus.entity_deselected.disconnect(_on_entity_deselected)
+	if CombatEventBus.entity_selected.is_connected(_on_entity_selected):
+		CombatEventBus.entity_selected.disconnect(_on_entity_selected)
+	if CombatEventBus.entity_deselected.is_connected(_on_entity_deselected):
+		CombatEventBus.entity_deselected.disconnect(_on_entity_deselected)
 
 
 func _on_entity_selected(entity: Node) -> void:

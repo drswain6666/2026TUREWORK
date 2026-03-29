@@ -24,7 +24,7 @@ func _ready() -> void:
 		_clear_preview_icons()
 
 	# 监听角色准备就绪信号
-	EventBus.character_ready.connect(_on_character_ready)
+	CombatEventBus.character_ready.connect(_on_character_ready)
 
 	# 如果角色已经存在，手动初始化
 	var character = get_tree().get_first_node_in_group("character")
@@ -40,8 +40,8 @@ func _clear_preview_icons() -> void:
 
 
 func _exit_tree() -> void:
-	if EventBus.character_ready.is_connected(_on_character_ready):
-		EventBus.character_ready.disconnect(_on_character_ready)
+	if CombatEventBus.character_ready.is_connected(_on_character_ready):
+		CombatEventBus.character_ready.disconnect(_on_character_ready)
 	_disconnect_buff_signals()
 
 

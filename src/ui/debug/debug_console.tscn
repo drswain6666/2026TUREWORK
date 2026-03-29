@@ -1,0 +1,69 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/ui/debug/debug_console.gd" id="1_script"]
+
+[node name="DebugConsole" type="CanvasLayer" unique_id=1 node_paths=PackedStringArray("command_input", "execute_button", "output_log", "quick_grid")]
+layer = 200
+script = ExtResource("1_script")
+command_input = NodePath("RootPanel/Margin/VBox/CommandRow/LineEdit")
+execute_button = NodePath("RootPanel/Margin/VBox/CommandRow/ExecuteBtn")
+output_log = NodePath("RootPanel/Margin/VBox/OutputLog")
+quick_grid = NodePath("RootPanel/Margin/VBox/QuickGrid")
+
+[node name="RootPanel" type="PanelContainer" parent="." unique_id=2]
+anchors_preset = 0
+offset_left = 16.0
+offset_top = 80.0
+offset_right = 420.0
+offset_bottom = 520.0
+mouse_filter = 0
+theme_type_variation = &"PanelPopup"
+
+[node name="Margin" type="MarginContainer" parent="RootPanel" unique_id=3]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="RootPanel/Margin" unique_id=4]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="RootPanel/Margin/VBox" unique_id=5]
+layout_mode = 2
+theme_type_variation = &"Label_20"
+text = "[DEBUG] 控制台 (反引号 `，Tab 上方)"
+
+[node name="CommandRow" type="HBoxContainer" parent="RootPanel/Margin/VBox" unique_id=6]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LineEdit" type="LineEdit" parent="RootPanel/Margin/VBox/CommandRow" unique_id=7]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ExecuteBtn" type="Button" parent="RootPanel/Margin/VBox/CommandRow" unique_id=8]
+layout_mode = 2
+text = "执行"
+
+[node name="Hint" type="Label" parent="RootPanel/Margin/VBox" unique_id=9]
+layout_mode = 2
+theme_type_variation = &"Label_12"
+text = "clear_inventory | fill_inventory | list_items"
+autowrap_mode = 3
+
+[node name="QuickGrid" type="GridContainer" parent="RootPanel/Margin/VBox" unique_id=10]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 3
+
+[node name="OutputLog" type="RichTextLabel" parent="RootPanel/Margin/VBox" unique_id=11]
+custom_minimum_size = Vector2(0, 180)
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+scroll_following = true
+fit_content = false
+autowrap_mode = 3

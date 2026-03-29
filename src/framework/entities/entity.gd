@@ -143,6 +143,8 @@ func get_stat(stat_type: int) -> float:
 				return stats.crit_damage if "crit_damage" in stats else 1.5
 			StatType.Type.ENERGY_REGEN:
 				return stats.energy_regen_per_second if "energy_regen_per_second" in stats else 0.0
+			StatType.Type.HEALTH_REGEN:
+				return stats.health_regen_per_second if "health_regen_per_second" in stats else 0.0
 	return 0.0
 
 
@@ -223,7 +225,7 @@ func _ready() -> void:
 		remove_meta("spawn_level_override")
 	_initialize_progression(spawn_level_override)
 	if is_in_group("character"):
-		EventBus.character_ready.emit(self)
+		CombatEventBus.character_ready.emit(self)
 
 ## 定义实体的物理身份标识
 func _setup_collision_identity() -> void:
@@ -392,17 +394,17 @@ func _initialize_progression(level_override: int = -1) -> void:
 	var ac = get_component(AbilityControllerScript)
 	if ac and ac.has_method("initialize_skill_progression"):
 		ac.initialize_skill_progression(initial_skill_points, upgrade_cost_constant)
-	EventBus.progression_initialized.emit(self, current_level, max_level, current_exp, required_exp)
-	EventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
+	ProgressionEventBus.progression_initialized.emit(self, current_level, max_level, current_exp, required_exp)
+	ProgressionEventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
 	if ac == null:
-		EventBus.skill_points_changed.emit(self, initial_skill_points)
+		ProgressionEventBus.skill_points_changed.emit(self, initial_skill_points)
 
 
 func add_experience(amount: int) -> void:
 	if amount <= 0 or current_level >= max_level:
 		return
 	current_exp = maxi(0, current_exp + amount)
-	EventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
+	ProgressionEventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
 	while current_level < max_level and required_exp > 0 and current_exp >= required_exp:
 		var old_level := current_level
 		current_exp = maxi(0, current_exp - required_exp) if CARRY_OVERFLOW_EXP else 0
@@ -410,12 +412,12 @@ func add_experience(amount: int) -> void:
 		_EntityProgressionApplierScript.apply_level(self, stats, current_level, true)
 		_grant_level_skill_points()
 		required_exp = _EntityProgressionResolverScript.get_required_exp(stats, current_level, current_level, max_level)
-		EventBus.level_up.emit(self, old_level, current_level)
-		EventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
+		ProgressionEventBus.level_up.emit(self, old_level, current_level)
+		ProgressionEventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
 		if current_level >= max_level:
 			current_exp = 0
 			required_exp = 0
-			EventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
+			ProgressionEventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
 			break
 
 
@@ -569,6 +571,9 @@ func die(entity_ref: Node = self) -> void:
 	var energy_comp = get_component(EnergyComponentScript)
 	if energy_comp:
 		energy_comp.on_owner_died()
+	var hp_comp_die = get_component(HealthComponent)
+	if hp_comp_die and hp_comp_die.has_method("on_owner_died"):
+		hp_comp_die.on_owner_died()
 	var ability_controller = get_component(AbilityControllerScript)
 	if ability_controller and ability_controller.has_method("on_owner_died"):
 		ability_controller.on_owner_died()
@@ -593,6 +598,8 @@ func revive() -> void:
 	if hp_comp:
 		hp_comp.current_health = stats.max_health if stats else 100.0
 		hp_comp.health_changed.emit(hp_comp.current_health, hp_comp.max_health)
+		if hp_comp.has_method("on_owner_revived"):
+			hp_comp.on_owner_revived()
 
 	var shield_comp = get_component(ShieldComponentScript)
 	if shield_comp:

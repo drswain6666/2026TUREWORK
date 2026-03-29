@@ -8,6 +8,9 @@
 - Excel 是权威数据源（最终以 Excel 导出结果写入各系统 `*_db.json`）。
 - `.tres` 仅用于快速调试；若与 Excel 冲突，只提示，不覆盖 Excel。
 - 需要把 `.tres` 的临时调试值回写到 Excel 时，手动执行回写脚本。
+- **物品表中文表头行**：`bootstrap_item_tables.py` 不写入第 4 行 `##comment`；生成或覆盖后执行  
+  `tools/python/py312/python.exe tools/luban/ensure_item_tables_comment_row.py`  
+  为 `tables/items/*.xlsx` 插入中文备注行（其它 `tables/` 下 xlsx 一般已自带该行）。
 
 ## 一次性安装
 

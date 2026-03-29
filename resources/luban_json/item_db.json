@@ -1,0 +1,102 @@
+{
+  "generated_at": "2026-03-29T08:24:46.023449+00:00",
+  "items": {
+    "2001": {
+      "item_id": "2001",
+      "item_name": "净化药水",
+      "description": "驱散可驱散的减益效果",
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc61.png",
+      "item_type": 1,
+      "rarity": 0,
+      "is_stackable": true,
+      "max_stack": 20
+    },
+    "2002": {
+      "item_id": "2002",
+      "item_name": "红药水",
+      "description": "持续恢复生命值",
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc65.png",
+      "item_type": 1,
+      "rarity": 0,
+      "is_stackable": true,
+      "max_stack": 20
+    },
+    "2003": {
+      "item_id": "2003",
+      "item_name": "蓝药水",
+      "description": "提升能量恢复速度",
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc68.png",
+      "item_type": 1,
+      "rarity": 0,
+      "is_stackable": true,
+      "max_stack": 20
+    },
+    "2101": {
+      "item_id": "2101",
+      "item_name": "测试长剑",
+      "description": "测试用武器，增加攻击力",
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc735.png",
+      "item_type": 0,
+      "rarity": 1,
+      "is_stackable": false,
+      "max_stack": 1
+    },
+    "2102": {
+      "item_id": "2102",
+      "item_name": "测试板甲",
+      "description": "测试用护甲，增加防御力",
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc1819.png",
+      "item_type": 0,
+      "rarity": 1,
+      "is_stackable": false,
+      "max_stack": 1
+    }
+  },
+  "equipments": {
+    "2101": {
+      "item_id": "2101",
+      "item_name": "测试长剑",
+      "equipment_slot": 0,
+      "stat_modifiers_json": "[{\"stat_type\":5,\"layer\":0,\"value\":15}]",
+      "passive_buff_ids": "",
+      "inventory_stats_unique": false
+    },
+    "2102": {
+      "item_id": "2102",
+      "item_name": "测试板甲",
+      "equipment_slot": 1,
+      "stat_modifiers_json": "[{\"stat_type\":7,\"layer\":0,\"value\":12}]",
+      "passive_buff_ids": "",
+      "inventory_stats_unique": false
+    }
+  },
+  "consumables": {
+    "2001": {
+      "item_id": "2001",
+      "item_name": "净化药水",
+      "consumable_type": 0,
+      "use_cooldown": 30,
+      "buff_id": "1011"
+    },
+    "2002": {
+      "item_id": "2002",
+      "item_name": "红药水",
+      "consumable_type": 0,
+      "use_cooldown": 15,
+      "buff_id": "1012"
+    },
+    "2003": {
+      "item_id": "2003",
+      "item_name": "蓝药水",
+      "consumable_type": 0,
+      "use_cooldown": 15,
+      "buff_id": "1013"
+    }
+  },
+  "world_constants": {
+    "drop_scatter_attempts": 8,
+    "drop_radius_min": 10,
+    "drop_radius_max": 30,
+    "drop_clearance_radius": 14
+  }
+}

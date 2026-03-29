@@ -5,9 +5,19 @@
 
 [sub_resource type="Resource" id="LevelEntry_1"]
 script = ExtResource("2_level_entry")
+level = 1
+required_exp = 0
+max_health = 100
 speed = 0
 attack_power = 0
 attack_speed = 0
+defense = 0
+crit_rate = 0
+crit_damage = 1.5
+energy_max = 0
+energy_current = 0
+energy_regen_per_second = 0
+health_regen_per_second = 0
 
 [resource]
 script = ExtResource("1_stats")
@@ -20,3 +30,5 @@ max_health = 1000
 speed = 0
 attack_power = 0
 attack_speed = 0
+
+monster_level = 1

@@ -30,6 +30,14 @@ def _convert_param_value(param_type: str, raw_value: str):
     return raw_value
 
 
+def _normalize_float_text_color(raw) -> str:
+    """与 BuffData 哨兵一致：空串表示使用主题默认色。"""
+    text = str(raw).strip()
+    if text in ("", "0", "0.0", "Color(-1, -1, -1, -1)"):
+        return ""
+    return text
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     generated_dir = repo_root / "tools" / "luban" / "generated"
@@ -89,7 +97,7 @@ def main() -> int:
             "show_float_text": bool(base["show_float_text"]),
             "float_text_content": str(base["float_text_content"]),
             "float_text_animation": str(base["float_text_animation"]),
-            "float_text_color": str(base["float_text_color"]),
+            "float_text_color": _normalize_float_text_color(base.get("float_text_color", "")),
             "vfx_scene": str(base["vfx_scene"]),
             "vfx_offset": {
                 "x": float(base["vfx_offset_x"]),

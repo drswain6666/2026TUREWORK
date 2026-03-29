@@ -15,10 +15,10 @@ var _skill_to_button: Dictionary = {}
 
 
 func _ready() -> void:
-	if not EventBus.character_ready.is_connected(_on_character_ready):
-		EventBus.character_ready.connect(_on_character_ready)
-	if not EventBus.skill_upgrade_state_changed.is_connected(_on_skill_upgrade_state_changed):
-		EventBus.skill_upgrade_state_changed.connect(_on_skill_upgrade_state_changed)
+	if not CombatEventBus.character_ready.is_connected(_on_character_ready):
+		CombatEventBus.character_ready.connect(_on_character_ready)
+	if not ProgressionEventBus.skill_upgrade_state_changed.is_connected(_on_skill_upgrade_state_changed):
+		ProgressionEventBus.skill_upgrade_state_changed.connect(_on_skill_upgrade_state_changed)
 
 	# 如果角色已经存在（场景加载顺序导致信号遗漏），手动初始化一次
 	var character = get_tree().get_first_node_in_group("character") as Entity
@@ -27,10 +27,10 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if EventBus.character_ready.is_connected(_on_character_ready):
-		EventBus.character_ready.disconnect(_on_character_ready)
-	if EventBus.skill_upgrade_state_changed.is_connected(_on_skill_upgrade_state_changed):
-		EventBus.skill_upgrade_state_changed.disconnect(_on_skill_upgrade_state_changed)
+	if CombatEventBus.character_ready.is_connected(_on_character_ready):
+		CombatEventBus.character_ready.disconnect(_on_character_ready)
+	if ProgressionEventBus.skill_upgrade_state_changed.is_connected(_on_skill_upgrade_state_changed):
+		ProgressionEventBus.skill_upgrade_state_changed.disconnect(_on_skill_upgrade_state_changed)
 
 
 func _on_character_ready(character: Entity) -> void:
@@ -58,7 +58,7 @@ func _on_character_ready(character: Entity) -> void:
 
 	for data in slot_data:
 		var ability: Ability = data["ability"]
-		var key: String = data["key"]
+		var key: StringName = data["key"]
 		var slot: int = data["slot"]
 
 		# 被动技能单独处理
@@ -91,7 +91,7 @@ func _on_character_ready(character: Entity) -> void:
 			btn.upgrade_requested.connect(_on_upgrade_requested)
 
 		# 绑定槽位指定的键位（覆盖场景中的 shortcut）
-		if key != "":
+		if not key.is_empty():
 			if "bound_key" in btn:
 				btn.bound_key = key
 			elif "binded_key" in btn: # 兼容旧命名
@@ -121,15 +121,15 @@ func _setup_passive_button(ability: Ability) -> void:
 
 	# 被动技能不需要快捷键
 	if "bound_key" in passive_button:
-		passive_button.bound_key = ""
+		passive_button.bound_key = &""
 	elif "binded_key" in passive_button: # 兼容旧命名
-		passive_button.binded_key = ""
+		passive_button.binded_key = &""
 
 
 func _on_upgrade_requested(skill_id: StringName) -> void:
 	if _last_character == null:
 		return
-	EventBus.request_upgrade_skill.emit(_last_character, skill_id)
+	CombatEventBus.request_upgrade_skill.emit(_last_character, skill_id)
 
 
 func _on_skill_upgrade_state_changed(entity: Node, skill_id: StringName, can_upgrade: bool, current_level: int, max_level: int) -> void:

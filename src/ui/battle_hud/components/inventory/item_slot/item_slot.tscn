@@ -1,0 +1,126 @@
+[gd_scene format=3 uid="uid://dp0chjpcbrio2"]
+
+[ext_resource type="Texture2D" uid="uid://ptfqo4s4rbdj" path="res://assets/ui/pixel_quest_ui_vol3/Panels/Panels/F_UI_Panel_B.png" id="1_prog_tex"]
+[ext_resource type="Texture2D" uid="uid://xf06roos7xwv" path="res://assets/ui/pixel_quest_ui_vol3/Panels/Panels/F_UI_Panel_A.png" id="2_frame_tex"]
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="3_theme"]
+[ext_resource type="Script" uid="uid://bi2ljl0nbavxw" path="res://src/ui/battle_hud/components/inventory/item_slot/item_slot.gd" id="4_script"]
+
+[node name="InventoryItemSlot" type="TextureButton" unique_id=1 node_paths=PackedStringArray("icon_rect", "stack_label", "cooldown_bar", "cooldown_label", "hotkey_badge", "drop_highlight")]
+texture_filter = 1
+custom_minimum_size = Vector2(45, 45)
+mouse_default_cursor_shape = 2
+theme = ExtResource("3_theme")
+texture_normal = ExtResource("2_frame_tex")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("4_script")
+icon_rect = NodePath("MarginContainer/IconRect")
+stack_label = NodePath("StackLabel")
+cooldown_bar = NodePath("CooldownBar")
+cooldown_label = NodePath("CooldownLabel")
+hotkey_badge = NodePath("HotkeyBadge")
+drop_highlight = NodePath("DropHighlight")
+
+[node name="DropHighlight" type="ColorRect" parent="." unique_id=2]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.83
+anchor_bottom = 0.83
+offset_left = 3.0
+offset_top = 3.0
+offset_right = 3.000002
+offset_bottom = 2.999998
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.85, 0.92, 1, 0.38)
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=3]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="IconRect" type="TextureRect" parent="MarginContainer" unique_id=4]
+texture_filter = 1
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CooldownBar" type="TextureProgressBar" parent="." unique_id=5]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+step = 0.05
+fill_mode = 5
+nine_patch_stretch = true
+texture_progress = ExtResource("1_prog_tex")
+tint_progress = Color(0, 0, 0, 0.78)
+
+[node name="CooldownLabel" type="Label" parent="." unique_id=6]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -28.0
+offset_top = -14.0
+offset_right = 28.0
+offset_bottom = 14.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"Label_20"
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StackLabel" type="Label" parent="." unique_id=7]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -30.0
+offset_top = -22.0
+offset_right = -3.0
+offset_bottom = -3.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"Label_16"
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="HotkeyBadge" type="Label" parent="." unique_id=8]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -3.0
+offset_top = -13.0
+offset_right = 16.0
+offset_bottom = 3.0
+grow_vertical = 0
+theme_type_variation = &"Label_16"
+theme_override_colors/font_color = Color(1, 1, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 3
+text = "1"
+vertical_alignment = 2

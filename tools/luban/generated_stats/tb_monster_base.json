@@ -15,6 +15,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 35
   },
   {
@@ -33,6 +34,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 35
   },
   {
@@ -51,6 +53,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 35
   },
   {
@@ -69,6 +72,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 35
   },
   {
@@ -87,6 +91,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 35
   },
   {
@@ -105,6 +110,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 35
   },
   {
@@ -123,6 +129,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 35
   },
   {
@@ -141,6 +148,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 35
   },
   {
@@ -159,6 +167,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 35
   },
   {
@@ -177,6 +186,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 35
   },
   {
@@ -195,6 +205,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 55
   },
   {
@@ -213,6 +224,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 55
   },
   {
@@ -231,6 +243,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 55
   },
   {
@@ -249,6 +262,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 55
   },
   {
@@ -267,6 +281,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 55
   },
   {
@@ -285,6 +300,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 55
   },
   {
@@ -303,6 +319,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 55
   },
   {
@@ -321,6 +338,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 55
   },
   {
@@ -339,6 +357,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 55
   },
   {
@@ -357,6 +376,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 55
   },
   {
@@ -375,6 +395,7 @@
     "energy_max": 0,
     "energy_current": 0,
     "energy_regen_per_second": 0,
+    "health_regen_per_second": 0,
     "exp_reward": 35
   }
 ]

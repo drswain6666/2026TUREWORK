@@ -23,6 +23,7 @@
     <var name="energy_max" type="float" />
     <var name="energy_current" type="float" />
     <var name="energy_regen_per_second" type="float" />
+    <var name="health_regen_per_second" type="float" />
   </bean>
 
   <bean name="MonsterBaseRow">
@@ -41,6 +42,7 @@
     <var name="energy_max" type="float" />
     <var name="energy_current" type="float" />
     <var name="energy_regen_per_second" type="float" />
+    <var name="health_regen_per_second" type="float" />
     <var name="exp_reward" type="int" />
   </bean>
 
@@ -95,6 +97,12 @@
     <var name="required_exp" type="int" />
   </bean>
 
+  <bean name="CharacterGameplayConstantsRow">
+    <var name="config_key" type="string" />
+    <var name="pickup_range" type="float" />
+    <var name="move_target_tolerance" type="float" />
+  </bean>
+
   <bean name="LevelSpawnPointRow">
     <var name="level_id" type="int" />
     <var name="point_id" type="string" />
@@ -105,6 +113,7 @@
   <table name="TbProfessionBase" value="ProfessionBaseRow" input="characters/characters_base.xlsx" output="tb_profession_base" mode="list" />
   <table name="TbMonsterBase" value="MonsterBaseRow" input="enemies/monster_base.xlsx" output="tb_monster_base" mode="list" />
   <table name="TbCharacterLevelExp" value="CharacterLevelExpRow" input="characters/characters_level_exp.xlsx" output="tb_character_level_exp" mode="list" />
+  <table name="TbCharacterGameplayConstants" value="CharacterGameplayConstantsRow" input="characters/character_gameplay_constants.xlsx" output="tb_character_gameplay_constants" mode="list" />
   <table name="TbLevelBase" value="LevelBaseRow" input="levels/level_base.xlsx" output="tb_level_base" index="level_id" mode="map" />
   <table name="TbLevelWave" value="LevelWaveRow" input="levels/level_wave.xlsx" output="tb_level_wave" mode="list" />
   <table name="TbLevelBatch" value="LevelBatchRow" input="levels/level_batch.xlsx" output="tb_level_batch" mode="list" />

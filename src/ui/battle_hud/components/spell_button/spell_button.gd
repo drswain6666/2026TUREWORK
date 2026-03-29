@@ -56,42 +56,45 @@ var _skill_id: StringName = &""
 # 但通过set(参数名):定义 setter 后，每次给该变量赋值时，都会先执行 setter 里的代码，再完成赋值
 
 # 定义内部变量存储实际值（加下划线区分）
-var _bound_key: String = ""
+var _bound_action: StringName = &""
 
-## 新命名：绑定快捷键
-var bound_key: String:
+## 绑定的 InputMap action；标签由 KeybindManager 从 InputMap 解析。
+var bound_key: StringName:
 	get:
-		return _bound_key
+		return _bound_action
 	set(key):
-		_set_bound_key_internal(key)
+		_set_bound_action(key)
 
 ## 旧命名兼容：binded_key（建议改用 bound_key）
-var binded_key: String:
+var binded_key: StringName:
 	get:
-		return _bound_key
+		return _bound_action
 	set(key):
-		_set_bound_key_internal(key)
+		_set_bound_action(key)
 
 
-func _set_bound_key_internal(key: String) -> void:
-	# 先把新值存到内部变量，避免递归
-	_bound_key = key
-	# 先清空旧 shortcut，避免切空键位时保留旧按键触发。
+func _set_bound_action(action: StringName) -> void:
+	_bound_action = action
 	self.shortcut = null
-	# 同步创建/更新快捷键
-	var new_shortcut := Shortcut.new()
-	var input_key := InputEventKey.new()
-	# 注意：仅适用于单字符（如 Q/W/E/R）。Key 枚举对 A–Z、0–9 与 ASCII 码一致，需统一大写以便匹配 KEY_Q 等。
-	if key != "":
-		var code: int = key.to_upper().unicode_at(0)
-		input_key.keycode = code as Key
-		new_shortcut.events = [input_key]
-		self.shortcut = new_shortcut
-
+	set_process_unhandled_input(not _bound_action.is_empty())
 	cooldownlabel.text = ""
 	if keybind_label:
-		keybind_label.text = key
+		keybind_label.text = KeybindManager.get_display_label(_bound_action)
 	_refresh_keybind_visibility()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _bound_action.is_empty():
+		return
+	if not is_visible_in_tree():
+		return
+	if event.is_action_pressed(_bound_action):
+		if disabled:
+			return
+		AudioController.play_ui(UI_CLICK_CONFIG)
+		_on_pressed()
+		get_viewport().set_input_as_handled()
+
 
 var _cooldown_update_interval: float = 0.1
 var _cooldown_update_timer: float = 0.0
@@ -129,10 +132,10 @@ func _ready() -> void:
 		upgrade_button.pressed.connect(_on_upgrade_button_pressed)
 	if upgrade_button:
 		_upgrade_button_base_scale = upgrade_button.scale
-	if not EventBus.character_energy_changed.is_connected(_on_character_energy_changed):
-		EventBus.character_energy_changed.connect(_on_character_energy_changed)
-	if not EventBus.character_ready.is_connected(_on_character_ready):
-		EventBus.character_ready.connect(_on_character_ready)
+	if not CombatEventBus.character_energy_changed.is_connected(_on_character_energy_changed):
+		CombatEventBus.character_energy_changed.connect(_on_character_energy_changed)
+	if not CombatEventBus.character_ready.is_connected(_on_character_ready):
+		CombatEventBus.character_ready.connect(_on_character_ready)
 	var character := get_tree().get_first_node_in_group("character") as Entity
 	if character:
 		_on_character_ready(character)
@@ -150,10 +153,10 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if EventBus.character_energy_changed.is_connected(_on_character_energy_changed):
-		EventBus.character_energy_changed.disconnect(_on_character_energy_changed)
-	if EventBus.character_ready.is_connected(_on_character_ready):
-		EventBus.character_ready.disconnect(_on_character_ready)
+	if CombatEventBus.character_energy_changed.is_connected(_on_character_energy_changed):
+		CombatEventBus.character_energy_changed.disconnect(_on_character_energy_changed)
+	if CombatEventBus.character_ready.is_connected(_on_character_ready):
+		CombatEventBus.character_ready.disconnect(_on_character_ready)
 	if _scale_tween and _scale_tween.is_valid():
 		_scale_tween.kill()
 	if _tooltip_tween and _tooltip_tween.is_valid():
@@ -360,7 +363,7 @@ func _on_pressed() -> void:
 		_show_energy_block_hint()
 		return
 
-	EventBus.play_cast_ability.emit(ability)
+	CombatEventBus.play_cast_ability.emit(ability)
 	_play_cast_feedback()
 
 
@@ -428,7 +431,7 @@ func _update_passive_ring(delta: float) -> void:
 
 
 func _refresh_keybind_visibility() -> void:
-	var should_show_keybind: bool = (not hide_keybind) and (not _bound_key.is_empty())
+	var should_show_keybind: bool = (not hide_keybind) and (not _bound_action.is_empty())
 	if keybind_label:
 		keybind_label.visible = should_show_keybind
 

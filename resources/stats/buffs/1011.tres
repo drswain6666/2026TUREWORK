@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
+[ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_base_effect"]
+[ext_resource type="Script" path="res://src/framework/buffs/effects/cleanse_debuff_effect.gd" id="3_cleanse"]
+
+[sub_resource type="Resource" id="effect_cleanse"]
+script = ExtResource("3_cleanse")
+
+[resource]
+script = ExtResource("1_buff_data")
+buff_id = &"1011"
+buff_name = "净化"
+description = "驱散所有可驱散的减益效果"
+buff_type = 2
+duration = 0.1
+effects = Array[ExtResource("2_base_effect")]([SubResource("effect_cleanse")])
+icon_path = "res://assets/icon/Separated Files/64x64/fc1234.png"
+max_stacks = 1
+stack_behavior = 4
+is_dispellable = false
+show_float_text = false
+float_text_content = ""
+float_text_animation = ""
+float_text_color = Color(-1, -1, -1, -1)
+vfx_scene = ""
+sfx_apply = ""
+sfx_remove = ""
+vfx_offset = Vector2(0, 0)
+vfx_scale = Vector2(1, 1)

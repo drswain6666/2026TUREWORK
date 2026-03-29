@@ -135,6 +135,7 @@ def _build_level_entry_block(ext_id: str, level: int, row: dict, required_exp: i
         "energy_max",
         "energy_current",
         "energy_regen_per_second",
+        "health_regen_per_second",
     ]
     int_fields = ["shield_type", "shield_priority"]
     for key in float_fields:
@@ -208,6 +209,7 @@ def _sync_stats_tres(path: Path, row: dict, extra_int_fields: list[str] | None =
         "energy_max",
         "energy_current",
         "energy_regen_per_second",
+        "health_regen_per_second",
     ]
     for key in float_fields:
         if key in row:

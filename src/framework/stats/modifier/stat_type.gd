@@ -32,4 +32,6 @@ enum Type {
 	# ========== 技能属性 ==========
 	## 技能范围加成：百分比形式
 	ABILITY_RANGE_BONUS,
+	## 生命每秒恢复值（基础值在 EntityStats；Buff/装备通过修饰器叠加；由 HealthComponent 按秒结算）
+	HEALTH_REGEN,
 }

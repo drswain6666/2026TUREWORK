@@ -22,12 +22,15 @@ var _battle_hud: BattleHUD = null
 var _level_manager: Node = null
 var _entity_layer: Node2D = null
 var _level_ended: bool = false
+var _world_items: PlaySceneWorldItems = null
 
 const DEFAULT_HERO_ID: String = "garen"
 
 
 func _ready() -> void:
 	Engine.max_fps = 60
+	if not ItemRepository.ensure_items_catalog_ready():
+		push_error("[PlayScene] ItemRepository 无法访问物品配置目录，背包与掉落可能异常")
 	# AudioController.play_bgm(preload("res://assets/audio/..."), 0.5, true)
 	
 	# 从 BattleHUD 获取转场遮罩
@@ -48,6 +51,11 @@ func _ready() -> void:
 	_level_manager = level_manager_node
 	_apply_configured_map_scene_if_needed()
 	_entity_layer = get_node_or_null("EntityLayer") as Node2D
+	_world_items = PlaySceneWorldItems.new()
+	_world_items.name = "WorldItems"
+	add_child(_world_items)
+	_world_items.initialize(self)
+	set_process(false)
 	
 	# 检查现有角色（通过 character 组查找，不依赖节点名称）
 	var existing_character: Node = get_tree().get_first_node_in_group("character")
@@ -61,6 +69,17 @@ func _ready() -> void:
 		_show_hero_select()
 	else:
 		_spawn_hero("garen")
+
+
+## 供 [PlaySceneWorldItems] 取实体层（勿在其它处滥用）。
+func get_entity_layer_for_world_items() -> Node2D:
+	return _entity_layer
+
+
+## 供 [PlaySceneWorldItems] 取当前操控角色。
+func get_current_character_for_world_items() -> Node:
+	return _current_character
+
 
 func _show_hero_select() -> void:
 	_hero_select_ui = hero_select_scene.instantiate()

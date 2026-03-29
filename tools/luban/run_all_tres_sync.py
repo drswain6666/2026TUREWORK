@@ -36,6 +36,12 @@ SYSTEM_RULES = [
         "command_type": "python",
         "script": "tools/luban/sync_stats_tres_to_excel.py",
     },
+    {
+        "name": "items",
+        "tres_prefixes": ["resources/stats/items/"],
+        "command_type": "python",
+        "script": "tools/luban/sync_item_tres_to_excel.py",
+    },
 ]
 SKILL_TRES_SYNC_SCRIPT = "tools/luban/sync_skill_tres_to_excel.py"
 SKILL_GROWTH_CHECK_SCRIPT = "tools/luban/check_skill_growth_structure.py"

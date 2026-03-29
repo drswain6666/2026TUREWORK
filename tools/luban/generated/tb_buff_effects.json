@@ -223,5 +223,32 @@
     "param_key": "modifiers",
     "param_type": "json",
     "param_value": "[{\"stat_type\": \"MAX_ENERGY\", \"layer\": \"PERCENT_ADD\", \"value\": 0.5}]"
+  },
+  {
+    "buff_id": "1011",
+    "effect_order": 1,
+    "effect_type": "cleanse_debuff_effect",
+    "enabled": true,
+    "param_key": "",
+    "param_type": "",
+    "param_value": ""
+  },
+  {
+    "buff_id": "1012",
+    "effect_order": 1,
+    "effect_type": "stat_modifier_effect",
+    "enabled": true,
+    "param_key": "modifiers",
+    "param_type": "json",
+    "param_value": "[{\"stat_type\": \"HEALTH_REGEN\", \"layer\": \"FLAT_ADD\", \"value\": 12.0}]"
+  },
+  {
+    "buff_id": "1013",
+    "effect_order": 1,
+    "effect_type": "stat_modifier_effect",
+    "enabled": true,
+    "param_key": "modifiers",
+    "param_type": "json",
+    "param_value": "[{\"stat_type\": \"ENERGY_REGEN\", \"layer\": \"FLAT_ADD\", \"value\": 5.0}]"
   }
 ]

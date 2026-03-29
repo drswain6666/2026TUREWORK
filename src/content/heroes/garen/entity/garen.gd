@@ -45,10 +45,10 @@ func _setup_collision_identity() -> void:
 			CollisionConfig.LAYER_INTERACTABLE
 		])
 
-	if not EventBus.play_cast_ability.is_connected(_handle_ability):
-		EventBus.play_cast_ability.connect(_handle_ability)
-	if not EventBus.request_upgrade_skill.is_connected(_handle_upgrade_skill):
-		EventBus.request_upgrade_skill.connect(_handle_upgrade_skill)
+	if not CombatEventBus.play_cast_ability.is_connected(_handle_ability):
+		CombatEventBus.play_cast_ability.connect(_handle_ability)
+	if not CombatEventBus.request_upgrade_skill.is_connected(_handle_upgrade_skill):
+		CombatEventBus.request_upgrade_skill.connect(_handle_upgrade_skill)
 	
 	# 连接生命值变化到全局信号
 	if not health_changed.is_connected(_on_health_changed_bus_sync):
@@ -59,14 +59,14 @@ func _setup_collision_identity() -> void:
 
 
 func _on_health_changed_bus_sync(curr: float, m: float) -> void:
-	EventBus.character_health_changed.emit(curr, m)
+	CombatEventBus.character_health_changed.emit(curr, m)
 
 
 func _exit_tree() -> void:
-	if EventBus.play_cast_ability.is_connected(_handle_ability):
-		EventBus.play_cast_ability.disconnect(_handle_ability)
-	if EventBus.request_upgrade_skill.is_connected(_handle_upgrade_skill):
-		EventBus.request_upgrade_skill.disconnect(_handle_upgrade_skill)
+	if CombatEventBus.play_cast_ability.is_connected(_handle_ability):
+		CombatEventBus.play_cast_ability.disconnect(_handle_ability)
+	if CombatEventBus.request_upgrade_skill.is_connected(_handle_upgrade_skill):
+		CombatEventBus.request_upgrade_skill.disconnect(_handle_upgrade_skill)
 	if health_changed.is_connected(_on_health_changed_bus_sync):
 		health_changed.disconnect(_on_health_changed_bus_sync)
 

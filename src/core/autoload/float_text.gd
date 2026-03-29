@@ -22,6 +22,9 @@ const LEVEL_UP_TEXT_SCENE_PATH := "res://src/framework/vfx/float_text/level_up_t
 const BUFF_COLOR := Color(0.4, 1.0, 0.4, 1.0)      # 绿色
 const DEBUFF_COLOR := Color(1.0, 0.4, 0.3, 1.0)    # 红色
 
+## 拾取物品飘字字号（颜色由 float_text_instance 的 item_pickup_pop 动画轨道保证）
+const ITEM_PICKUP_FONT_SIZE := 26
+
 ## 伤害飘字默认颜色（由飘字管理器统一管理，不再放在角色属性下）
 const DEFAULT_DAMAGE_COLOR := Color(0.7, 0.13, 0.13, 1.0)  # FIREBRICK 风格红
 
@@ -209,6 +212,30 @@ func show_experience_gain_text(exp_amount: int, spawn_pos: Vector2) -> void:
 
 
 ## 显示升级飘字（样式由 level_up_text_instance.tscn 决定）
+## 成功拾取地面掉落物：在角色头顶飘出物品名与本次入包数量
+func show_item_pickup_obtained(item_display_name: String, amount: int, spawn_pos: Vector2) -> void:
+	if amount <= 0:
+		return
+	var label: String = item_display_name.strip_edges()
+	if label.is_empty():
+		label = "?"
+	var text: String = "%s x%d" % [label, amount]
+	var scene: PackedScene = _float_text_scene
+	if scene == null:
+		return
+	var instance: Node2D = _instantiate_text_instance(scene, "物品拾取飘字")
+	if instance == null:
+		return
+	_canvas_layer.add_child(instance)
+	var screen_pos := _world_to_screen(spawn_pos)
+	var x_offset: float = randf_range(-X_OFFSET_RANGE, X_OFFSET_RANGE)
+	instance.position = screen_pos + Vector2(x_offset, 0)
+	if instance.has_method("setup"):
+		instance.setup(text, Color.WHITE, ITEM_PICKUP_FONT_SIZE)
+	if instance.has_method("play"):
+		instance.play("item_pickup_pop")
+
+
 func show_level_up_text(new_level: int, spawn_pos: Vector2) -> void:
 	var text := "升级！"
 	if new_level > 0:

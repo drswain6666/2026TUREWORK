@@ -16,6 +16,15 @@ signal next_wave_confirmed()
 ## 技能栏（用于绑定玩家技能）
 @export var spell_bar: Control
 
+## 背包面板（BottomMainHud 内：快捷栏 0–5 + 打开背包按钮）
+@export var inventory_panel: InventoryPanel
+
+## 扩展背包窗口（槽 6–11，与 BottomMainHud 同级，不撑底栏布局）
+@export var inventory_bag_window: InventoryBagWindow
+
+## 物品悬停提示框（浮动于 Control 层，由此注入给 InventoryPanel）
+@export var item_tooltip_panel: ItemTooltipPanel
+
 ## 屏幕转场遮罩
 @export var screen_transition: ColorRect
 
@@ -98,6 +107,23 @@ func _ready() -> void:
 		_upgrade_hint_base_scale = upgrade_hint_label.scale
 		_upgrade_hint_base_modulate = upgrade_hint_label.modulate
 
+	if inventory_panel and item_tooltip_panel:
+		inventory_panel.item_tooltip = item_tooltip_panel
+		if inventory_panel.inventory:
+			inventory_panel.inventory.item_tooltip = item_tooltip_panel
+	if inventory_bag_window and item_tooltip_panel:
+		inventory_bag_window.item_tooltip = item_tooltip_panel
+		if inventory_bag_window.inventory:
+			inventory_bag_window.inventory.item_tooltip = item_tooltip_panel
+	if inventory_panel and inventory_bag_window:
+		inventory_bag_window.align_above_target = inventory_panel
+		var hot_inv: InventoryUI = inventory_panel.inventory
+		var bag_inv: InventoryUI = inventory_bag_window.inventory
+		if hot_inv and bag_inv:
+			hot_inv.peer = bag_inv
+			bag_inv.peer = hot_inv
+			hot_inv.bind_bag_window(inventory_bag_window)
+
 	var character := get_tree().get_first_node_in_group("character") as Entity
 	if character:
 		_on_character_ready(character)
@@ -110,33 +136,33 @@ func _exit_tree() -> void:
 
 
 func _bind_event_bus() -> void:
-	if not EventBus.progression_initialized.is_connected(_on_progression_initialized):
-		EventBus.progression_initialized.connect(_on_progression_initialized)
-	if not EventBus.experience_changed.is_connected(_on_experience_changed):
-		EventBus.experience_changed.connect(_on_experience_changed)
-	if not EventBus.level_up.is_connected(_on_level_up):
-		EventBus.level_up.connect(_on_level_up)
-	if not EventBus.character_ready.is_connected(_on_character_ready):
-		EventBus.character_ready.connect(_on_character_ready)
-	if not EventBus.skill_points_changed.is_connected(_on_skill_points_changed):
-		EventBus.skill_points_changed.connect(_on_skill_points_changed)
-	if not EventBus.global_skill_upgrade_state_changed.is_connected(_on_global_skill_upgrade_state_changed):
-		EventBus.global_skill_upgrade_state_changed.connect(_on_global_skill_upgrade_state_changed)
+	if not ProgressionEventBus.progression_initialized.is_connected(_on_progression_initialized):
+		ProgressionEventBus.progression_initialized.connect(_on_progression_initialized)
+	if not ProgressionEventBus.experience_changed.is_connected(_on_experience_changed):
+		ProgressionEventBus.experience_changed.connect(_on_experience_changed)
+	if not ProgressionEventBus.level_up.is_connected(_on_level_up):
+		ProgressionEventBus.level_up.connect(_on_level_up)
+	if not CombatEventBus.character_ready.is_connected(_on_character_ready):
+		CombatEventBus.character_ready.connect(_on_character_ready)
+	if not ProgressionEventBus.skill_points_changed.is_connected(_on_skill_points_changed):
+		ProgressionEventBus.skill_points_changed.connect(_on_skill_points_changed)
+	if not ProgressionEventBus.global_skill_upgrade_state_changed.is_connected(_on_global_skill_upgrade_state_changed):
+		ProgressionEventBus.global_skill_upgrade_state_changed.connect(_on_global_skill_upgrade_state_changed)
 
 
 func _unbind_event_bus() -> void:
-	if EventBus.progression_initialized.is_connected(_on_progression_initialized):
-		EventBus.progression_initialized.disconnect(_on_progression_initialized)
-	if EventBus.experience_changed.is_connected(_on_experience_changed):
-		EventBus.experience_changed.disconnect(_on_experience_changed)
-	if EventBus.level_up.is_connected(_on_level_up):
-		EventBus.level_up.disconnect(_on_level_up)
-	if EventBus.character_ready.is_connected(_on_character_ready):
-		EventBus.character_ready.disconnect(_on_character_ready)
-	if EventBus.skill_points_changed.is_connected(_on_skill_points_changed):
-		EventBus.skill_points_changed.disconnect(_on_skill_points_changed)
-	if EventBus.global_skill_upgrade_state_changed.is_connected(_on_global_skill_upgrade_state_changed):
-		EventBus.global_skill_upgrade_state_changed.disconnect(_on_global_skill_upgrade_state_changed)
+	if ProgressionEventBus.progression_initialized.is_connected(_on_progression_initialized):
+		ProgressionEventBus.progression_initialized.disconnect(_on_progression_initialized)
+	if ProgressionEventBus.experience_changed.is_connected(_on_experience_changed):
+		ProgressionEventBus.experience_changed.disconnect(_on_experience_changed)
+	if ProgressionEventBus.level_up.is_connected(_on_level_up):
+		ProgressionEventBus.level_up.disconnect(_on_level_up)
+	if CombatEventBus.character_ready.is_connected(_on_character_ready):
+		CombatEventBus.character_ready.disconnect(_on_character_ready)
+	if ProgressionEventBus.skill_points_changed.is_connected(_on_skill_points_changed):
+		ProgressionEventBus.skill_points_changed.disconnect(_on_skill_points_changed)
+	if ProgressionEventBus.global_skill_upgrade_state_changed.is_connected(_on_global_skill_upgrade_state_changed):
+		ProgressionEventBus.global_skill_upgrade_state_changed.disconnect(_on_global_skill_upgrade_state_changed)
 
 
 func _process(_delta: float) -> void:
@@ -358,6 +384,8 @@ func _on_character_ready(character: Node) -> void:
 			_can_upgrade_any = true
 			break
 	_refresh_upgrade_hint()
+
+	PlayerInventory.set_owner_entity(_tracked_character)
 
 	# 连接技能施放失败信号，由此层负责飘字提示
 	var ac: AbilityController = _tracked_character.get_component(AbilityController) as AbilityController

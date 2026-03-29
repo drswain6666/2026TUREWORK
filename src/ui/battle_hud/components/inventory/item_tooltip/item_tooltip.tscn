@@ -1,0 +1,45 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://src/ui/battle_hud/components/inventory/item_tooltip/item_tooltip.gd" id="2_script"]
+
+[node name="ItemTooltipPanel" type="PanelContainer" unique_id=1 node_paths=PackedStringArray("title_label", "desc_label", "meta_label")]
+visible = false
+custom_minimum_size = Vector2(360, 200)
+mouse_filter = 2
+theme = ExtResource("1_theme")
+theme_type_variation = &"PanelPopup"
+script = ExtResource("2_script")
+title_label = NodePath("TooltipMargin/TooltipVBox/TooltipTitle")
+desc_label = NodePath("TooltipMargin/TooltipVBox/TooltipDesc")
+meta_label = NodePath("TooltipMargin/TooltipVBox/TooltipMeta")
+
+[node name="TooltipMargin" type="MarginContainer" parent="." unique_id=2]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="TooltipVBox" type="VBoxContainer" parent="TooltipMargin" unique_id=3]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TooltipTitle" type="Label" parent="TooltipMargin/TooltipVBox" unique_id=4]
+layout_mode = 2
+theme_type_variation = &"Label_28"
+text = "物品"
+autowrap_mode = 3
+
+[node name="TooltipDesc" type="Label" parent="TooltipMargin/TooltipVBox" unique_id=5]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+theme_type_variation = &"Label_20"
+text = "描述"
+autowrap_mode = 3
+
+[node name="TooltipMeta" type="Label" parent="TooltipMargin/TooltipVBox" unique_id=6]
+layout_mode = 2
+theme_type_variation = &"Label_16"
+text = ""
+autowrap_mode = 3

@@ -1,0 +1,83 @@
+[gd_scene format=3 uid="uid://c7452kws2h1mi"]
+
+[ext_resource type="Script" uid="uid://b7invpan3l0c1" path="res://src/ui/battle_hud/components/inventory_panel/inventory_panel.gd" id="1_panel_script"]
+[ext_resource type="Script" uid="uid://c2mt2r6qabeer" path="res://src/ui/battle_hud/components/inventory/inventory_ui.gd" id="2_inventory_script"]
+[ext_resource type="PackedScene" uid="uid://dp0chjpcbrio2" path="res://src/ui/battle_hud/components/inventory/item_slot/item_slot.tscn" id="3_slot"]
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="5_theme"]
+
+[node name="InventoryPanel" type="PanelContainer" unique_id=1]
+custom_minimum_size = Vector2(168, 108)
+mouse_filter = 2
+theme = ExtResource("5_theme")
+theme_type_variation = &"PanelPrimary"
+script = ExtResource("1_panel_script")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=254024924]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="RootVBox" type="VBoxContainer" parent="MarginContainer" unique_id=3 node_paths=PackedStringArray("slot_grid", "bag_button", "drag_ghost")]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+script = ExtResource("2_inventory_script")
+slot_grid = NodePath("InnerVBox/MarginContainer2/HotbarGrid")
+bag_button = NodePath("InnerVBox/MarginContainer/BagButton")
+drag_ghost = NodePath("DragGhost")
+
+[node name="InnerVBox" type="VBoxContainer" parent="MarginContainer/RootVBox" unique_id=15]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/RootVBox/InnerVBox" unique_id=2053267208]
+layout_mode = 2
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="BagButton" type="Button" parent="MarginContainer/RootVBox/InnerVBox/MarginContainer" unique_id=16]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ButtonMedium"
+text = "展开背包"
+
+[node name="MarginContainer2" type="MarginContainer" parent="MarginContainer/RootVBox/InnerVBox" unique_id=861158158]
+layout_mode = 2
+theme_override_constants/margin_bottom = 10
+
+[node name="HotbarGrid" type="GridContainer" parent="MarginContainer/RootVBox/InnerVBox/MarginContainer2" unique_id=17]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 6
+columns = 3
+
+[node name="Slot0" parent="MarginContainer/RootVBox/InnerVBox/MarginContainer2/HotbarGrid" unique_id=18 instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot1" parent="MarginContainer/RootVBox/InnerVBox/MarginContainer2/HotbarGrid" unique_id=19 instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot2" parent="MarginContainer/RootVBox/InnerVBox/MarginContainer2/HotbarGrid" unique_id=20 instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot3" parent="MarginContainer/RootVBox/InnerVBox/MarginContainer2/HotbarGrid" unique_id=21 instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot4" parent="MarginContainer/RootVBox/InnerVBox/MarginContainer2/HotbarGrid" unique_id=22 instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot5" parent="MarginContainer/RootVBox/InnerVBox/MarginContainer2/HotbarGrid" unique_id=23 instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="DragGhost" type="TextureRect" parent="MarginContainer/RootVBox" unique_id=24]
+visible = false
+z_index = 100
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5

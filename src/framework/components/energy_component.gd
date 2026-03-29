@@ -329,18 +329,18 @@ func _emit_event_bus_energy_changed(current_energy: float, max_energy: float) ->
 
 
 func _emit_event_bus_signal(signal_name: String, args: Array = []) -> void:
-	if not is_instance_valid(EventBus):
+	if not is_instance_valid(CombatEventBus):
 		return
-	if not EventBus.has_signal(signal_name):
+	if not CombatEventBus.has_signal(signal_name):
 		return
 	match args.size():
 		EVENT_ARG_COUNT_NONE:
-			EventBus.emit_signal(signal_name)
+			CombatEventBus.emit_signal(signal_name)
 		EVENT_ARG_COUNT_ONE:
-			EventBus.emit_signal(signal_name, args[0])
+			CombatEventBus.emit_signal(signal_name, args[0])
 		EVENT_ARG_COUNT_TWO:
-			EventBus.emit_signal(signal_name, args[0], args[1])
+			CombatEventBus.emit_signal(signal_name, args[0], args[1])
 		EVENT_ARG_COUNT_THREE:
-			EventBus.emit_signal(signal_name, args[0], args[1], args[2])
+			CombatEventBus.emit_signal(signal_name, args[0], args[1], args[2])
 		_:
-			push_warning("[EnergyComponent] EventBus signal args too many: %s" % signal_name)
+			push_warning("[EnergyComponent] CombatEventBus signal args too many: %s" % signal_name)

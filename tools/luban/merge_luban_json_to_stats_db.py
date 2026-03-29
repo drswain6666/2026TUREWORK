@@ -43,6 +43,34 @@ def _sanitize_row(row: dict) -> dict:
     return clean
 
 
+def _fix_level_map_scene_paths(rows: list[dict]) -> list[dict]:
+    """Godot 场景为 .tscn；误填 .scn 会导致 PackedScene 加载失败。"""
+    out: list[dict] = []
+    for row in rows:
+        r = dict(row)
+        path = str(r.get("map_scene", "")).strip()
+        if path.endswith(".scn") and not path.endswith(".tscn"):
+            fixed = path[:-4] + ".tscn"
+            print(f"[WARN] map_scene 扩展名已自动修正: {path} -> {fixed}")
+            r["map_scene"] = fixed
+        out.append(r)
+    return out
+
+
+def _pick_default_config_row(rows: list, key_field: str = "config_key") -> dict:
+    clean_rows: list[dict] = [_sanitize_row(r) for r in rows]
+    for row in clean_rows:
+        if str(row.get(key_field, "")).strip().lower() == "default":
+            out = dict(row)
+            out.pop(key_field, None)
+            return out
+    if clean_rows:
+        out = dict(clean_rows[0])
+        out.pop(key_field, None)
+        return out
+    return {}
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     generated_dir = repo_root / "tools" / "luban" / "generated_stats"
@@ -60,12 +88,13 @@ def main() -> int:
     level_batch_rows = _load_json(generated_dir / "tb_level_batch.json")
     level_monster_group_rows = _load_json(generated_dir / "tb_level_monster_group.json")
     level_spawn_point_rows = _load_json(generated_dir / "tb_level_spawn_point.json")
+    gameplay_const_rows = _load_json_or_default(generated_dir / "tb_character_gameplay_constants.json", [])
 
     generated_at = datetime.now(timezone.utc).isoformat()
     clean_profession_rows = [_sanitize_row(r) for r in profession_rows]
     clean_monster_rows = [_sanitize_row(r) for r in monster_rows]
     clean_level_exp_rows = [_sanitize_row(r) for r in level_exp_rows]
-    clean_level_base_rows = [_sanitize_row(r) for r in level_base_rows]
+    clean_level_base_rows = _fix_level_map_scene_paths([_sanitize_row(r) for r in level_base_rows])
     clean_level_wave_rows = [_sanitize_row(r) for r in level_wave_rows]
     clean_level_batch_rows = [_sanitize_row(r) for r in level_batch_rows]
     clean_level_monster_group_rows = [_sanitize_row(r) for r in level_monster_group_rows]
@@ -77,6 +106,7 @@ def main() -> int:
         "professions": _to_keyed(clean_profession_rows, "profession_id"),
         "professions_by_level": _to_composite_keyed(clean_profession_rows, "profession_id", "level"),
         "level_exp_relations": clean_level_exp_rows,
+        "gameplay_constants": _pick_default_config_row(gameplay_const_rows),
     }
     enemies_obj = {
         "schema_version": "1.0.0",

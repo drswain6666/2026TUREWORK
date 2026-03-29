@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/framework/items/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+item_id = &"2002"
+item_name = "红药水"
+description = "持续恢复生命值"
+icon_path = "res://assets/icon/Separated Files/64x64/fc65.png"
+item_type = 1
+rarity = 0
+is_stackable = true
+max_stack = 20

@@ -5,6 +5,8 @@ from typing import Any
 
 from openpyxl import load_workbook
 
+from validate_buff_db_json import validate_buff_db_json
+
 
 def _header_map(ws) -> dict[str, int]:
     return {
@@ -102,6 +104,11 @@ def main() -> int:
     level_spawn_rows, e = _collect_rows(
         cfg_levels / "level_spawn_point.xlsx",
         ["level_id", "point_id", "x", "y"],
+    )
+    errors.extend(e)
+    gameplay_const_rows, e = _collect_rows(
+        cfg_characters / "character_gameplay_constants.xlsx",
+        ["config_key", "pickup_range", "move_target_tolerance"],
     )
     errors.extend(e)
 
@@ -211,9 +218,35 @@ def main() -> int:
         except Exception as ex:
             _err(errors, "level_spawn_point.xlsx", rid, "level_id", str(ex))
 
+    if len(gameplay_const_rows) != 1:
+        errors.append(
+            "[ERROR] character_gameplay_constants.xlsx must have exactly 1 data row (config_key=default)"
+        )
+    for row in gameplay_const_rows:
+        rid = row["__row"]
+        try:
+            ck = _as_str(row.get("config_key")).lower()
+            if ck != "default":
+                _err(errors, "character_gameplay_constants.xlsx", rid, "config_key", "must be default")
+            pr = float(row.get("pickup_range"))
+            mt = float(row.get("move_target_tolerance"))
+            if pr <= 0:
+                _err(errors, "character_gameplay_constants.xlsx", rid, "pickup_range", "must be > 0")
+            if mt <= 0:
+                _err(errors, "character_gameplay_constants.xlsx", rid, "move_target_tolerance", "must be > 0")
+        except Exception as ex:
+            _err(errors, "character_gameplay_constants.xlsx", rid, "pickup_range", str(ex))
+
     if errors:
         print("[ERROR] Stats Excel precheck failed. Please fix following issues:")
         for msg in errors:
+            print(msg)
+        return 1
+
+    buff_errs = validate_buff_db_json(repo / "resources" / "luban_json" / "buff_db.json")
+    if buff_errs:
+        print("[ERROR] Merged buff_db.json validation failed:")
+        for msg in buff_errs:
             print(msg)
         return 1
 

@@ -61,17 +61,17 @@ var _basic_attack_lock_end_msec: int = 0
 
 @export_group("键位配置")
 
-## 技能槽1的快捷键
-@export var key_1: String = "Q"
+## 技能槽1 对应的 InputMap action
+@export var key_1: StringName = KeybindManager.SKILL_SLOT_1
 
-## 技能槽2的快捷键
-@export var key_2: String = "W"
+## 技能槽2 对应的 InputMap action
+@export var key_2: StringName = KeybindManager.SKILL_SLOT_2
 
-## 技能槽3的快捷键
-@export var key_3: String = "E"
+## 技能槽3 对应的 InputMap action
+@export var key_3: StringName = KeybindManager.SKILL_SLOT_3
 
-## 技能槽4的快捷键
-@export var key_4: String = "R"
+## 技能槽4 对应的 InputMap action
+@export var key_4: StringName = KeybindManager.SKILL_SLOT_4
 
 @export_group("技能槽位配置")
 
@@ -129,7 +129,7 @@ func initialize_skill_progression(initial_skill_points: int, upgrade_cost: int) 
 	available_skill_points = maxi(0, initial_skill_points)
 	upgrade_cost_constant = maxi(0, upgrade_cost)
 	_build_skill_states()
-	EventBus.skill_points_changed.emit(entity, available_skill_points)
+	ProgressionEventBus.skill_points_changed.emit(entity, available_skill_points)
 	_recompute_upgrade_states(true)
 
 
@@ -137,7 +137,7 @@ func grant_skill_points(points: int) -> void:
 	if points <= 0:
 		return
 	available_skill_points = maxi(0, available_skill_points + points)
-	EventBus.skill_points_changed.emit(entity, available_skill_points)
+	ProgressionEventBus.skill_points_changed.emit(entity, available_skill_points)
 	_recompute_upgrade_states(true)
 
 
@@ -158,8 +158,8 @@ func try_upgrade_skill(skill_id: StringName) -> bool:
 	state["current_level"] = new_level
 	_skill_states[skill_id] = state
 	apply_skill_level_stats(skill_id, new_level)
-	EventBus.skill_level_changed.emit(entity, skill_id, old_level, new_level)
-	EventBus.skill_points_changed.emit(entity, available_skill_points)
+	ProgressionEventBus.skill_level_changed.emit(entity, skill_id, old_level, new_level)
+	ProgressionEventBus.skill_points_changed.emit(entity, available_skill_points)
 	_recompute_upgrade_states(true)
 	return true
 
@@ -246,10 +246,10 @@ func _recompute_upgrade_states(should_emit: bool) -> void:
 		_skill_states[skill_id] = state
 		any_can_upgrade = any_can_upgrade or can_upgrade
 		if should_emit:
-			EventBus.skill_upgrade_state_changed.emit(entity, skill_id, can_upgrade, current_skill_level, skill_max_level)
+			ProgressionEventBus.skill_upgrade_state_changed.emit(entity, skill_id, can_upgrade, current_skill_level, skill_max_level)
 	if global_can_upgrade != any_can_upgrade:
 		global_can_upgrade = any_can_upgrade
-		EventBus.global_skill_upgrade_state_changed.emit(entity, global_can_upgrade)
+		ProgressionEventBus.global_skill_upgrade_state_changed.emit(entity, global_can_upgrade)
 
 
 ## 激活被动技能
@@ -276,18 +276,18 @@ func get_ability_by_slot(slot: Slot) -> Ability:
 		_: return null
 
 
-## 获取指定槽位的键位
-func get_key_for_slot(slot: Slot) -> String:
+## 获取指定槽位对应的 InputMap action
+func get_key_for_slot(slot: Slot) -> StringName:
 	match slot:
 		Slot.SLOT_1: return key_1
 		Slot.SLOT_2: return key_2
 		Slot.SLOT_3: return key_3
 		Slot.SLOT_4: return key_4
-		_: return ""
+		_: return &""
 
 
 ## 获取 UI 显示用的槽位数据
-## 返回数组：[{slot: Slot, ability: Ability, key: String}, ...]
+## 返回数组：[{slot: Slot, ability: Ability, key: StringName}, ...]
 func get_ui_slot_data() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	
@@ -296,7 +296,7 @@ func get_ui_slot_data() -> Array[Dictionary]:
 		result.append({
 			"slot": Slot.PASSIVE,
 			"ability": passive_ability,
-			"key": ""
+			"key": &""
 		})
 	
 	# 4个主动技能槽位

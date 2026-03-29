@@ -82,7 +82,11 @@ func _process_right_click(pos: Vector2, target: Node) -> void:
 	if target:
 		command_receiver.current_command = PlayerCommand.attack_target(target)
 	else:
-		command_receiver.current_command = PlayerCommand.move_to(pos)
+		var dropped: DroppedItemEntity = _find_dropped_item_at_position(pos)
+		if dropped:
+			InventoryEventBus.player_item_pickup_requested.emit(dropped.item_id, dropped.stack_count, dropped)
+		else:
+			command_receiver.current_command = PlayerCommand.move_to(pos)
 	
 	# 右键始终重置 A 修饰键状态
 	if is_attack_modifier_active:
@@ -109,10 +113,10 @@ func _process_left_click(pos: Vector2, target: Node) -> void:
 	else:
 		# 普通左键点击：选中目标查看信息
 		if target and target.is_in_group("enemy"):
-			EventBus.entity_selected.emit(target)
+			CombatEventBus.entity_selected.emit(target)
 		else:
 			# 点击空白处取消选中
-			EventBus.entity_deselected.emit()
+			CombatEventBus.entity_deselected.emit()
 	
 	_update_cursor()
 
@@ -161,4 +165,32 @@ func _find_entity_at_position(pos: Vector2) -> Entity:
 		if target and target != character:
 			return target
 			
+	return null
+
+
+func _find_dropped_item_at_position(pos: Vector2) -> DroppedItemEntity:
+	var space_state: PhysicsDirectSpaceState2D = character.get_world_2d().direct_space_state
+	var query := PhysicsPointQueryParameters2D.new()
+	query.position = pos
+	query.collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_INTERACTABLE)
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	var results: Array[Dictionary] = space_state.intersect_point(query, 32)
+	for res: Dictionary in results:
+		var collider: Object = res.get("collider")
+		if collider == null or not (collider is Node):
+			continue
+		var n: Node = collider as Node
+		var drop: DroppedItemEntity = _find_dropped_item_ancestor(n)
+		if drop:
+			return drop
+	return null
+
+
+func _find_dropped_item_ancestor(n: Node) -> DroppedItemEntity:
+	var cur: Node = n
+	while cur:
+		if cur is DroppedItemEntity:
+			return cur as DroppedItemEntity
+		cur = cur.get_parent()
 	return null

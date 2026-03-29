@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-03-21T13:28:24.860156+00:00",
+  "generated_at": "2026-03-29T11:38:38.109405+00:00",
   "buffs": {
     "1001": {
       "buff_id": "1001",
@@ -15,7 +15,7 @@
       "show_float_text": true,
       "float_text_content": "中毒",
       "float_text_animation": "",
-      "float_text_color": "Color(-1, -1, -1, -1)",
+      "float_text_color": "",
       "vfx_scene": "",
       "vfx_offset": {
         "x": 0.0,
@@ -49,7 +49,7 @@
       "show_float_text": true,
       "float_text_content": "减速",
       "float_text_animation": "",
-      "float_text_color": "Color(-1, -1, -1, -1)",
+      "float_text_color": "",
       "vfx_scene": "",
       "vfx_offset": {
         "x": 0.0,
@@ -94,7 +94,7 @@
       "show_float_text": true,
       "float_text_content": "勇气",
       "float_text_animation": "",
-      "float_text_color": "Color(-1, -1, -1, -1)",
+      "float_text_color": "",
       "vfx_scene": "res://src/content/vfx/courage_vfx.tscn",
       "vfx_offset": {
         "x": 0.0,
@@ -145,7 +145,7 @@
       "show_float_text": true,
       "float_text_content": "致命打击",
       "float_text_animation": "",
-      "float_text_color": "Color(-1, -1, -1, -1)",
+      "float_text_color": "",
       "vfx_scene": "",
       "vfx_offset": {
         "x": 0.0,
@@ -213,7 +213,7 @@
       "show_float_text": true,
       "float_text_content": "坚韧",
       "float_text_animation": "",
-      "float_text_color": "Color(-1, -1, -1, -1)",
+      "float_text_color": "",
       "vfx_scene": "",
       "vfx_offset": {
         "x": 0.0,
@@ -247,7 +247,7 @@
       "show_float_text": true,
       "float_text_content": "终极时刻",
       "float_text_animation": "",
-      "float_text_color": "Color(-1, -1, -1, -1)",
+      "float_text_color": "",
       "vfx_scene": "res://src/content/vfx/final_hour_vfx.tscn",
       "vfx_offset": {
         "x": 0.0,
@@ -313,7 +313,7 @@
       "show_float_text": true,
       "float_text_content": "暗影猎手",
       "float_text_animation": "",
-      "float_text_color": "Color(-1, -1, -1, -1)",
+      "float_text_color": "",
       "vfx_scene": "",
       "vfx_offset": {
         "x": 0.0,
@@ -358,7 +358,7 @@
       "show_float_text": false,
       "float_text_content": "圣银弩箭",
       "float_text_animation": "",
-      "float_text_color": "Color(-1, -1, -1, -1)",
+      "float_text_color": "",
       "vfx_scene": "",
       "vfx_offset": {
         "x": 0.0,
@@ -423,7 +423,7 @@
       "show_float_text": true,
       "float_text_content": "翻滚突袭",
       "float_text_animation": "",
-      "float_text_color": "Color(-1, -1, -1, -1)",
+      "float_text_color": "",
       "vfx_scene": "",
       "vfx_offset": {
         "x": 0.0,
@@ -485,7 +485,7 @@
       "show_float_text": true,
       "float_text_content": "疾风",
       "float_text_animation": "",
-      "float_text_color": "Color(-1, -1, -1, -1)",
+      "float_text_color": "",
       "vfx_scene": "",
       "vfx_offset": {
         "x": 0.0,
@@ -510,6 +510,130 @@
                   "stat_type": "MAX_ENERGY",
                   "layer": "PERCENT_ADD",
                   "value": 0.5
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "1011": {
+      "buff_id": "1011",
+      "buff_name": "净化",
+      "description": "驱散所有可驱散的减益效果",
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc1234.png",
+      "buff_type": "HIDDEN",
+      "duration": 0.1,
+      "max_stacks": 1,
+      "stack_behavior": "DENY",
+      "is_dispellable": false,
+      "show_float_text": false,
+      "float_text_content": "",
+      "float_text_animation": "",
+      "float_text_color": "",
+      "vfx_scene": "",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "cleanse_debuff_effect",
+          "enabled": true,
+          "params": {}
+        }
+      ]
+    },
+    "1012": {
+      "buff_id": "1012",
+      "buff_name": "生命涌现",
+      "description": "提升生命恢复速度",
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc1234.png",
+      "buff_type": "BUFF",
+      "duration": 10.0,
+      "max_stacks": 1,
+      "stack_behavior": "REFRESH",
+      "is_dispellable": true,
+      "show_float_text": true,
+      "float_text_content": "生命涌现",
+      "float_text_animation": "",
+      "float_text_color": "",
+      "vfx_scene": "",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "stat_modifier_effect",
+          "enabled": true,
+          "params": {
+            "modifiers": {
+              "type": "json",
+              "value": [
+                {
+                  "stat_type": "HEALTH_REGEN",
+                  "layer": "FLAT_ADD",
+                  "value": 12.0
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "1013": {
+      "buff_id": "1013",
+      "buff_name": "法力涌现",
+      "description": "提升能量恢复速度",
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc1234.png",
+      "buff_type": "BUFF",
+      "duration": 10.0,
+      "max_stacks": 1,
+      "stack_behavior": "REFRESH",
+      "is_dispellable": true,
+      "show_float_text": true,
+      "float_text_content": "法力涌现",
+      "float_text_animation": "",
+      "float_text_color": "",
+      "vfx_scene": "",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "stat_modifier_effect",
+          "enabled": true,
+          "params": {
+            "modifiers": {
+              "type": "json",
+              "value": [
+                {
+                  "stat_type": "ENERGY_REGEN",
+                  "layer": "FLAT_ADD",
+                  "value": 5.0
                 }
               ]
             }

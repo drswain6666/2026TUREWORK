@@ -20,16 +20,16 @@ var _stat_container: Node = null
 
 func _ready() -> void:
 	# 监听角色就绪，兼容角色晚于 UI 初始化的时序
-	if not EventBus.character_ready.is_connected(_on_character_ready):
-		EventBus.character_ready.connect(_on_character_ready)
+	if not CombatEventBus.character_ready.is_connected(_on_character_ready):
+		CombatEventBus.character_ready.connect(_on_character_ready)
 	var character := get_tree().get_first_node_in_group("character") as Entity
 	if character:
 		_on_character_ready(character)
 
 
 func _exit_tree() -> void:
-	if EventBus.character_ready.is_connected(_on_character_ready):
-		EventBus.character_ready.disconnect(_on_character_ready)
+	if CombatEventBus.character_ready.is_connected(_on_character_ready):
+		CombatEventBus.character_ready.disconnect(_on_character_ready)
 	# 防止面板释放后仍接收 stat_changed
 	_disconnect_stat_signal()
 	_character = null

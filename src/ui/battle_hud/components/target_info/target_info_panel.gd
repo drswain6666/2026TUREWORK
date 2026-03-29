@@ -22,16 +22,16 @@ var _target: Node = null
 
 ## 监听选中/取消选中事件并默认隐藏面板。
 func _ready() -> void:
-	EventBus.entity_selected.connect(_on_entity_selected)
-	EventBus.entity_deselected.connect(_on_entity_deselected)
+	CombatEventBus.entity_selected.connect(_on_entity_selected)
+	CombatEventBus.entity_deselected.connect(_on_entity_deselected)
 	visible = false
 
 
 func _exit_tree() -> void:
-	if EventBus.entity_selected.is_connected(_on_entity_selected):
-		EventBus.entity_selected.disconnect(_on_entity_selected)
-	if EventBus.entity_deselected.is_connected(_on_entity_deselected):
-		EventBus.entity_deselected.disconnect(_on_entity_deselected)
+	if CombatEventBus.entity_selected.is_connected(_on_entity_selected):
+		CombatEventBus.entity_selected.disconnect(_on_entity_selected)
+	if CombatEventBus.entity_deselected.is_connected(_on_entity_deselected):
+		CombatEventBus.entity_deselected.disconnect(_on_entity_deselected)
 	_disconnect_target()
 
 
@@ -101,7 +101,7 @@ func _on_stat_changed(_type: int, _old: float, _new: float) -> void:
 
 ## 目标死亡后主动触发取消选中流程。
 func _on_target_died() -> void:
-	EventBus.entity_deselected.emit()
+	CombatEventBus.entity_deselected.emit()
 
 
 ## 更新完整显示（名称、血条、属性）。

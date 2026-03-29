@@ -121,7 +121,9 @@ func debug_print() -> String:
 		StatType.Type.DEFENSE: "DEFENSE",
 		StatType.Type.CRIT_RATE: "CRIT_RATE",
 		StatType.Type.CRIT_DAMAGE: "CRIT_DAMAGE",
+		StatType.Type.ENERGY_REGEN: "ENERGY_REGEN",
 		StatType.Type.ABILITY_RANGE_BONUS: "ABILITY_RANGE_BONUS",
+		StatType.Type.HEALTH_REGEN: "HEALTH_REGEN",
 	}
 	var output: String = "ModifierStack (%d modifiers):\n" % _modifiers.size()
 	for mod in _modifiers:

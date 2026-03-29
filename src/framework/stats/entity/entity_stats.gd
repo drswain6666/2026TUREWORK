@@ -59,6 +59,10 @@ extends Resource
 ## 基础能量每秒恢复值。
 @export_storage var energy_regen_per_second: float = 0.0
 
+@export_group("生命恢复")
+## 基础生命每秒恢复值（不含 Buff；最终值见 StatType.Type.HEALTH_REGEN）。
+@export_storage var health_regen_per_second: float = 0.0
+
 @export_group("护盾预留接口")
 ## 特殊效果键（预留，不参与当前逻辑）。
 @export_storage var shield_special_effect_key: String = ""

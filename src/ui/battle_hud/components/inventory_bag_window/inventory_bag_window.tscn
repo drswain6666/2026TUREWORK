@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://djnjxcynifwk8"]
+
+[ext_resource type="Script" uid="uid://djnjxkodib1k8" path="res://src/ui/battle_hud/components/inventory_bag_window/inventory_bag_window.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://c2mt2r6qabeer" path="res://src/ui/battle_hud/components/inventory/inventory_ui.gd" id="2_inv_script"]
+[ext_resource type="PackedScene" uid="uid://dp0chjpcbrio2" path="res://src/ui/battle_hud/components/inventory/item_slot/item_slot.tscn" id="3_slot"]
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="4_theme"]
+
+[node name="InventoryBagWindow" type="PanelContainer" unique_id=1]
+theme = ExtResource("4_theme")
+theme_type_variation = &"PanelPrimary"
+script = ExtResource("1_script")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=2085478536]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="RootVBox" type="VBoxContainer" parent="MarginContainer" unique_id=3 node_paths=PackedStringArray("slot_grid", "drag_ghost")]
+layout_mode = 2
+theme_override_constants/separation = 0
+script = ExtResource("2_inv_script")
+slot_index_base = 6
+slot_grid = NodePath("SlotGrid")
+drag_ghost = NodePath("DragGhost")
+
+[node name="SlotGrid" type="GridContainer" parent="MarginContainer/RootVBox" unique_id=9]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 6
+columns = 3
+
+[node name="Slot6" parent="MarginContainer/RootVBox/SlotGrid" unique_id=10 instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot7" parent="MarginContainer/RootVBox/SlotGrid" unique_id=11 instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot8" parent="MarginContainer/RootVBox/SlotGrid" unique_id=12 instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot9" parent="MarginContainer/RootVBox/SlotGrid" unique_id=13 instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot10" parent="MarginContainer/RootVBox/SlotGrid" unique_id=14 instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="Slot11" parent="MarginContainer/RootVBox/SlotGrid" unique_id=15 instance=ExtResource("3_slot")]
+layout_mode = 2
+
+[node name="DragGhost" type="TextureRect" parent="MarginContainer/RootVBox" unique_id=16]
+visible = false
+z_index = 100
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5

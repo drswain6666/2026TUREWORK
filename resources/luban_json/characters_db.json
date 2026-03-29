@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-03-21T13:51:20.221866+00:00",
+  "generated_at": "2026-03-29T08:24:45.414034+00:00",
   "professions": {
     "30001": {
       "profession_id": 30001,
@@ -25,7 +25,8 @@
       "shield_priority": 0,
       "energy_max": 151,
       "energy_current": 151,
-      "energy_regen_per_second": 20.5
+      "energy_regen_per_second": 20.5,
+      "health_regen_per_second": 0
     },
     "30002": {
       "profession_id": 30002,
@@ -50,7 +51,8 @@
       "shield_priority": 0,
       "energy_max": 168,
       "energy_current": 168,
-      "energy_regen_per_second": 25.6
+      "energy_regen_per_second": 25.6,
+      "health_regen_per_second": 0
     },
     "30003": {
       "profession_id": 30003,
@@ -75,7 +77,8 @@
       "shield_priority": 0,
       "energy_max": 178,
       "energy_current": 178,
-      "energy_regen_per_second": 23.7
+      "energy_regen_per_second": 23.7,
+      "health_regen_per_second": 0
     }
   },
   "professions_by_level": {
@@ -102,7 +105,8 @@
       "shield_priority": 0,
       "energy_max": 100,
       "energy_current": 100,
-      "energy_regen_per_second": 12
+      "energy_regen_per_second": 12,
+      "health_regen_per_second": 0
     },
     "30001:2": {
       "profession_id": 30001,
@@ -127,7 +131,8 @@
       "shield_priority": 0,
       "energy_max": 103,
       "energy_current": 103,
-      "energy_regen_per_second": 12.5
+      "energy_regen_per_second": 12.5,
+      "health_regen_per_second": 0
     },
     "30001:3": {
       "profession_id": 30001,
@@ -152,7 +157,8 @@
       "shield_priority": 0,
       "energy_max": 106,
       "energy_current": 106,
-      "energy_regen_per_second": 13
+      "energy_regen_per_second": 13,
+      "health_regen_per_second": 0
     },
     "30001:4": {
       "profession_id": 30001,
@@ -177,7 +183,8 @@
       "shield_priority": 0,
       "energy_max": 109,
       "energy_current": 109,
-      "energy_regen_per_second": 13.5
+      "energy_regen_per_second": 13.5,
+      "health_regen_per_second": 0
     },
     "30001:5": {
       "profession_id": 30001,
@@ -202,7 +209,8 @@
       "shield_priority": 0,
       "energy_max": 112,
       "energy_current": 112,
-      "energy_regen_per_second": 14
+      "energy_regen_per_second": 14,
+      "health_regen_per_second": 0
     },
     "30001:6": {
       "profession_id": 30001,
@@ -227,7 +235,8 @@
       "shield_priority": 0,
       "energy_max": 115,
       "energy_current": 115,
-      "energy_regen_per_second": 14.5
+      "energy_regen_per_second": 14.5,
+      "health_regen_per_second": 0
     },
     "30001:7": {
       "profession_id": 30001,
@@ -252,7 +261,8 @@
       "shield_priority": 0,
       "energy_max": 118,
       "energy_current": 118,
-      "energy_regen_per_second": 15
+      "energy_regen_per_second": 15,
+      "health_regen_per_second": 0
     },
     "30001:8": {
       "profession_id": 30001,
@@ -277,7 +287,8 @@
       "shield_priority": 0,
       "energy_max": 121,
       "energy_current": 121,
-      "energy_regen_per_second": 15.5
+      "energy_regen_per_second": 15.5,
+      "health_regen_per_second": 0
     },
     "30001:9": {
       "profession_id": 30001,
@@ -302,7 +313,8 @@
       "shield_priority": 0,
       "energy_max": 124,
       "energy_current": 124,
-      "energy_regen_per_second": 16
+      "energy_regen_per_second": 16,
+      "health_regen_per_second": 0
     },
     "30001:10": {
       "profession_id": 30001,
@@ -327,7 +339,8 @@
       "shield_priority": 0,
       "energy_max": 127,
       "energy_current": 127,
-      "energy_regen_per_second": 16.5
+      "energy_regen_per_second": 16.5,
+      "health_regen_per_second": 0
     },
     "30001:11": {
       "profession_id": 30001,
@@ -352,7 +365,8 @@
       "shield_priority": 0,
       "energy_max": 130,
       "energy_current": 130,
-      "energy_regen_per_second": 17
+      "energy_regen_per_second": 17,
+      "health_regen_per_second": 0
     },
     "30001:12": {
       "profession_id": 30001,
@@ -377,7 +391,8 @@
       "shield_priority": 0,
       "energy_max": 133,
       "energy_current": 133,
-      "energy_regen_per_second": 17.5
+      "energy_regen_per_second": 17.5,
+      "health_regen_per_second": 0
     },
     "30001:13": {
       "profession_id": 30001,
@@ -402,7 +417,8 @@
       "shield_priority": 0,
       "energy_max": 136,
       "energy_current": 136,
-      "energy_regen_per_second": 18
+      "energy_regen_per_second": 18,
+      "health_regen_per_second": 0
     },
     "30001:14": {
       "profession_id": 30001,
@@ -427,7 +443,8 @@
       "shield_priority": 0,
       "energy_max": 139,
       "energy_current": 139,
-      "energy_regen_per_second": 18.5
+      "energy_regen_per_second": 18.5,
+      "health_regen_per_second": 0
     },
     "30001:15": {
       "profession_id": 30001,
@@ -452,7 +469,8 @@
       "shield_priority": 0,
       "energy_max": 142,
       "energy_current": 142,
-      "energy_regen_per_second": 19
+      "energy_regen_per_second": 19,
+      "health_regen_per_second": 0
     },
     "30001:16": {
       "profession_id": 30001,
@@ -477,7 +495,8 @@
       "shield_priority": 0,
       "energy_max": 145,
       "energy_current": 145,
-      "energy_regen_per_second": 19.5
+      "energy_regen_per_second": 19.5,
+      "health_regen_per_second": 0
     },
     "30001:17": {
       "profession_id": 30001,
@@ -502,7 +521,8 @@
       "shield_priority": 0,
       "energy_max": 148,
       "energy_current": 148,
-      "energy_regen_per_second": 20
+      "energy_regen_per_second": 20,
+      "health_regen_per_second": 0
     },
     "30001:18": {
       "profession_id": 30001,
@@ -527,7 +547,8 @@
       "shield_priority": 0,
       "energy_max": 151,
       "energy_current": 151,
-      "energy_regen_per_second": 20.5
+      "energy_regen_per_second": 20.5,
+      "health_regen_per_second": 0
     },
     "30002:1": {
       "profession_id": 30002,
@@ -552,7 +573,8 @@
       "shield_priority": 0,
       "energy_max": 100,
       "energy_current": 100,
-      "energy_regen_per_second": 12
+      "energy_regen_per_second": 12,
+      "health_regen_per_second": 0
     },
     "30002:2": {
       "profession_id": 30002,
@@ -577,7 +599,8 @@
       "shield_priority": 0,
       "energy_max": 104,
       "energy_current": 104,
-      "energy_regen_per_second": 12.8
+      "energy_regen_per_second": 12.8,
+      "health_regen_per_second": 0
     },
     "30002:3": {
       "profession_id": 30002,
@@ -602,7 +625,8 @@
       "shield_priority": 0,
       "energy_max": 108,
       "energy_current": 108,
-      "energy_regen_per_second": 13.6
+      "energy_regen_per_second": 13.6,
+      "health_regen_per_second": 0
     },
     "30002:4": {
       "profession_id": 30002,
@@ -627,7 +651,8 @@
       "shield_priority": 0,
       "energy_max": 112,
       "energy_current": 112,
-      "energy_regen_per_second": 14.4
+      "energy_regen_per_second": 14.4,
+      "health_regen_per_second": 0
     },
     "30002:5": {
       "profession_id": 30002,
@@ -652,7 +677,8 @@
       "shield_priority": 0,
       "energy_max": 116,
       "energy_current": 116,
-      "energy_regen_per_second": 15.2
+      "energy_regen_per_second": 15.2,
+      "health_regen_per_second": 0
     },
     "30002:6": {
       "profession_id": 30002,
@@ -677,7 +703,8 @@
       "shield_priority": 0,
       "energy_max": 120,
       "energy_current": 120,
-      "energy_regen_per_second": 16
+      "energy_regen_per_second": 16,
+      "health_regen_per_second": 0
     },
     "30002:7": {
       "profession_id": 30002,
@@ -702,7 +729,8 @@
       "shield_priority": 0,
       "energy_max": 124,
       "energy_current": 124,
-      "energy_regen_per_second": 16.8
+      "energy_regen_per_second": 16.8,
+      "health_regen_per_second": 0
     },
     "30002:8": {
       "profession_id": 30002,
@@ -727,7 +755,8 @@
       "shield_priority": 0,
       "energy_max": 128,
       "energy_current": 128,
-      "energy_regen_per_second": 17.6
+      "energy_regen_per_second": 17.6,
+      "health_regen_per_second": 0
     },
     "30002:9": {
       "profession_id": 30002,
@@ -752,7 +781,8 @@
       "shield_priority": 0,
       "energy_max": 132,
       "energy_current": 132,
-      "energy_regen_per_second": 18.4
+      "energy_regen_per_second": 18.4,
+      "health_regen_per_second": 0
     },
     "30002:10": {
       "profession_id": 30002,
@@ -777,7 +807,8 @@
       "shield_priority": 0,
       "energy_max": 136,
       "energy_current": 136,
-      "energy_regen_per_second": 19.2
+      "energy_regen_per_second": 19.2,
+      "health_regen_per_second": 0
     },
     "30002:11": {
       "profession_id": 30002,
@@ -802,7 +833,8 @@
       "shield_priority": 0,
       "energy_max": 140,
       "energy_current": 140,
-      "energy_regen_per_second": 20
+      "energy_regen_per_second": 20,
+      "health_regen_per_second": 0
     },
     "30002:12": {
       "profession_id": 30002,
@@ -827,7 +859,8 @@
       "shield_priority": 0,
       "energy_max": 144,
       "energy_current": 144,
-      "energy_regen_per_second": 20.8
+      "energy_regen_per_second": 20.8,
+      "health_regen_per_second": 0
     },
     "30002:13": {
       "profession_id": 30002,
@@ -852,7 +885,8 @@
       "shield_priority": 0,
       "energy_max": 148,
       "energy_current": 148,
-      "energy_regen_per_second": 21.6
+      "energy_regen_per_second": 21.6,
+      "health_regen_per_second": 0
     },
     "30002:14": {
       "profession_id": 30002,
@@ -877,7 +911,8 @@
       "shield_priority": 0,
       "energy_max": 152,
       "energy_current": 152,
-      "energy_regen_per_second": 22.4
+      "energy_regen_per_second": 22.4,
+      "health_regen_per_second": 0
     },
     "30002:15": {
       "profession_id": 30002,
@@ -902,7 +937,8 @@
       "shield_priority": 0,
       "energy_max": 156,
       "energy_current": 156,
-      "energy_regen_per_second": 23.2
+      "energy_regen_per_second": 23.2,
+      "health_regen_per_second": 0
     },
     "30002:16": {
       "profession_id": 30002,
@@ -927,7 +963,8 @@
       "shield_priority": 0,
       "energy_max": 160,
       "energy_current": 160,
-      "energy_regen_per_second": 24
+      "energy_regen_per_second": 24,
+      "health_regen_per_second": 0
     },
     "30002:17": {
       "profession_id": 30002,
@@ -952,7 +989,8 @@
       "shield_priority": 0,
       "energy_max": 164,
       "energy_current": 164,
-      "energy_regen_per_second": 24.8
+      "energy_regen_per_second": 24.8,
+      "health_regen_per_second": 0
     },
     "30002:18": {
       "profession_id": 30002,
@@ -977,7 +1015,8 @@
       "shield_priority": 0,
       "energy_max": 168,
       "energy_current": 168,
-      "energy_regen_per_second": 25.6
+      "energy_regen_per_second": 25.6,
+      "health_regen_per_second": 0
     },
     "30003:1": {
       "profession_id": 30003,
@@ -1002,7 +1041,8 @@
       "shield_priority": 0,
       "energy_max": 120,
       "energy_current": 120,
-      "energy_regen_per_second": 15
+      "energy_regen_per_second": 15,
+      "health_regen_per_second": 0
     },
     "30003:2": {
       "profession_id": 30003,
@@ -1027,7 +1067,8 @@
       "shield_priority": 0,
       "energy_max": 122,
       "energy_current": 122,
-      "energy_regen_per_second": 15.3
+      "energy_regen_per_second": 15.3,
+      "health_regen_per_second": 0
     },
     "30003:3": {
       "profession_id": 30003,
@@ -1052,7 +1093,8 @@
       "shield_priority": 0,
       "energy_max": 124,
       "energy_current": 124,
-      "energy_regen_per_second": 15.6
+      "energy_regen_per_second": 15.6,
+      "health_regen_per_second": 0
     },
     "30003:4": {
       "profession_id": 30003,
@@ -1077,7 +1119,8 @@
       "shield_priority": 0,
       "energy_max": 126,
       "energy_current": 126,
-      "energy_regen_per_second": 15.9
+      "energy_regen_per_second": 15.9,
+      "health_regen_per_second": 0
     },
     "30003:5": {
       "profession_id": 30003,
@@ -1102,7 +1145,8 @@
       "shield_priority": 0,
       "energy_max": 128,
       "energy_current": 128,
-      "energy_regen_per_second": 16.2
+      "energy_regen_per_second": 16.2,
+      "health_regen_per_second": 0
     },
     "30003:6": {
       "profession_id": 30003,
@@ -1127,7 +1171,8 @@
       "shield_priority": 0,
       "energy_max": 130,
       "energy_current": 130,
-      "energy_regen_per_second": 16.5
+      "energy_regen_per_second": 16.5,
+      "health_regen_per_second": 0
     },
     "30003:7": {
       "profession_id": 30003,
@@ -1152,7 +1197,8 @@
       "shield_priority": 0,
       "energy_max": 132,
       "energy_current": 132,
-      "energy_regen_per_second": 16.8
+      "energy_regen_per_second": 16.8,
+      "health_regen_per_second": 0
     },
     "30003:8": {
       "profession_id": 30003,
@@ -1177,7 +1223,8 @@
       "shield_priority": 0,
       "energy_max": 134,
       "energy_current": 134,
-      "energy_regen_per_second": 17.1
+      "energy_regen_per_second": 17.1,
+      "health_regen_per_second": 0
     },
     "30003:9": {
       "profession_id": 30003,
@@ -1202,7 +1249,8 @@
       "shield_priority": 0,
       "energy_max": 136,
       "energy_current": 136,
-      "energy_regen_per_second": 17.4
+      "energy_regen_per_second": 17.4,
+      "health_regen_per_second": 0
     },
     "30003:10": {
       "profession_id": 30003,
@@ -1227,7 +1275,8 @@
       "shield_priority": 0,
       "energy_max": 138,
       "energy_current": 138,
-      "energy_regen_per_second": 17.7
+      "energy_regen_per_second": 17.7,
+      "health_regen_per_second": 0
     },
     "30003:11": {
       "profession_id": 30003,
@@ -1252,7 +1301,8 @@
       "shield_priority": 0,
       "energy_max": 140,
       "energy_current": 140,
-      "energy_regen_per_second": 18
+      "energy_regen_per_second": 18,
+      "health_regen_per_second": 0
     },
     "30003:12": {
       "profession_id": 30003,
@@ -1277,7 +1327,8 @@
       "shield_priority": 0,
       "energy_max": 142,
       "energy_current": 142,
-      "energy_regen_per_second": 18.3
+      "energy_regen_per_second": 18.3,
+      "health_regen_per_second": 0
     },
     "30003:13": {
       "profession_id": 30003,
@@ -1302,7 +1353,8 @@
       "shield_priority": 0,
       "energy_max": 144,
       "energy_current": 144,
-      "energy_regen_per_second": 18.6
+      "energy_regen_per_second": 18.6,
+      "health_regen_per_second": 0
     },
     "30003:14": {
       "profession_id": 30003,
@@ -1327,7 +1379,8 @@
       "shield_priority": 0,
       "energy_max": 146,
       "energy_current": 146,
-      "energy_regen_per_second": 18.9
+      "energy_regen_per_second": 18.9,
+      "health_regen_per_second": 0
     },
     "30003:15": {
       "profession_id": 30003,
@@ -1352,7 +1405,8 @@
       "shield_priority": 0,
       "energy_max": 148,
       "energy_current": 148,
-      "energy_regen_per_second": 19.2
+      "energy_regen_per_second": 19.2,
+      "health_regen_per_second": 0
     },
     "30003:16": {
       "profession_id": 30003,
@@ -1377,7 +1431,8 @@
       "shield_priority": 0,
       "energy_max": 150,
       "energy_current": 150,
-      "energy_regen_per_second": 19.5
+      "energy_regen_per_second": 19.5,
+      "health_regen_per_second": 0
     },
     "30003:17": {
       "profession_id": 30003,
@@ -1402,7 +1457,8 @@
       "shield_priority": 0,
       "energy_max": 152,
       "energy_current": 152,
-      "energy_regen_per_second": 19.8
+      "energy_regen_per_second": 19.8,
+      "health_regen_per_second": 0
     },
     "30003:18": {
       "profession_id": 30003,
@@ -1427,7 +1483,8 @@
       "shield_priority": 0,
       "energy_max": 154,
       "energy_current": 154,
-      "energy_regen_per_second": 20.1
+      "energy_regen_per_second": 20.1,
+      "health_regen_per_second": 0
     },
     "30003:19": {
       "profession_id": 30003,
@@ -1452,7 +1509,8 @@
       "shield_priority": 0,
       "energy_max": 156,
       "energy_current": 156,
-      "energy_regen_per_second": 20.4
+      "energy_regen_per_second": 20.4,
+      "health_regen_per_second": 0
     },
     "30003:20": {
       "profession_id": 30003,
@@ -1477,7 +1535,8 @@
       "shield_priority": 0,
       "energy_max": 158,
       "energy_current": 158,
-      "energy_regen_per_second": 20.7
+      "energy_regen_per_second": 20.7,
+      "health_regen_per_second": 0
     },
     "30003:21": {
       "profession_id": 30003,
@@ -1502,7 +1561,8 @@
       "shield_priority": 0,
       "energy_max": 160,
       "energy_current": 160,
-      "energy_regen_per_second": 21
+      "energy_regen_per_second": 21,
+      "health_regen_per_second": 0
     },
     "30003:22": {
       "profession_id": 30003,
@@ -1527,7 +1587,8 @@
       "shield_priority": 0,
       "energy_max": 162,
       "energy_current": 162,
-      "energy_regen_per_second": 21.3
+      "energy_regen_per_second": 21.3,
+      "health_regen_per_second": 0
     },
     "30003:23": {
       "profession_id": 30003,
@@ -1552,7 +1613,8 @@
       "shield_priority": 0,
       "energy_max": 164,
       "energy_current": 164,
-      "energy_regen_per_second": 21.6
+      "energy_regen_per_second": 21.6,
+      "health_regen_per_second": 0
     },
     "30003:24": {
       "profession_id": 30003,
@@ -1577,7 +1639,8 @@
       "shield_priority": 0,
       "energy_max": 166,
       "energy_current": 166,
-      "energy_regen_per_second": 21.9
+      "energy_regen_per_second": 21.9,
+      "health_regen_per_second": 0
     },
     "30003:25": {
       "profession_id": 30003,
@@ -1602,7 +1665,8 @@
       "shield_priority": 0,
       "energy_max": 168,
       "energy_current": 168,
-      "energy_regen_per_second": 22.2
+      "energy_regen_per_second": 22.2,
+      "health_regen_per_second": 0
     },
     "30003:26": {
       "profession_id": 30003,
@@ -1627,7 +1691,8 @@
       "shield_priority": 0,
       "energy_max": 170,
       "energy_current": 170,
-      "energy_regen_per_second": 22.5
+      "energy_regen_per_second": 22.5,
+      "health_regen_per_second": 0
     },
     "30003:27": {
       "profession_id": 30003,
@@ -1652,7 +1717,8 @@
       "shield_priority": 0,
       "energy_max": 172,
       "energy_current": 172,
-      "energy_regen_per_second": 22.8
+      "energy_regen_per_second": 22.8,
+      "health_regen_per_second": 0
     },
     "30003:28": {
       "profession_id": 30003,
@@ -1677,7 +1743,8 @@
       "shield_priority": 0,
       "energy_max": 174,
       "energy_current": 174,
-      "energy_regen_per_second": 23.1
+      "energy_regen_per_second": 23.1,
+      "health_regen_per_second": 0
     },
     "30003:29": {
       "profession_id": 30003,
@@ -1702,7 +1769,8 @@
       "shield_priority": 0,
       "energy_max": 176,
       "energy_current": 176,
-      "energy_regen_per_second": 23.4
+      "energy_regen_per_second": 23.4,
+      "health_regen_per_second": 0
     },
     "30003:30": {
       "profession_id": 30003,
@@ -1727,7 +1795,8 @@
       "shield_priority": 0,
       "energy_max": 178,
       "energy_current": 178,
-      "energy_regen_per_second": 23.7
+      "energy_regen_per_second": 23.7,
+      "health_regen_per_second": 0
     }
   },
   "level_exp_relations": [
@@ -2127,5 +2196,9 @@
       "level": 30,
       "required_exp": 3780
     }
-  ]
+  ],
+  "gameplay_constants": {
+    "pickup_range": 40,
+    "move_target_tolerance": 10
+  }
 }

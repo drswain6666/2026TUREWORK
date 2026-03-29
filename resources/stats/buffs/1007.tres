@@ -20,9 +20,29 @@ script = ExtResource("1_buff_data")
 buff_id = &"1007"
 buff_name = "暗影猎手"
 description = "移动速度+15%"
+icon_path = "res://assets/icon/Separated Files/64x64/fc1229.png"
 buff_type = 2
 duration = -1
 is_dispellable = false
 effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats")])
 float_text_content = "暗影猎手"
-icon_path = "res://assets/icon/Separated Files/64x64/fc1229.png"
+
+max_stacks = 1
+
+stack_behavior = 0
+
+show_float_text = true
+
+float_text_animation = ""
+
+float_text_color = Color(-1, -1, -1, -1)
+
+vfx_scene = ""
+
+vfx_offset = Vector2(0, 0)
+
+vfx_scale = Vector2(1, 1)
+
+sfx_apply = ""
+
+sfx_remove = ""

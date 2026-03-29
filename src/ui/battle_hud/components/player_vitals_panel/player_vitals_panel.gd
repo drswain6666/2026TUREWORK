@@ -23,8 +23,8 @@ var _max_energy: float = 0.0
 
 func _ready() -> void:
 	# 监听角色就绪事件，支持开局延迟生成角色的场景流程
-	if not EventBus.character_ready.is_connected(_on_character_ready):
-		EventBus.character_ready.connect(_on_character_ready)
+	if not CombatEventBus.character_ready.is_connected(_on_character_ready):
+		CombatEventBus.character_ready.connect(_on_character_ready)
 	# 面板尺寸变化时按新宽度重算填充长度
 	resized.connect(_refresh_bars)
 	var character := get_tree().get_first_node_in_group("character") as Entity
@@ -33,8 +33,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if EventBus.character_ready.is_connected(_on_character_ready):
-		EventBus.character_ready.disconnect(_on_character_ready)
+	if CombatEventBus.character_ready.is_connected(_on_character_ready):
+		CombatEventBus.character_ready.disconnect(_on_character_ready)
 	# 动态连接的实体信号在退出时统一断开，避免悬空回调
 	_disconnect_entity_signals()
 

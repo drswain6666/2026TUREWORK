@@ -222,7 +222,7 @@ func _fade_bgm_to(target_volume_db: float, duration: float) -> void:
 
 
 func _connect_event_bus_signals() -> void:
-	_event_bus = EventBus
+	_event_bus = AudioEventBus
 	if not is_instance_valid(_event_bus):
 		return
 

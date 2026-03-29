@@ -6,7 +6,7 @@
 ## [b]特性：[/b]
 ## [br]• 平滑跟随 - 可调节跟随速度
 ## [br]• 多种震动模式 - 随机、水平、垂直
-## [br]• 全局震屏接口 - 通过 EventBus.screen_shake 信号触发
+## [br]• 全局震屏接口 - 通过 [signal CombatEventBus.screen_shake] 触发
 class_name FollowCamera
 extends Camera2D
 
@@ -61,9 +61,9 @@ func _ready() -> void:
 	add_to_group("main_camera")
 	
 	# 监听全局震屏信号
-	if EventBus:
-		if not EventBus.screen_shake.is_connected(_on_screen_shake_requested):
-			EventBus.screen_shake.connect(_on_screen_shake_requested)
+	if CombatEventBus:
+		if not CombatEventBus.screen_shake.is_connected(_on_screen_shake_requested):
+			CombatEventBus.screen_shake.connect(_on_screen_shake_requested)
 	
 	# 初始化逻辑位置
 	if is_instance_valid(follow_target):
@@ -72,8 +72,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if EventBus and EventBus.screen_shake.is_connected(_on_screen_shake_requested):
-		EventBus.screen_shake.disconnect(_on_screen_shake_requested)
+	if CombatEventBus and CombatEventBus.screen_shake.is_connected(_on_screen_shake_requested):
+		CombatEventBus.screen_shake.disconnect(_on_screen_shake_requested)
 
 
 ## 触发屏幕振动
@@ -97,7 +97,7 @@ func shake(strength: float, duration: float, mode: ShakeMode = ShakeMode.RANDOM)
 	_shake_mode = mode
 
 
-## EventBus 震屏信号回调
+## [CombatEventBus] 震屏信号回调
 func _on_screen_shake_requested(strength: float, duration: float) -> void:
 	shake(strength, duration, default_shake_mode)
 

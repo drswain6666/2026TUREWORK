@@ -1,7 +1,31 @@
 from __future__ import annotations
 
 import subprocess
+import sys
 from pathlib import Path
+
+
+def _configure_stdio_for_windows() -> None:
+    ## 避免 cmd 默认 GBK 下 print(Luban 日志) 触发 UnicodeEncodeError（exit_code 误判为失败）
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError, AttributeError):
+                pass
+
+
+def _safe_print(text: str) -> None:
+    if not text:
+        return
+    t = text.strip()
+    if not t:
+        return
+    try:
+        print(t)
+    except UnicodeEncodeError:
+        enc: str = getattr(sys.stdout, "encoding", None) or "utf-8"
+        sys.stdout.buffer.write((t + "\n").encode(enc, errors="replace"))
 
 
 SYSTEM_RULES = [
@@ -29,6 +53,11 @@ SYSTEM_RULES = [
         "name": "enemies",
         "excel_prefixes": ["tables/enemies/"],
         "command": ["cmd", "/c", "tools\\luban\\gen_stats.bat"],
+    },
+    {
+        "name": "items",
+        "excel_prefixes": ["tables/items/"],
+        "command": ["cmd", "/c", "tools\\luban\\gen_item.bat"],
     },
 ]
 
@@ -100,9 +129,9 @@ def _run_one(repo_root: Path, rule: dict) -> int:
         check=False,
     )
     if proc.stdout:
-        print(proc.stdout.strip())
+        _safe_print(proc.stdout)
     if proc.stderr:
-        print(proc.stderr.strip())
+        _safe_print(proc.stderr)
     if proc.returncode == 0:
         print(f"[DONE] export success: {rule['name']}")
     else:
@@ -111,6 +140,7 @@ def _run_one(repo_root: Path, rule: dict) -> int:
 
 
 def main() -> int:
+    _configure_stdio_for_windows()
     repo_root = _repo_root()
     try:
         changed_paths = _git_changed_paths(repo_root)

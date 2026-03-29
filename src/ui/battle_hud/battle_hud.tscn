@@ -6,12 +6,17 @@
 [ext_resource type="PackedScene" uid="uid://bxm4n8k2p0q1r" path="res://src/ui/battle_hud/bottom_main_hud/bottom_main_hud.tscn" id="5_bottom_main"]
 [ext_resource type="PackedScene" uid="uid://orl8u3sphcw4" path="res://src/ui/battle_hud/components/buff_bar/buff_bar.tscn" id="6_buff_bar"]
 [ext_resource type="PackedScene" uid="uid://bsa3idlfo5o1" path="res://src/ui/common_components/shadow_text_button/shadow_text_button.tscn" id="7_shadow_text_button"]
+[ext_resource type="PackedScene" path="res://src/ui/battle_hud/components/inventory/item_tooltip/item_tooltip.tscn" id="10_item_tooltip"]
+[ext_resource type="PackedScene" uid="uid://djnjxcynifwk8" path="res://src/ui/battle_hud/components/inventory_bag_window/inventory_bag_window.tscn" id="11_inv_bag"]
 
-[node name="BattleHUD" type="CanvasLayer" unique_id=1642506468 node_paths=PackedStringArray("fps_label", "spell_bar", "screen_transition", "timer_label", "exp_bar", "level_inline_label", "exp_text_label", "stats_panel", "player_vitals_panel", "upgrade_hint_label", "next_wave_panel", "next_wave_label", "next_wave_button")]
+[node name="BattleHUD" type="CanvasLayer" unique_id=1642506468 node_paths=PackedStringArray("fps_label", "spell_bar", "inventory_panel", "inventory_bag_window", "item_tooltip_panel", "screen_transition", "timer_label", "exp_bar", "level_inline_label", "exp_text_label", "stats_panel", "player_vitals_panel", "upgrade_hint_label", "next_wave_panel", "next_wave_label", "next_wave_button")]
 layer = 100
 script = ExtResource("1_script")
 fps_label = NodePath("Control/FPSLabel")
 spell_bar = NodePath("Control/BottomMainHud/BottomContent/RightPanel/VBox/SpellBar")
+inventory_panel = NodePath("Control/BottomMainHud/BottomContent/InventoryPanel")
+inventory_bag_window = NodePath("Control/InventoryBagWindow")
+item_tooltip_panel = NodePath("Control/ItemTooltipPanel")
 screen_transition = NodePath("Control/ScreenTransition")
 timer_label = NodePath("Control/TimerLabel")
 exp_bar = NodePath("Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/AvatarWrap/ExpRing")
@@ -65,7 +70,7 @@ offset_left = 1820.0
 offset_top = 82.0
 offset_right = 1960.0
 offset_bottom = 124.0
-theme_type_variation = &"Label_12"
+theme_type_variation = &"Label_36"
 text = "FPS: 60"
 
 [node name="TimerLabel" type="Label" parent="Control" unique_id=79192600]
@@ -120,6 +125,14 @@ grow_horizontal = 0
 display_text = "Pause"
 shadow_offset = Vector2(3, 3)
 text_theme_type_variation = &"Label_20"
+
+[node name="InventoryBagWindow" parent="Control" unique_id=2000000011 instance=ExtResource("11_inv_bag")]
+layout_mode = 0
+offset_right = 8.0
+offset_bottom = 8.0
+
+[node name="ItemTooltipPanel" parent="Control" unique_id=2000000010 instance=ExtResource("10_item_tooltip")]
+layout_mode = 0
 
 [node name="NextWavePanel" type="Control" parent="Control" unique_id=811013312]
 layout_mode = 1

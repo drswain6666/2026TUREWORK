@@ -30,6 +30,7 @@ static func sync_stats_resource(stats: EntityStats, entry: LevelBaseStatsEntry) 
 	stats.energy_max = entry.energy_max
 	stats.energy_current = entry.energy_current
 	stats.energy_regen_per_second = entry.energy_regen_per_second
+	stats.health_regen_per_second = entry.health_regen_per_second
 
 
 static func apply_level(
@@ -56,13 +57,14 @@ static func apply_level(
 			current_energy_base = preserved_energy_current
 		stat_container.set_base_stat(StatType.Type.CURRENT_ENERGY, current_energy_base)
 		stat_container.set_base_stat(StatType.Type.ENERGY_REGEN, stats_entry.energy_regen_per_second)
+		stat_container.set_base_stat(StatType.Type.HEALTH_REGEN, stats_entry.health_regen_per_second)
 		stat_container.set_base_stat(StatType.Type.MOVE_SPEED, stats_entry.speed)
 		stat_container.set_base_stat(StatType.Type.ATTACK_POWER, stats_entry.attack_power)
 		stat_container.set_base_stat(StatType.Type.ATTACK_SPEED, stats_entry.attack_speed)
 		stat_container.set_base_stat(StatType.Type.DEFENSE, stats_entry.defense)
 		stat_container.set_base_stat(StatType.Type.CRIT_RATE, stats_entry.crit_rate)
 		stat_container.set_base_stat(StatType.Type.CRIT_DAMAGE, stats_entry.crit_damage)
-		EventBus.character_stat_changed.emit(StatType.Type.MAX_HEALTH, 0.0, stats_entry.max_health)
+		ProgressionEventBus.character_stat_changed.emit(StatType.Type.MAX_HEALTH, 0.0, stats_entry.max_health)
 	if hp:
 		hp.max_health = maxf(1.0, stats_entry.max_health)
 		if preserve_current_vitals:

@@ -23,6 +23,7 @@ shield_broken_recovery_delay = 5
 energy_max = 120
 energy_current = 120
 energy_regen_per_second = 15
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -45,6 +46,7 @@ shield_broken_recovery_delay = 5
 energy_max = 122
 energy_current = 122
 energy_regen_per_second = 15.3
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -67,6 +69,7 @@ shield_broken_recovery_delay = 5
 energy_max = 124
 energy_current = 124
 energy_regen_per_second = 15.6
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -89,6 +92,7 @@ shield_broken_recovery_delay = 5
 energy_max = 126
 energy_current = 126
 energy_regen_per_second = 15.9
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -111,6 +115,7 @@ shield_broken_recovery_delay = 5
 energy_max = 128
 energy_current = 128
 energy_regen_per_second = 16.2
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -133,6 +138,7 @@ shield_broken_recovery_delay = 5
 energy_max = 130
 energy_current = 130
 energy_regen_per_second = 16.5
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -155,6 +161,7 @@ shield_broken_recovery_delay = 5
 energy_max = 132
 energy_current = 132
 energy_regen_per_second = 16.8
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -177,6 +184,7 @@ shield_broken_recovery_delay = 5
 energy_max = 134
 energy_current = 134
 energy_regen_per_second = 17.1
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -199,6 +207,7 @@ shield_broken_recovery_delay = 5
 energy_max = 136
 energy_current = 136
 energy_regen_per_second = 17.4
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -221,6 +230,7 @@ shield_broken_recovery_delay = 5
 energy_max = 138
 energy_current = 138
 energy_regen_per_second = 17.7
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -243,6 +253,7 @@ shield_broken_recovery_delay = 5
 energy_max = 140
 energy_current = 140
 energy_regen_per_second = 18
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -265,6 +276,7 @@ shield_broken_recovery_delay = 5
 energy_max = 142
 energy_current = 142
 energy_regen_per_second = 18.3
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -287,6 +299,7 @@ shield_broken_recovery_delay = 5
 energy_max = 144
 energy_current = 144
 energy_regen_per_second = 18.6
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -309,6 +322,7 @@ shield_broken_recovery_delay = 5
 energy_max = 146
 energy_current = 146
 energy_regen_per_second = 18.9
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -331,6 +345,7 @@ shield_broken_recovery_delay = 5
 energy_max = 148
 energy_current = 148
 energy_regen_per_second = 19.2
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -353,6 +368,7 @@ shield_broken_recovery_delay = 5
 energy_max = 150
 energy_current = 150
 energy_regen_per_second = 19.5
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -375,6 +391,7 @@ shield_broken_recovery_delay = 5
 energy_max = 152
 energy_current = 152
 energy_regen_per_second = 19.8
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -397,6 +414,7 @@ shield_broken_recovery_delay = 5
 energy_max = 154
 energy_current = 154
 energy_regen_per_second = 20.1
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -419,6 +437,7 @@ shield_broken_recovery_delay = 5
 energy_max = 156
 energy_current = 156
 energy_regen_per_second = 20.4
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -441,6 +460,7 @@ shield_broken_recovery_delay = 5
 energy_max = 158
 energy_current = 158
 energy_regen_per_second = 20.7
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -463,6 +483,7 @@ shield_broken_recovery_delay = 5
 energy_max = 160
 energy_current = 160
 energy_regen_per_second = 21
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -485,6 +506,7 @@ shield_broken_recovery_delay = 5
 energy_max = 162
 energy_current = 162
 energy_regen_per_second = 21.3
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -507,6 +529,7 @@ shield_broken_recovery_delay = 5
 energy_max = 164
 energy_current = 164
 energy_regen_per_second = 21.6
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -529,6 +552,7 @@ shield_broken_recovery_delay = 5
 energy_max = 166
 energy_current = 166
 energy_regen_per_second = 21.9
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -551,6 +575,7 @@ shield_broken_recovery_delay = 5
 energy_max = 168
 energy_current = 168
 energy_regen_per_second = 22.2
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -573,6 +598,7 @@ shield_broken_recovery_delay = 5
 energy_max = 170
 energy_current = 170
 energy_regen_per_second = 22.5
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -595,6 +621,7 @@ shield_broken_recovery_delay = 5
 energy_max = 172
 energy_current = 172
 energy_regen_per_second = 22.8
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -617,6 +644,7 @@ shield_broken_recovery_delay = 5
 energy_max = 174
 energy_current = 174
 energy_regen_per_second = 23.1
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -639,6 +667,7 @@ shield_broken_recovery_delay = 5
 energy_max = 176
 energy_current = 176
 energy_regen_per_second = 23.4
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 
@@ -661,6 +690,7 @@ shield_broken_recovery_delay = 5
 energy_max = 178
 energy_current = 178
 energy_regen_per_second = 23.7
+health_regen_per_second = 0
 shield_type = 0
 shield_priority = 0
 

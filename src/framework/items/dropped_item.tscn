@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://ntap5kcud1fh"]
+
+[ext_resource type="Script" uid="uid://cw2qd4ocy013w" path="res://src/framework/items/dropped_item.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dxe6yvkhcqq17" path="res://src/framework/components/shadow_component.gd" id="2_shadow"]
+[ext_resource type="Texture2D" uid="uid://cuogpvqh2tk7s" path="res://assets/icon/Separated Files/64x64/fc1.png" id="3_uidah"]
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="4_theme"]
+[ext_resource type="Script" uid="uid://brebb1ecg6ql7" path="res://src/framework/items/dropped_item_walk_pickup_ring.gd" id="5_ring"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pickup"]
+radius = 40.0
+
+[node name="DroppedItem" type="Node2D" unique_id=534472164]
+scale = Vector2(0.5, 0.5)
+script = ExtResource("1_script")
+world_visual_scale = 0.5
+walk_pickup_ring_radius_x = 20.0
+walk_pickup_ring_radius_y = 10.0
+walk_pickup_ring_offset = Vector2(0, 30)
+
+[node name="WalkPickupRing" type="Node2D" parent="." unique_id=1721604704]
+z_index = 5
+script = ExtResource("5_ring")
+
+[node name="ShadowComponent" type="Node2D" parent="." unique_id=785762786 node_paths=PackedStringArray("target_shape")]
+script = ExtResource("2_shadow")
+shadow_width_ratio = 0.5
+height_offset = -8.0
+target_shape = NodePath("../PickupArea/CollisionShape2D")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=449110799]
+texture_filter = 1
+texture = ExtResource("3_uidah")
+
+[node name="PickupArea" type="Area2D" parent="." unique_id=738230173]
+collision_layer = 32
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PickupArea" unique_id=137931624]
+shape = SubResource("CircleShape2D_pickup")
+
+[node name="ItemNameLabel" type="Label" parent="." unique_id=1721604705]
+z_index = 10
+custom_minimum_size = Vector2(240, 48)
+offset_left = -119.0
+offset_top = -67.0
+offset_right = 121.0
+offset_bottom = -19.0
+theme = ExtResource("4_theme")
+theme_type_variation = &"Label_16"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "红药水 x3"
+horizontal_alignment = 1
+vertical_alignment = 1

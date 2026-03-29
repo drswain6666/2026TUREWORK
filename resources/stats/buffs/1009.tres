@@ -32,3 +32,27 @@ icon_path = "res://assets/icon/Separated Files/64x64/fc1234.png"
 duration = 3
 effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats"), SubResource("effect_consume"), SubResource("effect_weapon_glow")])
 float_text_content = "翻滚突袭"
+
+buff_type = 0
+
+max_stacks = 1
+
+stack_behavior = 0
+
+is_dispellable = true
+
+show_float_text = true
+
+float_text_animation = ""
+
+float_text_color = Color(-1, -1, -1, -1)
+
+vfx_scene = ""
+
+vfx_offset = Vector2(0, 0)
+
+vfx_scale = Vector2(1, 1)
+
+sfx_apply = ""
+
+sfx_remove = ""

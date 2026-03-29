@@ -16,6 +16,7 @@
 ## [b]内置效果类型：[/b]
 ## [br]• [StatModifierEffect] - 属性修改（攻击力、移速等）
 ## [br]• [HealOverTimeEffect] - 周期回血
+## [br]• [CleanseDebuffEffect] - 驱散可驱散减益
 ## [br]• [ConsumeOnHitEffect] - 攻击后消耗
 ## [br]• [SilverBoltsEffect] - 印记触发（薇恩W）
 ## [br]• [MarkVisualEffect] - 印记视觉效果

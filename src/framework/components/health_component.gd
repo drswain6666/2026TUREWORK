@@ -26,6 +26,11 @@
 class_name HealthComponent
 extends Node
 
+const _StatTypeScript = preload("res://src/framework/stats/modifier/stat_type.gd")
+const PASSIVE_REGEN_TICK_SEC: float = 0.1
+
+var _regen_timer: Timer = null
+
 ## 生命值变化信号
 signal health_changed(current: float, max_health: float)
 
@@ -54,11 +59,49 @@ var is_dead: bool:
 		return current_health <= 0
 
 
+func _ready() -> void:
+	set_process(false)
+	_regen_timer = Timer.new()
+	_regen_timer.name = "PassiveRegenTimer"
+	_regen_timer.wait_time = PASSIVE_REGEN_TICK_SEC
+	_regen_timer.one_shot = false
+	_regen_timer.autostart = false
+	add_child(_regen_timer)
+	if not _regen_timer.timeout.is_connected(_on_passive_regen_tick):
+		_regen_timer.timeout.connect(_on_passive_regen_tick)
+	if not died.is_connected(_on_self_died):
+		died.connect(_on_self_died)
+	if not damaged.is_connected(_on_damaged_refresh_regen):
+		damaged.connect(_on_damaged_refresh_regen)
+	call_deferred("_deferred_setup_stat_listener")
+
+
+func _on_passive_regen_tick() -> void:
+	if is_dead:
+		_stop_regen_timer()
+		return
+	var owner_entity := get_parent()
+	if owner_entity == null or not owner_entity.has_method("get_stat"):
+		_stop_regen_timer()
+		return
+	var rps: float = float(owner_entity.get_stat(_StatTypeScript.Type.HEALTH_REGEN))
+	if rps <= 0.0 or current_health >= max_health:
+		_refresh_passive_regen_process_state()
+		return
+	heal(rps * PASSIVE_REGEN_TICK_SEC, false)
+
+
+func _stop_regen_timer() -> void:
+	if _regen_timer != null and not _regen_timer.is_stopped():
+		_regen_timer.stop()
+
+
 ## 初始化生命值
 func initialize(health_val: float) -> void:
 	max_health = health_val
 	current_health = health_val
 	health_changed.emit(current_health, max_health)
+	_refresh_passive_regen_process_state()
 
 
 ## 受到伤害
@@ -69,13 +112,15 @@ func apply_damage(amount: float) -> void:
 	current_health -= amount
 	damaged.emit(amount)
 	health_changed.emit(current_health, max_health)
+	_refresh_passive_regen_process_state()
 	
 	if current_health <= 0:
 		died.emit()
 
 
 ## 治疗
-func heal(amount: float) -> void:
+## @param show_float_text 为 false 时用于被动生命恢复，避免每帧飘字。
+func heal(amount: float, show_float_text: bool = true) -> void:
 	if is_dead:
 		return
 	
@@ -93,8 +138,9 @@ func heal(amount: float) -> void:
 	health_changed.emit(current_health, max_health)
 	
 	# 只有实际恢复了生命值时才显示恢复飘字
-	if actual_heal > 0.0:
+	if actual_heal > 0.0 and show_float_text:
 		_show_heal_float_text(actual_heal)
+	_refresh_passive_regen_process_state()
 
 
 ## 显示恢复飘字
@@ -111,3 +157,52 @@ func _show_heal_float_text(heal_amount: float) -> void:
 	
 	# 显示恢复飘字（使用绿色）
 	FloatText.show_heal_text(heal_text, spawn_pos)
+
+
+func on_owner_died() -> void:
+	_stop_regen_timer()
+
+
+func on_owner_revived() -> void:
+	_refresh_passive_regen_process_state()
+
+
+func _on_self_died() -> void:
+	_stop_regen_timer()
+
+
+func _on_damaged_refresh_regen(_amount: float) -> void:
+	_refresh_passive_regen_process_state()
+
+
+func _deferred_setup_stat_listener() -> void:
+	var owner_entity := get_parent()
+	if owner_entity and owner_entity.has_method("get_component"):
+		var sc: Node = owner_entity.get_component(StatContainer)
+		if sc and sc.has_signal("stat_changed") and not sc.stat_changed.is_connected(_on_container_stat_changed):
+			sc.stat_changed.connect(_on_container_stat_changed)
+	_refresh_passive_regen_process_state()
+
+
+func _on_container_stat_changed(stat_type: int, _old_value: float, _new_value: float) -> void:
+	if stat_type == _StatTypeScript.Type.HEALTH_REGEN or stat_type == _StatTypeScript.Type.MAX_HEALTH:
+		_refresh_passive_regen_process_state()
+
+
+func _refresh_passive_regen_process_state() -> void:
+	if _regen_timer == null:
+		return
+	if is_dead:
+		_stop_regen_timer()
+		return
+	var owner_entity := get_parent()
+	if owner_entity == null or not owner_entity.has_method("get_stat"):
+		_stop_regen_timer()
+		return
+	var rps: float = float(owner_entity.get_stat(_StatTypeScript.Type.HEALTH_REGEN))
+	var need: bool = rps > 0.0 and current_health < max_health
+	if need:
+		if _regen_timer.is_stopped():
+			_regen_timer.start()
+	else:
+		_stop_regen_timer()
