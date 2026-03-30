@@ -1,4 +1,5 @@
 {
+  "godotTools.lsp.serverPort": 6005,
   "godotTools.editorPath.godot4": "H:/Godot_v4.6-stable_win64.exe",
   "terminal.integrated.env.windows": {
     "PATH": "${env:PATH};${workspaceFolder}\\tools;H:\\"
