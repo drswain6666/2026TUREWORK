@@ -3,9 +3,9 @@
     "level_id": 50001,
     "wave_id": 51001,
     "wave_index": 1,
-    "survival_duration_seconds": 120,
+    "survival_duration_seconds": 10000,
     "timeline_mode": "FIXED_INTERVAL",
-    "fixed_interval_seconds": 1,
+    "fixed_interval_seconds": 0.1,
     "fixed_interval_spawn_count": -1
   },
   {

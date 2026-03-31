@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_cfg")
-pickup_range = 40.0
-move_target_tolerance = 10.0
+pickup_range = 40
+move_target_tolerance = 10

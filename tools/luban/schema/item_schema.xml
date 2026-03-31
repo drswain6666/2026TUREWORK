@@ -1,0 +1,42 @@
+<module name="item">
+  <bean name="ItemBaseRow">
+    <var name="item_id" type="string" />
+    <var name="item_name" type="string" />
+    <var name="description" type="string" />
+    <var name="icon_path" type="string" />
+    <var name="item_type" type="int" />
+    <var name="rarity" type="int" />
+    <var name="is_stackable" type="bool" />
+    <var name="max_stack" type="int" />
+  </bean>
+
+  <bean name="EquipmentBaseRow">
+    <var name="item_id" type="string" />
+    <var name="item_name" type="string" />
+    <var name="equipment_slot" type="int" />
+    <var name="stat_modifiers_json" type="string" />
+    <var name="passive_buff_ids" type="string" />
+    <var name="inventory_stats_unique" type="bool" />
+  </bean>
+
+  <bean name="ConsumableBaseRow">
+    <var name="item_id" type="string" />
+    <var name="item_name" type="string" />
+    <var name="consumable_type" type="int" />
+    <var name="use_cooldown" type="float" />
+    <var name="buff_id" type="string" />
+  </bean>
+
+  <bean name="ItemWorldConstantsRow">
+    <var name="config_key" type="string" />
+    <var name="drop_scatter_attempts" type="int" />
+    <var name="drop_radius_min" type="float" />
+    <var name="drop_radius_max" type="float" />
+    <var name="drop_clearance_radius" type="float" />
+  </bean>
+
+  <table name="TbItemBase" value="ItemBaseRow" input="item_base.xlsx" output="tb_item_base" index="item_id" mode="map" />
+  <table name="TbEquipmentBase" value="EquipmentBaseRow" input="equipment_base.xlsx" output="tb_equipment_base" index="item_id" mode="map" />
+  <table name="TbConsumableBase" value="ConsumableBaseRow" input="consumable_base.xlsx" output="tb_consumable_base" index="item_id" mode="map" />
+  <table name="TbItemWorldConstants" value="ItemWorldConstantsRow" input="item_world_constants.xlsx" output="tb_item_world_constants" mode="list" />
+</module>

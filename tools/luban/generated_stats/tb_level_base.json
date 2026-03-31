@@ -8,7 +8,7 @@
     "x_max": 500,
     "y_min": -500,
     "y_max": 500,
-    "global_screen_hard_limit": 60,
+    "global_screen_hard_limit": 100,
     "global_spawn_warning_seconds": 1.2,
     "global_min_face_distance": 320,
     "global_min_monster_spacing": 48,

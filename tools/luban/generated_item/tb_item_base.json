@@ -1,0 +1,52 @@
+[
+  {
+    "item_id": "2001",
+    "item_name": "净化药水",
+    "description": "驱散可驱散的减益效果",
+    "icon_path": "res://assets/icon/Separated Files/64x64/fc61.png",
+    "item_type": 1,
+    "rarity": 0,
+    "is_stackable": true,
+    "max_stack": 20
+  },
+  {
+    "item_id": "2002",
+    "item_name": "红药水",
+    "description": "持续恢复生命值",
+    "icon_path": "res://assets/icon/Separated Files/64x64/fc65.png",
+    "item_type": 1,
+    "rarity": 0,
+    "is_stackable": true,
+    "max_stack": 20
+  },
+  {
+    "item_id": "2003",
+    "item_name": "蓝药水",
+    "description": "提升能量恢复速度",
+    "icon_path": "res://assets/icon/Separated Files/64x64/fc68.png",
+    "item_type": 1,
+    "rarity": 0,
+    "is_stackable": true,
+    "max_stack": 20
+  },
+  {
+    "item_id": "2101",
+    "item_name": "测试长剑",
+    "description": "测试用武器，增加攻击力",
+    "icon_path": "res://assets/icon/Separated Files/64x64/fc735.png",
+    "item_type": 0,
+    "rarity": 1,
+    "is_stackable": false,
+    "max_stack": 1
+  },
+  {
+    "item_id": "2102",
+    "item_name": "测试板甲",
+    "description": "测试用护甲，增加防御力",
+    "icon_path": "res://assets/icon/Separated Files/64x64/fc1819.png",
+    "item_type": 0,
+    "rarity": 1,
+    "is_stackable": false,
+    "max_stack": 1
+  }
+]

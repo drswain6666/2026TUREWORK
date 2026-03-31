@@ -1,0 +1,23 @@
+[
+  {
+    "item_id": "2001",
+    "item_name": "净化药水",
+    "consumable_type": 0,
+    "use_cooldown": 30,
+    "buff_id": "1011"
+  },
+  {
+    "item_id": "2002",
+    "item_name": "红药水",
+    "consumable_type": 0,
+    "use_cooldown": 15,
+    "buff_id": "1012"
+  },
+  {
+    "item_id": "2003",
+    "item_name": "蓝药水",
+    "consumable_type": 0,
+    "use_cooldown": 15,
+    "buff_id": "1013"
+  }
+]

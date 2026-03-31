@@ -14,7 +14,7 @@
 
 ## 一次性安装 / 修复
 
-**正常情况下**：仓库已包含 `tools/luban/.dotnet` 与 `tools/python/py312`，clone 后可直接跑日常导表，无需再装。
+**正常情况下**：仓库已包含 `tools/luban/.dotnet` 与 `tools/python/py312`，clone 后可直接跑日常导表，无需再装。若本地缺少 `tools/luban/.dotnet`，`gen_*.bat` 会尝试使用已在 **PATH** 中的 `dotnet`（需能运行 .NET 8 下的 `Luban.dll`）。
 
 若上述目录缺失、损坏或需重装 / 升级 Luban 与依赖时，在仓库根目录执行：
 

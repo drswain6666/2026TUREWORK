@@ -5,7 +5,8 @@ set "SCRIPT_DIR=%~dp0"
 set "REPO_ROOT=%SCRIPT_DIR%..\.."
 for %%I in ("%REPO_ROOT%") do set "REPO_ROOT=%%~fI"
 
-set "DOTNET_EXE=%REPO_ROOT%\tools\luban\.dotnet\dotnet.exe"
+call "%SCRIPT_DIR%_resolve_dotnet.bat"
+if errorlevel 1 exit /b 1
 set "GEN_CLIENT=%REPO_ROOT%\tools\luban\luban-v4.5.0\src\Luban\bin\Release\net8.0\Luban.dll"
 set "CONF_FILE=%REPO_ROOT%\tools\luban\stats_luban.conf"
 set "OUT_DIR=%REPO_ROOT%\tools\luban\generated_stats"
@@ -16,10 +17,6 @@ set "MERGE_SCRIPT=%REPO_ROOT%\tools\luban\merge_luban_json_to_stats_db.py"
 set "SYNC_TRES_SCRIPT=%REPO_ROOT%\tools\luban\sync_stats_json_to_tres.py"
 set "TRES_LEVEL_VALIDATE_SCRIPT=%REPO_ROOT%\tools\luban\validate_stats_tres_level_entries.py"
 
-if not exist "%DOTNET_EXE%" (
-  echo [ERROR] dotnet not found: %DOTNET_EXE%
-  exit /b 1
-)
 if not exist "%GEN_CLIENT%" (
   echo [ERROR] Luban.dll not found: %GEN_CLIENT%
   exit /b 1
@@ -71,10 +68,10 @@ if exist "%SYNC_TRES_SCRIPT%" (
 )
 
 if exist "%TRES_LEVEL_VALIDATE_SCRIPT%" (
-  echo [INFO] validate stats .tres level entries (anti-default trap)...
+  echo [INFO] validate stats .tres level entries ^(anti-default trap^)...
   "%PYTHON_EXE%" "%TRES_LEVEL_VALIDATE_SCRIPT%"
   if errorlevel 1 (
-    echo [ERROR] stats .tres level entry validation failed — re-run sync or fix sparse tables
+    echo [ERROR] stats .tres level entry validation failed - re-run sync or fix sparse tables
     exit /b 1
   )
 )

@@ -1,2 +1,5 @@
 # Normalize EOL for all files that Git considers text files.
 * text=auto eol=lf
+
+# Windows cmd 解析 .bat 在纯 LF 下易出错；导表脚本需 CRLF。
+*.bat text eol=crlf

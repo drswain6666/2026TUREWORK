@@ -5,7 +5,8 @@ set "SCRIPT_DIR=%~dp0"
 set "REPO_ROOT=%SCRIPT_DIR%..\.."
 for %%I in ("%REPO_ROOT%") do set "REPO_ROOT=%%~fI"
 
-set "DOTNET_EXE=%REPO_ROOT%\tools\luban\.dotnet\dotnet.exe"
+call "%SCRIPT_DIR%_resolve_dotnet.bat"
+if errorlevel 1 exit /b 1
 set "GEN_CLIENT=%REPO_ROOT%\tools\luban\luban-v4.5.0\src\Luban\bin\Release\net8.0\Luban.dll"
 set "CONF_FILE=%REPO_ROOT%\tools\luban\skill_luban.conf"
 set "OUT_DIR=%REPO_ROOT%\tools\luban\generated_skill"
@@ -16,10 +17,6 @@ set "CHECK_SCRIPT=%REPO_ROOT%\tools\luban\check_excel_skill_tres_conflicts.py"
 set "MERGE_SCRIPT=%REPO_ROOT%\tools\luban\merge_luban_json_to_skill_db.py"
 set "SYNC_TRES_SCRIPT=%REPO_ROOT%\tools\luban\sync_skill_json_to_tres.py"
 
-if not exist "%DOTNET_EXE%" (
-  echo [ERROR] dotnet not found: %DOTNET_EXE%
-  exit /b 1
-)
 if not exist "%GEN_CLIENT%" (
   echo [ERROR] Luban.dll not found: %GEN_CLIENT%
   exit /b 1

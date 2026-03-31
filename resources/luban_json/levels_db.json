@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-03-30T14:10:09.991700+00:00",
+  "generated_at": "2026-03-31T08:52:32.149624+00:00",
   "levels": {
     "50001": {
       "level_id": 50001,
@@ -11,7 +11,7 @@
       "x_max": 500,
       "y_min": -500,
       "y_max": 500,
-      "global_screen_hard_limit": 60,
+      "global_screen_hard_limit": 100,
       "global_spawn_warning_seconds": 1.2,
       "global_min_face_distance": 320,
       "global_min_monster_spacing": 48,
@@ -25,9 +25,9 @@
       "level_id": 50001,
       "wave_id": 51001,
       "wave_index": 1,
-      "survival_duration_seconds": 120,
+      "survival_duration_seconds": 10000,
       "timeline_mode": "FIXED_INTERVAL",
-      "fixed_interval_seconds": 1,
+      "fixed_interval_seconds": 0.1,
       "fixed_interval_spawn_count": -1
     },
     {
@@ -99,28 +99,28 @@
       "group_id": 53001,
       "monster_id": 40001,
       "monster_level": 1,
-      "spawn_count": 1
+      "spawn_count": 10
     },
     {
       "batch_id": 52002,
       "group_id": 53002,
       "monster_id": 40001,
       "monster_level": 1,
-      "spawn_count": 1
+      "spawn_count": 10
     },
     {
       "batch_id": 52003,
       "group_id": 53003,
       "monster_id": 40001,
       "monster_level": 1,
-      "spawn_count": 1
+      "spawn_count": 10
     },
     {
       "batch_id": 52003,
       "group_id": 53004,
       "monster_id": 40001,
       "monster_level": 1,
-      "spawn_count": 1
+      "spawn_count": 10
     },
     {
       "batch_id": 52101,

@@ -1,0 +1,7 @@
+[
+  {
+    "config_key": "default",
+    "pickup_range": 40,
+    "move_target_tolerance": 10
+  }
+]
