@@ -72,10 +72,9 @@ func _physics_process(delta: float) -> void:
 				_last_path_update_time = 0.0
 
 			var stop_dist = 20.0
-			# 距离判定用 PhysicsCollision，方向计算用根节点（NavigationAgent2D 基于根节点）
 			if get_physics_position().distance_squared_to(target_pos) > stop_dist * stop_dist:
-				var next_path_pos = pathfinding_comp.get_next_path_position()
-				direction = (next_path_pos - global_position).normalized()
+				var next_path_pos: Vector2 = pathfinding_comp.get_next_path_position()
+				direction = get_physics_position().direction_to(next_path_pos)
 				if get_component(MoverComponent): get_component(MoverComponent).move_in_direction(direction)
 			else:
 				if get_component(MoverComponent): get_component(MoverComponent).stop()
@@ -83,8 +82,7 @@ func _physics_process(delta: float) -> void:
 				var ac = get_component(AbilityController)
 				if ac: ac.trigger_ability_by_idx(0)
 		else:
-			# 无寻路时：方向计算用根节点位置（移动基于根节点）
-			direction = (target_pos - get_physics_position()).normalized()
+			direction = get_physics_position().direction_to(target_pos)
 			var stop_dist = 20.0
 			if get_physics_position().distance_squared_to(target_pos) > stop_dist * stop_dist:
 				if get_component(MoverComponent): get_component(MoverComponent).move_in_direction(direction)

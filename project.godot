@@ -53,6 +53,10 @@ window/stretch/aspect="expand"
 
 enabled=PackedStringArray("res://addons/excel_update/plugin.cfg")
 
+[global_group]
+
+navigation_polygon_source_geometry_group=""
+
 [gui]
 
 theme/custom="res://src/ui/theme/pixel_ui_theme.tres"

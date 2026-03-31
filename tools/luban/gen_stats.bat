@@ -14,6 +14,7 @@ set "PYTHON_EXE=%REPO_ROOT%\tools\python\py312\python.exe"
 set "VALIDATE_SCRIPT=%REPO_ROOT%\tools\luban\validate_stats_tables.py"
 set "MERGE_SCRIPT=%REPO_ROOT%\tools\luban\merge_luban_json_to_stats_db.py"
 set "SYNC_TRES_SCRIPT=%REPO_ROOT%\tools\luban\sync_stats_json_to_tres.py"
+set "TRES_LEVEL_VALIDATE_SCRIPT=%REPO_ROOT%\tools\luban\validate_stats_tres_level_entries.py"
 
 if not exist "%DOTNET_EXE%" (
   echo [ERROR] dotnet not found: %DOTNET_EXE%
@@ -65,6 +66,15 @@ if exist "%SYNC_TRES_SCRIPT%" (
   "%PYTHON_EXE%" "%SYNC_TRES_SCRIPT%"
   if errorlevel 1 (
     echo [ERROR] sync stats to .tres failed
+    exit /b 1
+  )
+)
+
+if exist "%TRES_LEVEL_VALIDATE_SCRIPT%" (
+  echo [INFO] validate stats .tres level entries (anti-default trap)...
+  "%PYTHON_EXE%" "%TRES_LEVEL_VALIDATE_SCRIPT%"
+  if errorlevel 1 (
+    echo [ERROR] stats .tres level entry validation failed — re-run sync or fix sparse tables
     exit /b 1
   )
 )

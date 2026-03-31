@@ -132,13 +132,21 @@ func _get_caster_entity() -> Entity:
 		p = p.get_parent()
 	manifest = p as AbilityManifest
 	
-	if manifest and manifest.context and manifest.context.caster:
+	if manifest and manifest.context:
 		var caster = manifest.context.caster
-		if caster is Entity:
+		if is_instance_valid(caster) and caster is Entity:
 			return caster as Entity
 	
 	# Fallback: 向上查找 Entity（兼容直接挂载在 Ability 下的情况）
 	return NodeUtils.get_first_parent_of_type(self, Entity)
+
+
+func _deferred_add_hitbox_to_parent(hitbox: Hitbox, parent_node: Node, local_position: Vector2, local_rotation: float) -> void:
+	if not is_instance_valid(hitbox) or not is_instance_valid(parent_node):
+		return
+	hitbox.position = local_position
+	hitbox.rotation = local_rotation
+	parent_node.add_child(hitbox)
 
 ## 内部方法：从 Ability 重新提取并同步数据到既存的 Hitbox
 func _refresh_hitbox_data(hitbox: Hitbox):
@@ -179,7 +187,8 @@ func _refresh_hitbox_data(hitbox: Hitbox):
 ## 核心方法：执行生成过程
 ## @param caster_team: 施法者阵营
 ## @param ability_override: 可选的 Ability 引用（如果提供，直接使用，跳过查找）
-func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = null) -> Hitbox:
+## @param caster_entity_override: 无 Manifest/Entity 父链时（如事件里临时生成的 Spawner）传入施法者实体
+func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = null, caster_entity_override: Entity = null) -> Hitbox:
 	# 0. 尝试多路径获取 Ability 数据源
 	var ability: Ability = null
 	
@@ -210,7 +219,7 @@ func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = n
 			ability = p2 as Ability
 
 	# 1. 获取施法者实体
-	var caster_entity = _get_caster_entity()
+	var caster_entity: Entity = caster_entity_override if caster_entity_override else _get_caster_entity()
 	if not caster_entity:
 		push_warning("[HitboxSpawner] 无法找到施法者实体")
 		return null
@@ -275,36 +284,25 @@ func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = n
 		TargetMode.ALL:
 			hitbox.team = "Neutral"
 	
-	# 设置 Hitbox 为监控模式（避免在信号链路中同步改 Area2D 监控属性）
-	hitbox.set_deferred("monitoring", true)
-	hitbox.set_deferred("monitorable", false)
-	
-	# 3. 创建物理形状
+	# 3. 创建物理形状（先在树外组装子节点，避免 Area2D 入树后再加形状触发同步物理刷新）
 	var poly = CollisionPolygon2D.new()
 	poly.name = "CollisionPolygon2D"
 	poly.polygon = _generate_points()
+	hitbox.add_child(poly)
 	
-	# 4. 组装并添加到场景
-	# 修复：如果 HitboxSpawner 挂在 Ability (Node) 下，需要将 Hitbox 添加到 Entity 身上
-	# 这样才能获得正确的空间位置
-	var entity = _get_caster_entity()
+	# 4. 挂到场景：若在碰撞/物理信号链路中同步 add_child(Area2D)，会触发
+	# "Can't change this state while flushing queries"，故统一 call_deferred。
+	# monitoring / monitorable 由 Hitbox._ready 内 set_deferred 设置。
+	var local_pos: Vector2 = center_offset
+	var local_rot: float = 0.0
 	
-	# 检查是否挂在非空间节点下（如 Ability 是 Node 类型）
-	if entity and not (get_parent() is Node2D):
-		entity.add_child(hitbox)
-		hitbox.add_child(poly)
-		
-		# 使用 Entity 的位置加上配置的偏移
-		hitbox.position = center_offset + position
-		
-		# 初始旋转对齐实体朝向
-		if entity.facing_direction.length() > 0.01:
-			hitbox.rotation = entity.facing_direction.angle() + deg_to_rad(rotation_offset_deg)
+	if caster_entity and not (get_parent() is Node2D):
+		local_pos = center_offset + position
+		if caster_entity.facing_direction.length() > 0.01:
+			local_rot = caster_entity.facing_direction.angle() + deg_to_rad(rotation_offset_deg)
+		call_deferred("_deferred_add_hitbox_to_parent", hitbox, caster_entity, local_pos, local_rot)
 	else:
-		# 如果挂在 Manifest 或其他 Node2D 下，作为子节点添加
-		add_child(hitbox)
-		hitbox.add_child(poly)
-		hitbox.position = center_offset
+		call_deferred("_deferred_add_hitbox_to_parent", hitbox, self, center_offset, 0.0)
 	
 	spawned_hitbox = hitbox
 	return hitbox

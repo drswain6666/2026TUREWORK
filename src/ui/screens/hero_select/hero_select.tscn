@@ -114,3 +114,11 @@ custom_minimum_size = Vector2(360, 84)
 layout_mode = 2
 size_flags_horizontal = 4
 display_text = "远程射手"
+
+[node name="XiaopaoButton" parent="CenterLayer/MainCard/MarginContainer/VBoxContainer/Buttons" instance=ExtResource("7_shadow_text_button")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 84)
+layout_mode = 2
+size_flags_horizontal = 4
+display_text = "小炮（试玩）"
+

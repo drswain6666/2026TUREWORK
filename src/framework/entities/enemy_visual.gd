@@ -14,6 +14,15 @@ extends EntityVisual
 @export var death_vfx_offset: Vector2 = Vector2.ZERO
 @export var death_sound: AudioConfig = preload("res://resources/audio/configs/enemy_death_common.tres")
 
+## 左右翻转滞回：贴墙滑移时 raw velocity.x 常在 0 两侧抖，直接用来翻 scale 会高频摇头
+const _FLIP_HYSTERESIS: float = 0.35
+var _sprite_flip_x: float = 1.0
+
+func _ready() -> void:
+	super._ready()
+	if abs(scale.x) > 0.001:
+		_sprite_flip_x = signf(scale.x)
+
 ## 驱动怪物基础行走/待机表现。
 func _process(_delta: float) -> void:
 	if not entity or entity.is_dead:
@@ -31,12 +40,16 @@ func _handle_movement_visuals() -> void:
 	else:
 		_play_first_available(["idle", "walk", "run"])
 
-	var facing_x: float = entity.facing_direction.x
-	if abs(entity.velocity.x) > 0.1:
-		facing_x = entity.velocity.x
-
-	if abs(facing_x) > 0.1:
-		scale.x = -1.0 if facing_x < 0.0 else 1.0
+	# 翻转：用速度**单位向量**的 x + 滞回；竖直贴墙时 vx 小、主导的是 vy，hint_x 落在死区内保持上一帧朝向
+	var hint_x: float = entity.facing_direction.x
+	var v_len_sq: float = entity.velocity.length_squared()
+	if v_len_sq > 0.04000001: # > 0.2 px/帧 量级
+		hint_x = entity.velocity.normalized().x
+	if hint_x > _FLIP_HYSTERESIS:
+		_sprite_flip_x = 1.0
+	elif hint_x < -_FLIP_HYSTERESIS:
+		_sprite_flip_x = -1.0
+	scale.x = _sprite_flip_x
 
 ## 覆盖基类方法：怪物被选中时使用红色描边
 func set_highlight(active: bool) -> void:

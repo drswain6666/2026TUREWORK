@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://d00y4yk2fyqxx"]
+
+[ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
+[ext_resource type="Script" uid="uid://bcw8tr5210k33" path="res://src/framework/abilities/components/ability_push_back.gd" id="3_push_back"]
+[ext_resource type="Script" uid="uid://n48yl3623cr4" path="res://src/framework/abilities/components/ability_apply_buff.gd" id="4_apply_buff"]
+[ext_resource type="Resource" uid="uid://bfey55vyx1fvk" path="res://resources/stats/abilities/xiaopao/21113.tres" id="5_stats"]
+[ext_resource type="Resource" uid="uid://ccota8g4a80rh" path="res://resources/stats/buffs/1009.tres" id="6_buff"]
+[ext_resource type="Script" uid="uid://p0nkcdttbmvs" path="res://src/framework/abilities/components/ability_apply_shield.gd" id="7_apply_shield"]
+[ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="8_play_sound"]
+[ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_magic.tres" id="9_sound_cfg"]
+
+[node name="RocketJump" type="Node" unique_id=960627919]
+script = ExtResource("1_ability")
+stats = ExtResource("5_stats")
+
+[node name="AbilityPushBack" type="Node" parent="." unique_id=1996496493]
+script = ExtResource("3_push_back")
+push_back_distance = 80.0
+duration = 0.25
+frequency = -1.0
+revert = true
+
+[node name="AbilityApplyBuff" type="Node" parent="." unique_id=1367631525]
+script = ExtResource("4_apply_buff")
+buff_id = &"1009"
+buff_data = ExtResource("6_buff")
+target_type = 0
+
+[node name="AbilityApplyShield" type="Node" parent="." unique_id=1020589845]
+script = ExtResource("7_apply_shield")
+shield_id_prefix = &"xiaopao_w"
+source_type = &"xiaopao_w"
+shield_value = 120.0
+duration = 2.0
+
+[node name="AbilityPlaySound" type="Node" parent="." unique_id=1563078089]
+script = ExtResource("8_play_sound")
+audio_config = ExtResource("9_sound_cfg")

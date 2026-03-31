@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://cfiq2jnus6p8t"]
+
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc987.png" id="0_icon"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
+[ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
+[ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]
+
+[sub_resource type="Resource" id="DamageScaling_1"]
+script = ExtResource("2_scaling")
+coefficient = 14
+
+[sub_resource type="Resource" id="DamageScaling_2"]
+script = ExtResource("2_scaling")
+coefficient = 1
+source = 1
+
+[sub_resource type="Resource" id="DamageCalculationStrategy_1"]
+script = ExtResource("3_strategy")
+scalings = Array[ExtResource("2_scaling")]([SubResource("DamageScaling_1"), SubResource("DamageScaling_2")])
+
+[resource]
+script = ExtResource("1_stats")
+skill_id = &"21114"
+ability_name = "爆炸火花"
+icon = ExtResource("0_icon")
+description = "投掷手雷造成范围伤害；被动：普攻击杀触发周围 AOE。"
+cooldown = 2.0
+energy_cost = 12.0
+tracking_range = 200.0
+ability_range = 200.0
+damage_strategy = SubResource("DamageCalculationStrategy_1")
+parameters = {
+"passive_splash_radius": 84.0,
+}
+
+skill_type = &"active_skill"
+
+is_passive = false
+
+windup_duration = 0.0
+
+active_duration = 0.0
+
+recovery_duration = 0.0
+
+can_move_during_recovery = true
+
+inspector_growth_mode = false

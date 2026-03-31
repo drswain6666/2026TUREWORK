@@ -79,6 +79,7 @@ var knockback_velocity: Vector2 = Vector2.ZERO
 ## 击退阻力系数
 var knockback_drag: float = DEFAULT_KNOCKBACK_DRAG
 var _last_damage_source: Node = null
+var _last_damage_skill_id: StringName = &""
 
 ## 僵直计时器
 var stun_timer: float = 0.0
@@ -145,6 +146,8 @@ func get_stat(stat_type: int) -> float:
 				return stats.energy_regen_per_second if "energy_regen_per_second" in stats else 0.0
 			StatType.Type.HEALTH_REGEN:
 				return stats.health_regen_per_second if "health_regen_per_second" in stats else 0.0
+			StatType.Type.ATTACK_RANGE_POINTS:
+				return float(stats.attack_range_points) if "attack_range_points" in stats else 0.0
 	return 0.0
 
 
@@ -546,6 +549,8 @@ func _on_component_tree_changed(_node: Node) -> void:
 func apply_damage(damage: float, damage_data: DamageData = null) -> void:
 	if damage_data and is_instance_valid(damage_data.source_node):
 		_last_damage_source = damage_data.source_node
+	if damage_data and not damage_data.source_skill_id.is_empty():
+		_last_damage_skill_id = damage_data.source_skill_id
 	_EntityDamageApplierScript.apply_damage(self, damage, damage_data)
 
 func heal(amount: float) -> void:
@@ -560,6 +565,14 @@ func die(entity_ref: Node = self) -> void:
 	
 	is_dead = true
 	died.emit(self)
+	if is_in_group("enemy") and is_instance_valid(_last_damage_source):
+		var killed_by_basic: bool = false
+		if _last_damage_source.has_method("get_component"):
+			var ac: AbilityController = _last_damage_source.get_component(AbilityControllerScript) as AbilityController
+			if ac and ac.basic_attack and ac.basic_attack.stats:
+				var basic_id: StringName = ac.basic_attack.stats.skill_id
+				killed_by_basic = not basic_id.is_empty() and _last_damage_skill_id == basic_id
+		CombatEventBus.enemy_slain.emit(self, _last_damage_source, killed_by_basic)
 	_EntityKillRewardScript.try_grant_from_enemy_death(stats, _last_damage_source)
 	play_anim("die", true)
 	
@@ -623,6 +636,8 @@ func revive() -> void:
 		if ac.has_method("on_owner_died"):
 			ac.on_owner_died()
 		ac.activate_passive()
+		if ac.has_method("register_embedded_passive_hooks"):
+			ac.call_deferred("register_embedded_passive_hooks")
 	
 	# 播放初始动画
 	play_anim("idle")
@@ -645,4 +660,14 @@ func set_highlight(active: bool) -> void:
 
 func get_visual() -> EntityVisual:
 	return get_node_or_null("Visual") as EntityVisual
-	
+
+
+## 投射物 / 远程表现层的推荐发射点（世界坐标）。
+## [br]优先使用 [Visual/Weapon] 的 [method Node2D.global_position]，与枪口/弓弦等美术对齐；无武器节点时退回实体根 [member global_position]。
+func get_projectile_spawn_global_position() -> Vector2:
+	var visual: EntityVisual = get_visual()
+	if visual:
+		var weapon: Node2D = visual.get_weapon_node()
+		if weapon:
+			return weapon.global_position
+	return global_position

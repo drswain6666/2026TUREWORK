@@ -70,10 +70,9 @@ func physics_update(_delta: float) -> void:
 		
 	if _pathfinding:
 		entity.play_anim("run")
-		# 设置目标位置用 PhysicsCollision（更准确），但路径点和方向计算用根节点（NavigationAgent2D 基于根节点）
 		_pathfinding.set_target_position(target.get_physics_position())
 		var next_pos: Vector2 = _pathfinding.get_next_path_position()
-		var direction: Vector2 = (next_pos - entity.global_position).normalized()
+		var direction: Vector2 = entity.get_physics_position().direction_to(next_pos)
 		
 		if _mover:
 			_mover.move_in_direction(direction)

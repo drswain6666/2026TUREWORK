@@ -112,38 +112,117 @@ def _ensure_level_entry_ext_resource(text: str) -> tuple[str, str]:
     return text[:insert_pos] + ext_line + text[insert_pos:], ext_id
 
 
-def _build_level_entry_block(ext_id: str, level: int, row: dict, required_exp: int = 0) -> str:
+## 与 level_base_stats_entry.gd 一致；须逐字段写出，避免依赖脚本默认值（speed=300、energy_max=0 等坑）。
+LEVEL_ENTRY_FLOAT_KEYS: list[str] = [
+    "max_health",
+    "speed",
+    "attack_power",
+    "attack_speed",
+    "defense",
+    "crit_rate",
+    "crit_damage",
+    "shield_max",
+    "shield_current",
+    "shield_regen_per_second",
+    "shield_unbroken_recovery_delay",
+    "shield_broken_recovery_delay",
+    "energy_max",
+    "energy_current",
+    "energy_regen_per_second",
+    "health_regen_per_second",
+    "attack_range_points",
+]
+LEVEL_ENTRY_INT_KEYS: list[str] = ["shield_type", "shield_priority"]
+
+
+def _cell_blank(value: object) -> bool:
+    if value is None:
+        return True
+    if isinstance(value, str) and value.strip() == "":
+        return True
+    return False
+
+
+def _coerce_float_cell(value: object) -> float | None:
+    if _cell_blank(value):
+        return None
+    try:
+        return float(value)
+    except Exception:
+        return None
+
+
+def _last_resort_level_float(key: str, is_enemy: bool) -> float:
+    ## 表数据全空时的兜底：刻意避开 LevelBaseStatsEntry 的危险默认（speed=300、能量全 0）。
+    if key == "speed":
+        return 50.0 if is_enemy else 100.0
+    if key in ("energy_max", "energy_current"):
+        return 0.0 if is_enemy else 100.0
+    if key == "max_health":
+        return 200.0 if is_enemy else 100.0
+    if key == "attack_power":
+        return 10.0
+    if key == "attack_speed":
+        return 1.0
+    if key in ("defense", "crit_rate"):
+        return 0.0
+    if key == "crit_damage":
+        return 1.5
+    if key in (
+        "shield_max",
+        "shield_current",
+        "shield_regen_per_second",
+        "shield_unbroken_recovery_delay",
+        "shield_broken_recovery_delay",
+    ):
+        return 0.0
+    if key == "energy_regen_per_second":
+        return 0.0 if is_enemy else 10.0
+    if key == "health_regen_per_second":
+        return 0.0
+    if key == "attack_range_points":
+        return 0.0
+    return 0.0
+
+
+def _merge_level_entry_row(
+    row: dict,
+    carry_float: dict[str, float],
+    carry_int: dict[str, int],
+    is_enemy: bool,
+) -> dict[str, float | int]:
+    merged: dict[str, float | int] = {}
+    for key in LEVEL_ENTRY_FLOAT_KEYS:
+        vf = _coerce_float_cell(row.get(key))
+        if vf is None:
+            vf = carry_float.get(key)
+        if vf is None:
+            vf = _last_resort_level_float(key, is_enemy)
+        vf = float(vf)
+        merged[key] = vf
+        carry_float[key] = vf
+    for key in LEVEL_ENTRY_INT_KEYS:
+        vi_raw = row.get(key)
+        if _cell_blank(vi_raw):
+            vi = int(carry_int.get(key, 0))
+        else:
+            vi = _safe_int(vi_raw, 0)
+        merged[key] = vi
+        carry_int[key] = vi
+    return merged
+
+
+def _build_level_entry_block(ext_id: str, level: int, merged: dict[str, float | int], required_exp: int = 0) -> str:
     lines = [
         f'[sub_resource type="Resource" id="LevelEntry_{level}"]',
         f'script = ExtResource("{ext_id}")',
         f"level = {level}",
         f"required_exp = {required_exp}",
     ]
-    float_fields = [
-        "max_health",
-        "speed",
-        "attack_power",
-        "attack_speed",
-        "defense",
-        "crit_rate",
-        "crit_damage",
-        "shield_max",
-        "shield_current",
-        "shield_regen_per_second",
-        "shield_unbroken_recovery_delay",
-        "shield_broken_recovery_delay",
-        "energy_max",
-        "energy_current",
-        "energy_regen_per_second",
-        "health_regen_per_second",
-    ]
-    int_fields = ["shield_type", "shield_priority"]
-    for key in float_fields:
-        if key in row:
-            lines.append(f"{key} = {_fmt_float(row.get(key, 0.0))}")
-    for key in int_fields:
-        if key in row:
-            lines.append(f"{key} = {_safe_int(row.get(key, 0), 0)}")
+    for key in LEVEL_ENTRY_FLOAT_KEYS:
+        lines.append(f"{key} = {_fmt_float(merged[key])}")
+    for key in LEVEL_ENTRY_INT_KEYS:
+        lines.append(f"{key} = {int(merged[key])}")
     return "\n".join(lines)
 
 
@@ -152,6 +231,8 @@ def _sync_level_entries_from_rows(
     rows: list[dict],
     level_key: str,
     required_exp_by_level: dict[int, int] | None = None,
+    *,
+    is_enemy: bool = True,
 ) -> bool:
     if not rows:
         return False
@@ -166,12 +247,15 @@ def _sync_level_entries_from_rows(
     sorted_rows = sorted(rows, key=lambda x: _safe_int(x.get(level_key, 1), 1))
     blocks: list[str] = []
     refs: list[str] = []
+    carry_float: dict[str, float] = {}
+    carry_int: dict[str, int] = {}
     for row in sorted_rows:
         level = _safe_int(row.get(level_key, 1), 1)
         req_exp = 0
         if required_exp_by_level:
             req_exp = _safe_int(required_exp_by_level.get(level, 0), 0)
-        blocks.append(_build_level_entry_block(ext_id, level, row, req_exp))
+        merged_row = _merge_level_entry_row(row, carry_float, carry_int, is_enemy)
+        blocks.append(_build_level_entry_block(ext_id, level, merged_row, req_exp))
         refs.append(f'SubResource("LevelEntry_{level}")')
     resource_idx = text.find("\n[resource]\n")
     if resource_idx < 0:
@@ -210,6 +294,7 @@ def _sync_stats_tres(path: Path, row: dict, extra_int_fields: list[str] | None =
         "energy_current",
         "energy_regen_per_second",
         "health_regen_per_second",
+        "attack_range_points",
     ]
     for key in float_fields:
         if key in row:
@@ -482,7 +567,18 @@ def main() -> int:
 
     updated = 0
 
-    character_rows_by_path: dict[str, list[dict]] = character_rows_from_excel
+    ## 与怪物一致：优先用合并后的 characters_db（与 Luban 导出一致），避免仅读 Excel 时与 JSON 脱节导致 .tres 缺字段。
+    ## LevelBaseStatsEntry 脚本默认 speed=300、energy_max=0；子资源若缺显式行，运行时会出现移速过快、蓝量 0/0。
+    character_rows_by_path: dict[str, list[dict]] = {}
+    if isinstance(characters_db.get("professions_by_level", {}), dict):
+        for row in characters_db.get("professions_by_level", {}).values():
+            stats_path_text = str(row.get("stats_path", ""))
+            if stats_path_text.startswith("res://"):
+                character_rows_by_path.setdefault(stats_path_text, []).append(row)
+    for stats_path_text, excel_rows in character_rows_from_excel.items():
+        db_rows = character_rows_by_path.get(stats_path_text, [])
+        if len(excel_rows) > len(db_rows):
+            character_rows_by_path[stats_path_text] = excel_rows
     exp_map_by_profession: dict[str, dict[int, int]] = character_exp_map_from_excel
     for stats_path_text, rows in character_rows_by_path.items():
         stats_path = repo_root / stats_path_text.replace("res://", "")
@@ -495,6 +591,7 @@ def main() -> int:
             sorted_rows,
             "level",
             required_exp_by_level=exp_map_by_profession.get(profession_name, {}),
+            is_enemy=False,
         ):
             updated += 1
         base_row = next((r for r in sorted_rows if _safe_int(r.get("level", 1), 1) == 1), sorted_rows[0])
@@ -518,7 +615,7 @@ def main() -> int:
                 monster_rows_by_path.setdefault(stats_path_text, []).append(row)
     for stats_path_text, excel_rows in enemy_rows_from_excel.items():
         db_rows = monster_rows_by_path.get(stats_path_text, [])
-        if len(db_rows) <= 1 and len(excel_rows) > 1:
+        if len(excel_rows) > len(db_rows):
             monster_rows_by_path[stats_path_text] = excel_rows
     for stats_path_text, rows in monster_rows_by_path.items():
         stats_path = repo_root / stats_path_text.replace("res://", "")

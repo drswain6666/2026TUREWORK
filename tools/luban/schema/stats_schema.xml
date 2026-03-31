@@ -24,6 +24,7 @@
     <var name="energy_current" type="float" />
     <var name="energy_regen_per_second" type="float" />
     <var name="health_regen_per_second" type="float" />
+    <var name="attack_range_points" type="float" />
   </bean>
 
   <bean name="MonsterBaseRow">
@@ -39,10 +40,18 @@
     <var name="defense" type="float" />
     <var name="crit_rate" type="float" />
     <var name="crit_damage" type="float" />
+    <var name="shield_max" type="float" />
+    <var name="shield_current" type="float" />
+    <var name="shield_regen_per_second" type="float" />
+    <var name="shield_unbroken_recovery_delay" type="float" />
+    <var name="shield_broken_recovery_delay" type="float" />
+    <var name="shield_type" type="int" />
+    <var name="shield_priority" type="int" />
     <var name="energy_max" type="float" />
     <var name="energy_current" type="float" />
     <var name="energy_regen_per_second" type="float" />
     <var name="health_regen_per_second" type="float" />
+    <var name="attack_range_points" type="float" />
     <var name="exp_reward" type="int" />
   </bean>
 

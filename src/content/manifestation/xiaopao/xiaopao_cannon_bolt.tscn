@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://d0i4q3yah03mm"]
+
+[ext_resource type="Script" uid="uid://nd3hy6odqbeo" path="res://src/framework/abilities/base/homing_projectile_manifest.gd" id="1_homing"]
+[ext_resource type="Texture2D" uid="uid://b24gfalecq08y" path="res://assets/bullet/bullet_105.png" id="3_degpf"]
+[ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="3_hitbox_spawner"]
+[ext_resource type="Resource" uid="uid://bhuelkywt5uls" path="res://resources/audio/configs/projectile_hit_common.tres" id="4_hit_sound"]
+
+[node name="XiaopaoCannonBolt" type="Node2D" unique_id=1067723571]
+z_index = 100
+script = ExtResource("1_homing")
+target_offset = Vector2(0, 0)
+speed = 400.0
+target_group = "enemy"
+max_distance = 500.0
+hit_sound = ExtResource("4_hit_sound")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1790329202]
+texture_filter = 1
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("3_degpf")
+
+[node name="HitboxSpawner" type="Node2D" parent="." unique_id=27133966]
+script = ExtResource("3_hitbox_spawner")
+shape_type = 2
+radius = 8.0
+rect_size = Vector2(10, 6)

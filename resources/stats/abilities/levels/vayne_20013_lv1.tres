@@ -10,16 +10,11 @@ ability_name = "圣银弩箭"
 icon = ExtResource("1_42ytx")
 description = "被动：第三次攻击触发额外伤害"
 is_passive = true
-cooldown = 0.0
-parameters = {}
-
-energy_cost = 0.0
-
-tracking_range = 0.0
-
-ability_range = 0.0
-
 skill_type = &"passive_skill"
+cooldown = 0.0
+tracking_range = 0.0
+ability_range = 0.0
+parameters = {}
 
 windup_duration = 0.0
 
@@ -28,5 +23,7 @@ active_duration = 0.0
 recovery_duration = 0.0
 
 can_move_during_recovery = true
+
+energy_cost = 0.0
 
 inspector_growth_mode = false

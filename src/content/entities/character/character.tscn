@@ -341,6 +341,7 @@ target_mask = 32
 
 [node name="PathfindingComponent" type="Node2D" parent="Components"]
 script = ExtResource("27_path")
+use_corner_lookahead = false
 
 [node name="AbilityController" type="Node" parent="Components" node_paths=PackedStringArray("basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4")]
 script = ExtResource("3_u4c7w")

@@ -219,6 +219,7 @@ def _parse_stat_values(block: str) -> dict:
         "energy_current": _safe_float(_pick(block, r"energy_current\s*=\s*([-\d.]+)", "0.0")),
         "energy_regen_per_second": _safe_float(_pick(block, r"energy_regen_per_second\s*=\s*([-\d.]+)", "0.0")),
         "health_regen_per_second": _safe_float(_pick(block, r"health_regen_per_second\s*=\s*([-\d.]+)", "0.0")),
+        "attack_range_points": _safe_float(_pick(block, r"attack_range_points\s*=\s*([-\d.]+)", "0.0")),
     }
 
 

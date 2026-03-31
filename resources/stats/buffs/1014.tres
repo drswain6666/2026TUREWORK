@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://dkgw3l41yfc3v"]
+
+[ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2"]
+[ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3"]
+[ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/modifier/stat_modifier.gd" id="4"]
+
+[sub_resource type="Resource" id="m_as"]
+script = ExtResource("4")
+stat_type = 6
+layer = 1
+value = 0.25
+
+[sub_resource type="Resource" id="m_ms"]
+script = ExtResource("4")
+stat_type = 4
+layer = 1
+value = -0.12
+
+[sub_resource type="Resource" id="eff"]
+script = ExtResource("3")
+modifiers = Array[ExtResource("4")]([SubResource("m_as"), SubResource("m_ms")])
+
+[resource]
+script = ExtResource("1")
+buff_id = &"1014"
+buff_name = "急速射击"
+description = "攻速 +25%，移速 -12%"
+icon_path = "res://assets/icon/Separated Files/64x64/fc1234.png"
+duration = -1.0
+effects = Array[ExtResource("2")]([SubResource("eff")])

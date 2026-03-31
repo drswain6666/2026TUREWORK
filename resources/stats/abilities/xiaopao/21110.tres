@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://c5usg70iy11yw"]
+
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc991.png" id="1_dkent"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/xiaopao_21110_lv1.tres" id="lvl_sync_1"]
+
+[resource]
+script = ExtResource("1_stats")
+inspector_growth_mode = true
+skill_id = &"21110"
+ability_name = "射程成长"
+icon = ExtResource("1_dkent")
+description = "随英雄等级获得「普攻射程点数」，每 1 点增加 10 像素普攻距离；实际数值由角色成长表与属性结算。本被动仅为说明，不附加任何战斗效果。"
+is_passive = true
+skill_type = &"passive_ability"
+cooldown = 0.0
+parameters = {}
+level_stats = {1: ExtResource("lvl_sync_1")}
+
+initial_level = 1
+
+max_level = 1

@@ -36,3 +36,8 @@ signal entity_selected(entity: Node)
 ## 取消实体选中
 @warning_ignore("unused_signal")
 signal entity_deselected()
+
+## 敌方单位死亡（用于内嵌被动等）；[param killed_by_basic_attack] 表示最后一击是否来自击杀者的普攻技能。
+@warning_ignore("unused_signal")
+signal enemy_slain(victim: Node, killer: Node, killed_by_basic_attack: bool)
+

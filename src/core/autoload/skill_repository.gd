@@ -66,6 +66,12 @@ func get_skill_row(skill_id: StringName) -> Dictionary:
 	return row_variant
 
 
+## 技能表中的图标路径（`skill_db.icon_path`）；HUD 可在 AbilityStats 未嵌图标时回退加载。
+func get_skill_icon_path(skill_id: StringName) -> String:
+	var row: Dictionary = get_skill_row(skill_id)
+	return String(row.get("icon_path", ""))
+
+
 ## 获取技能类型，默认 active_skill。
 func get_skill_type(skill_id: StringName) -> StringName:
 	var row: Dictionary = get_skill_row(skill_id)

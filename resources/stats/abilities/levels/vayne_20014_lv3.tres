@@ -13,9 +13,7 @@ cooldown = 2.0
 energy_cost = 90.0
 tracking_range = 0.0
 parameters = {
-"damage": 90.0,
 "knockback_force": 600.0,
-"speed": 460.0
 }
 
 skill_type = &"active_skill"

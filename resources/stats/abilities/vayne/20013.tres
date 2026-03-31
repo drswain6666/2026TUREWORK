@@ -16,16 +16,9 @@ ability_name = "圣银弩箭"
 icon = ExtResource("1_42ytx")
 description = "被动：第三次攻击触发额外伤害"
 is_passive = true
+skill_type = &"passive_skill"
 cooldown = 0.0
 parameters = {}
-
-energy_cost = 0.0
-
-tracking_range = 300.0
-
-ability_range = 100.0
-
-skill_type = &"passive_skill"
 max_level = 5
 level_stats = {1: ExtResource("lvl_sync_1"), 2: ExtResource("lvl_sync_2"), 3: ExtResource("lvl_sync_3"), 4: ExtResource("lvl_sync_4"), 5: ExtResource("lvl_sync_5")}
 

@@ -52,6 +52,9 @@ func setup(instance: BuffInstance) -> void:
 	# 更新堆叠显示
 	_update_stack_display()
 
+	if buff_instance.is_permanent:
+		time_label.text = ""
+
 	# 连接堆叠变化信号
 	if not buff_instance.stacks_changed.is_connected(_on_stacks_changed):
 		buff_instance.stacks_changed.connect(_on_stacks_changed)

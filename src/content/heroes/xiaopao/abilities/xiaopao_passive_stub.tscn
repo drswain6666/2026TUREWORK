@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/framework/abilities/base/ability.gd" id="1_ab"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/xiaopao/21110.tres" id="2_st"]
+
+[node name="XiaopaoPassiveStub" type="Node"]
+script = ExtResource("1_ab")
+stats = ExtResource("2_st")

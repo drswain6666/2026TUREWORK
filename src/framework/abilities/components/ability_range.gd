@@ -20,23 +20,31 @@ class_name AbilityRange
 extends AbilityComponent
 
 
+func _basic_attack_range_extension_pixels(ability: Ability) -> float:
+	if ability == null:
+		return 0.0
+	var ac: AbilityController = NodeUtils.get_first_parent_of_type(ability, AbilityController) as AbilityController
+	if ac == null or not ac.is_basic_attack_skill(ability):
+		return 0.0
+	return ac.get_basic_attack_range_extension_pixels()
+
+
 ## 获取技能的有效释放范围。
 ## [br]优先从绑定的 [AbilityStats] 资源获取。
 ## [br]未配置时返回 0。
 func get_range() -> float:
-	var ability = NodeUtils.get_first_parent_of_type(self, Ability)
+	var ability: Ability = NodeUtils.get_first_parent_of_type(self, Ability) as Ability
 	if ability and ability.stats:
-		return ability.stats.ability_range
-	
+		return ability.stats.ability_range + _basic_attack_range_extension_pixels(ability)
 	return 0.0
 
 
 ## 获取技能的追踪范围。
 ## [br]用于传感器感知边界，通常大于 ability_range。
 func get_tracking_range() -> float:
-	var ability = NodeUtils.get_first_parent_of_type(self, Ability)
+	var ability: Ability = NodeUtils.get_first_parent_of_type(self, Ability) as Ability
 	if ability and ability.stats:
-		return ability.stats.tracking_range
+		return ability.stats.tracking_range + _basic_attack_range_extension_pixels(ability)
 	return 0.0
 
 

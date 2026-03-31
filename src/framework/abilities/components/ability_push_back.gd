@@ -57,29 +57,47 @@ func _activate(context: AbilityContext) -> void:
 	if frequency == -1 or push_back_counter >= frequency:
 		push_back_counter = 0
 
-		var caster = context.caster
-		var caster_pos = caster.position
-		var mouse_pos = get_window().get_camera_2d().get_global_mouse_position()
+		var caster: Node2D = context.caster as Node2D
+		if not caster:
+			return
+
+		var cam: Camera2D = get_window().get_camera_2d()
+		if not cam:
+			return
+
+		var start_global: Vector2 = caster.global_position
+		var mouse_global: Vector2 = cam.get_global_mouse_position()
 
 		var push_dir: Vector2
-
 		if revert:
-			push_dir = (mouse_pos - caster_pos).normalized()
+			push_dir = (mouse_global - start_global).normalized()
 		else:
-			push_dir = (caster_pos - mouse_pos).normalized()
+			push_dir = (start_global - mouse_global).normalized()
 
-		var final_distance = push_back_distance
-		var final_duration = duration
-		
+		var final_distance: float = push_back_distance
+		var final_duration: float = duration
+
 		if context.ability.stats:
 			if final_distance <= 0:
 				final_distance = context.ability.stats.parameters.get("push_back_distance", 30.0)
 			if final_duration <= 0:
 				final_duration = context.ability.stats.parameters.get("push_back_duration", 0.1)
 
-		var target_pos = caster_pos + push_dir * final_distance
+		var intended_global: Vector2 = start_global + push_dir * final_distance
+		var end_global: Vector2 = intended_global
+		if caster is Entity:
+			var pf: PathfindingComponent = (caster as Entity).get_component(PathfindingComponent) as PathfindingComponent
+			if pf:
+				end_global = pf.snap_target_to_navigation_map(intended_global)
 
-		var tween = create_tween()
+		var target_pos: Vector2
+		var par: Node = caster.get_parent()
+		if par is Node2D:
+			target_pos = (par as Node2D).to_local(end_global)
+		else:
+			target_pos = end_global
+
+		var tween: Tween = create_tween()
 		tween.tween_property(caster, "position", target_pos, final_duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	
 	last_activation_time = Time.get_ticks_msec()

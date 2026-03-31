@@ -1,0 +1,24 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc725.png" id="2_icon"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/vayne/20011.tres" id="3_stats"]
+[ext_resource type="Script" uid="uid://b6ayx5bmoyslt" path="res://src/framework/abilities/components/ability_target_nearest.gd" id="4_target_nearest"]
+[ext_resource type="Script" uid="uid://ci7f4rcjapq7t" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="5_spawn_manifest"]
+[ext_resource type="PackedScene" path="res://src/content/manifestation/vayne_bolt/vayne_bolt.tscn" id="6_bolt_manifest"]
+[ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="7_play_sound"]
+[ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_melee.tres" id="8_sound_cfg"]
+[node name="VayneAttack" type="Node"]
+script = ExtResource("1_ability")
+stats = ExtResource("3_stats")
+
+[node name="AbilityTargetNearest" type="Node" parent="."]
+script = ExtResource("4_target_nearest")
+
+[node name="AbilitySpawnManifest" type="Node" parent="."]
+script = ExtResource("5_spawn_manifest")
+manifest_scene = ExtResource("6_bolt_manifest")
+
+[node name="AbilityPlaySound" type="Node" parent="."]
+script = ExtResource("7_play_sound")
+audio_config = ExtResource("8_sound_cfg")

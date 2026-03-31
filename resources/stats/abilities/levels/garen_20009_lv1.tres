@@ -4,13 +4,15 @@
 [ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
 [ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]
 
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1255.png" id="0_icon"]
 [sub_resource type="Resource" id="DamageScaling_1"]
 script = ExtResource("2_scaling")
-coefficient = 10.0
+coefficient = 10
 
 [sub_resource type="Resource" id="DamageScaling_2"]
 script = ExtResource("2_scaling")
 source = 1
+coefficient = 1
 
 [sub_resource type="Resource" id="DamageCalculationStrategy_1"]
 script = ExtResource("3_strategy")
@@ -20,11 +22,12 @@ scalings = Array[ExtResource("2_scaling")]([SubResource("DamageScaling_1"), SubR
 script = ExtResource("1_ub5d2")
 skill_id = &"20009"
 ability_name = "挥砍"
+icon = ExtResource("0_icon")
 description = "近身范围攻击"
 skill_type = &"basic_attack"
 cooldown = 0.5
-tracking_range = 50.0
-ability_range = 50.0
+tracking_range = 40.0
+ability_range = 40.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {}
 

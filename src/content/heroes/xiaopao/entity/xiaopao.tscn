@@ -1,0 +1,295 @@
+[gd_scene format=3 uid="uid://cxatvbp4snomm"]
+
+[ext_resource type="Script" uid="uid://doeaje6o724vp" path="res://src/content/heroes/xiaopao/entity/xiaopao.gd" id="1_7omxl"]
+[ext_resource type="Shader" uid="uid://d36k77idc43f0" path="res://src/framework/shaders/entity.gdshader" id="2_hp4bs"]
+[ext_resource type="Script" uid="uid://xwap6gk02xf1" path="res://src/content/heroes/xiaopao/entity/xiaopao_visual.gd" id="2_visual"]
+[ext_resource type="Script" uid="uid://dml80icbdg7ls" path="res://src/framework/abilities/base/ability_controller.gd" id="3_u4c7w"]
+[ext_resource type="Script" uid="uid://bpuvnxlh6vwu6" path="res://src/content/vfx/footstep_effect.gd" id="12_dk1vr"]
+[ext_resource type="Resource" path="res://resources/stats/characters/30004.tres" id="14_stats_res"]
+[ext_resource type="Script" uid="uid://qwhp10hubtcj" path="res://src/framework/components/health_component.gd" id="15_health"]
+[ext_resource type="Script" uid="uid://cppidkpmix460" path="res://src/framework/components/mover_component.gd" id="16_mover"]
+[ext_resource type="Script" uid="uid://cv55q2fa1c8lp" path="res://src/framework/components/state_machine/fsm.gd" id="17_fsm"]
+[ext_resource type="Script" uid="uid://b5kek8g0nt3ev" path="res://src/content/entities/character/states/character_idle.gd" id="18_idle"]
+[ext_resource type="Script" uid="uid://bm0jh5nhdnsl5" path="res://src/content/entities/character/states/character_move.gd" id="19_move"]
+[ext_resource type="Script" uid="uid://bgq0ja7443jo" path="res://src/framework/components/combat/hurtbox.gd" id="20_hurtbox"]
+[ext_resource type="Script" uid="uid://cdhqjdfjtmb35" path="res://src/framework/components/command_receiver_component.gd" id="21_cmd"]
+[ext_resource type="Script" uid="uid://crjqjj220prin" path="res://src/content/entities/player/components/player_input_controller.gd" id="22_input"]
+[ext_resource type="Script" uid="uid://bppfhqvf6ygrx" path="res://src/content/entities/character/states/character_chase.gd" id="24_chase"]
+[ext_resource type="Script" uid="uid://tl1hclrqfchk" path="res://src/content/entities/character/states/character_attack.gd" id="25_attack"]
+[ext_resource type="Script" uid="uid://bvgusx1moecax" path="res://src/framework/components/range_indicator.gd" id="26_range"]
+[ext_resource type="Script" uid="uid://dxrpi2hjaj7tl" path="res://src/framework/components/pathfinding.gd" id="27_path"]
+[ext_resource type="Texture2D" uid="uid://cnowi1xqoy37b" path="res://assets/character/xiaopao/Doctor_0_16.png" id="27_y0rlp"]
+[ext_resource type="PackedScene" uid="uid://df7mjlhl8x386" path="res://src/content/vfx/hit_particles.tscn" id="28_hit_vfx"]
+[ext_resource type="Texture2D" uid="uid://bvm6fmcon4ayf" path="res://assets/character/xiaopao/Doctor_0_0.png" id="28_nm7yp"]
+[ext_resource type="Texture2D" uid="uid://3fgriiiis0tj" path="res://assets/character/xiaopao/Doctor_0_1.png" id="29_evqes"]
+[ext_resource type="Script" uid="uid://cr4aa6ueqcrpw" path="res://src/framework/components/overhead_vitals_bar_component.gd" id="29_overhead_bar_comp"]
+[ext_resource type="Script" uid="uid://dxe6yvkhcqq17" path="res://src/framework/components/shadow_component.gd" id="29_shadow"]
+[ext_resource type="Texture2D" uid="uid://b6rdk0k80ijne" path="res://assets/character/xiaopao/Doctor_0_2.png" id="30_4qqqd"]
+[ext_resource type="PackedScene" path="res://src/content/heroes/xiaopao/abilities/xiaopao_passive_stub.tscn" id="30_passive_ability"]
+[ext_resource type="PackedScene" path="res://src/content/heroes/xiaopao/abilities/xiaopao_attack.tscn" id="31_basic_attack"]
+[ext_resource type="Texture2D" uid="uid://dqd7d0xo4vxtw" path="res://assets/character/xiaopao/Doctor_0_3.png" id="31_qhccl"]
+[ext_resource type="Texture2D" uid="uid://8lm2a3u46jpw" path="res://assets/character/xiaopao/Doctor_0_4.png" id="32_fpm0o"]
+[ext_resource type="PackedScene" path="res://src/content/heroes/xiaopao/abilities/rocket_jump.tscn" id="32_q_skill"]
+[ext_resource type="Texture2D" uid="uid://iuimt3pci2bn" path="res://assets/character/xiaopao/Doctor_0_5.png" id="33_2palj"]
+[ext_resource type="PackedScene" path="res://src/content/heroes/xiaopao/abilities/rapid_fire.tscn" id="33_w_skill"]
+[ext_resource type="PackedScene" path="res://src/content/heroes/xiaopao/abilities/explosive_charge.tscn" id="34_e_skill"]
+[ext_resource type="Texture2D" uid="uid://njb1k64kx68a" path="res://assets/character/xiaopao/Doctor_0_6.png" id="34_sfuu3"]
+[ext_resource type="PackedScene" path="res://src/content/heroes/xiaopao/abilities/devastating_shot.tscn" id="35_r_skill"]
+[ext_resource type="Texture2D" uid="uid://cdil3uht14l4k" path="res://assets/character/xiaopao/Doctor_0_7.png" id="35_ts5xe"]
+[ext_resource type="Texture2D" uid="uid://12psolijitih" path="res://assets/character/xiaopao/Doctor_0_8.png" id="36_ibaub"]
+[ext_resource type="Texture2D" uid="uid://majf2etkobng" path="res://assets/character/xiaopao/Doctor_0_9.png" id="37_n30si"]
+[ext_resource type="Texture2D" uid="uid://b8tcdi3vwcxjw" path="res://assets/character/xiaopao/Doctor_0_10.png" id="38_4ebo8"]
+[ext_resource type="Texture2D" uid="uid://c85qgsb5f5br3" path="res://assets/character/xiaopao/Doctor_0_11.png" id="39_n5mb5"]
+[ext_resource type="Texture2D" uid="uid://bd8t3nksdhw3b" path="res://assets/character/xiaopao/Doctor_0_12.png" id="40_5uiri"]
+[ext_resource type="Texture2D" uid="uid://b2a2kb42xoopa" path="res://assets/character/xiaopao/Doctor_0_13.png" id="41_w3v3h"]
+[ext_resource type="Texture2D" uid="uid://b0qudokld2pjo" path="res://assets/character/xiaopao/Doctor_0_14.png" id="42_70qqp"]
+[ext_resource type="Texture2D" uid="uid://nbnaenoe6wu3" path="res://assets/character/xiaopao/Doctor_0_15.png" id="43_2loiw"]
+[ext_resource type="Texture2D" uid="uid://cgc4vy5ubwdgu" path="res://assets/weapons/weapon_1.png" id="45_y0rlp"]
+[ext_resource type="Resource" path="res://resources/audio/configs/footstep_default.tres" id="48_footstep"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_roy55"]
+
+[sub_resource type="Animation" id="Animation_RESET"]
+length = 0.001
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_weapon"]
+_data = {
+&"RESET": SubResource("Animation_RESET")
+}
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_g2vtq"]
+shader = ExtResource("2_hp4bs")
+shader_parameter/hurt_color = Color(1, 1, 1, 1)
+shader_parameter/is_hurt = false
+shader_parameter/outline_color = Color(1, 1, 1, 1)
+shader_parameter/outline_width = 1.0
+shader_parameter/is_highlighted = false
+shader_parameter/base_outline_color = Color(0, 0, 0, 1)
+shader_parameter/base_outline_width = 0.0
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_hsluc"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("27_y0rlp")
+}],
+"loop": false,
+"name": &"die",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("28_nm7yp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29_evqes")
+}, {
+"duration": 1.0,
+"texture": ExtResource("30_4qqqd")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31_qhccl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32_fpm0o")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33_2palj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_sfuu3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("35_ts5xe")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("36_ibaub")
+}, {
+"duration": 1.0,
+"texture": ExtResource("37_n30si")
+}, {
+"duration": 1.0,
+"texture": ExtResource("38_4ebo8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("39_n5mb5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("40_5uiri")
+}, {
+"duration": 1.0,
+"texture": ExtResource("41_w3v3h")
+}, {
+"duration": 1.0,
+"texture": ExtResource("42_70qqp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("43_2loiw")
+}],
+"loop": true,
+"name": &"run",
+"speed": 15.0
+}]
+
+[sub_resource type="Curve" id="Curve_ihjo1"]
+_limits = [0.0, 2.0, 0.0, 1.0]
+_data = [Vector2(0, 1.5170277), 0.0, 0.0, 0, 0, Vector2(1, 0.49071193), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="Xiaopao" type="CharacterBody2D" unique_id=1162040876 groups=["character"]]
+script = ExtResource("1_7omxl")
+footstep_clip = ExtResource("48_footstep")
+stats = ExtResource("14_stats_res")
+
+[node name="Components" type="Node2D" parent="." unique_id=430124209]
+
+[node name="HealthComponent" type="Node" parent="Components" unique_id=1393930368]
+script = ExtResource("15_health")
+
+[node name="MoverComponent" type="Node" parent="Components" unique_id=2012207465]
+script = ExtResource("16_mover")
+
+[node name="CommandReceiverComponent" type="Node" parent="Components" unique_id=1512136599]
+script = ExtResource("21_cmd")
+
+[node name="PlayerInputController" type="Node" parent="Components" unique_id=1460843044]
+script = ExtResource("22_input")
+target_mask = 32
+
+[node name="PathfindingComponent" type="Node2D" parent="Components" unique_id=1821442184]
+script = ExtResource("27_path")
+
+[node name="AbilityController" type="Node" parent="Components" unique_id=375160650 node_paths=PackedStringArray("basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4")]
+script = ExtResource("3_u4c7w")
+basic_attack = NodePath("XiaopaoAttack")
+passive_ability = NodePath("XiaopaoPassiveStub")
+slot_1 = NodePath("RapidFire")
+slot_2 = NodePath("RocketJump")
+slot_3 = NodePath("ExplosiveCharge")
+slot_4 = NodePath("DevastatingShot")
+
+[node name="XiaopaoAttack" parent="Components/AbilityController" unique_id=1606331870 instance=ExtResource("31_basic_attack")]
+
+[node name="XiaopaoPassiveStub" parent="Components/AbilityController" unique_id=1469677072 instance=ExtResource("30_passive_ability")]
+
+[node name="RocketJump" parent="Components/AbilityController" unique_id=844537162 instance=ExtResource("32_q_skill")]
+
+[node name="RapidFire" parent="Components/AbilityController" unique_id=1745178238 instance=ExtResource("33_w_skill")]
+
+[node name="ExplosiveCharge" parent="Components/AbilityController" unique_id=853405298 instance=ExtResource("34_e_skill")]
+
+[node name="DevastatingShot" parent="Components/AbilityController" unique_id=532090832 instance=ExtResource("35_r_skill")]
+
+[node name="Hurtbox" type="Area2D" parent="Components" unique_id=1982641597]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("20_hurtbox")
+team = "Character"
+
+[node name="AudioListener2D" type="AudioListener2D" parent="Components" unique_id=529561662]
+current = true
+
+[node name="RangeIndicator" type="Node2D" parent="Components" unique_id=1127821800]
+script = ExtResource("26_range")
+
+[node name="ShadowComponent" type="Node2D" parent="Components" unique_id=205184059]
+script = ExtResource("29_shadow")
+shadow_width_ratio = 1.0
+height_offset = -1.0
+
+[node name="OverheadVitalsBarComponent" type="Node" parent="Components" unique_id=1345701280]
+script = ExtResource("29_overhead_bar_comp")
+bar_offset = Vector2(0, -30)
+shield_segment_mode = 0
+
+[node name="PhysicsCollision" type="CollisionShape2D" parent="." unique_id=16522610]
+position = Vector2(0, 7)
+scale = Vector2(0.8, 0.8)
+shape = SubResource("CircleShape2D_roy55")
+
+[node name="FSM" type="Node" parent="." unique_id=813505409 node_paths=PackedStringArray("initial_state")]
+script = ExtResource("17_fsm")
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="FSM" unique_id=1650707585]
+script = ExtResource("18_idle")
+
+[node name="Move" type="Node" parent="FSM" unique_id=1752742550]
+script = ExtResource("19_move")
+
+[node name="Chase" type="Node" parent="FSM" unique_id=1796808542]
+script = ExtResource("24_chase")
+
+[node name="Attack" type="Node" parent="FSM" unique_id=2046390688]
+script = ExtResource("25_attack")
+
+[node name="Visual" type="Node2D" parent="." unique_id=1194127540]
+script = ExtResource("2_visual")
+weapon_forward_offset_degrees = 0.0
+
+[node name="WeaponAnimation" type="AnimationPlayer" parent="Visual" unique_id=1773875261]
+libraries/ = SubResource("AnimationLibrary_weapon")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visual" unique_id=727448478]
+texture_filter = 1
+material = SubResource("ShaderMaterial_g2vtq")
+sprite_frames = SubResource("SpriteFrames_hsluc")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="Weapon" type="Sprite2D" parent="Visual" unique_id=2109277746]
+texture_filter = 1
+position = Vector2(3.000001, 10)
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("45_y0rlp")
+offset = Vector2(25, 0)
+
+[node name="HitParticles" parent="Visual" unique_id=1632781599 instance=ExtResource("28_hit_vfx")]
+
+[node name="FootstepEffect" type="Node2D" parent="Visual" unique_id=507785853]
+position = Vector2(1, 16)
+scale = Vector2(0.2, 0.2)
+script = ExtResource("12_dk1vr")
+
+[node name="CPUParticles2D" type="CPUParticles2D" parent="Visual/FootstepEffect" unique_id=1163023487]
+position = Vector2(6.6666656, -1.4305115e-06)
+emitting = false
+amount = 10
+lifetime = 0.4
+one_shot = true
+explosiveness = 1.0
+randomness = 1.0
+lifetime_randomness = 0.5
+emission_shape = 1
+emission_sphere_radius = 7.0
+direction = Vector2(0, -1)
+spread = 120.0
+gravity = Vector2(0, 80)
+initial_velocity_min = 80.0
+initial_velocity_max = 120.0
+scale_amount_curve = SubResource("Curve_ihjo1")
+
+[node name="CPUParticles2D2" type="CPUParticles2D" parent="Visual/FootstepEffect" unique_id=70887147]
+position = Vector2(-13.333333, -1.4305115e-06)
+emitting = false
+amount = 10
+lifetime = 0.4
+one_shot = true
+explosiveness = 1.0
+randomness = 1.0
+lifetime_randomness = 0.5
+emission_shape = 1
+emission_sphere_radius = 7.0
+direction = Vector2(0, -1)
+spread = 120.0
+gravity = Vector2(0, 80)
+initial_velocity_min = 80.0
+initial_velocity_max = 120.0
+scale_amount_curve = SubResource("Curve_ihjo1")
+
+[connection signal="animation_finished" from="Visual/AnimatedSprite2D" to="Visual" method="_on_animated_sprite_2d_animation_finished"]

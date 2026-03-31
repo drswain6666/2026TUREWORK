@@ -235,3 +235,15 @@ func _is_serial_valid(serial: int) -> bool:
 
 func is_passive_skill() -> bool:
 	return stats != null and stats.is_passive_skill_type()
+
+func register_embedded_passives(caster: Node) -> void:
+	for child in get_children():
+		if child is AbilityEmbeddedPassiveComponent:
+			(child as AbilityEmbeddedPassiveComponent).register_passive(caster, self)
+
+
+func unregister_embedded_passives() -> void:
+	for child in get_children():
+		if child is AbilityEmbeddedPassiveComponent:
+			(child as AbilityEmbeddedPassiveComponent).unregister_passive()
+

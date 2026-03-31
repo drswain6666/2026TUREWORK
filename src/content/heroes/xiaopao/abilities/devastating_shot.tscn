@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://bpaaxm13wwwuu"]
+
+[ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ab"]
+[ext_resource type="Resource" uid="uid://c3jbxqq1rn8rf" path="res://resources/stats/abilities/xiaopao/21115.tres" id="2_st"]
+[ext_resource type="Script" uid="uid://c16btl481tngq" path="res://src/framework/abilities/components/ability_target_unit_under_cursor.gd" id="3_tgt"]
+[ext_resource type="Script" uid="uid://ci7f4rcjapq7t" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="4_sp"]
+[ext_resource type="PackedScene" uid="uid://cq3j1crhxt8fd" path="res://src/content/manifestation/xiaopao/xiaopao_devastating_manifest.tscn" id="5_man"]
+[ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="6_ps"]
+[ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_magic.tres" id="7_snd"]
+
+[node name="DevastatingShot" type="Node" unique_id=1654942954]
+script = ExtResource("1_ab")
+stats = ExtResource("2_st")
+
+[node name="AbilityTargetUnitUnderCursor" type="Node" parent="." unique_id=1799637925]
+script = ExtResource("3_tgt")
+
+[node name="AbilitySpawnManifest" type="Node" parent="." unique_id=826832733]
+script = ExtResource("4_sp")
+manifest_scene = ExtResource("5_man")
+
+[node name="AbilityPlaySound" type="Node" parent="." unique_id=1696349903]
+script = ExtResource("6_ps")
+audio_config = ExtResource("7_snd")

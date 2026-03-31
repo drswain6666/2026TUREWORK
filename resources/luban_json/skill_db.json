@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-03-21T13:51:19.615613+00:00",
+  "generated_at": "2026-03-31T01:35:29.433009+00:00",
   "progression_constants": {
     "upgrade_cost_constant": 1,
     "initial_skill_points": 1,
@@ -26,7 +26,7 @@
       "energy_cost": 0.0,
       "tracking_range": 200.0,
       "ability_range": 150.0,
-      "icon_path": "",
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc1264.png",
       "stats_path": "res://resources/stats/abilities/20001.tres",
       "ability_scene_path": "res://src/content/abilities/instances/enemy/fireball_ability.tscn",
       "damage_strategy": {
@@ -38,7 +38,8 @@
           },
           {
             "sub_resource_id": "DamageScaling_2",
-            "source": 1
+            "source": 1,
+            "coefficient": 1.0
           }
         ]
       },
@@ -63,7 +64,7 @@
       "energy_cost": 0.0,
       "tracking_range": 1000.0,
       "ability_range": 40.0,
-      "icon_path": "",
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc1287.png",
       "stats_path": "res://resources/stats/abilities/20002.tres",
       "ability_scene_path": "res://src/content/abilities/instances/enemy/skeleton_stash.tscn",
       "damage_strategy": {
@@ -75,7 +76,8 @@
           },
           {
             "sub_resource_id": "DamageScaling_2",
-            "source": 1
+            "source": 1,
+            "coefficient": 1.0
           }
         ]
       },
@@ -100,7 +102,7 @@
       "energy_cost": 20.0,
       "tracking_range": 300.0,
       "ability_range": 100.0,
-      "icon_path": "",
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc1256.png",
       "stats_path": "res://resources/stats/abilities/20003.tres",
       "ability_scene_path": "res://src/content/heroes/garen/abilities/weapon_throw_ability.tscn",
       "damage_strategy": {
@@ -112,14 +114,12 @@
           },
           {
             "sub_resource_id": "DamageScaling_2",
-            "source": 1
+            "source": 1,
+            "coefficient": 1.0
           }
         ]
       },
-      "parameters": {
-        "range": 300.0,
-        "speed": 400.0
-      }
+      "parameters": {}
     },
     "20004": {
       "skill_id": "20004",
@@ -181,7 +181,8 @@
           },
           {
             "sub_resource_id": "DamageScaling_2",
-            "source": 1
+            "source": 1,
+            "coefficient": 1.0
           }
         ]
       },
@@ -252,13 +253,11 @@
           {
             "sub_resource_id": "DamageScaling_2",
             "source": 1,
-            "coefficient": 0.5
+            "coefficient": 1.0
           }
         ]
       },
-      "parameters": {
-        "duration": 7.0
-      }
+      "parameters": {}
     },
     "20008": {
       "skill_id": "20008",
@@ -288,7 +287,7 @@
       "ability_scene_path": "res://src/content/heroes/garen/abilities/demacian_justice.tscn",
       "damage_strategy": {
         "sub_resource_id": "DamageCalculationStrategy_1",
-        "damage_type": 1,
+        "damage_type": 0,
         "scalings": [
           {
             "sub_resource_id": "DamageScaling_1",
@@ -296,8 +295,8 @@
           },
           {
             "sub_resource_id": "DamageScaling_2",
-            "source": 2,
-            "coefficient": 0.25
+            "source": 1,
+            "coefficient": 1.0
           }
         ]
       },
@@ -320,9 +319,9 @@
       "recovery_duration": 0.0,
       "can_move_during_recovery": true,
       "energy_cost": 0.0,
-      "tracking_range": 50.0,
-      "ability_range": 50.0,
-      "icon_path": "",
+      "tracking_range": 40.0,
+      "ability_range": 40.0,
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc1255.png",
       "stats_path": "res://resources/stats/abilities/garen/20009.tres",
       "ability_scene_path": "res://src/content/heroes/garen/abilities/slash_ability.tscn",
       "damage_strategy": {
@@ -334,7 +333,8 @@
           },
           {
             "sub_resource_id": "DamageScaling_2",
-            "source": 1
+            "source": 1,
+            "coefficient": 1.0
           }
         ]
       },
@@ -376,15 +376,15 @@
       "skill_name": "弩箭射击",
       "description": "远程普通攻击",
       "is_passive": false,
-      "cooldown": -1.0,
+      "cooldown": 0.0,
       "windup_duration": 0.0,
       "active_duration": 0.1,
       "recovery_duration": 1.0,
       "can_move_during_recovery": true,
       "energy_cost": 0.0,
-      "tracking_range": 200.0,
-      "ability_range": 200.0,
-      "icon_path": "",
+      "tracking_range": 170.0,
+      "ability_range": 170.0,
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc1234.png",
       "stats_path": "res://resources/stats/abilities/vayne/20011.tres",
       "ability_scene_path": "res://src/content/heroes/vayne/abilities/vayne_attack.tscn",
       "damage_strategy": {
@@ -396,13 +396,12 @@
           },
           {
             "sub_resource_id": "DamageScaling_2",
-            "source": 1
+            "source": 1,
+            "coefficient": 1.0
           }
         ]
       },
-      "parameters": {
-        "speed": 400.0
-      }
+      "parameters": {}
     },
     "20012": {
       "skill_id": "20012",
@@ -488,12 +487,21 @@
       "icon_path": "res://assets/icon/Separated Files/64x64/fc1202.png",
       "stats_path": "res://resources/stats/abilities/vayne/20014.tres",
       "ability_scene_path": "res://src/content/heroes/vayne/abilities/condemn.tscn",
-      "damage_strategy": {},
-      "parameters": {
-        "damage": 50.0,
-        "knockback_force": 400.0,
-        "speed": 400.0
-      }
+      "damage_strategy": {
+        "sub_resource_id": "DamageCalculationStrategy_condemn",
+        "scalings": [
+          {
+            "sub_resource_id": "DamageScaling_condemn_base",
+            "coefficient": 50.0
+          },
+          {
+            "sub_resource_id": "DamageScaling_condemn_ad",
+            "source": 1,
+            "coefficient": 1.0
+          }
+        ]
+      },
+      "parameters": {}
     },
     "20015": {
       "skill_id": "20015",
@@ -522,6 +530,213 @@
       "stats_path": "res://resources/stats/abilities/vayne/20015.tres",
       "ability_scene_path": "res://src/content/heroes/vayne/abilities/final_hour.tscn",
       "damage_strategy": {},
+      "parameters": {}
+    },
+    "21110": {
+      "skill_id": "21110",
+      "initial_level": 1,
+      "max_level": 1,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/xiaopao_21110_lv1.tres"
+      },
+      "skill_type": "passive_ability",
+      "skill_name": "射程成长",
+      "description": "随英雄等级获得「普攻射程点数」，每 1 点增加 10 像素普攻距离；实际数值由角色成长表与属性结算。本被动仅为说明，不附加任何战斗效果。",
+      "is_passive": true,
+      "cooldown": 0.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 0.0,
+      "tracking_range": 0.0,
+      "ability_range": 0.0,
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc991.png",
+      "stats_path": "res://resources/stats/abilities/xiaopao/21110.tres",
+      "ability_scene_path": "res://src/content/heroes/xiaopao/abilities/xiaopao_passive_stub.tscn",
+      "damage_strategy": {},
+      "parameters": {}
+    },
+    "21111": {
+      "skill_id": "21111",
+      "initial_level": 1,
+      "max_level": 1,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/xiaopao_21111_lv1.tres"
+      },
+      "skill_type": "basic_attack",
+      "skill_name": "小炮普攻",
+      "description": "远程普通攻击",
+      "is_passive": false,
+      "cooldown": 0.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.1,
+      "recovery_duration": 1.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 0.0,
+      "tracking_range": 170.0,
+      "ability_range": 170.0,
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc991.png",
+      "stats_path": "res://resources/stats/abilities/xiaopao/21111.tres",
+      "ability_scene_path": "res://src/content/heroes/xiaopao/abilities/xiaopao_attack.tscn",
+      "damage_strategy": {
+        "sub_resource_id": "DamageCalculationStrategy_1",
+        "scalings": [
+          {
+            "sub_resource_id": "DamageScaling_1",
+            "coefficient": 15.0
+          },
+          {
+            "sub_resource_id": "DamageScaling_2",
+            "source": 1,
+            "coefficient": 1.0
+          }
+        ]
+      },
+      "parameters": {}
+    },
+    "21112": {
+      "skill_id": "21112",
+      "initial_level": 1,
+      "max_level": 5,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/xiaopao_21112_lv1.tres",
+        "2": "res://resources/stats/abilities/levels/xiaopao_21112_lv2.tres",
+        "3": "res://resources/stats/abilities/levels/xiaopao_21112_lv3.tres",
+        "4": "res://resources/stats/abilities/levels/xiaopao_21112_lv4.tres",
+        "5": "res://resources/stats/abilities/levels/xiaopao_21112_lv5.tres"
+      },
+      "skill_type": "active_skill",
+      "skill_name": "急速射击",
+      "description": "开关：提高攻速、降低移速，消耗能量。",
+      "is_passive": false,
+      "cooldown": -1.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 10.0,
+      "tracking_range": 0.0,
+      "ability_range": 0.0,
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc986.png",
+      "stats_path": "res://resources/stats/abilities/xiaopao/21112.tres",
+      "ability_scene_path": "res://src/content/heroes/xiaopao/abilities/rapid_fire.tscn",
+      "damage_strategy": {},
+      "parameters": {}
+    },
+    "21113": {
+      "skill_id": "21113",
+      "initial_level": 1,
+      "max_level": 5,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/xiaopao_21113_lv1.tres",
+        "2": "res://resources/stats/abilities/levels/xiaopao_21113_lv2.tres",
+        "3": "res://resources/stats/abilities/levels/xiaopao_21113_lv3.tres",
+        "4": "res://resources/stats/abilities/levels/xiaopao_21113_lv4.tres",
+        "5": "res://resources/stats/abilities/levels/xiaopao_21113_lv5.tres"
+      },
+      "skill_type": "active_skill",
+      "skill_name": "火箭跳跃",
+      "description": "向鼠标方向快速位移；不消耗能量。",
+      "is_passive": false,
+      "cooldown": 10.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 0.0,
+      "tracking_range": 0.0,
+      "ability_range": 0.0,
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc981.png",
+      "stats_path": "res://resources/stats/abilities/xiaopao/21113.tres",
+      "ability_scene_path": "res://src/content/heroes/xiaopao/abilities/rocket_jump.tscn",
+      "damage_strategy": {},
+      "parameters": {}
+    },
+    "21114": {
+      "skill_id": "21114",
+      "initial_level": 1,
+      "max_level": 5,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/xiaopao_21114_lv1.tres",
+        "2": "res://resources/stats/abilities/levels/xiaopao_21114_lv2.tres",
+        "3": "res://resources/stats/abilities/levels/xiaopao_21114_lv3.tres",
+        "4": "res://resources/stats/abilities/levels/xiaopao_21114_lv4.tres",
+        "5": "res://resources/stats/abilities/levels/xiaopao_21114_lv5.tres"
+      },
+      "skill_type": "active_skill",
+      "skill_name": "爆炸火花",
+      "description": "投掷手雷造成范围伤害；被动：普攻击杀触发周围 AOE。",
+      "is_passive": false,
+      "cooldown": 2.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 10.0,
+      "tracking_range": 200.0,
+      "ability_range": 200.0,
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc987.png",
+      "stats_path": "res://resources/stats/abilities/xiaopao/21114.tres",
+      "ability_scene_path": "res://src/content/heroes/xiaopao/abilities/explosive_charge.tscn",
+      "damage_strategy": {
+        "sub_resource_id": "DamageCalculationStrategy_1",
+        "scalings": [
+          {
+            "sub_resource_id": "DamageScaling_1",
+            "coefficient": 10.0
+          },
+          {
+            "sub_resource_id": "DamageScaling_2",
+            "source": 1,
+            "coefficient": 1.0
+          }
+        ]
+      },
+      "parameters": {
+        "passive_splash_radius": 84.0
+      }
+    },
+    "21115": {
+      "skill_id": "21115",
+      "initial_level": 1,
+      "max_level": 5,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/xiaopao_21115_lv1.tres",
+        "2": "res://resources/stats/abilities/levels/xiaopao_21115_lv2.tres",
+        "3": "res://resources/stats/abilities/levels/xiaopao_21115_lv3.tres",
+        "4": "res://resources/stats/abilities/levels/xiaopao_21115_lv4.tres",
+        "5": "res://resources/stats/abilities/levels/xiaopao_21115_lv5.tres"
+      },
+      "skill_type": "active_skill",
+      "skill_name": "毁灭射击",
+      "description": "对单体造成巨额伤害，扇形击退并眩晕周围敌人。",
+      "is_passive": false,
+      "cooldown": 2.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 10.0,
+      "tracking_range": 300.0,
+      "ability_range": 300.0,
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc990.png",
+      "stats_path": "res://resources/stats/abilities/xiaopao/21115.tres",
+      "ability_scene_path": "res://src/content/heroes/xiaopao/abilities/devastating_shot.tscn",
+      "damage_strategy": {
+        "sub_resource_id": "DamageCalculationStrategy_1",
+        "scalings": [
+          {
+            "sub_resource_id": "DamageScaling_1",
+            "coefficient": 45.0
+          },
+          {
+            "sub_resource_id": "DamageScaling_2",
+            "source": 1,
+            "coefficient": 1.0
+          }
+        ]
+      },
       "parameters": {}
     }
   },
@@ -651,6 +866,48 @@
       "slot_name": "slot_4",
       "skill_id": "20008",
       "skill_scene_path": "res://src/content/heroes/garen/abilities/demacian_justice.tscn"
+    },
+    {
+      "owner_id": "xiaopao",
+      "owner_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "slot_name": "basic_attack",
+      "skill_id": "21111",
+      "skill_scene_path": "res://src/content/heroes/xiaopao/abilities/xiaopao_attack.tscn"
+    },
+    {
+      "owner_id": "xiaopao",
+      "owner_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "slot_name": "passive_ability",
+      "skill_id": "21110",
+      "skill_scene_path": "res://src/content/heroes/xiaopao/abilities/xiaopao_passive_stub.tscn"
+    },
+    {
+      "owner_id": "xiaopao",
+      "owner_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "slot_name": "slot_1",
+      "skill_id": "21112",
+      "skill_scene_path": "res://src/content/heroes/xiaopao/abilities/rapid_fire.tscn"
+    },
+    {
+      "owner_id": "xiaopao",
+      "owner_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "slot_name": "slot_2",
+      "skill_id": "21113",
+      "skill_scene_path": "res://src/content/heroes/xiaopao/abilities/rocket_jump.tscn"
+    },
+    {
+      "owner_id": "xiaopao",
+      "owner_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "slot_name": "slot_3",
+      "skill_id": "21114",
+      "skill_scene_path": "res://src/content/heroes/xiaopao/abilities/explosive_charge.tscn"
+    },
+    {
+      "owner_id": "xiaopao",
+      "owner_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "slot_name": "slot_4",
+      "skill_id": "21115",
+      "skill_scene_path": "res://src/content/heroes/xiaopao/abilities/devastating_shot.tscn"
     }
   ]
 }

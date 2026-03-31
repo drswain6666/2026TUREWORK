@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://cq3j1crhxt8fd"]
+
+[ext_resource type="Script" uid="uid://duv2mkilowanh" path="res://src/framework/abilities/base/projectile_splash_knockback_manifest.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="3_spawner"]
+[ext_resource type="Resource" uid="uid://bhuelkywt5uls" path="res://resources/audio/configs/projectile_hit_common.tres" id="4_hit"]
+[ext_resource type="Texture2D" uid="uid://cpeq4qdp0x51t" path="res://assets/bullet/bullet_125.png" id="4_njhp0"]
+[ext_resource type="Script" uid="uid://y0q2kn21cvmv" path="res://src/framework/components/combat/hit_effect_component.gd" id="5_fx"]
+[ext_resource type="Resource" uid="uid://dpnwggs8vjf07" path="res://resources/system/hit_effects/standard_hit.tres" id="6_std"]
+[ext_resource type="PackedScene" uid="uid://c57docegklq2" path="res://src/content/vfx/xiaopao_devastating_hit_vfx.tscn" id="7_primary_hit_vfx"]
+
+[node name="XiaopaoDevastatingManifest" type="Node2D" unique_id=483805674]
+z_index = 100
+script = ExtResource("1_script")
+splash_knockback = 100.0
+primary_hit_world_vfx = ExtResource("7_primary_hit_vfx")
+speed = 520.0
+max_distance = 900.0
+rotating = true
+rotation_speed = 0.0
+hit_sound = ExtResource("4_hit")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1155127908]
+texture_filter = 1
+scale = Vector2(1.2, 1.2)
+texture = ExtResource("4_njhp0")
+
+[node name="HitboxSpawner" type="Node2D" parent="." unique_id=1258722825]
+script = ExtResource("3_spawner")
+shape_type = 2
+radius = 12.0
+rect_size = Vector2(20, 15)
+metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"
+
+[node name="HitEffectComponent" type="Node" parent="." unique_id=888496888]
+script = ExtResource("5_fx")
+hit_effect_data = ExtResource("6_std")
+metadata/_custom_type_script = "uid://y0q2kn21cvmv"

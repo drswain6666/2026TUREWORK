@@ -9,23 +9,16 @@
 ## [br]• [b]动态策略[/b]：需要目标信息（TARGET_MISSING_HEALTH）
 ## [br]  - Hitbox 命中时计算，或用于直接伤害组件
 ## [br][br]
+## [b]当前项目约定：[/b]技能与子弹 Hitbox 默认使用「固定基础伤害 + 100% 攻击力」的[b]物理[/b]策略；
+## [br]基础值按等级配在 [AbilityStats.damage_strategy] 的 [DamageScaling]（[code]BASE_DAMAGE[/code]）上，AD 项固定为系数 [code]1.0[/code]。
+## [br]可用 [method create_physical_flat_plus_full_ad] 在代码里快速拼出同构策略（导表仍以 .tres 子资源为准）。
+## [br][br]
 ## [b]使用示例：[/b]
 ## [codeblock]
 ## # 基础攻击：固定伤害 + 攻击力×1.0
-## var basic_attack = DamageCalculationStrategy.new()
-## basic_attack.damage_type = DamageType.Type.PHYSICAL
-## basic_attack.scalings = [
-##     DamageScaling.new(BASE_DAMAGE, 50.0),
-##     DamageScaling.new(ATTACK_POWER, 1.0)
-## ]
+## var basic_attack = DamageCalculationStrategy.create_physical_flat_plus_full_ad(50.0)
 ## 
-## # 斩杀技能：基础伤害 + 已损失生命值×25%
-## var execute = DamageCalculationStrategy.new()
-## execute.damage_type = DamageType.Type.TRUE
-## execute.scalings = [
-##     DamageScaling.new(BASE_DAMAGE, 150.0),
-##     DamageScaling.new(TARGET_MISSING_HEALTH, 0.25)
-## ]
+## # 斩杀技能（需目标信息）：在 .tres 中配置 [code]TARGET_MISSING_HEALTH[/code] 等动态项。
 ## [/codeblock]
 class_name DamageCalculationStrategy
 extends Resource
@@ -36,6 +29,20 @@ extends Resource
 ## 伤害加成项数组
 ## [br]每个加成项定义一种属性对伤害的贡献
 @export var scalings: Array[DamageScaling] = []
+
+
+## 物理伤害：[param base_damage] + 攻击力×1.0（静态结算，不依赖目标属性）。
+static func create_physical_flat_plus_full_ad(base_damage: float) -> DamageCalculationStrategy:
+	var strategy := DamageCalculationStrategy.new()
+	strategy.damage_type = DamageType.Type.PHYSICAL
+	var flat := DamageScaling.new()
+	flat.source = DamageScaling.ScalingSource.BASE_DAMAGE
+	flat.coefficient = base_damage
+	var ad := DamageScaling.new()
+	ad.source = DamageScaling.ScalingSource.ATTACK_POWER
+	ad.coefficient = 1.0
+	strategy.scalings = [flat, ad]
+	return strategy
 
 
 ## 检查是否需要目标信息

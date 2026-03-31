@@ -80,6 +80,23 @@ def _parse_parameters_json(text: str) -> str:
         return "{}"
 
 
+def _fallback_base_stats_path_for_level(level_file: Path) -> Path | None:
+    """等级 .tres 未内嵌 damage_strategy 时，从对应技能基座 .tres 取伤害（如成长技能主文件）。"""
+    abilities_dir = level_file.parent.parent
+    if abilities_dir.name != "abilities":
+        return None
+    name = level_file.name
+    m = re.match(r"^(.+)_(\d+)_lv\d+\.tres$", name, re.I)
+    if m:
+        p = abilities_dir / m.group(1) / f"{m.group(2)}.tres"
+        return p if p.exists() else None
+    m2 = re.match(r"^(\d+)_lv\d+\.tres$", name, re.I)
+    if m2:
+        p = abilities_dir / f"{m2.group(1)}.tres"
+        return p if p.exists() else None
+    return None
+
+
 def _parse_damage_strategy_json(text: str) -> str:
     value = _pick(text, r'damage_strategy\s*=\s*SubResource\("([^"]+)"\)', "")
     if not value:
@@ -134,6 +151,17 @@ def parse_tres_skill(path: Path) -> dict | None:
     skill_id = _pick(text, r'skill_id\s*=\s*&"([^"]+)"', path.stem)
     if not skill_id:
         return None
+    dmg_json = _parse_damage_strategy_json(text)
+    try:
+        _dj = json.loads(dmg_json)
+        need_damage_fallback = not _dj.get("scalings")
+    except json.JSONDecodeError:
+        need_damage_fallback = True
+    if need_damage_fallback:
+        base_p = _fallback_base_stats_path_for_level(path)
+        if base_p is not None:
+            base_text = base_p.read_text(encoding="utf-8", errors="ignore")
+            dmg_json = _parse_damage_strategy_json(base_text)
     return {
         "skill_id": str(skill_id),
         "skill_name": _pick(text, r'ability_name\s*=\s*"([^"]*)"', ""),
@@ -149,7 +177,7 @@ def parse_tres_skill(path: Path) -> dict | None:
         "tracking_range": float(_pick(text, r"tracking_range\s*=\s*([-\d.]+)", "300")),
         "ability_range": float(_pick(text, r"ability_range\s*=\s*([-\d.]+)", "100")),
         "parameters_json": _parse_parameters_json(text),
-        "damage_strategy_json": _parse_damage_strategy_json(text),
+        "damage_strategy_json": dmg_json,
         "inspector_growth_mode": _pick(text, r"inspector_growth_mode\s*=\s*(true|false)", "false").lower() == "true",
     }
 

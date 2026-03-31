@@ -3,6 +3,8 @@
 ## 投射物技能（火球、箭矢等）的视觉表现基类。
 ## [br]继承自 [AbilityManifest]，处理投射物的移动、命中和销毁。
 ## [br][br]
+## [b]数据边界：[/b]飞行速度、最大距离、旋转等由本场景 [code]@export[/code] 配置，策划改子弹即打开对应 Manifest 场景。[b]不在[/b]此从 [AbilityStats.parameters] 覆盖运动参数。伤害结算仍走技能的 [member AbilityStats.damage_strategy]（经 [HitboxSpawner] 注入 Hitbox），与技能等级表一致。
+## [br][br]
 ## [b]特性：[/b]
 ## [br]• 沿直线飞行直到命中目标或达到最大距离
 ## [br]• 支持旋转飞行效果
@@ -56,11 +58,6 @@ func activate(p_context: AbilityContext) -> void:
 	# 保存上下文到成员变量（基类定义）
 	context = p_context
 	projectile_fired.emit()
-	
-	# 从 Stats 读取最新属性覆盖默认值
-	if p_context.ability.stats:
-		damage = p_context.ability.stats.parameters.get("damage", damage)
-		speed = p_context.ability.stats.parameters.get("speed", speed)
 	
 	# 获取施法者阵营
 	var caster_team: String = "Neutral"

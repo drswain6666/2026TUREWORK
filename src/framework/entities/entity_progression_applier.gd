@@ -7,6 +7,7 @@ extends RefCounted
 
 const ShieldComponentScript: Script = preload("res://src/framework/components/shield_component.gd")
 const EnergyComponentScript: Script = preload("res://src/framework/components/energy_component.gd")
+const AbilityControllerScript: Script = preload("res://src/framework/abilities/base/ability_controller.gd")
 const _EntityProgressionResolverScript = preload("res://src/framework/entities/entity_progression_resolver.gd")
 
 
@@ -31,6 +32,7 @@ static func sync_stats_resource(stats: EntityStats, entry: LevelBaseStatsEntry) 
 	stats.energy_current = entry.energy_current
 	stats.energy_regen_per_second = entry.energy_regen_per_second
 	stats.health_regen_per_second = entry.health_regen_per_second
+	stats.attack_range_points = entry.attack_range_points
 
 
 static func apply_level(
@@ -64,6 +66,7 @@ static func apply_level(
 		stat_container.set_base_stat(StatType.Type.DEFENSE, stats_entry.defense)
 		stat_container.set_base_stat(StatType.Type.CRIT_RATE, stats_entry.crit_rate)
 		stat_container.set_base_stat(StatType.Type.CRIT_DAMAGE, stats_entry.crit_damage)
+		stat_container.set_base_stat(StatType.Type.ATTACK_RANGE_POINTS, stats_entry.attack_range_points)
 		ProgressionEventBus.character_stat_changed.emit(StatType.Type.MAX_HEALTH, 0.0, stats_entry.max_health)
 	if hp:
 		hp.max_health = maxf(1.0, stats_entry.max_health)
@@ -82,3 +85,6 @@ static func apply_level(
 			energy.apply_level_stats_preserve_current(stats)
 		else:
 			energy.initialize_from_stats(stats)
+	var ability_controller: Node = entity.get_component(AbilityControllerScript) as Node
+	if ability_controller and ability_controller.has_method("_sync_sensor_range"):
+		ability_controller._sync_sensor_range()

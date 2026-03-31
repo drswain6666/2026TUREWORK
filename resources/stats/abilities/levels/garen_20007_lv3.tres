@@ -7,12 +7,12 @@
 
 [sub_resource type="Resource" id="DamageScaling_1"]
 script = ExtResource("2_scaling")
-coefficient = 29.0
+coefficient = 29
 
 [sub_resource type="Resource" id="DamageScaling_2"]
 script = ExtResource("2_scaling")
 source = 1
-coefficient = 0.7
+coefficient = 1
 
 [sub_resource type="Resource" id="DamageCalculationStrategy_1"]
 script = ExtResource("3_strategy")
@@ -28,7 +28,7 @@ cooldown = 0.0
 energy_cost = 35.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {
-"duration": 7.0
+"duration": 7.0,
 }
 
 skill_type = &"active_skill"

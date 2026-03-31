@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-03-29T08:24:45.414034+00:00",
+  "generated_at": "2026-03-30T14:10:09.991700+00:00",
   "professions": {
     "30001": {
       "profession_id": 30001,
@@ -26,7 +26,8 @@
       "energy_max": 151,
       "energy_current": 151,
       "energy_regen_per_second": 20.5,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30002": {
       "profession_id": 30002,
@@ -52,14 +53,15 @@
       "energy_max": 168,
       "energy_current": 168,
       "energy_regen_per_second": 25.6,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30003": {
       "profession_id": 30003,
       "level": 30,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 13480,
       "speed": 64.5,
       "attack_power": 97,
@@ -78,7 +80,35 @@
       "energy_max": 178,
       "energy_current": 178,
       "energy_regen_per_second": 23.7,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
+    },
+    "30004": {
+      "profession_id": 30004,
+      "level": 18,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3017,
+      "speed": 100,
+      "attack_power": 219,
+      "attack_speed": 4.4,
+      "defense": 34,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 273,
+      "shield_current": 273,
+      "shield_regen_per_second": 23.9,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 168,
+      "energy_current": 168,
+      "energy_regen_per_second": 25.6,
+      "health_regen_per_second": 0,
+      "attack_range_points": 20
     }
   },
   "professions_by_level": {
@@ -106,7 +136,8 @@
       "energy_max": 100,
       "energy_current": 100,
       "energy_regen_per_second": 12,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30001:2": {
       "profession_id": 30001,
@@ -132,7 +163,8 @@
       "energy_max": 103,
       "energy_current": 103,
       "energy_regen_per_second": 12.5,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30001:3": {
       "profession_id": 30001,
@@ -158,7 +190,8 @@
       "energy_max": 106,
       "energy_current": 106,
       "energy_regen_per_second": 13,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30001:4": {
       "profession_id": 30001,
@@ -184,7 +217,8 @@
       "energy_max": 109,
       "energy_current": 109,
       "energy_regen_per_second": 13.5,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30001:5": {
       "profession_id": 30001,
@@ -210,7 +244,8 @@
       "energy_max": 112,
       "energy_current": 112,
       "energy_regen_per_second": 14,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30001:6": {
       "profession_id": 30001,
@@ -236,7 +271,8 @@
       "energy_max": 115,
       "energy_current": 115,
       "energy_regen_per_second": 14.5,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30001:7": {
       "profession_id": 30001,
@@ -262,7 +298,8 @@
       "energy_max": 118,
       "energy_current": 118,
       "energy_regen_per_second": 15,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30001:8": {
       "profession_id": 30001,
@@ -288,7 +325,8 @@
       "energy_max": 121,
       "energy_current": 121,
       "energy_regen_per_second": 15.5,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30001:9": {
       "profession_id": 30001,
@@ -314,7 +352,8 @@
       "energy_max": 124,
       "energy_current": 124,
       "energy_regen_per_second": 16,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30001:10": {
       "profession_id": 30001,
@@ -340,7 +379,8 @@
       "energy_max": 127,
       "energy_current": 127,
       "energy_regen_per_second": 16.5,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30001:11": {
       "profession_id": 30001,
@@ -366,7 +406,8 @@
       "energy_max": 130,
       "energy_current": 130,
       "energy_regen_per_second": 17,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30001:12": {
       "profession_id": 30001,
@@ -392,7 +433,8 @@
       "energy_max": 133,
       "energy_current": 133,
       "energy_regen_per_second": 17.5,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30001:13": {
       "profession_id": 30001,
@@ -418,7 +460,8 @@
       "energy_max": 136,
       "energy_current": 136,
       "energy_regen_per_second": 18,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30001:14": {
       "profession_id": 30001,
@@ -444,7 +487,8 @@
       "energy_max": 139,
       "energy_current": 139,
       "energy_regen_per_second": 18.5,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30001:15": {
       "profession_id": 30001,
@@ -470,7 +514,8 @@
       "energy_max": 142,
       "energy_current": 142,
       "energy_regen_per_second": 19,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30001:16": {
       "profession_id": 30001,
@@ -496,7 +541,8 @@
       "energy_max": 145,
       "energy_current": 145,
       "energy_regen_per_second": 19.5,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30001:17": {
       "profession_id": 30001,
@@ -522,7 +568,8 @@
       "energy_max": 148,
       "energy_current": 148,
       "energy_regen_per_second": 20,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30001:18": {
       "profession_id": 30001,
@@ -548,7 +595,8 @@
       "energy_max": 151,
       "energy_current": 151,
       "energy_regen_per_second": 20.5,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 1
     },
     "30002:1": {
       "profession_id": 30002,
@@ -574,7 +622,8 @@
       "energy_max": 100,
       "energy_current": 100,
       "energy_regen_per_second": 12,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30002:2": {
       "profession_id": 30002,
@@ -600,7 +649,8 @@
       "energy_max": 104,
       "energy_current": 104,
       "energy_regen_per_second": 12.8,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30002:3": {
       "profession_id": 30002,
@@ -626,7 +676,8 @@
       "energy_max": 108,
       "energy_current": 108,
       "energy_regen_per_second": 13.6,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30002:4": {
       "profession_id": 30002,
@@ -652,7 +703,8 @@
       "energy_max": 112,
       "energy_current": 112,
       "energy_regen_per_second": 14.4,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30002:5": {
       "profession_id": 30002,
@@ -678,7 +730,8 @@
       "energy_max": 116,
       "energy_current": 116,
       "energy_regen_per_second": 15.2,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30002:6": {
       "profession_id": 30002,
@@ -704,7 +757,8 @@
       "energy_max": 120,
       "energy_current": 120,
       "energy_regen_per_second": 16,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30002:7": {
       "profession_id": 30002,
@@ -730,7 +784,8 @@
       "energy_max": 124,
       "energy_current": 124,
       "energy_regen_per_second": 16.8,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30002:8": {
       "profession_id": 30002,
@@ -756,7 +811,8 @@
       "energy_max": 128,
       "energy_current": 128,
       "energy_regen_per_second": 17.6,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30002:9": {
       "profession_id": 30002,
@@ -782,7 +838,8 @@
       "energy_max": 132,
       "energy_current": 132,
       "energy_regen_per_second": 18.4,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30002:10": {
       "profession_id": 30002,
@@ -808,7 +865,8 @@
       "energy_max": 136,
       "energy_current": 136,
       "energy_regen_per_second": 19.2,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30002:11": {
       "profession_id": 30002,
@@ -834,7 +892,8 @@
       "energy_max": 140,
       "energy_current": 140,
       "energy_regen_per_second": 20,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30002:12": {
       "profession_id": 30002,
@@ -860,7 +919,8 @@
       "energy_max": 144,
       "energy_current": 144,
       "energy_regen_per_second": 20.8,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30002:13": {
       "profession_id": 30002,
@@ -886,7 +946,8 @@
       "energy_max": 148,
       "energy_current": 148,
       "energy_regen_per_second": 21.6,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30002:14": {
       "profession_id": 30002,
@@ -912,7 +973,8 @@
       "energy_max": 152,
       "energy_current": 152,
       "energy_regen_per_second": 22.4,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30002:15": {
       "profession_id": 30002,
@@ -938,7 +1000,8 @@
       "energy_max": 156,
       "energy_current": 156,
       "energy_regen_per_second": 23.2,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30002:16": {
       "profession_id": 30002,
@@ -964,7 +1027,8 @@
       "energy_max": 160,
       "energy_current": 160,
       "energy_regen_per_second": 24,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30002:17": {
       "profession_id": 30002,
@@ -990,7 +1054,8 @@
       "energy_max": 164,
       "energy_current": 164,
       "energy_regen_per_second": 24.8,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30002:18": {
       "profession_id": 30002,
@@ -1016,14 +1081,15 @@
       "energy_max": 168,
       "energy_current": 168,
       "energy_regen_per_second": 25.6,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
     },
     "30003:1": {
       "profession_id": 30003,
       "level": 1,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 10000,
       "speed": 50,
       "attack_power": 10,
@@ -1042,14 +1108,15 @@
       "energy_max": 120,
       "energy_current": 120,
       "energy_regen_per_second": 15,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:2": {
       "profession_id": 30003,
       "level": 2,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 10120,
       "speed": 50.5,
       "attack_power": 13,
@@ -1068,14 +1135,15 @@
       "energy_max": 122,
       "energy_current": 122,
       "energy_regen_per_second": 15.3,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:3": {
       "profession_id": 30003,
       "level": 3,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 10240,
       "speed": 51,
       "attack_power": 16,
@@ -1094,14 +1162,15 @@
       "energy_max": 124,
       "energy_current": 124,
       "energy_regen_per_second": 15.6,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:4": {
       "profession_id": 30003,
       "level": 4,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 10360,
       "speed": 51.5,
       "attack_power": 19,
@@ -1120,14 +1189,15 @@
       "energy_max": 126,
       "energy_current": 126,
       "energy_regen_per_second": 15.9,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:5": {
       "profession_id": 30003,
       "level": 5,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 10480,
       "speed": 52,
       "attack_power": 22,
@@ -1146,14 +1216,15 @@
       "energy_max": 128,
       "energy_current": 128,
       "energy_regen_per_second": 16.2,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:6": {
       "profession_id": 30003,
       "level": 6,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 10600,
       "speed": 52.5,
       "attack_power": 25,
@@ -1172,14 +1243,15 @@
       "energy_max": 130,
       "energy_current": 130,
       "energy_regen_per_second": 16.5,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:7": {
       "profession_id": 30003,
       "level": 7,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 10720,
       "speed": 53,
       "attack_power": 28,
@@ -1198,14 +1270,15 @@
       "energy_max": 132,
       "energy_current": 132,
       "energy_regen_per_second": 16.8,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:8": {
       "profession_id": 30003,
       "level": 8,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 10840,
       "speed": 53.5,
       "attack_power": 31,
@@ -1224,14 +1297,15 @@
       "energy_max": 134,
       "energy_current": 134,
       "energy_regen_per_second": 17.1,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:9": {
       "profession_id": 30003,
       "level": 9,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 10960,
       "speed": 54,
       "attack_power": 34,
@@ -1250,14 +1324,15 @@
       "energy_max": 136,
       "energy_current": 136,
       "energy_regen_per_second": 17.4,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:10": {
       "profession_id": 30003,
       "level": 10,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 11080,
       "speed": 54.5,
       "attack_power": 37,
@@ -1276,14 +1351,15 @@
       "energy_max": 138,
       "energy_current": 138,
       "energy_regen_per_second": 17.7,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:11": {
       "profession_id": 30003,
       "level": 11,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 11200,
       "speed": 55,
       "attack_power": 40,
@@ -1302,14 +1378,15 @@
       "energy_max": 140,
       "energy_current": 140,
       "energy_regen_per_second": 18,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:12": {
       "profession_id": 30003,
       "level": 12,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 11320,
       "speed": 55.5,
       "attack_power": 43,
@@ -1328,14 +1405,15 @@
       "energy_max": 142,
       "energy_current": 142,
       "energy_regen_per_second": 18.3,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:13": {
       "profession_id": 30003,
       "level": 13,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 11440,
       "speed": 56,
       "attack_power": 46,
@@ -1354,14 +1432,15 @@
       "energy_max": 144,
       "energy_current": 144,
       "energy_regen_per_second": 18.6,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:14": {
       "profession_id": 30003,
       "level": 14,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 11560,
       "speed": 56.5,
       "attack_power": 49,
@@ -1380,14 +1459,15 @@
       "energy_max": 146,
       "energy_current": 146,
       "energy_regen_per_second": 18.9,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:15": {
       "profession_id": 30003,
       "level": 15,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 11680,
       "speed": 57,
       "attack_power": 52,
@@ -1406,14 +1486,15 @@
       "energy_max": 148,
       "energy_current": 148,
       "energy_regen_per_second": 19.2,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:16": {
       "profession_id": 30003,
       "level": 16,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 11800,
       "speed": 57.5,
       "attack_power": 55,
@@ -1432,14 +1513,15 @@
       "energy_max": 150,
       "energy_current": 150,
       "energy_regen_per_second": 19.5,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:17": {
       "profession_id": 30003,
       "level": 17,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 11920,
       "speed": 58,
       "attack_power": 58,
@@ -1458,14 +1540,15 @@
       "energy_max": 152,
       "energy_current": 152,
       "energy_regen_per_second": 19.8,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:18": {
       "profession_id": 30003,
       "level": 18,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 12040,
       "speed": 58.5,
       "attack_power": 61,
@@ -1484,14 +1567,15 @@
       "energy_max": 154,
       "energy_current": 154,
       "energy_regen_per_second": 20.1,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:19": {
       "profession_id": 30003,
       "level": 19,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 12160,
       "speed": 59,
       "attack_power": 64,
@@ -1510,14 +1594,15 @@
       "energy_max": 156,
       "energy_current": 156,
       "energy_regen_per_second": 20.4,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:20": {
       "profession_id": 30003,
       "level": 20,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 12280,
       "speed": 59.5,
       "attack_power": 67,
@@ -1536,14 +1621,15 @@
       "energy_max": 158,
       "energy_current": 158,
       "energy_regen_per_second": 20.7,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:21": {
       "profession_id": 30003,
       "level": 21,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 12400,
       "speed": 60,
       "attack_power": 70,
@@ -1562,14 +1648,15 @@
       "energy_max": 160,
       "energy_current": 160,
       "energy_regen_per_second": 21,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:22": {
       "profession_id": 30003,
       "level": 22,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 12520,
       "speed": 60.5,
       "attack_power": 73,
@@ -1588,14 +1675,15 @@
       "energy_max": 162,
       "energy_current": 162,
       "energy_regen_per_second": 21.3,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:23": {
       "profession_id": 30003,
       "level": 23,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 12640,
       "speed": 61,
       "attack_power": 76,
@@ -1614,14 +1702,15 @@
       "energy_max": 164,
       "energy_current": 164,
       "energy_regen_per_second": 21.6,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:24": {
       "profession_id": 30003,
       "level": 24,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 12760,
       "speed": 61.5,
       "attack_power": 79,
@@ -1640,14 +1729,15 @@
       "energy_max": 166,
       "energy_current": 166,
       "energy_regen_per_second": 21.9,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:25": {
       "profession_id": 30003,
       "level": 25,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 12880,
       "speed": 62,
       "attack_power": 82,
@@ -1666,14 +1756,15 @@
       "energy_max": 168,
       "energy_current": 168,
       "energy_regen_per_second": 22.2,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:26": {
       "profession_id": 30003,
       "level": 26,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 13000,
       "speed": 62.5,
       "attack_power": 85,
@@ -1692,14 +1783,15 @@
       "energy_max": 170,
       "energy_current": 170,
       "energy_regen_per_second": 22.5,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:27": {
       "profession_id": 30003,
       "level": 27,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 13120,
       "speed": 63,
       "attack_power": 88,
@@ -1718,14 +1810,15 @@
       "energy_max": 172,
       "energy_current": 172,
       "energy_regen_per_second": 22.8,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:28": {
       "profession_id": 30003,
       "level": 28,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 13240,
       "speed": 63.5,
       "attack_power": 91,
@@ -1744,14 +1837,15 @@
       "energy_max": 174,
       "energy_current": 174,
       "energy_regen_per_second": 23.1,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:29": {
       "profession_id": 30003,
       "level": 29,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 13360,
       "speed": 64,
       "attack_power": 94,
@@ -1770,14 +1864,15 @@
       "energy_max": 176,
       "energy_current": 176,
       "energy_regen_per_second": 23.4,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
     },
     "30003:30": {
       "profession_id": 30003,
       "level": 30,
       "profession_name": "player_basic",
       "stats_path": "res://resources/stats/characters/30003.tres",
-      "character_scene_path": "",
+      "character_scene_path": "res://src/content/entities/character/character.tscn",
       "max_health": 13480,
       "speed": 64.5,
       "attack_power": 97,
@@ -1796,7 +1891,494 @@
       "energy_max": 178,
       "energy_current": 178,
       "energy_regen_per_second": 23.7,
-      "health_regen_per_second": 0
+      "health_regen_per_second": 0,
+      "attack_range_points": 0
+    },
+    "30004:1": {
+      "profession_id": 30004,
+      "level": 1,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3000,
+      "speed": 100,
+      "attack_power": 100,
+      "attack_speed": 1,
+      "defense": 0,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 120,
+      "shield_current": 120,
+      "shield_regen_per_second": 12,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 100,
+      "energy_current": 100,
+      "energy_regen_per_second": 12,
+      "health_regen_per_second": 0,
+      "attack_range_points": 3
+    },
+    "30004:2": {
+      "profession_id": 30004,
+      "level": 2,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3001,
+      "speed": 100,
+      "attack_power": 107,
+      "attack_speed": 1.2,
+      "defense": 2,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 129,
+      "shield_current": 129,
+      "shield_regen_per_second": 12.7,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 104,
+      "energy_current": 104,
+      "energy_regen_per_second": 12.8,
+      "health_regen_per_second": 0,
+      "attack_range_points": 4
+    },
+    "30004:3": {
+      "profession_id": 30004,
+      "level": 3,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3002,
+      "speed": 100,
+      "attack_power": 114,
+      "attack_speed": 1.4,
+      "defense": 4,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 138,
+      "shield_current": 138,
+      "shield_regen_per_second": 13.4,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 108,
+      "energy_current": 108,
+      "energy_regen_per_second": 13.6,
+      "health_regen_per_second": 0,
+      "attack_range_points": 5
+    },
+    "30004:4": {
+      "profession_id": 30004,
+      "level": 4,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3003,
+      "speed": 100,
+      "attack_power": 121,
+      "attack_speed": 1.6,
+      "defense": 6,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 147,
+      "shield_current": 147,
+      "shield_regen_per_second": 14.1,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 112,
+      "energy_current": 112,
+      "energy_regen_per_second": 14.4,
+      "health_regen_per_second": 0,
+      "attack_range_points": 6
+    },
+    "30004:5": {
+      "profession_id": 30004,
+      "level": 5,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3004,
+      "speed": 100,
+      "attack_power": 128,
+      "attack_speed": 1.8,
+      "defense": 8,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 156,
+      "shield_current": 156,
+      "shield_regen_per_second": 14.8,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 116,
+      "energy_current": 116,
+      "energy_regen_per_second": 15.2,
+      "health_regen_per_second": 0,
+      "attack_range_points": 7
+    },
+    "30004:6": {
+      "profession_id": 30004,
+      "level": 6,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3005,
+      "speed": 100,
+      "attack_power": 135,
+      "attack_speed": 2,
+      "defense": 10,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 165,
+      "shield_current": 165,
+      "shield_regen_per_second": 15.5,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 120,
+      "energy_current": 120,
+      "energy_regen_per_second": 16,
+      "health_regen_per_second": 0,
+      "attack_range_points": 8
+    },
+    "30004:7": {
+      "profession_id": 30004,
+      "level": 7,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3006,
+      "speed": 100,
+      "attack_power": 142,
+      "attack_speed": 2.2,
+      "defense": 12,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 174,
+      "shield_current": 174,
+      "shield_regen_per_second": 16.2,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 124,
+      "energy_current": 124,
+      "energy_regen_per_second": 16.8,
+      "health_regen_per_second": 0,
+      "attack_range_points": 9
+    },
+    "30004:8": {
+      "profession_id": 30004,
+      "level": 8,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3007,
+      "speed": 100,
+      "attack_power": 149,
+      "attack_speed": 2.4,
+      "defense": 14,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 183,
+      "shield_current": 183,
+      "shield_regen_per_second": 16.9,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 128,
+      "energy_current": 128,
+      "energy_regen_per_second": 17.6,
+      "health_regen_per_second": 0,
+      "attack_range_points": 10
+    },
+    "30004:9": {
+      "profession_id": 30004,
+      "level": 9,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3008,
+      "speed": 100,
+      "attack_power": 156,
+      "attack_speed": 2.6,
+      "defense": 16,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 192,
+      "shield_current": 192,
+      "shield_regen_per_second": 17.6,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 132,
+      "energy_current": 132,
+      "energy_regen_per_second": 18.4,
+      "health_regen_per_second": 0,
+      "attack_range_points": 11
+    },
+    "30004:10": {
+      "profession_id": 30004,
+      "level": 10,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3009,
+      "speed": 100,
+      "attack_power": 163,
+      "attack_speed": 2.8,
+      "defense": 18,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 201,
+      "shield_current": 201,
+      "shield_regen_per_second": 18.3,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 136,
+      "energy_current": 136,
+      "energy_regen_per_second": 19.2,
+      "health_regen_per_second": 0,
+      "attack_range_points": 12
+    },
+    "30004:11": {
+      "profession_id": 30004,
+      "level": 11,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3010,
+      "speed": 100,
+      "attack_power": 170,
+      "attack_speed": 3,
+      "defense": 20,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 210,
+      "shield_current": 210,
+      "shield_regen_per_second": 19,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 140,
+      "energy_current": 140,
+      "energy_regen_per_second": 20,
+      "health_regen_per_second": 0,
+      "attack_range_points": 13
+    },
+    "30004:12": {
+      "profession_id": 30004,
+      "level": 12,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3011,
+      "speed": 100,
+      "attack_power": 177,
+      "attack_speed": 3.2,
+      "defense": 22,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 219,
+      "shield_current": 219,
+      "shield_regen_per_second": 19.7,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 144,
+      "energy_current": 144,
+      "energy_regen_per_second": 20.8,
+      "health_regen_per_second": 0,
+      "attack_range_points": 14
+    },
+    "30004:13": {
+      "profession_id": 30004,
+      "level": 13,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3012,
+      "speed": 100,
+      "attack_power": 184,
+      "attack_speed": 3.4,
+      "defense": 24,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 228,
+      "shield_current": 228,
+      "shield_regen_per_second": 20.4,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 148,
+      "energy_current": 148,
+      "energy_regen_per_second": 21.6,
+      "health_regen_per_second": 0,
+      "attack_range_points": 15
+    },
+    "30004:14": {
+      "profession_id": 30004,
+      "level": 14,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3013,
+      "speed": 100,
+      "attack_power": 191,
+      "attack_speed": 3.6,
+      "defense": 26,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 237,
+      "shield_current": 237,
+      "shield_regen_per_second": 21.1,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 152,
+      "energy_current": 152,
+      "energy_regen_per_second": 22.4,
+      "health_regen_per_second": 0,
+      "attack_range_points": 16
+    },
+    "30004:15": {
+      "profession_id": 30004,
+      "level": 15,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3014,
+      "speed": 100,
+      "attack_power": 198,
+      "attack_speed": 3.8,
+      "defense": 28,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 246,
+      "shield_current": 246,
+      "shield_regen_per_second": 21.8,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 156,
+      "energy_current": 156,
+      "energy_regen_per_second": 23.2,
+      "health_regen_per_second": 0,
+      "attack_range_points": 17
+    },
+    "30004:16": {
+      "profession_id": 30004,
+      "level": 16,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3015,
+      "speed": 100,
+      "attack_power": 205,
+      "attack_speed": 4,
+      "defense": 30,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 255,
+      "shield_current": 255,
+      "shield_regen_per_second": 22.5,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 160,
+      "energy_current": 160,
+      "energy_regen_per_second": 24,
+      "health_regen_per_second": 0,
+      "attack_range_points": 18
+    },
+    "30004:17": {
+      "profession_id": 30004,
+      "level": 17,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3016,
+      "speed": 100,
+      "attack_power": 212,
+      "attack_speed": 4.2,
+      "defense": 32,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 264,
+      "shield_current": 264,
+      "shield_regen_per_second": 23.2,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 164,
+      "energy_current": 164,
+      "energy_regen_per_second": 24.8,
+      "health_regen_per_second": 0,
+      "attack_range_points": 19
+    },
+    "30004:18": {
+      "profession_id": 30004,
+      "level": 18,
+      "profession_name": "xiaopao",
+      "stats_path": "res://resources/stats/characters/30004.tres",
+      "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+      "max_health": 3017,
+      "speed": 100,
+      "attack_power": 219,
+      "attack_speed": 4.4,
+      "defense": 34,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "footstep_interval": 0.3,
+      "shield_max": 273,
+      "shield_current": 273,
+      "shield_regen_per_second": 23.9,
+      "shield_unbroken_recovery_delay": 3,
+      "shield_broken_recovery_delay": 5,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 168,
+      "energy_current": 168,
+      "energy_regen_per_second": 25.6,
+      "health_regen_per_second": 0,
+      "attack_range_points": 20
     }
   },
   "level_exp_relations": [
@@ -2195,6 +2777,114 @@
       "profession_name": "player_basic",
       "level": 30,
       "required_exp": 3780
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 1,
+      "required_exp": 100
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 2,
+      "required_exp": 140
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 3,
+      "required_exp": 180
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 4,
+      "required_exp": 220
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 5,
+      "required_exp": 260
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 6,
+      "required_exp": 300
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 7,
+      "required_exp": 340
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 8,
+      "required_exp": 380
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 9,
+      "required_exp": 420
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 10,
+      "required_exp": 460
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 11,
+      "required_exp": 500
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 12,
+      "required_exp": 540
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 13,
+      "required_exp": 580
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 14,
+      "required_exp": 620
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 15,
+      "required_exp": 660
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 16,
+      "required_exp": 700
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 17,
+      "required_exp": 740
+    },
+    {
+      "profession_id": 30004,
+      "profession_name": "xiaopao",
+      "level": 18,
+      "required_exp": 780
     }
   ],
   "gameplay_constants": {

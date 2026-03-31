@@ -55,7 +55,7 @@ func physics_update(_delta: float) -> void:
 	if _pathfinding:
 		_pathfinding.set_target_position(target_pos)
 		
-		# 到达判定用 PhysicsCollision（更准确），但路径点和方向计算用根节点
+		# 到达判定与移动方向均以 PhysicsCollision 为锚点（与 NavigationAgent2D 挂载一致）
 		if _pathfinding.is_navigation_finished() or entity.get_physics_position().distance_to(target_pos) < 15.0:
 			_command_receiver.clear_command()
 			entity.velocity = Vector2.ZERO
@@ -65,7 +65,7 @@ func physics_update(_delta: float) -> void:
 			return
 			
 		var next_pos: Vector2 = _pathfinding.get_next_path_position()
-		var direction: Vector2 = (next_pos - entity.global_position).normalized()
+		var direction: Vector2 = entity.get_physics_position().direction_to(next_pos)
 		
 		if _mover:
 			_mover.move_in_direction(direction)

@@ -124,5 +124,47 @@
     "slot_name": "slot_4",
     "skill_id": "20008",
     "skill_scene_path": "res://src/content/heroes/garen/abilities/demacian_justice.tscn"
+  },
+  {
+    "owner_id": "xiaopao",
+    "owner_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+    "slot_name": "basic_attack",
+    "skill_id": "21111",
+    "skill_scene_path": "res://src/content/heroes/xiaopao/abilities/xiaopao_attack.tscn"
+  },
+  {
+    "owner_id": "xiaopao",
+    "owner_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+    "slot_name": "passive_ability",
+    "skill_id": "21110",
+    "skill_scene_path": "res://src/content/heroes/xiaopao/abilities/xiaopao_passive_stub.tscn"
+  },
+  {
+    "owner_id": "xiaopao",
+    "owner_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+    "slot_name": "slot_1",
+    "skill_id": "21112",
+    "skill_scene_path": "res://src/content/heroes/xiaopao/abilities/rapid_fire.tscn"
+  },
+  {
+    "owner_id": "xiaopao",
+    "owner_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+    "slot_name": "slot_2",
+    "skill_id": "21113",
+    "skill_scene_path": "res://src/content/heroes/xiaopao/abilities/rocket_jump.tscn"
+  },
+  {
+    "owner_id": "xiaopao",
+    "owner_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+    "slot_name": "slot_3",
+    "skill_id": "21114",
+    "skill_scene_path": "res://src/content/heroes/xiaopao/abilities/explosive_charge.tscn"
+  },
+  {
+    "owner_id": "xiaopao",
+    "owner_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+    "slot_name": "slot_4",
+    "skill_id": "21115",
+    "skill_scene_path": "res://src/content/heroes/xiaopao/abilities/devastating_shot.tscn"
   }
 ]

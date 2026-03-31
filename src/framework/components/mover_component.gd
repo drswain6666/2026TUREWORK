@@ -7,19 +7,6 @@
 ## [br]• 处理方向输入并转化为速度
 ## [br]• 实现惯性加速/减速
 ## [br]• 响应属性系统的移速变化
-## [br][br]
-## [b]API：[/b]
-## [br]• [method move_in_direction] - 设置移动方向
-## [br]• [method apply_velocity] - 直接设置速度（导航用）
-## [br]• [method stop] - 停止移动
-## [br][br]
-## [b]配置参数：[/b]
-## [br]• [member acceleration] - 加速度
-## [br]• [member friction] - 摩擦力（减速）
-## [br]• [member use_smoothing] - 是否启用惯性
-## [br][br]
-## [b]与属性系统集成：[/b]
-## [br]自动监听 [StatContainer] 的移速变化，Buff 修改移速时自动生效。
 ## @tutorial(实体系统架构): res://学习报告/架构设计/实体系统架构.md
 class_name MoverComponent
 extends Node
@@ -50,7 +37,6 @@ func _ready() -> void:
 	if not entity:
 		push_error("MoverComponent 必须作为 Entity 的子节点！")
 		return
-	
 	call_deferred("_init_speed")
 
 
@@ -92,21 +78,21 @@ func stop() -> void:
 func _physics_process(delta: float) -> void:
 	if not entity or entity.is_dead:
 		return
-	
+
 	if entity.stun_timer > 0:
 		entity.velocity = Vector2.ZERO
 		return
-		
+
 	if _external_velocity_set:
 		_external_velocity_set = false
 		return
-	
+
 	if entity.is_acting:
 		entity.velocity = entity.velocity.move_toward(Vector2.ZERO, friction * delta)
 		return
 
-	var target_velocity = input_direction * max_speed
-	
+	var target_velocity: Vector2 = input_direction * max_speed
+
 	if use_smoothing:
 		if input_direction.length() > 0:
 			entity.velocity = entity.velocity.move_toward(target_velocity, acceleration * delta)

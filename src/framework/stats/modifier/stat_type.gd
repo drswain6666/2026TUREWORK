@@ -34,4 +34,6 @@ enum Type {
 	ABILITY_RANGE_BONUS,
 	## 生命每秒恢复值（基础值在 EntityStats；Buff/装备通过修饰器叠加；由 HealthComponent 按秒结算）
 	HEALTH_REGEN,
+	## 普攻射程点数：最终额外攻击/索敌距离 = 点数 × 10（像素）；基础值由等级表 [LevelBaseStatsEntry.attack_range_points] 提供，可被 Buff 修饰
+	ATTACK_RANGE_POINTS,
 }

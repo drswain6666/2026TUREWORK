@@ -12,8 +12,9 @@ signal hero_selected(hero_id: String)
 
 @onready var garen_button: Button = %GarenButton
 @onready var vayne_button: Button = %VayneButton
+@onready var xiaopao_button: Button = %XiaopaoButton
 @onready var main_card: Control = %MainCard
-@onready var _buttons: Array[Button] = [garen_button, vayne_button]
+@onready var _buttons: Array[Button] = [garen_button, vayne_button, xiaopao_button]
 
 ## 按钮缩放反馈配置
 const HOVER_SCALE: Vector2 = Vector2(1.03, 1.03)
@@ -40,6 +41,8 @@ func _ready() -> void:
 		garen_button.pressed.connect(_on_garen_button_pressed)
 	if vayne_button and not vayne_button.pressed.is_connected(_on_vayne_button_pressed):
 		vayne_button.pressed.connect(_on_vayne_button_pressed)
+	if xiaopao_button and not xiaopao_button.pressed.is_connected(_on_xiaopao_button_pressed):
+		xiaopao_button.pressed.connect(_on_xiaopao_button_pressed)
 
 
 ## 选择盖伦并退出当前界面。
@@ -58,6 +61,14 @@ func _on_vayne_button_pressed() -> void:
 	_play_ui_click()
 	_is_transitioning = true
 	hero_selected.emit("vayne")
+
+
+func _on_xiaopao_button_pressed() -> void:
+	if _is_transitioning:
+		return
+	_play_ui_click()
+	_is_transitioning = true
+	hero_selected.emit("xiaopao")
 
 
 ## 注册单个按钮的悬停/按压反馈。

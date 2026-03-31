@@ -57,6 +57,7 @@ var _inspector_growth_mode: bool = false
 @export_group("伤害配置")
 ## 伤害计算策略
 ## [br]定义技能造成伤害的计算方式（基础伤害、攻击力加成、目标已损失生命值等）。
+## [br]当前约定：技能/子弹默认 [code]BASE_DAMAGE[/code]（固定值）+ [code]ATTACK_POWER × 1.0[/code]，见 [method DamageCalculationStrategy.create_physical_flat_plus_full_ad]。
 ## [br]如果为空，则使用 fallback 逻辑（从 parameters 读取或使用默认值）。
 @export var damage_strategy: DamageCalculationStrategy
 

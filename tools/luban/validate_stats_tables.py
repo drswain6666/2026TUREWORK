@@ -1,11 +1,88 @@
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Any
 
 from openpyxl import load_workbook
 
+_TOOLS_LUBAN_DIR = str(Path(__file__).resolve().parent)
+if _TOOLS_LUBAN_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_LUBAN_DIR)
+
 from validate_buff_db_json import validate_buff_db_json
+
+## 与 stats_schema.xml ProfessionBaseRow、sync_stats_json_to_tres 等级行写入字段一致（缺列即失败，尽早暴露）
+CHARACTER_LEVEL_STAT_COLUMNS: list[str] = [
+    "profession_id",
+    "level",
+    "profession_name",
+    "stats_path",
+    "character_scene_path",
+    "max_health",
+    "speed",
+    "attack_power",
+    "attack_speed",
+    "defense",
+    "crit_rate",
+    "crit_damage",
+    "footstep_interval",
+    "shield_max",
+    "shield_current",
+    "shield_regen_per_second",
+    "shield_unbroken_recovery_delay",
+    "shield_broken_recovery_delay",
+    "shield_type",
+    "shield_priority",
+    "energy_max",
+    "energy_current",
+    "energy_regen_per_second",
+    "health_regen_per_second",
+    "attack_range_points",
+]
+
+## 与 stats_schema.xml MonsterBaseRow、LevelBaseStatsEntry 一致
+MONSTER_LEVEL_STAT_COLUMNS: list[str] = [
+    "monster_id",
+    "monster_level",
+    "monster_name",
+    "stats_path",
+    "enemy_scene_path",
+    "max_health",
+    "speed",
+    "attack_power",
+    "attack_speed",
+    "defense",
+    "crit_rate",
+    "crit_damage",
+    "shield_max",
+    "shield_current",
+    "shield_regen_per_second",
+    "shield_unbroken_recovery_delay",
+    "shield_broken_recovery_delay",
+    "shield_type",
+    "shield_priority",
+    "energy_max",
+    "energy_current",
+    "energy_regen_per_second",
+    "health_regen_per_second",
+    "attack_range_points",
+    "exp_reward",
+]
+
+
+def _validate_columns_and_types(ws, required_vars: list[str], table_label: str) -> list[str]:
+    cols = _header_map(ws)
+    out: list[str] = []
+    for key in required_vars:
+        if key not in cols:
+            out.append(f"[ERROR] {table_label} missing column: {key}")
+            continue
+        c = cols[key]
+        t = ws.cell(row=2, column=c).value
+        if t is None or str(t).strip() == "":
+            out.append(f"[ERROR] {table_label} column [{key}] missing ##type (row 2)")
+    return out
 
 
 def _header_map(ws) -> dict[str, int]:
@@ -71,6 +148,14 @@ def main() -> int:
     cfg_levels = repo / "tables" / "levels"
     errors: list[str] = []
 
+    _wb_c = load_workbook(cfg_characters / "characters_base.xlsx")
+    errors.extend(_validate_columns_and_types(_wb_c.active, CHARACTER_LEVEL_STAT_COLUMNS, "characters_base.xlsx"))
+    _wb_c.close()
+
+    _wb_m = load_workbook(cfg_enemies / "monster_base.xlsx")
+    errors.extend(_validate_columns_and_types(_wb_m.active, MONSTER_LEVEL_STAT_COLUMNS, "monster_base.xlsx"))
+    _wb_m.close()
+
     profession_rows, e = _collect_rows(
         cfg_characters / "characters_base.xlsx",
         ["profession_id", "profession_name", "stats_path"],
@@ -111,6 +196,30 @@ def main() -> int:
         ["config_key", "pickup_range", "move_target_tolerance"],
     )
     errors.extend(e)
+
+    _string_stat_keys: frozenset[str] = frozenset(
+        {"profession_name", "stats_path", "character_scene_path", "monster_name", "enemy_scene_path"}
+    )
+
+    for row in profession_rows:
+        rid = row["__row"]
+        for key in CHARACTER_LEVEL_STAT_COLUMNS:
+            v = row.get(key)
+            if key in _string_stat_keys:
+                if v is None or str(v).strip() == "":
+                    _err(errors, "characters_base.xlsx", rid, key, "cannot be empty")
+            elif v is None:
+                _err(errors, "characters_base.xlsx", rid, key, "cannot be empty (sync requires cell value)")
+
+    for row in monster_rows:
+        rid = row["__row"]
+        for key in MONSTER_LEVEL_STAT_COLUMNS:
+            v = row.get(key)
+            if key in _string_stat_keys:
+                if v is None or str(v).strip() == "":
+                    _err(errors, "monster_base.xlsx", rid, key, "cannot be empty")
+            elif v is None:
+                _err(errors, "monster_base.xlsx", rid, key, "cannot be empty (sync requires cell value)")
 
     profession_keys: set[tuple[int, int]] = set()
     profession_ids: set[int] = set()

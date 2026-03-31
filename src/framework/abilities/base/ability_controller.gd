@@ -14,6 +14,8 @@ extends Node
 
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
 const NO_TARGET_TYPE: int = AbilityTargetSearcher.TargetType.NONE
+## [StatType.Type.ATTACK_RANGE_POINTS] 每 1 点折算的普攻额外射程（像素）
+const ATTACK_RANGE_PIXELS_PER_POINT: float = 10.0
 
 ## 技能槽位枚举（中性编号，与键位解耦）
 enum Slot {
@@ -58,6 +60,12 @@ var _last_not_activated_warning_time: int = 0
 var _active_ability: Ability = null
 ## 普攻锁计时结束时间（毫秒）
 var _basic_attack_lock_end_msec: int = 0
+
+## 走近地面施法：待发技能与按下时快照的瞄准点 / 站立点
+var _pending_approach_ability: Ability = null
+var _pending_aim_point: Vector2 = Vector2.ZERO
+var _pending_stand_point: Vector2 = Vector2.ZERO
+var _approach_command_hooks_bound: bool = false
 
 @export_group("键位配置")
 
@@ -122,7 +130,25 @@ func _ready() -> void:
 	# 延迟激活被动技能，确保 BuffComponent 已初始化
 	# 使用 call_deferred 确保在 Entity._ready() 完成后再激活
 	call_deferred("activate_passive")
+	call_deferred("_register_embedded_passive_hooks")
+	call_deferred("_bind_command_receiver_for_approach")
 	set_process(false)
+
+
+
+func _register_embedded_passive_hooks() -> void:
+	if entity == null:
+		return
+	for ability in [basic_attack, slot_1, slot_2, slot_3, slot_4]:
+		if ability:
+			ability.register_embedded_passives(entity)
+
+
+func register_embedded_passive_hooks() -> void:
+	_register_embedded_passive_hooks()
+
+func _exit_tree() -> void:
+	_disconnect_approach_command_hooks()
 
 
 func initialize_skill_progression(initial_skill_points: int, upgrade_cost: int) -> void:
@@ -415,10 +441,22 @@ func get_basic_attack_range() -> float:
 	return get_ability_range(basic_attack)
 
 
+## 普攻索敌/释放距离的额外像素（来自实体 [StatType.Type.ATTACK_RANGE_POINTS] × [constant ATTACK_RANGE_PIXELS_PER_POINT]）
+func get_basic_attack_range_extension_pixels() -> float:
+	if entity == null or not entity.has_method("get_stat"):
+		return 0.0
+	return maxf(0.0, float(entity.get_stat(StatType.Type.ATTACK_RANGE_POINTS))) * ATTACK_RANGE_PIXELS_PER_POINT
+
+
+func is_basic_attack_skill(ability: Ability) -> bool:
+	return _is_basic_attack_ability(ability)
+
+
 func get_basic_attack_tracking_range() -> float:
+	var base_tr: float = 300.0
 	if basic_attack and basic_attack.stats:
-		return basic_attack.stats.tracking_range
-	return 300.0
+		base_tr = basic_attack.stats.tracking_range
+	return base_tr + get_basic_attack_range_extension_pixels()
 
 
 ## 获取普攻当前的首选目标
@@ -433,16 +471,16 @@ func get_basic_attack_target() -> Node:
 func get_ability_range(ability: Ability) -> float:
 	if not ability: return 100.0
 	
-	# 优先级：1. 技能节点下的 AbilityRange 组件
+	# 优先级：1. 技能节点下的 AbilityRange 组件（其 [method AbilityRange.get_range] 已对普攻叠加射程点数）
 	var range_comp = ability.get_range_component()
 	if range_comp:
 		return range_comp.get_range()
-	
-	# 优先级：2. 技能绑定的 Stats 资源
+	var base_range: float = 100.0
 	if ability.stats:
-		return ability.stats.ability_range
-		
-	return 100.0
+		base_range = ability.stats.ability_range
+	if _is_basic_attack_ability(ability):
+		base_range += get_basic_attack_range_extension_pixels()
+	return base_range
 
 
 ## 获取指定技能当前可用的目标（由技能自己的搜索组件决定）
@@ -513,7 +551,7 @@ func trigger_ability_by_slot(slot: Slot) -> void:
 		trigger_ability(ability)
 
 
-func trigger_ability(ability: Ability) -> void:
+func trigger_ability(ability: Ability, injected_context: AbilityContext = null) -> void:
 	if ability == null:
 		push_warning("[AbilityController] Ability is null!")
 		return
@@ -554,18 +592,29 @@ func trigger_ability(ability: Ability) -> void:
 			if _active_ability.is_in_recovery():
 				_active_ability.interrupt(true)
 
-	# 预构建 context，统一完成目标搜索与验证，避免 activate() 内重复搜索。
-	var context := AbilityContext.new(entity, ability)
-	var searcher := ability.get_target_searcher()
-	if searcher and searcher.requires_target:
-		if searcher.has_target_out_of_range(context):
-			_emit_cast_failed(CastFailReason.TARGET_OUT_OF_RANGE, ability, 0, true)
-			return
-		var found: Array = searcher.search_targets(context)
-		if found.is_empty():
-			_emit_cast_failed(CastFailReason.NO_TARGET, ability, searcher.target_type, false)
-			return
-		context.targets.assign(found)
+	if injected_context == null and _pending_approach_ability != null and _pending_approach_ability != ability:
+		_cancel_pending_approach_cast()
+
+	if injected_context == null and _try_start_approach_ground_cast(ability):
+		return
+
+	var context: AbilityContext
+	if injected_context != null:
+		context = injected_context
+		context.caster = entity
+		context.ability = ability
+	else:
+		context = AbilityContext.new(entity, ability)
+		var searcher := ability.get_target_searcher()
+		if searcher and searcher.requires_target:
+			if searcher.has_target_out_of_range(context):
+				_emit_cast_failed(CastFailReason.TARGET_OUT_OF_RANGE, ability, 0, true)
+				return
+			var found: Array = searcher.search_targets(context)
+			if found.is_empty():
+				_emit_cast_failed(CastFailReason.NO_TARGET, ability, searcher.target_type, false)
+				return
+			context.targets.assign(found)
 
 	if not _try_consume_energy_for_ability(ability):
 		_emit_cast_failed(CastFailReason.ENERGY_NOT_ENOUGH, ability, 0, false)
@@ -707,6 +756,9 @@ func try_interrupt_recovery_for_move() -> bool:
 
 
 func on_owner_died() -> void:
+	for ability in [basic_attack, slot_1, slot_2, slot_3, slot_4]:
+		if ability:
+			ability.unregister_embedded_passives()
 	for ability in _get_all_abilities():
 		if ability and ability.is_casting:
 			ability.interrupt(true)
@@ -815,3 +867,103 @@ func _get_basic_attack_lock_remaining() -> float:
 	if now_msec >= _basic_attack_lock_end_msec:
 		return 0.0
 	return float(_basic_attack_lock_end_msec - now_msec) / 1000.0
+
+
+func _get_caster_physics_position() -> Vector2:
+	if entity == null:
+		return Vector2.ZERO
+	if entity is Entity:
+		return (entity as Entity).get_physics_position()
+	return (entity as Node2D).global_position
+
+
+func _bind_command_receiver_for_approach() -> void:
+	if entity == null or not entity.is_in_group("character"):
+		return
+	var cr: CommandReceiverComponent = entity.get_component(CommandReceiverComponent)
+	if cr == null:
+		return
+	if _approach_command_hooks_bound:
+		return
+	cr.command_completed.connect(_on_approach_command_completed)
+	cr.command_changed.connect(_on_approach_command_changed)
+	_approach_command_hooks_bound = true
+
+
+func _disconnect_approach_command_hooks() -> void:
+	if entity == null or not _approach_command_hooks_bound:
+		_approach_command_hooks_bound = false
+		return
+	var cr: CommandReceiverComponent = entity.get_component(CommandReceiverComponent)
+	if cr:
+		if cr.command_completed.is_connected(_on_approach_command_completed):
+			cr.command_completed.disconnect(_on_approach_command_completed)
+		if cr.command_changed.is_connected(_on_approach_command_changed):
+			cr.command_changed.disconnect(_on_approach_command_changed)
+	_approach_command_hooks_bound = false
+
+
+func _cancel_pending_approach_cast() -> void:
+	_pending_approach_ability = null
+	_pending_aim_point = Vector2.ZERO
+	_pending_stand_point = Vector2.ZERO
+
+
+func _try_start_approach_ground_cast(ability: Ability) -> bool:
+	if entity == null or not entity.is_in_group("character"):
+		return false
+	if AbilityApproachGroundCast.find_on(ability) == null:
+		return false
+	var cr: CommandReceiverComponent = entity.get_component(CommandReceiverComponent)
+	if cr == null:
+		return false
+	var P: Vector2 = AbilityApproachGroundCast.get_cursor_aim_world(entity)
+	var R: float = AbilityApproachGroundCast.get_cast_range_for(ability, entity)
+	var C: Vector2 = _get_caster_physics_position()
+	if R >= 999000.0:
+		return false
+	if C.distance_to(P) <= R + 0.5:
+		return false
+	var dir: Vector2 = P - C
+	if dir.length_squared() < 0.0001:
+		return false
+	var C_star: Vector2 = P - dir.normalized() * R
+	var pf: PathfindingComponent = entity.get_component(PathfindingComponent) as PathfindingComponent
+	if pf:
+		C_star = pf.snap_target_to_navigation_map(C_star)
+	_pending_approach_ability = ability
+	_pending_aim_point = P
+	_pending_stand_point = C_star
+	cr.current_command = PlayerCommand.move_to(C_star)
+	return true
+
+
+func _on_approach_command_changed(new_cmd: PlayerCommand) -> void:
+	if _pending_approach_ability == null:
+		return
+	# clear_command 会先置空再发 command_completed，null 不在此取消 pending
+	if new_cmd == null:
+		return
+	if new_cmd.type != PlayerCommand.Type.MOVE_TO_POS:
+		_cancel_pending_approach_cast()
+		return
+	if new_cmd.target_position.distance_to(_pending_stand_point) > 15.0:
+		_cancel_pending_approach_cast()
+
+
+func _on_approach_command_completed(old_cmd: PlayerCommand) -> void:
+	if _pending_approach_ability == null:
+		return
+	if old_cmd == null or old_cmd.type != PlayerCommand.Type.MOVE_TO_POS:
+		return
+	var ab: Ability = _pending_approach_ability
+	var P: Vector2 = _pending_aim_point
+	_cancel_pending_approach_cast()
+	var R: float = AbilityApproachGroundCast.get_cast_range_for(ab, entity)
+	var caster_pos: Vector2 = _get_caster_physics_position()
+	if caster_pos.distance_to(P) > R + 8.0:
+		push_warning("[AbilityController] 走近施法后仍超出范围，已取消施放")
+		return
+	var ctx := AbilityContext.new(entity, ab)
+	ctx.targets = [P]
+	trigger_ability(ab, ctx)

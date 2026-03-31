@@ -25,7 +25,20 @@ var damage_strategy: DamageCalculationStrategy = null
 ## 未配置打击效果时使用的默认资源路径（普攻/小怪受击反馈）
 const DEFAULT_HIT_EFFECT_PATH := "res://resources/system/hit_effects/standard_hit.tres"
 
+## 为 true 且未配置 hit_effect_data 时，不加载 standard_hit，击退仅用 [member knockback_force]
+var suppress_default_hit_effect: bool = false
+## 为 true 时击退方向为 (受击点 - knockback_direction_origin) 世界坐标
+var use_knockback_direction_origin: bool = false
+var knockback_direction_origin: Vector2 = Vector2.ZERO
+
+## 非空时：仅对该实体（须与 [member Hurtbox.entity] 为同一节点）结算伤害与击退并触发 [signal hit_hurtbox]；
+## 其余受击盒重叠则忽略（直线弹可穿透直至命中技能锁定的主目标）。
+var damage_deal_entity: Node = null
+## 非空时写入 [member DamageData.source_skill_id]；用于无 [AbilityManifest] 父链的瞬时 Hitbox（如程序化爆炸）。
+var damage_source_skill_id: StringName = &""
+
 ## 阵营标识（更改时会自动同步物理层掩码）
+
 @export_enum("Character", "Enemy", "Neutral") var team: String = "Neutral":
 	set(value):
 		team = value
@@ -57,6 +70,13 @@ func _update_collision_masks() -> void:
 		# 中立阵营或者未定义，可能两边都看
 		collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_CHARACTER) | CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
 
+## 对当前已重叠的 [Hurtbox] 立即结算（爆炸首帧等在 [code]area_entered[/code] 可能未触发时使用）
+func apply_overlapping_hurtboxes_now() -> void:
+	for area in get_overlapping_areas():
+		if area is Hurtbox:
+			_on_area_entered(area as Area2D)
+
+
 func _on_area_entered(area: Area2D) -> void:
 	if area is Hurtbox:
 		var hurtbox = area as Hurtbox
@@ -65,13 +85,16 @@ func _on_area_entered(area: Area2D) -> void:
 		if hurtbox.team == self.team:
 			return
 		
+		if damage_deal_entity != null and hurtbox.entity != damage_deal_entity:
+			return
+		
 		# 打击效果：Hitbox 配置 > 同级 HitEffectComponent > 系统默认（standard_hit）
 		var effect_data = hit_effect_data
 		if not effect_data:
 			var effect_comp = get_node_or_null("../HitEffectComponent")
 			if effect_comp and "hit_effect_data" in effect_comp:
 				effect_data = effect_comp.hit_effect_data
-		if not effect_data:
+		if not effect_data and not suppress_default_hit_effect:
 			effect_data = _get_default_hit_effect()
 
 		# 2. 查找施法者实体（用于伤害计算和 source_node）
@@ -116,7 +139,8 @@ func _on_area_entered(area: Area2D) -> void:
 				# 如果找不到 caster，使用静态伤害值（fallback）
 				push_warning("[Hitbox] 动态策略需要 caster，但未找到，使用静态伤害值")
 		
-		# 4. 构造战斗载荷数据（击退优先用打击效果内的配置，无效果时用 Hitbox 自身 knockback_force）
+		# 4. 构造战斗载荷数据
+		# 击退：Hitbox.knockback_force > 0 视为本次判定显式配置（如溅射 Manifest），优先于 HitEffectData 内复用资源的默认推力；否则沿用打击表现资源。
 		var damage_data = DamageData.new()
 		damage_data.amount = final_damage
 		damage_data.damage_type = damage_type
@@ -125,26 +149,36 @@ func _on_area_entered(area: Area2D) -> void:
 			damage_data.source_node = caster
 		else:
 			damage_data.source_node = owner
-		damage_data.knockback_force = effect_data.knockback_force if effect_data else knockback_force
+		var kb_force: float = knockback_force
+		if kb_force <= 0.0 and effect_data:
+			kb_force = effect_data.knockback_force
+		damage_data.knockback_force = kb_force
 		damage_data.hit_effect = effect_data # 注入打击反馈数据
+		if not damage_source_skill_id.is_empty():
+			damage_data.source_skill_id = damage_source_skill_id
+		elif manifest and manifest.context and manifest.context.ability and manifest.context.ability.stats:
+			damage_data.source_skill_id = manifest.context.ability.stats.skill_id
 		
-		# 核心优化：方向优先从施法者 PhysicsCollision 算起，而不是攻击盒中心，防止大型攻击盒导致方向偏移
-		var source_pos = global_position
-		if caster and caster is Entity:
-			source_pos = caster.get_physics_position()
-		elif caster:
-			source_pos = caster.global_position
-		elif owner is Entity:
-			source_pos = owner.get_physics_position()
-		elif owner is Node2D:
-			source_pos = owner.global_position
+		var kb_origin: Vector2
+		if use_knockback_direction_origin:
+			kb_origin = knockback_direction_origin
+		else:
+			kb_origin = global_position
+			if caster and caster is Entity:
+				kb_origin = caster.get_physics_position()
+			elif caster:
+				kb_origin = caster.global_position
+			elif owner is Entity:
+				kb_origin = owner.get_physics_position()
+			elif owner is Node2D:
+				kb_origin = owner.global_position
 		
 		var target_pos: Vector2
 		if hurtbox.entity and hurtbox.entity is Entity:
 			target_pos = hurtbox.entity.get_physics_position()
 		else:
 			target_pos = hurtbox.global_position
-		damage_data.direction = (target_pos - source_pos).normalized()
+		damage_data.direction = (target_pos - kb_origin).normalized()
 		
 		# 5. "握手"：把数据交给受击盒
 		hurtbox.handle_hit(damage_data)

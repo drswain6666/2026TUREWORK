@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://rsow2wjqpdwi"]
+
+[ext_resource type="Script" uid="uid://cnt3o7otdf6k0" path="res://src/framework/abilities/base/thrown_bomb_manifest.gd" id="1_bomb"]
+[ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="3_spawner"]
+[ext_resource type="Resource" uid="uid://bhuelkywt5uls" path="res://resources/audio/configs/projectile_hit_common.tres" id="4_hit"]
+[ext_resource type="Texture2D" uid="uid://cx8shbbvmy72i" path="res://assets/bullet/bullet_70.png" id="4_mjob5"]
+[ext_resource type="PackedScene" uid="uid://ccya6etx3l6a8" path="res://src/content/vfx/chest_death_vfx.tscn" id="5_ground_vfx"]
+
+[node name="XiaopaoGrenadeManifest" type="Node2D" unique_id=1740155450]
+z_index = 100
+script = ExtResource("1_bomb")
+ground_explosion_vfx = ExtResource("5_ground_vfx")
+arc_height = 80.0
+flight_duration = 0.5
+explosion_radius = 64.0
+hit_sound = ExtResource("4_hit")
+air_spin_deg_per_sec = 720.0
+debug_show_land_marker = false
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1730796398]
+texture_filter = 1
+texture = ExtResource("4_mjob5")
+
+[node name="HitboxSpawner" type="Node2D" parent="." unique_id=714824031]
+script = ExtResource("3_spawner")
+shape_type = 1
+radius = 64.0
+metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"

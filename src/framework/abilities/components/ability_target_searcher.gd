@@ -155,21 +155,33 @@ func _get_ability_range(context: AbilityContext) -> float:
 	if not context or not context.ability:
 		return 999999.0
 	
-	# 优先级1: AbilityRange 组件
+	var ext: float = _get_basic_attack_range_extension_pixels(context)
+	# 优先级1: AbilityRange 组件（已对普攻叠加射程点数）
 	var range_comp = context.ability.get_range_component()
 	if range_comp:
-		var range_value = range_comp.get_range()
-		if range_value > 0.0:
-			return range_value
+		var rv: float = range_comp.get_range()
+		if rv > 0.0:
+			return rv
 	
 	# 优先级2: AbilityStats
 	if context.ability.stats:
-		var range_value = context.ability.stats.ability_range
-		if range_value > 0.0:
-			return range_value
+		var rv_stats: float = context.ability.stats.ability_range
+		if rv_stats > 0.0:
+			return rv_stats + ext
 	
 	# 默认值（如果技能没有配置范围，返回一个很大的值，允许施放）
 	return 999999.0
+
+
+func _get_basic_attack_range_extension_pixels(context: AbilityContext) -> float:
+	if context == null or context.caster == null or context.ability == null:
+		return 0.0
+	if not context.caster is Entity:
+		return 0.0
+	var ac: AbilityController = context.caster.get_component(AbilityController) as AbilityController
+	if ac == null or not ac.is_basic_attack_skill(context.ability):
+		return 0.0
+	return ac.get_basic_attack_range_extension_pixels()
 
 
 ## 检查目标是否在技能范围内

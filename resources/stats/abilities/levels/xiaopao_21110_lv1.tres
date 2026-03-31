@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://u2q8y7twp0u4"]
+
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc991.png" id="1_dkent"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+skill_id = &"21110"
+ability_name = "射程成长"
+icon = ExtResource("1_dkent")
+description = "随英雄等级获得「普攻射程点数」，每 1 点增加 10 像素普攻距离；实际数值由角色成长表与属性结算。本被动仅为说明，不附加任何战斗效果。"
+is_passive = true
+skill_type = &"passive_ability"
+cooldown = 0.0
+tracking_range = 0.0
+ability_range = 0.0
+parameters = {}
+
+windup_duration = 0.0
+
+active_duration = 0.0
+
+recovery_duration = 0.0
+
+can_move_during_recovery = true
+
+energy_cost = 0.0
+
+inspector_growth_mode = false

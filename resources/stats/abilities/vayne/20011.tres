@@ -3,15 +3,17 @@
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
 [ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
 [ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]
-[ext_resource type="Resource" uid="uid://c0vinq0kfkw2o" path="res://resources/stats/abilities/levels/vayne_20011_lv1.tres" id="lvl_sync_1"]
 
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1234.png" id="0_icon"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20011_lv1.tres" id="lvl_sync_1"]
 [sub_resource type="Resource" id="DamageScaling_1"]
 script = ExtResource("2_scaling")
-coefficient = 15.0
+coefficient = 15
 
 [sub_resource type="Resource" id="DamageScaling_2"]
 script = ExtResource("2_scaling")
 source = 1
+coefficient = 1
 
 [sub_resource type="Resource" id="DamageCalculationStrategy_1"]
 script = ExtResource("3_strategy")
@@ -22,15 +24,16 @@ script = ExtResource("1_stats")
 inspector_growth_mode = true
 skill_id = &"20011"
 ability_name = "弩箭射击"
+icon = ExtResource("0_icon")
 description = "远程普通攻击"
 skill_type = &"basic_attack"
 cooldown = 0.8
-tracking_range = 200.0
-ability_range = 200.0
+tracking_range = 170.0
+ability_range = 170.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
-parameters = {
-"speed": 400.0
-}
-level_stats = {
-1: ExtResource("lvl_sync_1")
-}
+parameters = {}
+level_stats = {1: ExtResource("lvl_sync_1")}
+
+initial_level = 1
+
+max_level = 1

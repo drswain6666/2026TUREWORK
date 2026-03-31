@@ -23,6 +23,7 @@ energy_max = 100
 energy_current = 100
 energy_regen_per_second = 12
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 
@@ -46,6 +47,7 @@ energy_max = 103
 energy_current = 103
 energy_regen_per_second = 12.5
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 
@@ -69,6 +71,7 @@ energy_max = 106
 energy_current = 106
 energy_regen_per_second = 13
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 
@@ -92,6 +95,7 @@ energy_max = 109
 energy_current = 109
 energy_regen_per_second = 13.5
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 
@@ -115,6 +119,7 @@ energy_max = 112
 energy_current = 112
 energy_regen_per_second = 14
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 
@@ -138,6 +143,7 @@ energy_max = 115
 energy_current = 115
 energy_regen_per_second = 14.5
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 
@@ -161,6 +167,7 @@ energy_max = 118
 energy_current = 118
 energy_regen_per_second = 15
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 
@@ -184,6 +191,7 @@ energy_max = 121
 energy_current = 121
 energy_regen_per_second = 15.5
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 
@@ -207,6 +215,7 @@ energy_max = 124
 energy_current = 124
 energy_regen_per_second = 16
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 
@@ -230,6 +239,7 @@ energy_max = 127
 energy_current = 127
 energy_regen_per_second = 16.5
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 
@@ -253,6 +263,7 @@ energy_max = 130
 energy_current = 130
 energy_regen_per_second = 17
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 
@@ -276,6 +287,7 @@ energy_max = 133
 energy_current = 133
 energy_regen_per_second = 17.5
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 
@@ -299,6 +311,7 @@ energy_max = 136
 energy_current = 136
 energy_regen_per_second = 18
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 
@@ -322,6 +335,7 @@ energy_max = 139
 energy_current = 139
 energy_regen_per_second = 18.5
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 
@@ -345,6 +359,7 @@ energy_max = 142
 energy_current = 142
 energy_regen_per_second = 19
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 
@@ -368,6 +383,7 @@ energy_max = 145
 energy_current = 145
 energy_regen_per_second = 19.5
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 
@@ -391,6 +407,7 @@ energy_max = 148
 energy_current = 148
 energy_regen_per_second = 20
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 
@@ -414,6 +431,7 @@ energy_max = 151
 energy_current = 151
 energy_regen_per_second = 20.5
 health_regen_per_second = 0
+attack_range_points = 1
 shield_type = 0
 shield_priority = 0
 

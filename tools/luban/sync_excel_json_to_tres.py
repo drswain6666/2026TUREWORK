@@ -4,6 +4,8 @@ import json
 import re
 from pathlib import Path
 
+from tres_texture_icon_sync import sync_texture_icon_in_tres
+
 
 BUFF_TYPE_TO_INT = {
     "BUFF": 0,
@@ -89,6 +91,7 @@ def _sync_one_tres(tres_path: Path, buff: dict) -> bool:
     updated = _replace_line(updated, "buff_name", f"\"{_escape_gd_string(str(buff.get('buff_name', '')))}\"")
     updated = _replace_line(updated, "description", f"\"{_escape_gd_string(str(buff.get('description', '')))}\"")
     updated = _replace_line(updated, "icon_path", f"\"{_escape_gd_string(str(buff.get('icon_path', '')))}\"")
+    updated = sync_texture_icon_in_tres(updated, str(buff.get("icon_path", "")))
     updated = _replace_line(updated, "buff_type", str(BUFF_TYPE_TO_INT.get(str(buff.get("buff_type", "BUFF")), 0)))
     updated = _replace_line(updated, "duration", _format_float(buff.get("duration", 0.0)))
     updated = _replace_line(updated, "max_stacks", str(int(buff.get("max_stacks", 1))))

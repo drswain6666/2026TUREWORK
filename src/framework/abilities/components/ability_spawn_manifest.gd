@@ -39,7 +39,8 @@ extends AbilityComponent
 ## [br]• false: 独立于施法者（适合投射物）
 @export var set_as_child: bool = false
 
-## 生成位置偏移（相对于施法者）。
+## 生成位置偏移（**世界坐标系**下叠加在发射点上）。
+## [br]发射点默认取施法者 [method Entity.get_projectile_spawn_global_position]（有 [Visual/Weapon] 时用武器世界坐标，否则用实体根）。
 @export var spawn_offset: Vector2 = Vector2.ZERO
 
 ## 等待的视觉事件名称。
@@ -158,14 +159,24 @@ func _do_spawn(context: AbilityContext) -> AbilityManifest:
 
 	if set_as_child:
 		caster.add_child(ability_manifest)
+		ability_manifest.position = spawn_offset
 	else:
-		var root = get_tree().get_root()
-		ability_manifest.position = caster.position
-		root.add_child(ability_manifest)
+		var tree: SceneTree = get_tree()
+		var parent_node: Node = tree.current_scene if tree.current_scene != null else tree.root
+		parent_node.add_child(ability_manifest)
+		var spawn_global: Vector2 = _resolve_spawn_global_position(caster)
+		ability_manifest.global_position = spawn_global + spawn_offset
 
-	ability_manifest.position += spawn_offset
 	ability_manifest.activate(context)
 	return ability_manifest
+
+
+func _resolve_spawn_global_position(caster: Node) -> Vector2:
+	if caster is Entity:
+		return (caster as Entity).get_projectile_spawn_global_position()
+	if caster is Node2D:
+		return (caster as Node2D).global_position
+	return Vector2.ZERO
 
 
 ## 等待施法者触发指定视觉事件

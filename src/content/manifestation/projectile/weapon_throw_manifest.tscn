@@ -12,9 +12,9 @@ diffuse_texture = ExtResource("2_vq5us")
 [node name="WeaponThrowAbilityManifest" type="Node2D"]
 z_index = 100
 script = ExtResource("1_biu64")
-speed = 120.0
+speed = 400.0
 target_group = "enemy"
-max_distance = 200.0
+max_distance = 300.0
 rotating = true
 rotation_speed = 720.0
 hit_buff = ExtResource("4_poison_buff")

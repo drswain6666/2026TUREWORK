@@ -76,17 +76,18 @@ func _input(event: InputEvent) -> void:
 ## 处理右键点击
 ## [br]右键在任何情况下都是"强制移动"或"攻击目标"，不会触发攻击移动
 func _process_right_click(pos: Vector2, target: Node) -> void:
-	# 触发移动视觉反馈
-	_spawn_click_vfx(pos, move_icon)
-	
 	if target:
+		_spawn_click_vfx(pos, move_icon)
 		command_receiver.current_command = PlayerCommand.attack_target(target)
 	else:
 		var dropped: DroppedItemEntity = _find_dropped_item_at_position(pos)
 		if dropped:
+			_spawn_click_vfx(pos, move_icon)
 			InventoryEventBus.player_item_pickup_requested.emit(dropped.item_id, dropped.stack_count, dropped)
 		else:
-			command_receiver.current_command = PlayerCommand.move_to(pos)
+			var move_pos: Vector2 = _snap_ground_click_position(pos)
+			_spawn_click_vfx(pos, move_icon)
+			command_receiver.current_command = PlayerCommand.move_to(move_pos)
 	
 	# 右键始终重置 A 修饰键状态
 	if is_attack_modifier_active:
@@ -100,13 +101,13 @@ func _process_right_click(pos: Vector2, target: Node) -> void:
 ## [br]无修饰键时，点击敌人显示目标信息
 func _process_left_click(pos: Vector2, target: Node) -> void:
 	if is_attack_modifier_active:
-		# A + 左键逻辑
-		_spawn_click_vfx(pos, attack_move_icon)
-
 		if target:
+			_spawn_click_vfx(pos, attack_move_icon)
 			command_receiver.current_command = PlayerCommand.attack_target(target)
 		else:
-			command_receiver.current_command = PlayerCommand.attack_move(pos)
+			var am_pos: Vector2 = _snap_ground_click_position(pos)
+			_spawn_click_vfx(pos, attack_move_icon)
+			command_receiver.current_command = PlayerCommand.attack_move(am_pos)
 		
 		is_attack_modifier_active = false
 		attack_modifier_changed.emit(false)
@@ -119,6 +120,13 @@ func _process_left_click(pos: Vector2, target: Node) -> void:
 			CombatEventBus.entity_deselected.emit()
 	
 	_update_cursor()
+
+
+func _snap_ground_click_position(world_pos: Vector2) -> Vector2:
+	var pf: PathfindingComponent = character.get_component(PathfindingComponent) as PathfindingComponent
+	if pf:
+		return pf.snap_target_to_navigation_map(world_pos)
+	return world_pos
 
 
 ## 生成点击反馈特效

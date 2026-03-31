@@ -26,6 +26,11 @@ extends Resource
 @export var shield_type: int = 0
 @export var shield_priority: int = 0
 
+@export_group("普攻射程（等级表）")
+## 普攻射程点数：额外距离 = 该值 × 10 像素（叠加在普攻 [AbilityStats] 的 ability_range / tracking_range 上）。
+## 全职业可配；固定非零值可用于「缩小技能表基础射程后」仍保持与旧版相同的实际距离（如近战补偿）。
+@export var attack_range_points: float = 0.0
+
 @export_group("能量属性")
 @export var energy_max: float = 0.0
 @export var energy_current: float = 0.0

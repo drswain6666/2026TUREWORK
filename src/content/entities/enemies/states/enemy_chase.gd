@@ -7,9 +7,18 @@
 class_name EnemyChaseState
 extends State
 
-## 限频路径刷新，避免大量敌人同帧重算路径
 var _last_path_update_time: float = 0.0
 const PATH_UPDATE_INTERVAL: float = 0.2
+var _path_stuck_timer: float = 0.0
+const PATH_STUCK_VELOCITY: float = 12.0
+const PATH_STUCK_SECONDS: float = 0.45
+var _disp_last_pos: Vector2 = Vector2.ZERO
+var _disp_timer: float = 0.0
+const DISP_CHECK_INTERVAL: float = 0.5
+const DISP_MIN_MOVE: float = 8.0
+## 贴墙滑移：对寻路方向低通，减轻横向抖
+const WALL_CHASE_DIR_SMOOTH_SPEED: float = 10.0
+var _chase_dir_smoothed: Vector2 = Vector2.ZERO
 ## 常用组件缓存
 var _ability_controller: AbilityController = null
 var _pathfinding: PathfindingComponent = null
@@ -24,6 +33,10 @@ func enter() -> void:
 		_mover = entity.get_component(MoverComponent) as MoverComponent
 
 	_last_path_update_time = randf_range(0, PATH_UPDATE_INTERVAL) # 随机化初始时间，防止大量怪合同帧寻路
+	if entity:
+		_disp_last_pos = entity.global_position
+	_chase_dir_smoothed = Vector2.ZERO
+	_disp_timer = 0.0
 
 ## 追击态主循环：目标校验 -> 范围判定 -> 移动求解。
 func physics_update(delta: float) -> void:
@@ -61,17 +74,48 @@ func physics_update(delta: float) -> void:
 	if _pathfinding:
 		_last_path_update_time += delta
 		if _last_path_update_time >= PATH_UPDATE_INTERVAL:
-			# 设置目标位置用 PhysicsCollision（更准确），但路径点和方向计算用根节点
 			_pathfinding.set_target_position(target.get_physics_position())
 			_last_path_update_time = 0.0
 		
-		var next_pos = _pathfinding.get_next_path_position()
-		# NavigationAgent2D 路径点基于根节点，方向计算也用根节点
-		var direction = (next_pos - entity.global_position).normalized()
+		var next_pos: Vector2 = _pathfinding.get_next_path_position()
+		var raw_dir: Vector2 = entity.get_physics_position().direction_to(next_pos)
+		var direction: Vector2
+		var slide_n: int = entity.get_slide_collision_count()
+		if slide_n > 0 and raw_dir.length_squared() > 0.0001:
+			var t: float = minf(1.0, WALL_CHASE_DIR_SMOOTH_SPEED * delta)
+			if _chase_dir_smoothed.length_squared() < 0.0001:
+				_chase_dir_smoothed = raw_dir
+			else:
+				_chase_dir_smoothed = _chase_dir_smoothed.lerp(raw_dir, t).normalized()
+			direction = _chase_dir_smoothed
+		else:
+			_chase_dir_smoothed = raw_dir
+			direction = raw_dir
+		var vel_len: float = entity.velocity.length()
+		var still_far: bool = dist_sq > (attack_range + 32.0) * (attack_range + 32.0)
+
+		if vel_len < PATH_STUCK_VELOCITY and still_far and not _pathfinding.is_navigation_finished():
+			_path_stuck_timer += delta
+		else:
+			_path_stuck_timer = 0.0
+		if _path_stuck_timer >= PATH_STUCK_SECONDS:
+			_path_stuck_timer = 0.0
+			_last_path_update_time = 0.0
+			_pathfinding.set_target_position(target.get_physics_position())
+
+		_disp_timer += delta
+		if _disp_timer >= DISP_CHECK_INTERVAL:
+			var disp: float = entity.global_position.distance_to(_disp_last_pos)
+			_disp_last_pos = entity.global_position
+			_disp_timer = 0.0
+			if disp < DISP_MIN_MOVE and still_far and not _pathfinding.is_navigation_finished():
+				_last_path_update_time = PATH_UPDATE_INTERVAL
+
 		if _mover:
 			_mover.move_in_direction(direction)
 	else:
-		# 无寻路时直接追击：用根节点位置计算方向（保持一致性）
-		var direction = (target.global_position - entity.global_position).normalized()
+		var direction: Vector2 = entity.get_physics_position().direction_to(
+			target.get_physics_position() if target is Entity else target.global_position
+		)
 		if _mover:
 			_mover.move_in_direction(direction)

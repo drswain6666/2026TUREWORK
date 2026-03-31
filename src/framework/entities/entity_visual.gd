@@ -9,6 +9,11 @@ extends Node2D
 ## 是否正在播放高优先级动画（如受击/死亡）
 var _is_high_priority_playing: bool = false
 
+## 武器贴图中「尖端 / 瞄准方向」相对 [Weapon] 节点局部 **+X 轴**的逆时针偏角（度）。
+## 横版贴图（头朝右、与 +X 一致）填 **0**；斜向美术（头朝右下，常见约 +45°）填 **45**。
+## 追击 / 普攻指向敌人时：`weapon.rotation = atan2(目标方向) - deg_to_rad(本值)`，再叠加挥砍 [RotationOffset]。
+@export var weapon_forward_offset_degrees: float = 45.0
+
 ## 武器在场景中的初始旋转（非攻击状态下保持此角度）
 var _weapon_default_rotation: float = 0.0
 
@@ -144,9 +149,10 @@ func _on_damaged(amount: float, damage_data: DamageData = null) -> void:
 	if hurt_sound:
 		AudioController.play_sfx(hurt_sound, global_position)
 	
-	# 表现层决定飘字位置：在实体中心点上方浮动；颜色由飘字管理器默认提供
-	var spawn_pos: Vector2 = global_position + Vector2(0, -20)
-	FloatText.show_damage_text(str(amount), spawn_pos)
+	# 纯击退/0 伤结算仍会走 damaged（僵直、击退、受击表现），但不弹伤害数字
+	if amount > 0.0:
+		var spawn_pos: Vector2 = global_position + Vector2(0, -20)
+		FloatText.show_damage_text(str(amount), spawn_pos)
 
 
 func _on_died(_entity: Node) -> void:
@@ -243,15 +249,14 @@ func update_weapon_rotation() -> void:
 			return
 
 		var base_angle: float
+		var forward_corr: float = deg_to_rad(weapon_forward_offset_degrees)
 		if state_name == "attack":
 			# 攻击时只算一次目标朝向并缓存
 			if is_nan(_attack_weapon_base_angle):
-				# 计算指向目标的角度，减去图片自带的45°偏移（-PI/4）
-				_attack_weapon_base_angle = atan2(global_dir.y, global_dir.x * scale.x) - deg_to_rad(45)
+				_attack_weapon_base_angle = atan2(global_dir.y, global_dir.x * scale.x) - forward_corr
 			base_angle = _attack_weapon_base_angle
 		else:
-			# chase 时每帧重算，同样减去45°偏移
-			base_angle = atan2(global_dir.y, global_dir.x * scale.x) - deg_to_rad(45)
+			base_angle = atan2(global_dir.y, global_dir.x * scale.x) - forward_corr
 
 		var offset: float = 0.0
 		var offset_node: Node = weapon_node.get_node_or_null("RotationOffset")

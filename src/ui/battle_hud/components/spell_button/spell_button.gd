@@ -265,7 +265,12 @@ func set_ability(_ability: Ability) -> void:
 	else:
 		push_error("Ability %s is missing its stats resource!" % _ability.name)
 
-	if not tex:
+	if tex == null and not _skill_id.is_empty():
+		var path_s: String = SkillRepository.get_skill_icon_path(_skill_id)
+		if not path_s.is_empty() and ResourceLoader.exists(path_s):
+			tex = load(path_s) as Texture2D
+
+	if tex == null:
 		push_warning("Ability %s has no icon configured in stats!" % _ability.name)
 
 	icon.texture = tex

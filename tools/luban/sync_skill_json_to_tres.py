@@ -2,8 +2,15 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import uuid
 from pathlib import Path
+
+_luban_dir = Path(__file__).resolve().parent
+if str(_luban_dir) not in sys.path:
+    sys.path.insert(0, str(_luban_dir))
+
+from tres_texture_icon_sync import sync_texture_icon_in_tres
 
 
 def _replace_line(text: str, key: str, value: str) -> str:
@@ -103,6 +110,90 @@ def _copy_file_if_missing(repo_root: Path, src_res_path: str, dst_res_path: str)
     return True
 
 
+def _fmt_gd_parameters_from_json(pj: dict) -> str:
+    lines: list[str] = ["parameters = {"]
+    for k in sorted(pj.keys()):
+        v = pj[k]
+        if isinstance(v, bool):
+            lines.append('"%s": %s,' % (k, "true" if v else "false"))
+        elif isinstance(v, int) and not isinstance(v, bool):
+            lines.append('"%s": %d,' % (k, v))
+        elif isinstance(v, float):
+            if abs(v - int(v)) < 1e-9:
+                lines.append('"%s": %s.0,' % (k, int(v)))
+            else:
+                lines.append('"%s": %s,' % (k, v))
+        else:
+            lines.append('"%s": %s,' % (k, v))
+    lines.append("}")
+    return "\n".join(lines)
+
+
+def _set_line_in_subresource_block(text: str, res_id: str, key: str, value: str) -> str:
+    pat = rf'(\[sub_resource type="Resource" id="{re.escape(res_id)}"\]\n)(.*?)(?=\n\[sub_resource type=|\n\[resource\]|\Z)'
+    m = re.search(pat, text, flags=re.DOTALL)
+    if not m:
+        return text
+    header, body = m.group(1), m.group(2)
+    key_pat = rf"^[\t ]*{re.escape(key)}\s*=.*$"
+    new_line = f"{key} = {value}"
+    if re.search(key_pat, body, flags=re.MULTILINE):
+        new_body = re.sub(key_pat, new_line, body, count=1, flags=re.MULTILINE)
+    else:
+        stripped = body.lstrip("\n")
+        prefix = body[: len(body) - len(stripped)]
+        if not stripped:
+            new_body = prefix + new_line + "\n"
+        else:
+            first_nl = stripped.find("\n")
+            if first_nl == -1:
+                new_body = prefix + stripped + "\n" + new_line + "\n"
+            else:
+                first_line = stripped[:first_nl]
+                rest = stripped[first_nl + 1 :]
+                new_body = prefix + first_line + "\n" + new_line + "\n" + rest
+    return text[: m.start()] + header + new_body + text[m.end() :]
+
+
+def _apply_damage_strategy_json_to_tres(text: str, dmg_raw: str) -> str:
+    raw = str(dmg_raw or "").strip()
+    if not raw or raw == "{}":
+        return text
+    try:
+        dj = json.loads(raw)
+    except json.JSONDecodeError:
+        return text
+    strat_id = str(dj.get("sub_resource_id") or "").strip()
+    if strat_id and "damage_type" in dj:
+        text = _set_line_in_subresource_block(text, strat_id, "damage_type", str(int(dj["damage_type"])))
+    for s in dj.get("scalings", []):
+        sid = str(s.get("sub_resource_id") or "").strip()
+        if not sid:
+            continue
+        if "coefficient" in s:
+            coef = float(s["coefficient"])
+            coef_str = str(int(coef)) if abs(coef - int(coef)) < 1e-9 else str(coef)
+            text = _set_line_in_subresource_block(text, sid, "coefficient", coef_str)
+        if "source" in s:
+            text = _set_line_in_subresource_block(text, sid, "source", str(int(s["source"])))
+    return text
+
+
+def _apply_damage_and_params_from_excel_json(text: str, row: dict) -> str:
+    dmg_raw = str(row.get("damage_strategy_json", "") or "").strip()
+    text = _apply_damage_strategy_json_to_tres(text, dmg_raw)
+    params_raw = str(row.get("parameters_json", "") or "").strip()
+    if params_raw and params_raw != "{}":
+        try:
+            pj = json.loads(params_raw)
+            if pj:
+                blk = _fmt_gd_parameters_from_json(pj)
+                text, _ = re.subn(r"parameters\s*=\s*\{[^}]*\}", blk, text, count=1, flags=re.DOTALL)
+        except json.JSONDecodeError:
+            pass
+    return text
+
+
 def _sync_one_stats_tres(stats_path: Path, row: dict, inspector_growth_mode: bool) -> bool:
     original = stats_path.read_text(encoding="utf-8", errors="ignore")
     if 'script_class="AbilityStats"' not in original:
@@ -128,6 +219,8 @@ def _sync_one_stats_tres(stats_path: Path, row: dict, inspector_growth_mode: boo
     updated = _replace_line(updated, "tracking_range", str(float(row.get("tracking_range", 0.0))))
     updated = _replace_line(updated, "ability_range", str(float(row.get("ability_range", 0.0))))
     updated = _replace_line(updated, "inspector_growth_mode", "true" if inspector_growth_mode else "false")
+    updated = sync_texture_icon_in_tres(updated, str(row.get("icon_path", "")))
+    updated = _apply_damage_and_params_from_excel_json(updated, row)
     if not inspector_growth_mode:
         # 等级资源只承载本级数据，不保留成长映射。
         updated = _remove_line(updated, "initial_level")
@@ -265,6 +358,25 @@ def main() -> int:
 
         if _sync_base_growth_mapping(repo_root, base_stats_path, rows_sorted):
             growth_updated += 1
+
+        # 技能场景引用的是「主 stats .tres」；等级子资源同步不会写回主文件。合并 icon、名称/描述与第 1 级伤害相关字段。
+        base_original = base_stats_path.read_text(encoding="utf-8", errors="ignore")
+        if 'script_class="AbilityStats"' in base_original:
+            base_work = sync_texture_icon_in_tres(base_original, str(base_row.get("icon_path", "")))
+            base_work = _replace_line(
+                base_work,
+                "ability_name",
+                f"\"{_escape_gd_string(str(base_row.get('skill_name', '')))}\"",
+            )
+            base_work = _replace_line(
+                base_work,
+                "description",
+                f"\"{_escape_gd_string(str(base_row.get('description', '')))}\"",
+            )
+            base_work = _apply_damage_and_params_from_excel_json(base_work, base_row)
+            if base_work != base_original:
+                base_stats_path.write_text(base_work, encoding="utf-8")
+                updated += 1
 
     print(
         "[DONE] synced skill stats .tres from excel/json. "

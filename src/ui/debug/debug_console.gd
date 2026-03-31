@@ -1,20 +1,24 @@
 ## 调试控制台 UI：由 [member DebugConsoleHost] 在 Debug 构建下实例化；本场景不作为 autoload 根节点。
-## [br]_ready 内非 Debug 构建会 [method Node.queue_free]（若被误挂到树中）。
-## [br]反引号键（[code]debug_toggle[/code]）开关；add_item、clear_inventory 等。
+## [br]反引号键（[code]debug_toggle[/code]）开关。第一层快捷仅「升1级」「获取物品」；后者在右侧打开物品子面板。
 extends CanvasLayer
 
 @export var command_input: LineEdit
 @export var execute_button: Button
 @export var output_log: RichTextLabel
 @export var quick_grid: GridContainer
+@export var item_pick_panel: Control
+@export var item_pick_grid: GridContainer
+@export var item_pick_close_button: Button
 
-const QUICK_PRESETS: Array[Dictionary] = [
-	{"label": "净化x3", "cmd": "add_item 2001 3"},
-	{"label": "红药x3", "cmd": "add_item 2002 3"},
-	{"label": "蓝药x3", "cmd": "add_item 2003 3"},
-	{"label": "长剑x1", "cmd": "add_item 2101 1"},
-	{"label": "板甲x1", "cmd": "add_item 2102 1"},
-	{"label": "清空", "cmd": "clear_inventory"},
+var _item_pick_built: bool = false
+
+## 右侧「获取物品」面板条目（展示为 配置名*数量，名称来自 [ItemData.item_name]）
+const ITEM_PICK_ENTRIES: Array[Dictionary] = [
+	{"id": &"2001", "count": 3},
+	{"id": &"2002", "count": 3},
+	{"id": &"2003", "count": 3},
+	{"id": &"2101", "count": 1},
+	{"id": &"2102", "count": 1},
 ]
 
 
@@ -33,6 +37,8 @@ func _ready() -> void:
 			command_input.text_submitted.connect(_on_command_submitted)
 	if execute_button and not execute_button.pressed.is_connected(_on_execute_pressed):
 		execute_button.pressed.connect(_on_execute_pressed)
+	if item_pick_close_button and not item_pick_close_button.pressed.is_connected(_on_item_pick_close_pressed):
+		item_pick_close_button.pressed.connect(_on_item_pick_close_pressed)
 	_build_quick_buttons()
 
 
@@ -42,6 +48,8 @@ func _input(event: InputEvent) -> void:
 	if not _is_toggle_requested(event):
 		return
 	visible = not visible
+	if not visible:
+		_set_item_pick_open(false)
 	get_viewport().set_input_as_handled()
 
 
@@ -64,12 +72,66 @@ func _build_quick_buttons() -> void:
 		return
 	for c: Node in quick_grid.get_children():
 		c.queue_free()
-	for preset: Dictionary in QUICK_PRESETS:
-		var b := Button.new()
-		b.text = str(preset.get("label", "?"))
-		var cmd: String = str(preset.get("cmd", ""))
-		b.pressed.connect(_run_command_string.bind(cmd))
-		quick_grid.add_child(b)
+	var b_level := Button.new()
+	b_level.text = "升1级"
+	b_level.pressed.connect(_debug_level_up_one)
+	quick_grid.add_child(b_level)
+	var b_items := Button.new()
+	b_items.text = "获取物品"
+	b_items.pressed.connect(_on_open_item_pick_pressed)
+	quick_grid.add_child(b_items)
+
+
+func _on_open_item_pick_pressed() -> void:
+	_ensure_item_pick_grid()
+	_set_item_pick_open(true)
+
+
+func _on_item_pick_close_pressed() -> void:
+	_set_item_pick_open(false)
+
+
+func _set_item_pick_open(open: bool) -> void:
+	if item_pick_panel:
+		item_pick_panel.visible = open
+
+
+func _ensure_item_pick_grid() -> void:
+	if _item_pick_built or item_pick_grid == null:
+		return
+	for e: Dictionary in ITEM_PICK_ENTRIES:
+		var iid: StringName = e.get("id", &"") as StringName
+		if iid.is_empty():
+			continue
+		var count: int = maxi(1, int(e.get("count", 1)))
+		var label: String = "%s*%d" % [_get_item_display_name(iid), count]
+		var btn := Button.new()
+		btn.text = label
+		btn.custom_minimum_size = Vector2(140, 36)
+		btn.pressed.connect(_on_item_pick_add.bind(iid, count))
+		item_pick_grid.add_child(btn)
+	var b_clear := Button.new()
+	b_clear.text = "清空背包"
+	b_clear.pressed.connect(_run_command_string.bind("clear_inventory"))
+	item_pick_grid.add_child(b_clear)
+	_item_pick_built = true
+
+
+func _get_item_display_name(item_id: StringName) -> String:
+	var data: ItemData = ItemRepository.get_item_data(item_id) as ItemData
+	if data != null:
+		var n: String = str(data.item_name).strip_edges()
+		if not n.is_empty():
+			return n
+	return String(item_id)
+
+
+func _on_item_pick_add(item_id: StringName, count: int) -> void:
+	var left: int = PlayerInventory.add_item(item_id, count)
+	if left > 0:
+		_log("未能全部入包 %s 剩余 %d" % [String(item_id), left])
+	else:
+		_log("已添加 %s x%d" % [String(item_id), count])
 
 
 func _on_execute_pressed() -> void:
@@ -120,5 +182,32 @@ func _execute_command(raw: String) -> void:
 			_log("已填充测试物品")
 		"list_items":
 			_log(PlayerInventory.get_debug_dump())
+		"level_up":
+			_debug_level_up_one()
 		_:
 			_log("未知指令: %s" % parts[0])
+
+
+func _find_player_entity() -> Entity:
+	var n: Node = get_tree().get_first_node_in_group("character")
+	if n is Entity:
+		return n as Entity
+	return null
+
+
+func _debug_level_up_one() -> void:
+	var ent: Entity = _find_player_entity()
+	if ent == null:
+		_log("找不到 character 组玩家实体")
+		return
+	if ent.current_level >= ent.max_level:
+		_log("已满级 (%d)" % ent.max_level)
+		return
+	var req: int = ent.required_exp
+	if req <= 0:
+		_log("当前无法升级（required_exp=0）")
+		return
+	var gap: int = req - ent.current_exp
+	var grant: int = maxi(1, gap)
+	ent.add_experience(grant)
+	_log("升级后 Lv %d / %d" % [ent.current_level, ent.max_level])
