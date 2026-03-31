@@ -17,6 +17,11 @@ var current_state: State
 ## 状态名称到状态节点的映射
 var states: Dictionary = {}
 
+## LOD：每 N 个物理帧才执行一次 [method State.physics_update]，中间累积 [member _lod_accum_delta] 一次传入。
+var _lod_interval: int = 1
+var _lod_counter: int = 0
+var _lod_accum_delta: float = 0.0
+
 @onready var entity: Node = NodeUtils.get_first_parent_of_type(self, Entity)
 
 func _ready() -> void:
@@ -31,9 +36,27 @@ func _ready() -> void:
 	if initial_state:
 		change_state(initial_state.name)
 
+
+func set_lod_interval(n: int) -> void:
+	_lod_interval = maxi(1, n)
+	if _lod_interval <= 1:
+		_lod_counter = 0
+		_lod_accum_delta = 0.0
+
+
 func _physics_process(delta: float) -> void:
-	if current_state:
+	if not current_state:
+		return
+	if _lod_interval <= 1:
 		current_state.physics_update(delta)
+		return
+	_lod_counter += 1
+	_lod_accum_delta += delta
+	if _lod_counter >= _lod_interval:
+		_lod_counter = 0
+		var ad: float = _lod_accum_delta
+		_lod_accum_delta = 0.0
+		current_state.physics_update(ad)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if current_state:
@@ -51,7 +74,9 @@ func change_state(state_name: String) -> void:
 	var old_state_name: String = "None"
 	if current_state:
 		old_state_name = str(current_state.name)
-		
+
+	_lod_counter = 0
+	_lod_accum_delta = 0.0
 	current_state = new_state
 	current_state.enter()
 	

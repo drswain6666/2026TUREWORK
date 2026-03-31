@@ -139,12 +139,22 @@ func _update_health_color() -> void:
 		health_fill.color = color_red
 
 
+func _clear_overlay_children_immediate(overlay: Control) -> void:
+	if overlay == null:
+		return
+	while overlay.get_child_count() > 0:
+		var ch: Node = overlay.get_child(0)
+		overlay.remove_child(ch)
+		ch.free()
+
+
 func _rebuild_segments() -> void:
 	if not segment_overlay:
 		return
 
-	for child in segment_overlay.get_children():
-		child.queue_free()
+	# 必须用即时移除：同帧内多次 [method set_segment_count]/[method _on_resized] 时 [method queue_free] 尚未生效，
+	# [method get_children] 仍含旧节点，会与新分割线叠在一起，子节点数指数增长（Profiler 上单帧数百 ms）。
+	_clear_overlay_children_immediate(segment_overlay)
 
 	if _segment_count <= 1:
 		return
@@ -166,8 +176,7 @@ func _rebuild_shield_segments() -> void:
 	if not shield_segment_overlay:
 		return
 
-	for child in shield_segment_overlay.get_children():
-		child.queue_free()
+	_clear_overlay_children_immediate(shield_segment_overlay)
 
 	if _shield_segment_count <= 1:
 		return
@@ -189,8 +198,7 @@ func _rebuild_energy_segments() -> void:
 	if not energy_segment_overlay:
 		return
 
-	for child in energy_segment_overlay.get_children():
-		child.queue_free()
+	_clear_overlay_children_immediate(energy_segment_overlay)
 
 	if _energy_segment_count <= 1:
 		return

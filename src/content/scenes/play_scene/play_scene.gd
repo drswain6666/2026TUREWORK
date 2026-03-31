@@ -68,7 +68,11 @@ func _ready() -> void:
 	elif hero_select_scene:
 		_show_hero_select()
 	else:
-		_spawn_hero("garen")
+		_spawn_hero(_default_hero_id_for_direct_start())
+
+
+func _default_hero_id_for_direct_start() -> String:
+	return DEFAULT_HERO_ID
 
 
 ## 供 [PlaySceneWorldItems] 取实体层（勿在其它处滥用）。

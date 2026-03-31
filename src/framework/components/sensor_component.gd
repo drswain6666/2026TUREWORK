@@ -29,6 +29,9 @@ extends Area2D
 
 ## 缓存：当前在范围内的所有实体
 var _in_range_entities: Array[CharacterBody2D] = []
+## [method get_nearest_enemy] 结果缓存；[member _nearest_cache_dirty] 在进出范围或 [method mark_perception_dirty] 时置位。
+var _nearest_enemy_cache: CharacterBody2D = null
+var _nearest_cache_dirty: bool = true
 
 
 func _ready() -> void:
@@ -47,12 +50,23 @@ func _on_area_entered(area: Area2D) -> void:
 	if entity and entity != _find_owner_entity():
 		if not _in_range_entities.has(entity):
 			_in_range_entities.append(entity)
+			_nearest_cache_dirty = true
 
 
 func _on_area_exited(area: Area2D) -> void:
 	var entity = _get_entity_from_node(area)
 	if entity:
+		var had: bool = _in_range_entities.has(entity)
 		_in_range_entities.erase(entity)
+		if had:
+			_nearest_cache_dirty = true
+
+
+## 监测开关或 LOD 切档后调用：失效最近敌缓存并在开启监测时补扫重叠。
+func mark_perception_dirty() -> void:
+	_nearest_cache_dirty = true
+	if monitoring:
+		call_deferred("_scan_existing_areas")
 
 
 func _scan_existing_areas() -> void:
@@ -94,7 +108,11 @@ func _deferred_set_radius(radius: float) -> void:
 func get_nearest_enemy() -> CharacterBody2D:
 	if not monitoring:
 		return null
-	
+
+	if not _nearest_cache_dirty and is_instance_valid(_nearest_enemy_cache):
+		if not ("is_dead" in _nearest_enemy_cache and _nearest_enemy_cache.is_dead):
+			return _nearest_enemy_cache
+
 	var nearest_enemy: CharacterBody2D = null
 	var min_dist = INF
 	# 使用 Entity 的 PhysicsCollision 位置进行距离计算
@@ -127,8 +145,9 @@ func get_nearest_enemy() -> CharacterBody2D:
 			min_dist = dist
 			nearest_enemy = entity
 		i -= 1
-	
 
+	_nearest_enemy_cache = nearest_enemy
+	_nearest_cache_dirty = false
 	return nearest_enemy
 
 

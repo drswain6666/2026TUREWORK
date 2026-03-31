@@ -34,6 +34,8 @@ extends Node2D
 var agent: NavigationAgent2D
 ## 代理世界锚点（[NavigationAgent2D] 为 [Node]，无 [code]global_position[/code]）。
 var _nav_origin_node: Node2D
+## 缓存所属实体，避免 [method get_next_path_position] 热路径反复 [method NodeUtils.get_first_parent_of_type]。
+var _owner_entity: CharacterBody2D = null
 static var _corner_trace_last_ms: Dictionary = {}
 
 func _ready() -> void:
@@ -45,6 +47,7 @@ func _ready() -> void:
 	agent.path_postprocessing = NavigationPathQueryParameters2D.PATH_POSTPROCESSING_CORRIDORFUNNEL
 	var anchor: Node2D = null
 	var owner_ent: Node = NodeUtils.get_first_parent_of_type(self, Entity)
+	_owner_entity = owner_ent as CharacterBody2D
 	if owner_ent:
 		var pc: Node = owner_ent.get_node_or_null("PhysicsCollision")
 		if pc is CollisionShape2D:
@@ -93,7 +96,7 @@ func is_target_reachable() -> bool:
 
 func _effective_skip_radius() -> float:
 	var r: float = path_desired_distance * corner_skip_multiplier
-	var owner_ent: CharacterBody2D = NodeUtils.get_first_parent_of_type(self, Entity) as CharacterBody2D
+	var owner_ent: CharacterBody2D = _owner_entity
 	if owner_ent and owner_ent.is_in_group("enemy"):
 		r += corner_skip_extra_enemy
 		if owner_ent.get_slide_collision_count() > 0:
@@ -102,7 +105,7 @@ func _effective_skip_radius() -> float:
 
 
 func _corner_trace_allow() -> bool:
-	var ent: Node = NodeUtils.get_first_parent_of_type(self, Entity)
+	var ent: Node = _owner_entity as Node
 	var key_str: String = String(ent.name) if ent else str(get_instance_id())
 	var key: StringName = StringName(key_str)
 	var now: int = Time.get_ticks_msec()
@@ -118,7 +121,7 @@ func _corner_trace(reason: String, result: Vector2, extra: String = "", dbg_raw_
 		return
 	if not _corner_trace_allow():
 		return
-	var owner_ent: CharacterBody2D = NodeUtils.get_first_parent_of_type(self, Entity) as CharacterBody2D
+	var owner_ent: CharacterBody2D = _owner_entity
 	var vel_len: float = 0.0
 	var slide_n: int = 0
 	if owner_ent:
@@ -169,7 +172,7 @@ func get_next_path_position() -> Vector2:
 	var agent_next: Vector2 = agent.get_next_path_position()
 
 	if use_corner_lookahead:
-		var _ent_wedge: CharacterBody2D = NodeUtils.get_first_parent_of_type(self, Entity) as CharacterBody2D
+		var _ent_wedge: CharacterBody2D = _owner_entity
 		if _ent_wedge and _ent_wedge.get_slide_collision_count() > 1:
 			_corner_trace("corner_suppressed_wedge", agent_next, "slides=%d" % _ent_wedge.get_slide_collision_count(), agent_next)
 			return agent_next
@@ -209,7 +212,7 @@ func get_next_path_position() -> Vector2:
 				raw_next
 			)
 			return raw_next
-		var owner_cb: CharacterBody2D = NodeUtils.get_first_parent_of_type(self, Entity) as CharacterBody2D
+		var owner_cb: CharacterBody2D = _owner_entity
 		var slid: bool = owner_cb != null and owner_cb.get_slide_collision_count() > 0
 		var boosted: bool = slid and owner_cb.is_in_group("enemy")
 		_corner_trace(

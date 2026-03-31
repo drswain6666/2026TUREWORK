@@ -63,6 +63,16 @@ var _active_ability: Ability = null
 ## 普攻锁计时结束时间（毫秒）
 var _basic_attack_lock_end_msec: int = 0
 
+## 普攻释放距 / 追踪距（含 [StatType.Type.ATTACK_RANGE_POINTS] 折算）缓存；失效见 [method invalidate_basic_attack_range_cache]
+var _basic_attack_range_cache_valid: bool = false
+var _cached_basic_attack_range: float = 0.0
+var _cached_basic_attack_tracking_range: float = 0.0
+var _stat_range_cache_bound: bool = false
+## 合并同帧内多次 [method _schedule_sensor_range_sync_deferred]，避免大量单位初始化时排队成百上千次 [method _sync_sensor_range]
+var _sensor_range_sync_deferred_pending: bool = false
+## 与 [method _bind_stat_container_for_range_cache] 已连接 [signal StatContainer.stat_changed] 的实例；解绑时直接 disconnect，避免 [method Entity.get_component] 在 [method _exit_tree] 中触发子树展平。
+var _range_cache_stat_container: StatContainer = null
+
 ## 走近地面施法：待发技能与按下时快照的瞄准点 / 站立点
 var _pending_approach_ability: Ability = null
 var _pending_aim_point: Vector2 = Vector2.ZERO
@@ -134,6 +144,7 @@ func _ready() -> void:
 	call_deferred("activate_passive")
 	call_deferred("_register_embedded_passive_hooks")
 	call_deferred("_bind_command_receiver_for_approach")
+	call_deferred("_bind_stat_container_for_range_cache")
 	set_process(false)
 
 
@@ -162,6 +173,7 @@ func register_embedded_passive_hooks() -> void:
 
 func _exit_tree() -> void:
 	_disconnect_approach_command_hooks()
+	_unbind_stat_container_for_range_cache()
 
 
 func initialize_skill_progression(initial_skill_points: int, upgrade_cost: int) -> void:
@@ -401,6 +413,7 @@ func get_basic_attack_cooldown_remaining() -> float:
 func apply_skill_level_stats(skill_id: StringName, level: int) -> void:
 	if skill_id.is_empty():
 		return
+	var touched_basic_attack: bool = false
 	for ability in _get_all_abilities():
 		if ability == null or ability.stats == null:
 			continue
@@ -419,6 +432,12 @@ func apply_skill_level_stats(skill_id: StringName, level: int) -> void:
 		duplicated_stats.max_level = source_stats.max_level
 		duplicated_stats.level_stats = source_stats.level_stats.duplicate(true)
 		ability.stats = duplicated_stats
+		if ability == basic_attack:
+			touched_basic_attack = true
+	if touched_basic_attack:
+		invalidate_basic_attack_range_cache()
+		# 与 [method _ready] 内同步 [_sync_sensor_range] 一致；勿再 [method _schedule_sensor_range_sync_deferred]，否则同帧末会重复排队 N 次传感器同步（大量刷怪/进关首帧尖峰）。
+		_sync_sensor_range()
 
 
 func _get_all_abilities() -> Array[Ability]:
@@ -468,15 +487,93 @@ func get_basic_attack_range_extension_pixels() -> float:
 	return maxf(0.0, float(entity.get_stat(StatType.Type.ATTACK_RANGE_POINTS))) * ATTACK_RANGE_PIXELS_PER_POINT
 
 
+## 仅标记普攻射程缓存为脏（不触发传感器同步；同步请调用 [method _sync_sensor_range] 或 [method _schedule_sensor_range_sync_deferred]）
+func invalidate_basic_attack_range_cache() -> void:
+	_basic_attack_range_cache_valid = false
+
+
+func _schedule_sensor_range_sync_deferred() -> void:
+	if not is_inside_tree() or _sensor_range_sync_deferred_pending:
+		return
+	_sensor_range_sync_deferred_pending = true
+	call_deferred("_flush_deferred_sensor_range_sync")
+
+
+func _flush_deferred_sensor_range_sync() -> void:
+	_sensor_range_sync_deferred_pending = false
+	_sync_sensor_range()
+
+
+func _bind_stat_container_for_range_cache() -> void:
+	if entity == null or not entity.has_method("get_component"):
+		return
+	var sc: StatContainer = entity.get_component(StatContainer) as StatContainer
+	if sc == null:
+		return
+	if sc.stat_changed.is_connected(_on_stat_container_stat_changed_for_range):
+		_range_cache_stat_container = sc
+		_stat_range_cache_bound = true
+		return
+	sc.stat_changed.connect(_on_stat_container_stat_changed_for_range)
+	_range_cache_stat_container = sc
+	_stat_range_cache_bound = true
+
+
+func _unbind_stat_container_for_range_cache() -> void:
+	if not _stat_range_cache_bound:
+		return
+	_stat_range_cache_bound = false
+	var sc: StatContainer = _range_cache_stat_container
+	_range_cache_stat_container = null
+	if sc != null and is_instance_valid(sc) and sc.stat_changed.is_connected(_on_stat_container_stat_changed_for_range):
+		sc.stat_changed.disconnect(_on_stat_container_stat_changed_for_range)
+
+
+func _on_stat_container_stat_changed_for_range(stat_type: int, _old_value: float, _new_value: float) -> void:
+	if stat_type == StatType.Type.ATTACK_RANGE_POINTS:
+		invalidate_basic_attack_range_cache()
+		_schedule_sensor_range_sync_deferred()
+
+
+func _recompute_basic_attack_range_cache() -> void:
+	if basic_attack == null:
+		_cached_basic_attack_range = 100.0
+		_cached_basic_attack_tracking_range = 300.0 + get_basic_attack_range_extension_pixels()
+	else:
+		_cached_basic_attack_range = _compute_ability_range_no_cache(basic_attack)
+		_cached_basic_attack_tracking_range = _compute_basic_attack_tracking_range_no_cache()
+	_basic_attack_range_cache_valid = true
+
+
+func _compute_ability_range_no_cache(ability: Ability) -> float:
+	if not ability:
+		return 100.0
+	var range_comp = ability.get_range_component()
+	if range_comp:
+		return range_comp.get_range()
+	var base_range: float = 100.0
+	if ability.stats:
+		base_range = ability.stats.ability_range
+	if _is_basic_attack_ability(ability):
+		base_range += get_basic_attack_range_extension_pixels()
+	return base_range
+
+
+func _compute_basic_attack_tracking_range_no_cache() -> float:
+	var base_tr: float = 300.0
+	if basic_attack and basic_attack.stats:
+		base_tr = basic_attack.stats.tracking_range
+	return base_tr + get_basic_attack_range_extension_pixels()
+
+
 func is_basic_attack_skill(ability: Ability) -> bool:
 	return _is_basic_attack_ability(ability)
 
 
 func get_basic_attack_tracking_range() -> float:
-	var base_tr: float = 300.0
-	if basic_attack and basic_attack.stats:
-		base_tr = basic_attack.stats.tracking_range
-	return base_tr + get_basic_attack_range_extension_pixels()
+	if not _basic_attack_range_cache_valid:
+		_recompute_basic_attack_range_cache()
+	return _cached_basic_attack_tracking_range
 
 
 ## 获取普攻当前的首选目标
@@ -489,18 +586,13 @@ func get_basic_attack_target() -> Node:
 
 ## 获取指定技能的范围
 func get_ability_range(ability: Ability) -> float:
-	if not ability: return 100.0
-	
-	# 优先级：1. 技能节点下的 AbilityRange 组件（其 [method AbilityRange.get_range] 已对普攻叠加射程点数）
-	var range_comp = ability.get_range_component()
-	if range_comp:
-		return range_comp.get_range()
-	var base_range: float = 100.0
-	if ability.stats:
-		base_range = ability.stats.ability_range
-	if _is_basic_attack_ability(ability):
-		base_range += get_basic_attack_range_extension_pixels()
-	return base_range
+	if not ability:
+		return 100.0
+	if ability == basic_attack:
+		if not _basic_attack_range_cache_valid:
+			_recompute_basic_attack_range_cache()
+		return _cached_basic_attack_range
+	return _compute_ability_range_no_cache(ability)
 
 
 ## 获取指定技能当前可用的目标（由技能自己的搜索组件决定）

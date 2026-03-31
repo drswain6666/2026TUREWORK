@@ -9,12 +9,15 @@ var enemy_stats: EnemyStats:
 
 ## 目标玩家引用（默认追击 character 组首个节点）
 var character: Node2D
+## 避免 [method _physics_process] 每帧 [method get_component](FiniteStateMachine)
+var _fsm_cached: FiniteStateMachine = null
 
 ## 限频更新寻路目标，避免每帧重算路径造成性能尖峰
 var _last_path_update_time: float = 0.0
 const PATH_UPDATE_INTERVAL: float = 0.2
 
 const _CCComponentScript = preload("res://src/framework/components/cc_component.gd")
+const _EnemyLODControllerScript = preload("res://src/framework/components/enemy_lod_controller.gd")
 
 ## 击退结束后若与其他怪物重叠，沿分离方向小步推开（步数与步长）
 const _POST_KNOCKBACK_SEPARATION_STEPS: int = 8
@@ -26,6 +29,10 @@ func _ready() -> void:
 	
 	character = get_tree().get_first_node_in_group("character") as Node2D
 	add_to_group("enemy")
+	_fsm_cached = get_component(FiniteStateMachine) as FiniteStateMachine
+	var lod: Node = _EnemyLODControllerScript.new()
+	lod.name = "EnemyLODController"
+	add_child(lod)
 	call_deferred("_connect_cc_component")
 
 
@@ -118,8 +125,10 @@ func _physics_process(delta: float) -> void:
 	if is_dead: return
 
 	# 如果有状态机，逻辑由状态机接管
-	var fsm_comp = get_component(FiniteStateMachine)
-	if fsm_comp: return
+	if _fsm_cached == null or not is_instance_valid(_fsm_cached):
+		_fsm_cached = get_component(FiniteStateMachine) as FiniteStateMachine
+	if _fsm_cached != null:
+		return
 
 	# --- Legacy Logic (如果没有挂载 FSM 节点则执行) ---
 	# 动作锁定检查

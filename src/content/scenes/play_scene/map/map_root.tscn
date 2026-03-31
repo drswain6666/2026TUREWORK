@@ -224,6 +224,7 @@ outlines = Array[PackedVector2Array]([PackedVector2Array(-488, -512, 472, -512, 
 parsed_collision_mask = 1
 source_geometry_mode = 1
 agent_radius = 12.0
+cell_size = 4.0
 
 [node name="Map" type="Node2D" unique_id=1129037782]
 

@@ -74,6 +74,9 @@ var is_dead: bool = false
 var is_acting: bool = false
 var facing_direction: Vector2 = Vector2.RIGHT ## 逻辑上的朝向
 var _component_cache: Dictionary = {}
+## [method get_component] 未命中缓存时，先一次性展平子树再线性扫描，避免反复递归 [NodeUtils.get_child_of_type]。
+var _flat_descendants: Array[Node] = []
+var _descendants_flat_valid: bool = false
 
 ## 受击推力速度
 var knockback_velocity: Vector2 = Vector2.ZERO
@@ -97,10 +100,25 @@ func get_component(component_type) -> Node:
 		if is_instance_valid(cached):
 			return cached
 		_component_cache.erase(component_type)
-	var found: Node = NodeUtils.get_child_of_type(self, component_type, true)
-	if found:
-		_component_cache[component_type] = found
-	return found
+	if not _descendants_flat_valid:
+		_rebuild_component_descendant_flat()
+	for n: Node in _flat_descendants:
+		if is_instance_of(n, component_type):
+			_component_cache[component_type] = n
+			return n
+	return null
+
+
+func _rebuild_component_descendant_flat() -> void:
+	_flat_descendants.clear()
+	_append_descendants_for_component_scan(self, _flat_descendants)
+	_descendants_flat_valid = true
+
+
+func _append_descendants_for_component_scan(n: Node, out: Array[Node]) -> void:
+	for c: Node in n.get_children():
+		out.append(c)
+		_append_descendants_for_component_scan(c, out)
 
 
 ## 获取 PhysicsCollision 的全局位置（用于距离计算）
@@ -565,6 +583,7 @@ func _get_or_create_col_shape(parent: Node, node_name: String) -> CollisionShape
 
 func _on_component_tree_changed(_node: Node) -> void:
 	_component_cache.clear()
+	_descendants_flat_valid = false
 
 func apply_damage(damage: float, damage_data: DamageData = null) -> void:
 	if damage_data and is_instance_valid(damage_data.source_node):

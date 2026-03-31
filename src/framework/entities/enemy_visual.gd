@@ -15,8 +15,6 @@ extends EntityVisual
 @export var death_vfx_offset: Vector2 = Vector2.ZERO
 @export var death_sound: AudioConfig = preload("res://resources/audio/configs/enemy_death_common.tres")
 
-const _CCComponentScript = preload("res://src/framework/components/cc_component.gd")
-
 ## 左右翻转滞回：贴墙滑移时 raw velocity.x 常在 0 两侧抖，直接用来翻 scale 会高频摇头
 const _FLIP_HYSTERESIS: float = 0.35
 var _sprite_flip_x: float = 1.0
@@ -45,8 +43,7 @@ func _handle_movement_visuals() -> void:
 	if _is_high_priority_playing or not sprite or not sprite.sprite_frames:
 		return
 
-	var cc_comp: Node = entity.get_component(_CCComponentScript) as Node
-	var in_kb_cc: bool = cc_comp != null and cc_comp.has_method("has_cc") and bool(cc_comp.call("has_cc", 0))
+	var in_kb_cc: bool = entity.knockback_velocity.length() > CCComponent.KNOCKBACK_ACTIVE_THRESHOLD
 	## has_cc 仅看 knockback_velocity 阈值，与 FSM「knockback」可能不同步（如撞墙当帧清空击退、_process 早于物理帧），仍会误切 walk，故 FSM 为准一并拦截。
 	if in_kb_cc or _is_fsm_knockback_state():
 		_play_visual_animation("knockback")

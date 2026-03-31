@@ -31,6 +31,8 @@ enum ManagerState {
 ## 开始关卡前是否强制从磁盘重载关卡配置（避免编辑器资源缓存导致改表不生效）
 @export var reload_level_config_on_start: bool = true
 @export_group("性能")
+## 单批次内每帧最多 [code]add_child[/code] 几只怪；大批次（如 stress 关卡每 0.1s 刷 10 只）可摊薄尖峰。[br]设为 [code]0[/code] 表示单帧刷完（旧行为，便于压测单帧极限）。
+@export var spawn_add_child_per_frame: int = 4
 ## 刷怪求解：单怪最大尝试次数（用于限制尖峰）
 @export var spawn_solver_max_attempts_per_monster: int = 128
 ## 刷怪求解：单次尝试内部重试次数
@@ -405,6 +407,12 @@ func _execute_batch(batch_config: BatchConfig) -> void:
 		var monster_type_id: int = int(spawn_data.get("monster_type_id", 0))
 		var monster_level: int = int(spawn_data.get("monster_level", 1))
 		_spawn_enemy(monster_type_id, resolved_positions[i], monster_level)
+		if spawn_add_child_per_frame > 0:
+			var done: int = i + 1
+			if done % spawn_add_child_per_frame == 0 and done < monster_spawn_queue.size():
+				await get_tree().process_frame
+				if not _wave_is_running:
+					return
 	if debug_spawn_logs:
 		var final_count: int = monster_spawn_queue.size()
 		print("[EnemyLevelManager][Batch] wave=%d 请求=%d 候选点=%d 初始分配=%d 最终可生成=%d 放弃=%d" % [

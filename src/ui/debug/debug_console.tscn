@@ -53,7 +53,7 @@ text = "执行"
 [node name="Hint" type="Label" parent="RootPanel/Margin/VBox" unique_id=9]
 layout_mode = 2
 theme_type_variation = &"Label_12"
-text = "level_up | add_item | clear_inventory | fill_inventory | list_items"
+text = "level_up | perf_scene | add_item | clear_inventory | fill_inventory | list_items"
 autowrap_mode = 3
 
 [node name="QuickGrid" type="GridContainer" parent="RootPanel/Margin/VBox" unique_id=10]

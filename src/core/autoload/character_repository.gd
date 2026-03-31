@@ -13,6 +13,8 @@ const _FALLBACK_MOVE_TARGET_TOLERANCE: float = 56.0
 
 ## key=小写 profession_name，value=character_scene_path
 var _hero_id_to_scene_path: Dictionary = {}
+## 避免每次选角 [method get_hero_packed_scene] 都 [code]load[/code] 全量场景（Profiler 常见 ~100ms/次）。
+var _hero_packed_scene_cache: Dictionary = {}
 var _gameplay_pickup_range: float = _FALLBACK_PICKUP_RANGE
 var _gameplay_move_target_tolerance: float = _FALLBACK_MOVE_TARGET_TOLERANCE
 
@@ -36,6 +38,7 @@ func get_gameplay_move_target_tolerance() -> float:
 ## 重建索引（扫描角色 .tres + 全局手感配置）。
 func reload() -> void:
 	_hero_id_to_scene_path.clear()
+	_hero_packed_scene_cache.clear()
 	_gameplay_pickup_range = _FALLBACK_PICKUP_RANGE
 	_gameplay_move_target_tolerance = _FALLBACK_MOVE_TARGET_TOLERANCE
 
@@ -103,6 +106,9 @@ func get_hero_scene_path(hero_id: String) -> String:
 
 ## 加载英雄 `PackedScene`；路径无效或资源类型不符时返回 null。
 func get_hero_packed_scene(hero_id: String) -> PackedScene:
+	var key: String = hero_id.strip_edges().to_lower()
+	if _hero_packed_scene_cache.has(key):
+		return _hero_packed_scene_cache[key] as PackedScene
 	var path: String = get_hero_scene_path(hero_id)
 	if path.is_empty():
 		return null
@@ -113,4 +119,6 @@ func get_hero_packed_scene(hero_id: String) -> PackedScene:
 	var scene := res as PackedScene
 	if scene == null:
 		push_warning("[CharacterRepository] 非 PackedScene: %s" % path)
+		return null
+	_hero_packed_scene_cache[key] = scene
 	return scene

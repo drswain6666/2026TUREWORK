@@ -31,7 +31,7 @@ var max_speed: float = 200.0
 var _external_velocity_set: bool = false
 
 const STAT_MOVE_SPEED: int = StatType.Type.MOVE_SPEED
-const _CCComponentScript = preload("res://src/framework/components/cc_component.gd")
+const _KNOCKBACK_CC_THRESHOLD: float = CCComponent.KNOCKBACK_ACTIVE_THRESHOLD
 
 
 func _ready() -> void:
@@ -89,8 +89,9 @@ func _physics_process(delta: float) -> void:
 		entity.velocity = Vector2.ZERO
 		return
 
-	var cc_comp: Node = entity.get_component(_CCComponentScript) as Node
-	if cc_comp and cc_comp.has_method("has_cc") and bool(cc_comp.call("has_cc", 0)):
+	## 与 [method CCComponent.has_cc](KNOCKBACK) 一致，避免每帧 [method Entity.get_component]
+	var ent_move: Entity = entity as Entity
+	if ent_move != null and ent_move.knockback_velocity.length() > _KNOCKBACK_CC_THRESHOLD:
 		input_direction = Vector2.ZERO
 		return
 

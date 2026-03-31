@@ -1,6 +1,8 @@
 ## 调试控制台 UI：由 [member DebugConsoleHost] 在 Debug 构建下实例化；本场景不作为 autoload 根节点。
-## [br]反引号键（[code]debug_toggle[/code]）开关。第一层快捷仅「升1级」「获取物品」；后者在右侧打开物品子面板。
+## [br]反引号键（[code]debug_toggle[/code]）开关。快捷含「升1级」「获取物品」「性能测试场」；后者在右侧打开物品子面板。
 extends CanvasLayer
+
+const PERF_PLAY_SCENE: PackedScene = preload("res://src/content/scenes/play_scene/perf_play_scene.tscn")
 
 @export var command_input: LineEdit
 @export var execute_button: Button
@@ -80,6 +82,10 @@ func _build_quick_buttons() -> void:
 	b_items.text = "获取物品"
 	b_items.pressed.connect(_on_open_item_pick_pressed)
 	quick_grid.add_child(b_items)
+	var b_perf := Button.new()
+	b_perf.text = "性能测试场"
+	b_perf.pressed.connect(_go_perf_play_scene)
+	quick_grid.add_child(b_perf)
 
 
 func _on_open_item_pick_pressed() -> void:
@@ -184,6 +190,8 @@ func _execute_command(raw: String) -> void:
 			_log(PlayerInventory.get_debug_dump())
 		"level_up":
 			_debug_level_up_one()
+		"perf_scene":
+			_go_perf_play_scene()
 		_:
 			_log("未知指令: %s" % parts[0])
 
@@ -193,6 +201,19 @@ func _find_player_entity() -> Entity:
 	if n is Entity:
 		return n as Entity
 	return null
+
+
+func _go_perf_play_scene() -> void:
+	if PERF_PLAY_SCENE == null:
+		_log("未加载 perf_play_scene")
+		return
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return
+	tree.paused = false
+	visible = false
+	_set_item_pick_open(false)
+	tree.change_scene_to_packed(PERF_PLAY_SCENE)
 
 
 func _debug_level_up_one() -> void:

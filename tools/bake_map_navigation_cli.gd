@@ -42,6 +42,7 @@ func _run() -> void:
 	mesh.parsed_collision_mask = CollisionConfig.mask([CollisionConfig.LAYER_WORLD])
 	mesh.agent_radius = 8.0
 	mesh.source_geometry_mode = NavigationPolygon.SOURCE_GEOMETRY_ROOT_NODE_CHILDREN
+	mesh.cell_size = float(ProjectSettings.get_setting("navigation/2d/default_cell_size", 4.0))
 
 	nav.bake_navigation_polygon()
 
