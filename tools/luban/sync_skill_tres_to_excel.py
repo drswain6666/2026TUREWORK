@@ -2,9 +2,17 @@ from __future__ import annotations
 
 import json
 import re
+import json
+import sys
 from pathlib import Path
 
 from openpyxl import load_workbook
+
+_luban_dir = Path(__file__).resolve().parent
+if str(_luban_dir) not in sys.path:
+    sys.path.insert(0, str(_luban_dir))
+
+from skill_row_params import merge_sustained_into_params, parse_parameters_dict
 
 
 def _safe_float(value, default: float = 0.0) -> float:
@@ -174,12 +182,45 @@ def parse_tres_skill(path: Path) -> dict | None:
         "recovery_duration": float(_pick(text, r"recovery_duration\s*=\s*([-\d.]+)", "0")),
         "can_move_during_recovery": _pick(text, r"can_move_during_recovery\s*=\s*(true|false)", "true").lower() == "true",
         "energy_cost": float(_pick(text, r"energy_cost\s*=\s*([-\d.]+)", "0")),
+        "sustained_energy_drain_per_second": float(
+            _pick(text, r"sustained_energy_drain_per_second\s*=\s*([-\d.]+)", "0")
+        ),
+        "sustained_energy_drain_per_basic_attack": float(
+            _pick(text, r"sustained_energy_drain_per_basic_attack\s*=\s*([-\d.]+)", "0")
+        ),
         "tracking_range": float(_pick(text, r"tracking_range\s*=\s*([-\d.]+)", "300")),
         "ability_range": float(_pick(text, r"ability_range\s*=\s*([-\d.]+)", "100")),
         "parameters_json": _parse_parameters_json(text),
         "damage_strategy_json": dmg_json,
         "inspector_growth_mode": _pick(text, r"inspector_growth_mode\s*=\s*(true|false)", "false").lower() == "true",
     }
+
+
+def _excel_row_dict_from_tres(data: dict) -> dict:
+    """回写 Excel：持续技字段并入 parameters_json，不再使用独立列。"""
+    out = dict(data)
+    pj = parse_parameters_dict(out.get("parameters_json", ""))
+    s1 = float(out.get("sustained_energy_drain_per_second", 0.0))
+    s2 = float(out.get("sustained_energy_drain_per_basic_attack", 0.0))
+    st = str(out.get("skill_type") or "").strip()
+    # 避免非持续技在回写时把 sustained_*=0 写满整张 parameters_json（与 Excel 导表噪音）
+    if st == "sustained_skill" or abs(s1) > 1e-9 or abs(s2) > 1e-9:
+        merge_sustained_into_params(pj, s1, s2)
+    else:
+        for k in (
+            "sustained_energy_drain_per_second",
+            "sustained_energy_drain_per_basic_attack",
+            "sustained_open_min_energy",
+        ):
+            pj.pop(k, None)
+    out["parameters_json"] = json.dumps(pj, ensure_ascii=False, separators=(",", ":")) if pj else "{}"
+    for k in (
+        "sustained_energy_drain_per_second",
+        "sustained_energy_drain_per_basic_attack",
+        "is_passive",
+    ):
+        out.pop(k, None)
+    return out
 
 
 def _ensure_column(ws, col_map: dict[str, int], column_name: str, type_name: str = "string", comment: str = "") -> None:
@@ -219,7 +260,13 @@ def main() -> int:
     headers = [ws.cell(row=1, column=col).value for col in range(2, ws.max_column + 1)]
     col_map = {str(name): idx + 2 for idx, name in enumerate(headers) if name}
     _ensure_column(ws, col_map, "level", "int", "技能等级。")
-    _ensure_column(ws, col_map, "skill_type", "string", "技能类型：basic_attack/passive_ability/active_skill/passive_skill")
+    _ensure_column(
+        ws,
+        col_map,
+        "skill_type",
+        "string",
+        "技能类型：basic_attack / passive_ability / hero_passive_skill / active_skill / passive_skill / sustained_skill",
+    )
     _ensure_column(ws, col_map, "windup_duration", "float", "前摇时长（秒）。")
     _ensure_column(ws, col_map, "active_duration", "float", "触发伤害时长（秒）。")
     _ensure_column(ws, col_map, "recovery_duration", "float", "后摇时长（秒）。")
@@ -248,7 +295,6 @@ def main() -> int:
         "skill_name",
         "description",
         "skill_type",
-        "is_passive",
         "cooldown",
         "windup_duration",
         "active_duration",
@@ -263,12 +309,13 @@ def main() -> int:
 
     for stats_file in sorted((repo_root / "resources" / "stats" / "abilities").rglob("*.tres")):
         stats_path_res = "res://" + stats_file.resolve().relative_to(repo_root.resolve()).as_posix()
-        data = parse_tres_skill(stats_file)
-        if not data:
+        raw_data = parse_tres_skill(stats_file)
+        if not raw_data:
             continue
-        if bool(data.get("inspector_growth_mode", False)):
+        if bool(raw_data.get("inspector_growth_mode", False)):
             # 基础容器资源：仅保存成长映射，不回写为具体等级数值行。
             continue
+        data = _excel_row_dict_from_tres(raw_data)
         skill_id = data["skill_id"]
         level = _infer_level_from_path(stats_path_res)
 

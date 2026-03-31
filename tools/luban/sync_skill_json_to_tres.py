@@ -11,6 +11,13 @@ if str(_luban_dir) not in sys.path:
     sys.path.insert(0, str(_luban_dir))
 
 from tres_texture_icon_sync import sync_texture_icon_in_tres
+from skill_row_params import (
+    dump_parameters_json,
+    is_passive_skill_type,
+    parse_parameters_dict,
+    pop_sustained_from_params,
+    sustained_from_flat_row,
+)
 
 
 def _replace_line(text: str, key: str, value: str) -> str:
@@ -61,13 +68,16 @@ def _ensure_gd_resource_uid(text: str) -> str:
 
 def _normalize_skill_type(raw: str) -> str:
     value = str(raw or "").strip()
-    if value in {"basic_attack", "passive_ability", "active_skill", "passive_skill"}:
+    if value in {
+        "basic_attack",
+        "passive_ability",
+        "hero_passive_skill",
+        "active_skill",
+        "passive_skill",
+        "sustained_skill",
+    }:
         return value
     return "active_skill"
-
-
-def _is_passive_type(skill_type: str) -> bool:
-    return skill_type in {"passive_ability", "passive_skill"}
 
 
 def _as_bool(raw, default: bool = False) -> bool:
@@ -186,7 +196,7 @@ def _apply_damage_and_params_from_excel_json(text: str, row: dict) -> str:
     if params_raw and params_raw != "{}":
         try:
             pj = json.loads(params_raw)
-            if pj:
+            if isinstance(pj, dict) and pj:
                 blk = _fmt_gd_parameters_from_json(pj)
                 text, _ = re.subn(r"parameters\s*=\s*\{[^}]*\}", blk, text, count=1, flags=re.DOTALL)
         except json.JSONDecodeError:
@@ -201,11 +211,18 @@ def _sync_one_stats_tres(stats_path: Path, row: dict, inspector_growth_mode: boo
     updated = original
     updated = _ensure_gd_resource_uid(updated)
     skill_type = _normalize_skill_type(row.get("skill_type", "active_skill"))
+    pj = parse_parameters_dict(row.get("parameters_json", ""))
+    pj = dict(pj)
+    s1, s2 = pop_sustained_from_params(pj)
+    os1, os2 = sustained_from_flat_row(row)
+    s1, s2 = max(s1, os1), max(s2, os2)
+    row_for_params = dict(row)
+    row_for_params["parameters_json"] = dump_parameters_json(pj)
     updated = _replace_line(updated, "skill_id", f"&\"{_escape_gd_string(str(row.get('skill_id', '')))}\"")
     updated = _replace_line(updated, "ability_name", f"\"{_escape_gd_string(str(row.get('skill_name', '')))}\"")
     updated = _replace_line(updated, "description", f"\"{_escape_gd_string(str(row.get('description', '')))}\"")
     updated = _replace_line(updated, "skill_type", f"&\"{_escape_gd_string(skill_type)}\"")
-    updated = _replace_line(updated, "is_passive", "true" if _is_passive_type(skill_type) else "false")
+    updated = _replace_line(updated, "is_passive", "true" if is_passive_skill_type(skill_type) else "false")
     updated = _replace_line(updated, "cooldown", str(float(row.get("cooldown", 0.0))))
     updated = _replace_line(updated, "windup_duration", str(float(row.get("windup_duration", 0.0))))
     updated = _replace_line(updated, "active_duration", str(float(row.get("active_duration", 0.0))))
@@ -216,11 +233,14 @@ def _sync_one_stats_tres(stats_path: Path, row: dict, inspector_growth_mode: boo
         "true" if _as_bool(row.get("can_move_during_recovery", True), True) else "false",
     )
     updated = _replace_line(updated, "energy_cost", str(float(row.get("energy_cost", 0.0))))
+    updated = _replace_line(updated, "sustained_energy_drain_per_second", str(float(s1)))
+    updated = _replace_line(updated, "sustained_energy_drain_per_basic_attack", str(float(s2)))
+    updated = _remove_line(updated, "sustained_open_min_energy")
     updated = _replace_line(updated, "tracking_range", str(float(row.get("tracking_range", 0.0))))
     updated = _replace_line(updated, "ability_range", str(float(row.get("ability_range", 0.0))))
     updated = _replace_line(updated, "inspector_growth_mode", "true" if inspector_growth_mode else "false")
     updated = sync_texture_icon_in_tres(updated, str(row.get("icon_path", "")))
-    updated = _apply_damage_and_params_from_excel_json(updated, row)
+    updated = _apply_damage_and_params_from_excel_json(updated, row_for_params)
     if not inspector_growth_mode:
         # 等级资源只承载本级数据，不保留成长映射。
         updated = _remove_line(updated, "initial_level")
@@ -359,23 +379,10 @@ def main() -> int:
         if _sync_base_growth_mapping(repo_root, base_stats_path, rows_sorted):
             growth_updated += 1
 
-        # 技能场景引用的是「主 stats .tres」；等级子资源同步不会写回主文件。合并 icon、名称/描述与第 1 级伤害相关字段。
+        # 成长型主 .tres：与第 1 行表数据对齐（含 skill_type / 冷却 / 持续技能字段等），并保留 level_stats 映射。
         base_original = base_stats_path.read_text(encoding="utf-8", errors="ignore")
         if 'script_class="AbilityStats"' in base_original:
-            base_work = sync_texture_icon_in_tres(base_original, str(base_row.get("icon_path", "")))
-            base_work = _replace_line(
-                base_work,
-                "ability_name",
-                f"\"{_escape_gd_string(str(base_row.get('skill_name', '')))}\"",
-            )
-            base_work = _replace_line(
-                base_work,
-                "description",
-                f"\"{_escape_gd_string(str(base_row.get('description', '')))}\"",
-            )
-            base_work = _apply_damage_and_params_from_excel_json(base_work, base_row)
-            if base_work != base_original:
-                base_stats_path.write_text(base_work, encoding="utf-8")
+            if _sync_one_stats_tres(base_stats_path, base_row, True):
                 updated += 1
 
     print(

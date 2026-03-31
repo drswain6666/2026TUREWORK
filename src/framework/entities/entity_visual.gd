@@ -171,13 +171,15 @@ func _show_hurt_effect(damage_data: DamageData = null) -> void:
 		sprite.material.set_shader_parameter("is_hurt", true)
 		get_tree().create_timer(flash_dur).timeout.connect(_end_hurt_flash_shader, CONNECT_ONE_SHOT)
 
-	# 2. 快速抖动反馈 (Hit Shake)
-	var tween: Tween = create_tween()
-	var original_pos: Vector2 = position
-	var shake_offset: Vector2 = Vector2(randf_range(-shake_val, shake_val), randf_range(-shake_val * 0.5, shake_val * 0.5))
-	tween.tween_property(self, "position", original_pos + shake_offset, shake_dur * 0.33)
-	tween.tween_property(self, "position", original_pos - shake_offset * 0.5, shake_dur * 0.33)
-	tween.tween_property(self, "position", original_pos, shake_dur * 0.33)
+	# 2. 快速抖动反馈 (Hit Shake)；带击退时不摇整棵 Visual，避免与位移叠加成「摇头」感（闪白/粒子仍保留）
+	var skip_pos_shake: bool = damage_data != null and damage_data.knockback_force > 0.0
+	if not skip_pos_shake:
+		var tween: Tween = create_tween()
+		var original_pos: Vector2 = position
+		var shake_offset: Vector2 = Vector2(randf_range(-shake_val, shake_val), randf_range(-shake_val * 0.5, shake_val * 0.5))
+		tween.tween_property(self, "position", original_pos + shake_offset, shake_dur * 0.33)
+		tween.tween_property(self, "position", original_pos - shake_offset * 0.5, shake_dur * 0.33)
+		tween.tween_property(self, "position", original_pos, shake_dur * 0.33)
 
 	# 3. 定向粒子噴出 (Directional Hit Particles)
 	# 检查是否需要生成覆盖型的专用特效粒子

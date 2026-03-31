@@ -9,8 +9,8 @@
 ## [br]• 目标由 [AbilityTargetSearcher] 组件提供
 ## [br][br]
 ## [b]击退机制：[/b]
-## [br]直接修改目标的 [member Entity.knockback_velocity]，
-## [br]由 [MoverComponent] 在物理帧中应用位移。
+## [br]经 [CCComponent.apply_knockback] 叠加击退（无组件时 fallback 写 [member Entity.knockback_velocity]），
+## [br]由 [EntityKnockbackMotion] 与 [MoverComponent] 在物理帧中结算位移。
 ## [br][br]
 ## [b]配置示例（薇恩E）：[/b]
 ## [codeblock]
@@ -29,6 +29,8 @@
 ## @tutorial(技能系统指南): res://学习报告/系统指南/技能系统指南.md
 class_name AbilityKnockbackTarget
 extends AbilityComponent
+
+const _CCComponentScript = preload("res://src/framework/components/cc_component.gd")
 
 ## 击退力度。
 ## [br]数值越大击退距离越远。
@@ -57,8 +59,11 @@ func _activate(context: AbilityContext) -> void:
 	# 计算击退方向：从施法者指向目标
 	var direction := (target.global_position - caster.global_position).normalized()
 	
-	# 应用击退（使用 Entity 的 knockback_velocity）
-	target.knockback_velocity += direction * knockback_force
+	var cc_comp: Node = target.get_component(_CCComponentScript) as Node
+	if cc_comp and cc_comp.has_method("apply_knockback"):
+		cc_comp.call("apply_knockback", direction, knockback_force)
+	else:
+		target.knockback_velocity += direction * knockback_force
 
 
 ## 从 AbilityStats.parameters 加载参数

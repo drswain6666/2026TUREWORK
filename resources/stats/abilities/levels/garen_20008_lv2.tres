@@ -28,7 +28,9 @@ description = "终结技伤害提升"
 cooldown = 0.0
 energy_cost = 70.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
-parameters = {}
+parameters = {
+"knockback_force": 500.0,
+}
 
 skill_type = &"active_skill"
 
@@ -47,3 +49,7 @@ tracking_range = 300.0
 ability_range = 100.0
 
 inspector_growth_mode = false
+
+sustained_energy_drain_per_second = 0.0
+
+sustained_energy_drain_per_basic_attack = 0.0

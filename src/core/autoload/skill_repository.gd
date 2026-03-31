@@ -130,10 +130,15 @@ func get_skill_type(skill_id: StringName) -> StringName:
 	return StringName(value)
 
 
-## 是否属于被动类技能（含 passive_ability / passive_skill）。
+## 是否属于被动类技能（含 passive_ability / hero_passive_skill / passive_skill）。
 func is_passive_skill_type(skill_id: StringName) -> bool:
 	var t: StringName = get_skill_type(skill_id)
-	return t == &"passive_ability" or t == &"passive_skill"
+	return t == &"passive_ability" or t == &"hero_passive_skill" or t == &"passive_skill"
+
+
+## 是否为持续开关类技能（sustained_skill）。
+func is_sustained_skill_type(skill_id: StringName) -> bool:
+	return get_skill_type(skill_id) == &"sustained_skill"
 
 
 ## 按英雄 owner_id + 槽位名 查询绑定信息。

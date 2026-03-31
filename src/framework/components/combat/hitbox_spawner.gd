@@ -49,7 +49,7 @@ enum TargetMode {
 ## 备用伤害（当没有 damage_strategy 时使用，仅用于 fallback）
 @export var damage_fallback: float = 10.0
 
-## 备用击退力（仅当技能未配置 HitEffectComponent 且 Hitbox 无 hit_effect_data 时使用）
+## 备用击退力：当 [AbilityStats.parameters] 未提供正数 [code]knockback_force[/code] 时使用（场景级覆盖）
 @export var knockback_fallback: float = 0.0
 
 ## 未配置打击效果时使用的默认资源（与 Hitbox 一致，技能通过 HitEffectComponent 可配置）
@@ -72,6 +72,23 @@ const DEFAULT_HIT_EFFECT_PATH := "res://resources/system/hit_effects/standard_hi
 	set(value):
 		rect_size = value
 		queue_redraw()
+
+
+## 从另一 Spawner 复制形状、目标模式与 fallback（用于运行时克隆编辑器内摆好的模板，如内嵌被动爆炸）。
+func copy_shape_settings_from(other: HitboxSpawner) -> void:
+	if other == null:
+		return
+	target_team_mode = other.target_team_mode
+	shape_type = other.shape_type
+	center_offset = other.center_offset
+	rotation_offset_deg = other.rotation_offset_deg
+	radius = other.radius
+	sector_angle = other.sector_angle
+	rect_size = other.rect_size
+	damage_fallback = other.damage_fallback
+	knockback_fallback = other.knockback_fallback
+	queue_redraw()
+
 
 ## 生成的 Hitbox 引用
 var spawned_hitbox: Hitbox
@@ -141,6 +158,17 @@ func _get_caster_entity() -> Entity:
 	return NodeUtils.get_first_parent_of_type(self, Entity)
 
 
+## 击退：优先 [AbilityStats.parameters.knockback_force]（>0），否则 [member knockback_fallback]
+func _resolve_hitbox_knockback(ability: Ability) -> float:
+	if ability and ability.stats:
+		var params: Dictionary = ability.stats.parameters
+		if params.has("knockback_force"):
+			var kbf: float = float(params["knockback_force"])
+			if kbf > 0.0:
+				return kbf
+	return knockback_fallback
+
+
 func _deferred_add_hitbox_to_parent(hitbox: Hitbox, parent_node: Node, local_position: Vector2, local_rotation: float) -> void:
 	if not is_instance_valid(hitbox) or not is_instance_valid(parent_node):
 		return
@@ -181,14 +209,15 @@ func _refresh_hitbox_data(hitbox: Hitbox):
 		hitbox.damage_strategy = null
 	
 	# 同步其他属性（击退、打击效果等）
-	hitbox.knockback_force = knockback_fallback
+	hitbox.knockback_force = _resolve_hitbox_knockback(ability)
 	# hit_effect_data 保持原值，不在这里修改
 
 ## 核心方法：执行生成过程
 ## @param caster_team: 施法者阵营
 ## @param ability_override: 可选的 Ability 引用（如果提供，直接使用，跳过查找）
 ## @param caster_entity_override: 无 Manifest/Entity 父链时（如事件里临时生成的 Spawner）传入施法者实体
-func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = null, caster_entity_override: Entity = null) -> Hitbox:
+## @param pulse_overlap_only: 为真时 [Hitbox] 不连接 [signal Area2D.area_entered]，仅由调用方 [method Hitbox.apply_overlapping_hurtboxes_now] 做一次结算（手雷落地爆炸等）。
+func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = null, caster_entity_override: Entity = null, pulse_overlap_only: bool = false) -> Hitbox:
 	# 0. 尝试多路径获取 Ability 数据源
 	var ability: Ability = null
 	
@@ -227,7 +256,7 @@ func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = n
 	# 2. 创建 Hitbox 节点
 	var hitbox = Hitbox.new()
 	hitbox.name = "Hitbox"
-	hitbox.knockback_force = knockback_fallback
+	hitbox.knockback_force = _resolve_hitbox_knockback(ability)
 	# 打击效果：优先从表现体（Manifest，如子弹）取 HitEffectComponent，其次从技能取，无配置则留空由 Hitbox 命中时按“同级/默认”解析
 	var effect_comp: Node = null
 	var manifest_parent = get_parent()
@@ -289,7 +318,9 @@ func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = n
 	poly.name = "CollisionPolygon2D"
 	poly.polygon = _generate_points()
 	hitbox.add_child(poly)
-	
+
+	hitbox.use_area_entered_for_hits = not pulse_overlap_only
+
 	# 4. 挂到场景：若在碰撞/物理信号链路中同步 add_child(Area2D)，会触发
 	# "Can't change this state while flushing queries"，故统一 call_deferred。
 	# monitoring / monitorable 由 Hitbox._ready 内 set_deferred 设置。

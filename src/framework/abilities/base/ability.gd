@@ -16,6 +16,8 @@
 class_name Ability
 extends Node
 
+const _AbilitySustainedToggleScr = preload("res://src/framework/abilities/components/ability_sustained_toggle.gd")
+
 enum CastPhase {
 	IDLE,
 	WINDUP,
@@ -38,6 +40,9 @@ signal hitbox_toggle_changed(state: bool)
 signal ability_hit(target: Node, context: AbilityContext) # 技能命中信号：用于命中时施加Buff等机制（由 Manifest 等外部 emit）
 signal ability_finished() # 技能结束信号：当技能持续时间结束时发出，用于延迟冷却时间
 signal cast_phase_changed(new_phase: CastPhase, old_phase: CastPhase)
+## 持续技能开关状态变化（由 AbilityController 在开关成功时发出）。
+@warning_ignore("unused_signal")
+signal sustained_state_changed(active: bool)
 
 var current_cooldown: float
 var _is_finished: bool = false # 标记技能是否已结束
@@ -82,6 +87,9 @@ func activate(entity: Node, injected_context: AbilityContext = null) -> void:
 
 	if is_passive_skill():
 		_activate_passive_components(context)
+		return
+
+	if stats != null and stats.is_sustained_skill_type():
 		return
 
 	_prepare_cast_durations(entity)
@@ -235,6 +243,14 @@ func _is_serial_valid(serial: int) -> bool:
 
 func is_passive_skill() -> bool:
 	return stats != null and stats.is_passive_skill_type()
+
+
+func find_sustained_toggle_component() -> Node:
+	for child in get_children():
+		if child is _AbilitySustainedToggleScr:
+			return child
+	return null
+
 
 func register_embedded_passives(caster: Node) -> void:
 	for child in get_children():

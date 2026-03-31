@@ -120,5 +120,5 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 84)
 layout_mode = 2
 size_flags_horizontal = 4
-display_text = "小炮（试玩）"
+display_text = "小炮"
 

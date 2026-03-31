@@ -44,6 +44,19 @@ func _on_character_ready(character: Entity) -> void:
 		push_warning("[SpellBar] Character has no AbilityController")
 		return
 
+	# 先清空主动槽，避免沿用上一英雄或场景里预置的键位/等级点（子技能未绑定时会露馅）
+	for btn in spell_buttons:
+		if btn == null:
+			continue
+		if "bound_key" in btn:
+			btn.bound_key = &""
+		elif "binded_key" in btn:
+			btn.binded_key = &""
+		if btn.has_method("set_ability"):
+			btn.set_ability(null)
+		if btn.has_method("set_upgrade_state"):
+			btn.set_upgrade_state(0, 5, false)
+
 	# 使用槽位数据驱动 UI 绑定
 	var slot_data = ac.get_ui_slot_data()
 	_skill_to_button.clear()
@@ -154,7 +167,7 @@ func _refresh_all_upgrade_states(character: Entity) -> void:
 		var btn = _skill_to_button[skill_id]
 		if btn and btn.has_method("set_upgrade_state"):
 			btn.set_upgrade_state(
-				int(state.get("current_level", 1)),
+				int(state.get("current_level", 0)),
 				int(state.get("max_level", 1)),
 				bool(state.get("can_upgrade", false))
 			)

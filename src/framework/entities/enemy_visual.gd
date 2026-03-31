@@ -7,12 +7,15 @@ extends EntityVisual
 @export var state_animation_overrides: Dictionary = {
 	"move": "walk",
 	"chase": "walk",
-	"run": "walk"
+	"run": "walk",
+	"knockback": "idle",
 }
 ## 可选：死亡时播放的一次性特效场景（方式1：表现层节点特效）
 @export var death_vfx_scene: PackedScene
 @export var death_vfx_offset: Vector2 = Vector2.ZERO
 @export var death_sound: AudioConfig = preload("res://resources/audio/configs/enemy_death_common.tres")
+
+const _CCComponentScript = preload("res://src/framework/components/cc_component.gd")
 
 ## 左右翻转滞回：贴墙滑移时 raw velocity.x 常在 0 两侧抖，直接用来翻 scale 会高频摇头
 const _FLIP_HYSTERESIS: float = 0.35
@@ -30,9 +33,29 @@ func _process(_delta: float) -> void:
 	
 	_handle_movement_visuals()
 
+func _is_fsm_knockback_state() -> bool:
+	var fsm: FiniteStateMachine = entity.get_component(FiniteStateMachine) as FiniteStateMachine
+	if fsm == null or fsm.current_state == null:
+		return false
+	return String(fsm.current_state.name).to_lower() == "knockback"
+
+
 ## 根据速度与朝向刷新动画和左右翻转。
 func _handle_movement_visuals() -> void:
 	if _is_high_priority_playing or not sprite or not sprite.sprite_frames:
+		return
+
+	var cc_comp: Node = entity.get_component(_CCComponentScript) as Node
+	var in_kb_cc: bool = cc_comp != null and cc_comp.has_method("has_cc") and bool(cc_comp.call("has_cc", 0))
+	## has_cc 仅看 knockback_velocity 阈值，与 FSM「knockback」可能不同步（如撞墙当帧清空击退、_process 早于物理帧），仍会误切 walk，故 FSM 为准一并拦截。
+	if in_kb_cc or _is_fsm_knockback_state():
+		_play_visual_animation("knockback")
+		var kb_hint_x: float = entity.facing_direction.x
+		if kb_hint_x > _FLIP_HYSTERESIS:
+			_sprite_flip_x = 1.0
+		elif kb_hint_x < -_FLIP_HYSTERESIS:
+			_sprite_flip_x = -1.0
+		scale.x = _sprite_flip_x
 		return
 
 	if entity.velocity.length() > 0.1:
@@ -40,11 +63,8 @@ func _handle_movement_visuals() -> void:
 	else:
 		_play_first_available(["idle", "walk", "run"])
 
-	# 翻转：用速度**单位向量**的 x + 滞回；竖直贴墙时 vx 小、主导的是 vy，hint_x 落在死区内保持上一帧朝向
+	# 翻转：仅用逻辑朝向 + 滞回。不用合速度（击退/贴墙滑移时 velocity 方向抖动会导致摇头）。
 	var hint_x: float = entity.facing_direction.x
-	var v_len_sq: float = entity.velocity.length_squared()
-	if v_len_sq > 0.04000001: # > 0.2 px/帧 量级
-		hint_x = entity.velocity.normalized().x
 	if hint_x > _FLIP_HYSTERESIS:
 		_sprite_flip_x = 1.0
 	elif hint_x < -_FLIP_HYSTERESIS:

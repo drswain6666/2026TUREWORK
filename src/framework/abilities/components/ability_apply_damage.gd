@@ -70,11 +70,13 @@ func _activate(context: AbilityContext) -> void:
 	damage_data.direction = (target.get_physics_position() - caster.get_physics_position()).normalized()
 	damage_data.source_node = caster
 	
-	# 从技能的 HitEffectComponent 注入受击效果与击退（与 Hitbox 路径一致，DemacianJustice 等直接伤害技能才会生效）
+	# 从技能的 HitEffectComponent 注入受击表现；击退来自 AbilityStats.parameters.knockback_force
 	var effect_comp = ability.get_node_or_null("HitEffectComponent")
 	if effect_comp and "hit_effect_data" in effect_comp and effect_comp.hit_effect_data:
 		damage_data.hit_effect = effect_comp.hit_effect_data
-		damage_data.knockback_force = effect_comp.hit_effect_data.knockback_force
+	var params: Dictionary = ability.stats.parameters
+	if params.has("knockback_force"):
+		damage_data.knockback_force = float(params["knockback_force"])
 	
 	# 应用伤害
 	if target.has_method("apply_damage"):

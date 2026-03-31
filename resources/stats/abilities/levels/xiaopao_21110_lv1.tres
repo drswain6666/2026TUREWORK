@@ -10,7 +10,7 @@ ability_name = "射程成长"
 icon = ExtResource("1_dkent")
 description = "随英雄等级获得「普攻射程点数」，每 1 点增加 10 像素普攻距离；实际数值由角色成长表与属性结算。本被动仅为说明，不附加任何战斗效果。"
 is_passive = true
-skill_type = &"passive_ability"
+skill_type = &"hero_passive_skill"
 cooldown = 0.0
 tracking_range = 0.0
 ability_range = 0.0
@@ -27,3 +27,7 @@ can_move_during_recovery = true
 energy_cost = 0.0
 
 inspector_growth_mode = false
+
+sustained_energy_drain_per_second = 0.0
+
+sustained_energy_drain_per_basic_attack = 0.0

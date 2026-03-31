@@ -49,6 +49,8 @@ const _EntityKnockbackMotionScript = preload("res://src/framework/entities/entit
 
 ## 默认击退阻力（决定推力衰减速度）
 const DEFAULT_KNOCKBACK_DRAG: float = 12.0
+## 与 [EntityKnockbackMotion.ZERO_LENGTH_THRESHOLD] 一致（击退是否仍生效、撞墙刹停判定）
+const KNOCKBACK_VELOCITY_ZERO_THRESHOLD: float = 1.0
 
 ## 尸体清理延迟时间（秒）
 const CORPSE_CLEANUP_DELAY: float = 3.0
@@ -486,6 +488,14 @@ func _get_skill_repository() -> Node:
 	return SkillRepository
 
 
+## 本帧 [method move_and_slide] 使用的碰撞掩码。
+## 击退中仅与世界层碰撞，便于 [member knockback_velocity] 撞墙刹停，且不会因撞到单位提前清空击退（与旧版英雄行为对齐）。
+func _get_physics_mask_for_movement() -> int:
+	if knockback_velocity.length() > KNOCKBACK_VELOCITY_ZERO_THRESHOLD:
+		return CollisionConfig.mask([CollisionConfig.LAYER_WORLD])
+	return collision_mask
+
+
 func _physics_process(delta: float) -> void:
 	if is_dead: 
 		return
@@ -494,8 +504,18 @@ func _physics_process(delta: float) -> void:
 	if stun_timer > 0:
 		stun_timer -= delta
 
+	var saved_collision_mask: int = collision_mask
+	collision_mask = _get_physics_mask_for_movement()
+
 	_EntityKnockbackMotionScript.integrate(self, delta)
 	move_and_slide()
+
+	collision_mask = saved_collision_mask
+
+	## 击退中碰到固体则刹停，避免沿碰撞边缘滑移
+	if knockback_velocity.length() > KNOCKBACK_VELOCITY_ZERO_THRESHOLD and get_slide_collision_count() > 0:
+		knockback_velocity = Vector2.ZERO
+		velocity = Vector2.ZERO
 
 ## 碰撞形状同步：将子组件（受击盒、交互盒）的形状强制同步为根节点的 PhysicsCollision
 ## 这样你只需要在编辑器里调整一个 PhysicsCollision，其他都会自动创建并对齐

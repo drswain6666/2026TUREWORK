@@ -211,7 +211,7 @@ func _finish_flight() -> void:
 		elif context.caster.is_in_group("enemy"):
 			caster_team = "Enemy"
 
-	_explosion_hitbox = _hitbox_spawner.spawn_hitbox(caster_team, context.ability if context else null)
+	_explosion_hitbox = _hitbox_spawner.spawn_hitbox(caster_team, context.ability if context else null, null, true)
 	_deferred_apply_explosion_hits()
 
 	var tree: SceneTree = get_tree()
@@ -227,6 +227,8 @@ func _deferred_apply_explosion_hits() -> void:
 	var tree: SceneTree = get_tree()
 	if tree == null:
 		return
+	# 脉冲爆炸：Hitbox 未连接 area_entered，仅此路径结算。先等 idle 让 set_deferred(monitoring) 生效，再跑一帧物理取重叠。
+	await tree.process_frame
 	await tree.physics_frame
 	if is_instance_valid(_explosion_hitbox):
 		_explosion_hitbox.apply_overlapping_hurtboxes_now()

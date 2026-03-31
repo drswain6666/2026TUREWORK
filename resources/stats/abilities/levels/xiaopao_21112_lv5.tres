@@ -9,13 +9,16 @@ skill_id = &"21112"
 ability_name = "急速射击"
 icon = ExtResource("1_qxpgc")
 description = "开关：提高攻速、降低移速，消耗能量。"
-cooldown = -1.0
+cooldown = 1.0
 energy_cost = 14.0
 tracking_range = 0.0
 ability_range = 0.0
 parameters = {}
 
-skill_type = &"active_skill"
+sustained_energy_drain_per_second = 4.0
+sustained_energy_drain_per_basic_attack = 0.0
+
+skill_type = &"sustained_skill"
 
 is_passive = false
 

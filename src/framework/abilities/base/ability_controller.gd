@@ -45,6 +45,8 @@ var abilities: Array[Ability] = []
 var cooldowns: Dictionary = {}
 ## 事件驱动冷却：记录每个技能冷却到期的绝对时间（毫秒）
 var _cooldown_end_msec: Dictionary = {}
+## 持续技能：每秒扣蓝累计（秒碎片）
+var _sustained_drain_accum_sec: Dictionary = {}
 var entity: Node = null
 var available_skill_points: int = 0
 var upgrade_cost_constant: int = 1
@@ -139,9 +141,20 @@ func _ready() -> void:
 func _register_embedded_passive_hooks() -> void:
 	if entity == null:
 		return
-	for ability in [basic_attack, slot_1, slot_2, slot_3, slot_4]:
-		if ability:
-			ability.register_embedded_passives(entity)
+	## 普攻：不参与 _skill_states，内嵌被动（若有）始终注册。
+	if basic_attack:
+		basic_attack.register_embedded_passives(entity)
+	## 技能栏：仅已激活（等级 > 0）才注册内嵌被动，与 [method trigger_ability] 的 SKILL_NOT_ACTIVATED 一致。
+	for ability in [slot_1, slot_2, slot_3, slot_4]:
+		if ability == null or ability.stats == null:
+			continue
+		var sid: StringName = ability.stats.skill_id
+		if sid.is_empty():
+			continue
+		if get_skill_level(sid) <= 0:
+			ability.unregister_embedded_passives()
+			continue
+		ability.register_embedded_passives(entity)
 
 
 func register_embedded_passive_hooks() -> void:
@@ -187,6 +200,7 @@ func try_upgrade_skill(skill_id: StringName) -> bool:
 	ProgressionEventBus.skill_level_changed.emit(entity, skill_id, old_level, new_level)
 	ProgressionEventBus.skill_points_changed.emit(entity, available_skill_points)
 	_recompute_upgrade_states(true)
+	_register_embedded_passive_hooks()
 	return true
 
 
@@ -202,25 +216,31 @@ func get_skill_level(skill_id: StringName) -> int:
 
 
 ## 自动填充槽位（从子节点顺序推断，向后兼容）
+## 已占用槽位内的 Ability 不再作为候选，避免某实例场景加载失败时把同一技能填到多个槽（HUD 键位/等级错乱）。
 func _auto_fill_slots() -> void:
-	var available: Array[Ability] = []
+	var used: Dictionary = {}
+	for slot_ability in [basic_attack, passive_ability, slot_1, slot_2, slot_3, slot_4]:
+		if slot_ability != null:
+			used[slot_ability] = true
+	var candidates: Array[Ability] = []
 	for a in abilities:
-		if a != basic_attack and a != passive_ability:
-			available.append(a)
-	
-	# 按顺序填充未配置的槽位
+		if a == null or a == basic_attack or a == passive_ability:
+			continue
+		if used.has(a):
+			continue
+		candidates.append(a)
 	var idx := 0
-	if not slot_1 and idx < available.size():
-		slot_1 = available[idx]
+	if slot_1 == null and idx < candidates.size():
+		slot_1 = candidates[idx]
 		idx += 1
-	if not slot_2 and idx < available.size():
-		slot_2 = available[idx]
+	if slot_2 == null and idx < candidates.size():
+		slot_2 = candidates[idx]
 		idx += 1
-	if not slot_3 and idx < available.size():
-		slot_3 = available[idx]
+	if slot_3 == null and idx < candidates.size():
+		slot_3 = candidates[idx]
 		idx += 1
-	if not slot_4 and idx < available.size():
-		slot_4 = available[idx]
+	if slot_4 == null and idx < candidates.size():
+		slot_4 = candidates[idx]
 
 
 func _build_skill_states() -> void:
@@ -242,11 +262,11 @@ func _build_skill_states() -> void:
 		var current_skill_level: int = init_level
 		# 技能类型驱动：
 		# - basic_attack: 不参与技能成长（UI槽位中通常也不会进入这里）
-		# - passive_ability: 英雄初始自带，且不升级
+		# - passive_ability / hero_passive_skill: 英雄初始自带，且不升级
 		# - active_skill / passive_skill: 开局未激活，需要加点解锁
 		if skill_type == &"basic_attack":
 			continue
-		if skill_type == &"passive_ability":
+		if skill_type == &"passive_ability" or skill_type == &"hero_passive_skill":
 			current_skill_level = maxi(1, init_level)
 			max_skill_level = current_skill_level
 		else:
@@ -505,6 +525,7 @@ func get_ability_targets(ability: Ability) -> Array:
 
 
 func _process(_delta: float) -> void:
+	_tick_sustained_energy_drains(_delta)
 	# 仅用于平滑更新 current_cooldown 供 UI 倒计时显示；
 	# 冷却到期的逻辑判断由 SceneTreeTimer 事件驱动（见 _apply_cooldown）。
 	var now_msec: int = Time.get_ticks_msec()
@@ -524,6 +545,8 @@ func _process(_delta: float) -> void:
 
 ## 是否存在需要每帧刷新的冷却显示（技能 CD 或普攻锁）。
 func _needs_cooldown_display_process() -> bool:
+	if not _sustained_drain_accum_sec.is_empty():
+		return true
 	if _get_basic_attack_lock_remaining() > 0.0:
 		return true
 	for ability in _cooldown_end_msec.keys():
@@ -567,6 +590,9 @@ func trigger_ability(ability: Ability, injected_context: AbilityContext = null) 
 
 	# 被动技能不能手动触发
 	if _is_passive_ability(ability):
+		return
+
+	if _try_handle_sustained_skill_trigger(ability, injected_context):
 		return
 
 	# 冷却检查
@@ -756,6 +782,7 @@ func try_interrupt_recovery_for_move() -> bool:
 
 
 func on_owner_died() -> void:
+	_stop_all_sustained_skills_on_death()
 	for ability in [basic_attack, slot_1, slot_2, slot_3, slot_4]:
 		if ability:
 			ability.unregister_embedded_passives()
@@ -831,7 +858,190 @@ func _is_passive_ability(ability: Ability) -> bool:
 	if ability == null or ability.stats == null:
 		return false
 	var skill_type: StringName = _resolve_skill_type(ability.stats, _get_skill_repository(), ability.stats.skill_id)
-	return skill_type == &"passive_ability" or skill_type == &"passive_skill"
+	return (
+		skill_type == &"passive_ability"
+		or skill_type == &"hero_passive_skill"
+		or skill_type == &"passive_skill"
+	)
+
+
+func _is_sustained_skill(ability: Ability) -> bool:
+	if ability == null or ability.stats == null:
+		return false
+	return (
+		_resolve_skill_type(ability.stats, _get_skill_repository(), ability.stats.skill_id)
+		== &"sustained_skill"
+	)
+
+
+func _try_sustained_open_energy(ability: Ability) -> bool:
+	if entity == null or ability.stats == null:
+		return true
+	var energy_comp = entity.get_component(EnergyComponentScript)
+	if energy_comp == null:
+		return true
+	var min_need: float = 0.0
+	if ability.stats.sustained_energy_drain_per_second > 0.0:
+		min_need = float(ability.stats.sustained_energy_drain_per_second)
+	if min_need > 0.0 and energy_comp.get_current_energy() < min_need:
+		return false
+	var upfront: float = maxf(0.0, float(ability.stats.energy_cost))
+	if upfront > 0.0:
+		energy_comp.set_reference_cost(upfront)
+		return energy_comp.try_consume(upfront)
+	return true
+
+
+func _try_consume_sustained_energy(amount: float) -> bool:
+	if entity == null:
+		return true
+	var energy_comp = entity.get_component(EnergyComponentScript)
+	if energy_comp == null:
+		return true
+	var cost: float = maxf(0.0, amount)
+	if cost <= 0.0:
+		return true
+	energy_comp.set_reference_cost(cost)
+	return energy_comp.try_consume(cost)
+
+
+func _stop_sustained_skill_due_to_energy(ability: Ability) -> void:
+	var st: Node = ability.find_sustained_toggle_component()
+	if st == null or entity == null:
+		return
+	st.turn_off(entity)
+	ability.sustained_state_changed.emit(false)
+	_sustained_drain_accum_sec.erase(ability)
+	_apply_cooldown(ability)
+
+
+func _tick_sustained_energy_drains(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	if _sustained_drain_accum_sec.is_empty():
+		return
+	var keys: Array = _sustained_drain_accum_sec.keys()
+	for ability_any in keys:
+		var ability: Ability = ability_any as Ability
+		if ability == null or not is_instance_valid(ability):
+			_sustained_drain_accum_sec.erase(ability_any)
+			continue
+		if ability.stats == null:
+			continue
+		var dps: float = maxf(0.0, float(ability.stats.sustained_energy_drain_per_second))
+		if dps <= 0.0:
+			_sustained_drain_accum_sec.erase(ability)
+			continue
+		var st: Node = ability.find_sustained_toggle_component()
+		if st == null or not st.is_active(entity):
+			_sustained_drain_accum_sec.erase(ability)
+			continue
+		var acc: float = float(_sustained_drain_accum_sec.get(ability, 0.0)) + delta
+		while acc >= 1.0:
+			acc -= 1.0
+			if not _try_consume_sustained_energy(dps):
+				_stop_sustained_skill_due_to_energy(ability)
+				acc = 0.0
+				break
+		if is_instance_valid(ability) and _sustained_drain_accum_sec.has(ability):
+			_sustained_drain_accum_sec[ability] = acc
+
+
+func _drain_sustained_skills_on_basic_attack_active() -> void:
+	if entity == null:
+		return
+	for slot_ab in [slot_1, slot_2, slot_3, slot_4]:
+		if slot_ab == null or not is_instance_valid(slot_ab):
+			continue
+		if not _is_sustained_skill(slot_ab) or slot_ab.stats == null:
+			continue
+		var per_hit: float = maxf(0.0, float(slot_ab.stats.sustained_energy_drain_per_basic_attack))
+		if per_hit <= 0.0:
+			continue
+		var st: Node = slot_ab.find_sustained_toggle_component()
+		if st == null or not st.is_active(entity):
+			continue
+		if not _try_consume_sustained_energy(per_hit):
+			_stop_sustained_skill_due_to_energy(slot_ab)
+
+
+func _stop_all_sustained_skills_on_death() -> void:
+	if entity == null:
+		_sustained_drain_accum_sec.clear()
+		return
+	for slot_ab in [slot_1, slot_2, slot_3, slot_4]:
+		if slot_ab == null or not is_instance_valid(slot_ab):
+			continue
+		if not _is_sustained_skill(slot_ab):
+			continue
+		var st: Node = slot_ab.find_sustained_toggle_component()
+		if st and st.is_active(entity):
+			st.turn_off(entity)
+			slot_ab.sustained_state_changed.emit(false)
+		_sustained_drain_accum_sec.erase(slot_ab)
+
+
+func _try_handle_sustained_skill_trigger(ability: Ability, injected_context: AbilityContext) -> bool:
+	if not _is_sustained_skill(ability):
+		return false
+	var st: Node = ability.find_sustained_toggle_component()
+	if st == null:
+		push_warning("[AbilityController] sustained_skill 缺少 AbilitySustainedToggle: %s" % ability.name)
+		return false
+	if st.is_active(entity):
+		st.turn_off(entity)
+		ability.sustained_state_changed.emit(false)
+		_sustained_drain_accum_sec.erase(ability)
+		_apply_cooldown(ability)
+		if not _needs_cooldown_display_process():
+			set_process(false)
+		else:
+			set_process(true)
+		return true
+	if cooldowns.get(ability, 0.0) > 0.0:
+		_emit_cast_failed(CastFailReason.COOLDOWN, ability, 0, false)
+		return true
+	if ability.is_casting:
+		return true
+	if _active_ability and _active_ability != ability and _active_ability.is_casting:
+		var active_is_basic_attack: bool = _is_basic_attack_ability(_active_ability)
+		if active_is_basic_attack:
+			_active_ability.interrupt(true)
+		else:
+			if _active_ability.is_in_windup_or_active():
+				return true
+			if _active_ability.is_in_recovery():
+				_active_ability.interrupt(true)
+	if injected_context == null and _pending_approach_ability != null and _pending_approach_ability != ability:
+		_cancel_pending_approach_cast()
+	if injected_context == null and _try_start_approach_ground_cast(ability):
+		return true
+	if injected_context != null:
+		injected_context.caster = entity
+		injected_context.ability = ability
+	else:
+		var ctx := AbilityContext.new(entity, ability)
+		var searcher := ability.get_target_searcher()
+		if searcher and searcher.requires_target:
+			if searcher.has_target_out_of_range(ctx):
+				_emit_cast_failed(CastFailReason.TARGET_OUT_OF_RANGE, ability, 0, true)
+				return true
+			var found: Array = searcher.search_targets(ctx)
+			if found.is_empty():
+				_emit_cast_failed(CastFailReason.NO_TARGET, ability, searcher.target_type, false)
+				return true
+			ctx.targets.assign(found)
+	if not _try_sustained_open_energy(ability):
+		_emit_cast_failed(CastFailReason.ENERGY_NOT_ENOUGH, ability, 0, false)
+		return true
+	st.turn_on(entity)
+	ability.sustained_state_changed.emit(true)
+	if ability.stats.sustained_energy_drain_per_second > 0.0:
+		_sustained_drain_accum_sec[ability] = 0.0
+	else:
+		_sustained_drain_accum_sec.erase(ability)
+	set_process(true)
+	return true
 
 
 func _bind_basic_attack_phase_signal() -> void:
@@ -844,6 +1054,7 @@ func _bind_basic_attack_phase_signal() -> void:
 func _on_basic_attack_cast_phase_changed(new_phase: Ability.CastPhase, _old_phase: Ability.CastPhase) -> void:
 	if new_phase != Ability.CastPhase.ACTIVE:
 		return
+	_drain_sustained_skills_on_basic_attack_active()
 	var lock_duration: float = _get_basic_attack_lock_duration()
 	if lock_duration <= 0.0:
 		return

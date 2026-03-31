@@ -38,6 +38,10 @@
 
 ## 8. 工具与检索（协作时）
 *   搜索与阅读代码应基于已知路径、引用关系展开，避免无线索的全盘文件名穷举。
+*   **`tables/` 与 `.xlsx` 检索（重要）**：`tables/` 下配置表多为 **Excel 二进制**，IDE/工作区的**文本索引、代码搜索、部分文件列举**可能**不返回或未完整列出** `.xlsx`。因此：
+    - **不得**仅凭「在工作区里搜不到 / glob 未列出 `.xlsx`」就断定「仓库没有表文件」。
+    - 需要确认有哪些表、某路径是否存在时，应在仓库根用**终端**列举，例如 PowerShell：`Get-ChildItem -LiteralPath tables -Recurse -Filter *.xlsx`，或：`python -c "from pathlib import Path; [print(p) for p in sorted(Path('tables').rglob('*.xlsx'))]"`。
+    - 与**系统目录**、表名含义交叉核对：`run_all_export.py` 中 `SYSTEM_RULES` 的 `excel_prefixes`（`tables/buffs/`、`tables/abilities/`、`tables/characters/`、`tables/enemies/`、`tables/levels/`、`tables/items/`）以及各子目录下 **`README.md`**。
 
 ## 9. 架构层级 (Project Layering)
 *   **Core (`src/core/`)**: 全局单例、自动加载、流程入口；不向上层索要具体玩法实例引用。
@@ -78,7 +82,15 @@
     - **编排逻辑**：读取 `git status`，按变更 `.tres` 路径匹配系统并调用对应 Python 回写脚本（如 `sync_tres_to_excel.py`、`sync_skill_tres_to_excel.py`、`sync_stats_tres_to_excel.py`、`sync_item_tres_to_excel.py`）；与 `run_all_tres_sync.py` 中规则一致。
     - **路径对应**：`resources/stats/buffs/` → buff 表；`resources/stats/abilities/` → 技能表；`resources/stats/characters/`、`enemies/`、`levels/` → stats 类 Excel；`resources/stats/items/` → 物品表。
 
-*   **统一说明与分系统文档**：`学习报告/系统指南/统一导表与回写说明.md`；Buff / Skill / Stats 等见同目录下各「配置数据流程文档」。
+*   **统一说明与分系统文档**：`学习报告/系统指南/统一导表与回写说明.md`；Buff / Skill / Stats / Items 等见同目录下各「配置数据流程文档」。
+
+*   **凡涉及 Excel 驱动数据的改动（全系统通用，防导表后数据错乱）**：
+    - **权威源**：与某系统相关的数值/枚举/新 ID/新行，**默认以 `tables/` 下对应 `.xlsx` 为准**。新增字段、改列名、改类型、加表，都必须落到 Excel（或团队明确约定的等价源），再跑导表。
+    - **禁止的捷径（除非用户明确声明「仅本地临时、无 Excel 环境」）**：只改 `resources/stats/**/*.tres`、只改 `tools/luban/generated_*/*.json`、只改 `resources/luban_json/*_db.json` 或只改运行时仓库代码，**而不**同步 Excel / schema / 同步脚本——会导致**下一次 `run_all_export` 或合并覆盖后列错位、缺列、枚举不一致、整表与预期不符**。
+    - **改完必跑管道**：修改 `tables/**/*.xlsx` 或 schema 后，执行 **`tools/luban/run_all_export.bat`**（或按 `run_all_export.py` 中 `SYSTEM_RULES` 命中对应系统的 `gen.bat` / `gen_skill.bat` / `gen_stats.bat` / `gen_item.bat`）；需要时用 `tools/luban/validate_*.py`、资源路径预检等做门禁。
+    - **管线各层要齐套**：除 Excel 与 schema 外，按系统维护 **JSON→`.tres`**、**合并 `*_db.json`**、**校验**、**`.tres`→Excel 回写** 等脚本与 **`tables/*/README.md`**、**`学习报告/系统指南/`** 中对应流程文档；具体脚本名以 `tools/luban/README.md` 与各「配置数据流程文档」为准（Excel 目录与 `gen_*.bat` 对应关系见上文「导表」小节）。
+
+*   **示例：技能（AbilityStats / `skill_base`）字段变更时**，在通用条款之外还须覆盖：`tools/luban/schema/skill_schema.xml`（`SkillBaseRow` 等）、`sync_skill_json_to_tres.py`、`merge_luban_json_to_skill_db.py`、`validate_skill_tables.py`（如 `VALID_SKILL_TYPES`）、`sync_skill_tres_to_excel.py`、`tools/luban/skill_row_params.py`（若涉及 `parameters_json` 与类型专用键）、`tables/abilities/README.md`；改 **`tables/abilities/skill_base.xlsx`** 后跑 **`gen_skill.bat`** 或统一导表。**持续技等类型专属数值优先放在 `parameters_json`**，避免为全表增加仅某类型使用的列。无 Excel 的例外下可暂改 `generated_skill/tb_skill_base.json` 并手动跑 merge + `sync_skill_json_to_tres.py`，**随后仍须把结果合并回 xlsx 并再以导表为准**。
 
 ## 12. 代码风格（摘录）
 *   `class_name` 标识可复用类型；`@export` 暴露可调参数。

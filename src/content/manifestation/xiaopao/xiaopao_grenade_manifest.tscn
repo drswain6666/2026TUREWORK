@@ -15,7 +15,6 @@ flight_duration = 0.5
 explosion_radius = 64.0
 hit_sound = ExtResource("4_hit")
 air_spin_deg_per_sec = 720.0
-debug_show_land_marker = false
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1730796398]
 texture_filter = 1

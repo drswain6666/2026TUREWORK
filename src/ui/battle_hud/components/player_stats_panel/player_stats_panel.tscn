@@ -4,6 +4,7 @@
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
 
 [node name="PlayerStatsPanel" type="PanelContainer" unique_id=806641755 node_paths=PackedStringArray("ad_value_label", "ap_value_label", "armor_value_label", "mr_value_label", "attack_speed_value_label", "haste_value_label", "crit_value_label", "move_speed_value_label")]
+clip_contents = true
 custom_minimum_size = Vector2(250, 108)
 mouse_filter = 2
 theme = ExtResource("2_pixel_theme")
@@ -39,10 +40,12 @@ theme_type_variation = &"Label_28"
 text = "攻击力"
 
 [node name="ADValue" type="Label" parent="Margin/Grid" unique_id=134566004]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"Label_28"
 text = "0"
 horizontal_alignment = 1
+clip_text = true
 
 [node name="APKey" type="Label" parent="Margin/Grid" unique_id=1166869985]
 layout_mode = 2
@@ -50,10 +53,12 @@ theme_type_variation = &"Label_28"
 text = "法强"
 
 [node name="APValue" type="Label" parent="Margin/Grid" unique_id=129422016]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"Label_28"
 text = "0"
 horizontal_alignment = 1
+clip_text = true
 
 [node name="ArmorKey" type="Label" parent="Margin/Grid" unique_id=1869115765]
 layout_mode = 2
@@ -61,10 +66,12 @@ theme_type_variation = &"Label_28"
 text = "护甲"
 
 [node name="ArmorValue" type="Label" parent="Margin/Grid" unique_id=1034565139]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"Label_28"
 text = "0"
 horizontal_alignment = 1
+clip_text = true
 
 [node name="MRKey" type="Label" parent="Margin/Grid" unique_id=1393419903]
 layout_mode = 2
@@ -72,10 +79,12 @@ theme_type_variation = &"Label_28"
 text = "魔抗"
 
 [node name="MRValue" type="Label" parent="Margin/Grid" unique_id=653039257]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"Label_28"
 text = "0"
 horizontal_alignment = 1
+clip_text = true
 
 [node name="ASKey" type="Label" parent="Margin/Grid" unique_id=1309450591]
 layout_mode = 2
@@ -83,10 +92,12 @@ theme_type_variation = &"Label_28"
 text = "攻速"
 
 [node name="AttackSpeedValue" type="Label" parent="Margin/Grid" unique_id=1432747244]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"Label_28"
 text = "1.00"
 horizontal_alignment = 1
+clip_text = true
 
 [node name="HasteKey" type="Label" parent="Margin/Grid" unique_id=1894254363]
 layout_mode = 2
@@ -94,10 +105,12 @@ theme_type_variation = &"Label_28"
 text = "急速"
 
 [node name="HasteValue" type="Label" parent="Margin/Grid" unique_id=2038853116]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"Label_28"
 text = "0"
 horizontal_alignment = 1
+clip_text = true
 
 [node name="CritKey" type="Label" parent="Margin/Grid" unique_id=2139693181]
 layout_mode = 2
@@ -105,10 +118,12 @@ theme_type_variation = &"Label_28"
 text = "暴击率"
 
 [node name="CritValue" type="Label" parent="Margin/Grid" unique_id=2000238135]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"Label_28"
 text = "0%"
 horizontal_alignment = 1
+clip_text = true
 
 [node name="MoveSpeedKey" type="Label" parent="Margin/Grid" unique_id=1947966609]
 layout_mode = 2
@@ -116,7 +131,9 @@ theme_type_variation = &"Label_28"
 text = "移速"
 
 [node name="MoveSpeedValue" type="Label" parent="Margin/Grid" unique_id=1133046950]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"Label_28"
 text = "0"
 horizontal_alignment = 1
+clip_text = true

@@ -1,8 +1,20 @@
 from __future__ import annotations
 
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+_luban_dir = Path(__file__).resolve().parent
+if str(_luban_dir) not in sys.path:
+    sys.path.insert(0, str(_luban_dir))
+
+from skill_row_params import (
+    is_passive_skill_type,
+    parse_parameters_dict,
+    pop_sustained_from_params,
+    sustained_from_flat_row,
+)
 
 
 def _load_json(path: Path):
@@ -29,13 +41,16 @@ def _json_bool(raw, default: bool = False) -> bool:
 
 def _normalize_skill_type(raw: str) -> str:
     value = str(raw or "").strip()
-    if value in {"basic_attack", "passive_ability", "active_skill", "passive_skill"}:
+    if value in {
+        "basic_attack",
+        "passive_ability",
+        "hero_passive_skill",
+        "active_skill",
+        "passive_skill",
+        "sustained_skill",
+    }:
         return value
     return "active_skill"
-
-
-def _is_passive_type(skill_type: str) -> bool:
-    return skill_type in {"passive_ability", "passive_skill"}
 
 
 def _derive_level_stats_res_path(base_stats_res_path: str, skill_id: str, level: int) -> str:
@@ -80,6 +95,12 @@ def main() -> int:
 
         energy_cost: float = float(base_row.get("energy_cost", 0.0))
         skill_type: str = _normalize_skill_type(base_row.get("skill_type", "active_skill"))
+        params: dict = parse_parameters_dict(base_row.get("parameters_json", ""))
+        params = dict(params)
+        s1, s2 = pop_sustained_from_params(params)
+        # 兼容旧版 Excel/Luban 行内顶栏 sustained_*（迁移前中间 JSON）
+        os1, os2 = sustained_from_flat_row(base_row)
+        s1, s2 = max(s1, os1), max(s2, os2)
         skills[skill_id] = {
             "skill_id": skill_id,
             "initial_level": initial_level,
@@ -88,20 +109,22 @@ def main() -> int:
             "skill_type": skill_type,
             "skill_name": str(base_row.get("skill_name", "")),
             "description": str(base_row.get("description", "")),
-            "is_passive": _is_passive_type(skill_type),
+            "is_passive": is_passive_skill_type(skill_type),
             "cooldown": float(base_row.get("cooldown", 0.0)),
             "windup_duration": float(base_row.get("windup_duration", 0.0)),
             "active_duration": float(base_row.get("active_duration", 0.0)),
             "recovery_duration": float(base_row.get("recovery_duration", 0.0)),
             "can_move_during_recovery": _json_bool(base_row.get("can_move_during_recovery", True), True),
             "energy_cost": energy_cost,
+            "sustained_energy_drain_per_second": s1,
+            "sustained_energy_drain_per_basic_attack": s2,
             "tracking_range": float(base_row.get("tracking_range", 0.0)),
             "ability_range": float(base_row.get("ability_range", 0.0)),
             "icon_path": str(base_row.get("icon_path", "")),
             "stats_path": str(base_row.get("stats_path", "")),
             "ability_scene_path": str(base_row.get("ability_scene_path", "")),
             "damage_strategy": _json_field(base_row.get("damage_strategy_json", "")),
-            "parameters": _json_field(base_row.get("parameters_json", "")),
+            "parameters": params,
         }
 
     bindings: list[dict] = []

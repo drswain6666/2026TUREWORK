@@ -28,9 +28,9 @@ icon = ExtResource("0_icon")
 description = "近身范围攻击"
 skill_type = &"basic_attack"
 cooldown = 0.5
-windup_duration = 0.08
-active_duration = 0.08
-recovery_duration = 0.24
+windup_duration = 0.0
+active_duration = 0.0
+recovery_duration = 0.0
 tracking_range = 40.0
 ability_range = 40.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
@@ -40,3 +40,13 @@ level_stats = {1: ExtResource("lvl_sync_1")}
 initial_level = 1
 
 max_level = 1
+
+is_passive = false
+
+can_move_during_recovery = true
+
+energy_cost = 0.0
+
+sustained_energy_drain_per_second = 0.0
+
+sustained_energy_drain_per_basic_attack = 0.0

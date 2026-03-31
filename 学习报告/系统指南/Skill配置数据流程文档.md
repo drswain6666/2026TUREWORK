@@ -12,21 +12,20 @@
 
 ## 2.1 `tables/abilities/skill_base.xlsx`
 
-- 一行一个技能基础配置，主键是 `skill_id`。
-- 关键字段：
-  - `skill_id`
-  - `skill_name`
-  - `description`
-  - `is_passive`
-  - `cooldown`
-  - `mana_cost`
-  - `tracking_range`
-  - `ability_range`
-  - `icon_path`
-  - `stats_path`
-  - `ability_scene_path`
-  - `damage_strategy_json`
-  - `parameters_json`
+- 一行一个技能基础配置；主键为 **`(skill_id, level)`**（与 Luban `SkillBaseRow` 一致）。**`skill_type` 列在表中靠前**（紧跟 `description`），与 `skill_schema.xml` 列顺序一致。
+- 关键字段（与 `tools/luban/schema/skill_schema.xml` 中 `SkillBaseRow` 对齐）：
+  - `skill_id`、`level`
+  - `skill_name`、`description`
+  - `skill_type`：如 `basic_attack`、`passive_ability`、**`hero_passive_skill`**（英雄初始被动，推荐）、`active_skill`、`passive_skill`、`sustained_skill`（校验见 `validate_skill_tables.py`）
+  - `cooldown`、`windup_duration`、`active_duration`、`recovery_duration`、`can_move_during_recovery`
+  - `energy_cost`（技能施放/开关一次的能量消耗）
+  - `tracking_range`、`ability_range`
+  - `icon_path`、`stats_path`、`ability_scene_path`
+  - `damage_strategy_json`、`parameters_json`
+- **被动语义**：不再使用表列 `is_passive`，由 `skill_type` 表达；运行时 `AbilityStats.is_passive` 仍由同步脚本按类型推导写入。
+- **持续技能专用键**（`skill_type = sustained_skill`）：写入 **`parameters_json`**（键名 `sustained_energy_drain_per_second` 等），**不**再使用表级 `sustained_*` 列；详见 `tables/abilities/README.md`。
+
+> 主表路径为 **`tables/abilities/skill_base.xlsx`**。若因环境原因暂时无法跑 Luban、只能改中间产物时，可维护 `tools/luban/generated_skill/tb_skill_base.json` 并执行 `merge_luban_json_to_skill_db.py` 与 `sync_skill_json_to_tres.py` 同步；**正常流程仍以 Excel 为准**，改表后跑 **`gen_skill.bat` / `run_all_export.bat`** 覆盖生成物（见 `.cursorrules` §11）。
 
 ### `icon_path` 填写规范（预检 enforced）
 
@@ -74,16 +73,13 @@
 - 编辑器菜单：`Luban/.tres回写`
 - （仅技能）回写脚本：`tools/luban/sync_skill_tres_to_excel.py`
 
-回写到 `skill_base.xlsx` 的字段：
-- `skill_name`
-- `description`
-- `is_passive`
-- `cooldown`
-- `mana_cost`
-- `tracking_range`
-- `ability_range`
-- `parameters_json`
-- `damage_strategy_json`
+回写到 `skill_base.xlsx` 的字段（与 `sync_skill_tres_to_excel.py` 中 `fields` 一致；缺失列会 `_ensure_column` 自动补列）：
+- `skill_name`、`description`、`skill_type`
+- `cooldown`、`windup_duration`、`active_duration`、`recovery_duration`、`can_move_during_recovery`
+- `energy_cost`、`tracking_range`、`ability_range`
+- `parameters_json`（持续技的 `sustained_*` 从 `.tres` 合并进此 JSON）、`damage_strategy_json`
+
+另：`stats_path` 在可解析时也会回写，便于对齐资源路径。
 
 ## 6. 日常修改建议
 

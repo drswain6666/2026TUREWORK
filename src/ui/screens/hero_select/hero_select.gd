@@ -14,7 +14,8 @@ signal hero_selected(hero_id: String)
 @onready var vayne_button: Button = %VayneButton
 @onready var xiaopao_button: Button = %XiaopaoButton
 @onready var main_card: Control = %MainCard
-@onready var _buttons: Array[Button] = [garen_button, vayne_button, xiaopao_button]
+## 参与悬停缩放反馈的按钮（盖伦暂不在选人界面开放）
+var _buttons: Array[Button] = []
 
 ## 按钮缩放反馈配置
 const HOVER_SCALE: Vector2 = Vector2(1.03, 1.03)
@@ -34,24 +35,16 @@ func _ready() -> void:
 	if main_card:
 		main_card.scale = Vector2.ONE
 		main_card.modulate.a = 1.0
-	# 确保按钮连接
+	# 盖伦暂不开放：隐藏并不参与布局与反馈
+	if garen_button:
+		garen_button.visible = false
+	_buttons = [vayne_button, xiaopao_button]
 	for btn in _buttons:
 		_wire_button_feedback(btn)
-	if garen_button and not garen_button.pressed.is_connected(_on_garen_button_pressed):
-		garen_button.pressed.connect(_on_garen_button_pressed)
 	if vayne_button and not vayne_button.pressed.is_connected(_on_vayne_button_pressed):
 		vayne_button.pressed.connect(_on_vayne_button_pressed)
 	if xiaopao_button and not xiaopao_button.pressed.is_connected(_on_xiaopao_button_pressed):
 		xiaopao_button.pressed.connect(_on_xiaopao_button_pressed)
-
-
-## 选择盖伦并退出当前界面。
-func _on_garen_button_pressed() -> void:
-	if _is_transitioning:
-		return
-	_play_ui_click()
-	_is_transitioning = true
-	hero_selected.emit("garen")
 
 
 ## 选择薇恩并退出当前界面。

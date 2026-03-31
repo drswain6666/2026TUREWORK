@@ -19,9 +19,8 @@ REQUIRED_BASE_COLUMNS = [
     "level",
     "skill_name",
     "description",
-    "icon_path",
     "skill_type",
-    "is_passive",
+    "icon_path",
     "cooldown",
     "windup_duration",
     "active_duration",
@@ -51,7 +50,14 @@ REQUIRED_CONSTANTS_COLUMNS = [
 ]
 
 VALID_SLOT_NAMES = {"basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4"}
-VALID_SKILL_TYPES = {"basic_attack", "passive_ability", "active_skill", "passive_skill"}
+VALID_SKILL_TYPES = {
+    "basic_attack",
+    "passive_ability",
+    "hero_passive_skill",
+    "active_skill",
+    "passive_skill",
+    "sustained_skill",
+}
 
 
 def _header_map(ws) -> dict[str, int]:
@@ -237,7 +243,7 @@ def validate_skill_base(base_path: Path) -> tuple[set[str], dict[str, str], list
                 skill_id=skill_id,
                 value=skill_type,
                 col_index=cols["skill_type"],
-                hint="允许值：basic_attack / passive_ability / active_skill / passive_skill",
+                hint="允许值：basic_attack / passive_ability / hero_passive_skill / active_skill / passive_skill / sustained_skill",
             )
         elif skill_id in skill_type_by_id and skill_type_by_id[skill_id] != skill_type:
             _err(
@@ -286,43 +292,24 @@ def validate_skill_base(base_path: Path) -> tuple[set[str], dict[str, str], list
                 col_index=cols["icon_path"],
             )
 
-        try:
-            is_passive = _parse_bool(ws.cell(row=row, column=cols["is_passive"]).value)
-        except Exception as exc:
-            _err(
-                errors,
-                "skill_base.xlsx",
-                row,
-                "is_passive",
-                str(exc),
-                skill_id=skill_id,
-                value=ws.cell(row=row, column=cols["is_passive"]).value,
-                col_index=cols["is_passive"],
-                hint="填写 TRUE/FALSE（或 1/0）",
-            )
-            is_passive = False
-        if skill_type in {"passive_ability", "passive_skill"} and not is_passive:
-            _err(
-                errors,
-                "skill_base.xlsx",
-                row,
-                "is_passive",
-                "must be true when skill_type is passive_*",
-                skill_id=skill_id,
-                value=is_passive,
-                col_index=cols["is_passive"],
-            )
-        if skill_type in {"basic_attack", "active_skill"} and is_passive:
-            _err(
-                errors,
-                "skill_base.xlsx",
-                row,
-                "is_passive",
-                "must be false when skill_type is active/basic_attack",
-                skill_id=skill_id,
-                value=is_passive,
-                col_index=cols["is_passive"],
-            )
+        if skill_type == "sustained_skill":
+            pj_raw = _as_str(ws.cell(row=row, column=cols["parameters_json"]).value)
+            try:
+                pj = json.loads(pj_raw) if pj_raw else {}
+            except json.JSONDecodeError:
+                pj = {}
+            if not isinstance(pj, dict):
+                pj = {}
+            if "sustained_energy_drain_per_second" not in pj:
+                _err(
+                    errors,
+                    "skill_base.xlsx",
+                    row,
+                    "parameters_json",
+                    "sustained_skill 应在 parameters_json 中提供 sustained_energy_drain_per_second 等键（持续技参数不入通用列）",
+                    skill_id=skill_id,
+                    col_index=cols["parameters_json"],
+                )
 
         for field in (
             "cooldown",
@@ -453,10 +440,26 @@ def validate_skill_bindings(bindings_path: Path, skill_ids: set[str], skill_type
             skill_type = skill_type_by_id.get(skill_id, "active_skill")
             if slot_name == "basic_attack" and skill_type != "basic_attack":
                 _err(errors, "skill_bindings.xlsx", row, "skill_id", "slot basic_attack requires skill_type=basic_attack")
-            if slot_name == "passive_ability" and skill_type != "passive_ability":
-                _err(errors, "skill_bindings.xlsx", row, "skill_id", "slot passive_ability requires skill_type=passive_ability")
-            if slot_name in {"slot_1", "slot_2", "slot_3", "slot_4"} and skill_type in {"basic_attack", "passive_ability"}:
-                _err(errors, "skill_bindings.xlsx", row, "skill_id", "normal skill slots cannot bind basic_attack/passive_ability")
+            if slot_name == "passive_ability" and skill_type not in {"passive_ability", "hero_passive_skill"}:
+                _err(
+                    errors,
+                    "skill_bindings.xlsx",
+                    row,
+                    "skill_id",
+                    "slot passive_ability requires skill_type passive_ability or hero_passive_skill",
+                )
+            if slot_name in {"slot_1", "slot_2", "slot_3", "slot_4"} and skill_type in {
+                "basic_attack",
+                "passive_ability",
+                "hero_passive_skill",
+            }:
+                _err(
+                    errors,
+                    "skill_bindings.xlsx",
+                    row,
+                    "skill_id",
+                    "normal skill slots cannot bind basic_attack / passive_ability / hero_passive_skill",
+                )
 
         unique_key = (owner_id, slot_name)
         if unique_key in seen_slot_key:

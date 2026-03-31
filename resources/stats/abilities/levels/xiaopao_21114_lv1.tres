@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://m0h5txi45ils"]
 
-[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc987.png" id="0_icon"]
+[ext_resource type="Texture2D" uid="uid://booev5gyly27r" path="res://assets/icon/Separated Files/64x64/fc987.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
 [ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
 [ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]
@@ -11,7 +11,6 @@ coefficient = 10
 
 [sub_resource type="Resource" id="DamageScaling_2"]
 script = ExtResource("2_scaling")
-coefficient = 1
 source = 1
 
 [sub_resource type="Resource" id="DamageCalculationStrategy_1"]
@@ -29,20 +28,4 @@ energy_cost = 10.0
 tracking_range = 200.0
 ability_range = 200.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
-parameters = {
-"passive_splash_radius": 84.0,
-}
-
-skill_type = &"active_skill"
-
-is_passive = false
-
-windup_duration = 0.0
-
-active_duration = 0.0
-
-recovery_duration = 0.0
-
-can_move_during_recovery = true
-
-inspector_growth_mode = false
+parameters = {}

@@ -31,7 +31,7 @@
 [ext_resource type="Texture2D" uid="uid://ctge522s67cpa" path="res://assets/character/vayne/alchemist_11_3.png" id="33_13wt5"]
 [ext_resource type="PackedScene" uid="uid://dul82i2he4bw6" path="res://src/content/heroes/xiaopao/abilities/silver_bolts.tscn" id="33_w_skill"]
 [ext_resource type="Texture2D" uid="uid://dy3kn5fs1rbd6" path="res://assets/character/vayne/alchemist_11_4.png" id="34_beyll"]
-[ext_resource type="PackedScene" uid="uid://byte8ph7wdpdh" path="res://src/content/heroes/xiaopao/abilities/condemn.tscn" id="34_e_skill"]
+[ext_resource type="PackedScene" uid="uid://byte8ph7wdpdh" path="res://src/content/heroes/vayne/abilities/condemn.tscn" id="34_e_skill"]
 [ext_resource type="Texture2D" uid="uid://cvbntofh73tkm" path="res://assets/character/vayne/alchemist_11_5.png" id="35_lm0gm"]
 [ext_resource type="PackedScene" uid="uid://ci4gfpyltosyf" path="res://src/content/heroes/xiaopao/abilities/final_hour.tscn" id="35_r_skill"]
 [ext_resource type="Texture2D" uid="uid://dwaxlw40w1bwd" path="res://assets/character/vayne/alchemist_11_6.png" id="36_cn4im"]

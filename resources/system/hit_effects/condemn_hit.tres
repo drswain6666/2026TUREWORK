@@ -6,5 +6,4 @@
 script = ExtResource("1_script")
 shake_intensity = 10.0
 shake_duration = 0.18
-knockback_force = 400.0
 stun_duration = 0.2

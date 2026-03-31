@@ -27,7 +27,9 @@ description = "远程投掷武器"
 cooldown = 1.2
 energy_cost = 20.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
-parameters = {}
+parameters = {
+"knockback_force": 500.0,
+}
 
 is_passive = false
 
@@ -46,3 +48,7 @@ recovery_duration = 0.0
 can_move_during_recovery = true
 
 inspector_growth_mode = false
+
+sustained_energy_drain_per_second = 0.0
+
+sustained_energy_drain_per_basic_attack = 0.0

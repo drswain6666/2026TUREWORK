@@ -14,12 +14,20 @@ var character: Node2D
 var _last_path_update_time: float = 0.0
 const PATH_UPDATE_INTERVAL: float = 0.2
 
+const _CCComponentScript = preload("res://src/framework/components/cc_component.gd")
+
+## 击退结束后若与其他怪物重叠，沿分离方向小步推开（步数与步长）
+const _POST_KNOCKBACK_SEPARATION_STEPS: int = 8
+const _POST_KNOCKBACK_SEPARATION_STEP: float = 3.5
+
 ## 初始化敌人基础状态并加入 enemy 分组。
 func _ready() -> void:
 	super._ready()
 	
 	character = get_tree().get_first_node_in_group("character") as Node2D
 	add_to_group("enemy")
+	call_deferred("_connect_cc_component")
+
 
 ## 配置敌人碰撞层与传感器掩码。
 func _setup_collision_identity() -> void:
@@ -38,6 +46,70 @@ func _setup_collision_identity() -> void:
 	var sensor = get_component(SensorComponent)
 	if sensor:
 		sensor.collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_CHARACTER)
+
+
+func _connect_cc_component() -> void:
+	var cc_comp: Node = get_component(_CCComponentScript) as Node
+	if cc_comp == null:
+		return
+	if cc_comp.has_signal("cc_started") and not cc_comp.cc_started.is_connected(_on_cc_started):
+		cc_comp.cc_started.connect(_on_cc_started)
+	if cc_comp.has_signal("cc_ended") and not cc_comp.cc_ended.is_connected(_on_cc_ended):
+		cc_comp.cc_ended.connect(_on_cc_ended)
+
+
+## 击退结束：恢复完整碰撞掩码后再分离，避免压在另一只怪身上。
+func _on_cc_ended(type: int) -> void:
+	if type != CCComponent.Type.KNOCKBACK:
+		return
+	call_deferred("_try_separate_from_enemy_overlap_after_knockback")
+
+
+func _try_separate_from_enemy_overlap_after_knockback() -> void:
+	if not is_instance_valid(self) or is_dead:
+		return
+	var col_shape: CollisionShape2D = get_node_or_null("PhysicsCollision") as CollisionShape2D
+	if col_shape == null or col_shape.shape == null:
+		return
+	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	if space == null:
+		return
+	for _step in _POST_KNOCKBACK_SEPARATION_STEPS:
+		var qp: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+		qp.shape = col_shape.shape
+		qp.transform = col_shape.global_transform
+		qp.collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
+		qp.collide_with_areas = false
+		qp.collide_with_bodies = true
+		qp.exclude = [get_rid()]
+		var hits: Array = space.intersect_shape(qp, 32)
+		if hits.is_empty():
+			break
+		var net: Vector2 = Vector2.ZERO
+		for h: Variant in hits:
+			var c: Variant = h.get("collider", null)
+			if c == null or c == self:
+				continue
+			if c is Node2D and (c as Node2D).is_in_group("enemy"):
+				var other_pos: Vector2 = (c as Node2D).global_position
+				if c is Entity:
+					other_pos = (c as Entity).get_physics_position()
+				var away: Vector2 = get_physics_position() - other_pos
+				if away.length() < 0.5:
+					away = Vector2(1.0, 0.0)
+				net += away.normalized()
+		if net.length() < 0.01:
+			break
+		move_and_collide(net.normalized() * _POST_KNOCKBACK_SEPARATION_STEP)
+
+
+func _on_cc_started(type: int) -> void:
+	var fsm_comp: FiniteStateMachine = get_component(FiniteStateMachine) as FiniteStateMachine
+	if fsm_comp == null:
+		return
+	if type == CCComponent.Type.KNOCKBACK:
+		fsm_comp.change_state("knockback")
+
 
 ## 无 FSM 时的兜底 AI：追击玩家并在近距触发普攻。
 func _physics_process(delta: float) -> void:

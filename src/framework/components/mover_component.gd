@@ -31,6 +31,7 @@ var max_speed: float = 200.0
 var _external_velocity_set: bool = false
 
 const STAT_MOVE_SPEED: int = StatType.Type.MOVE_SPEED
+const _CCComponentScript = preload("res://src/framework/components/cc_component.gd")
 
 
 func _ready() -> void:
@@ -80,7 +81,17 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if entity.stun_timer > 0:
+		input_direction = Vector2.ZERO
+		## 僵直时仍可能叠加击退：勿每帧清空 velocity，否则与 Entity 击退积分/move_and_slide 冲突，表现为「原地不动」。
+		var ent: Entity = entity as Entity
+		if ent != null and ent.knockback_velocity.length() > Entity.KNOCKBACK_VELOCITY_ZERO_THRESHOLD:
+			return
 		entity.velocity = Vector2.ZERO
+		return
+
+	var cc_comp: Node = entity.get_component(_CCComponentScript) as Node
+	if cc_comp and cc_comp.has_method("has_cc") and bool(cc_comp.call("has_cc", 0)):
+		input_direction = Vector2.ZERO
 		return
 
 	if _external_velocity_set:

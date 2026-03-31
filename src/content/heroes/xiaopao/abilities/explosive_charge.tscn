@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/framework/abilities/base/ability.gd" id="1_ab"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/xiaopao/21114.tres" id="2_st"]
@@ -6,8 +6,10 @@
 [ext_resource type="Script" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="4_sp"]
 [ext_resource type="PackedScene" path="res://src/content/manifestation/xiaopao/xiaopao_grenade_manifest.tscn" id="5_man"]
 [ext_resource type="Script" path="res://src/framework/abilities/components/ability_embedded_kill_splash.gd" id="6_emb"]
+[ext_resource type="PackedScene" uid="uid://muw3xfc5etl2" path="res://src/content/heroes/xiaopao/vfx/explosive_passive_splash_vfx.tscn" id="6_vfx"]
 [ext_resource type="Script" path="res://src/framework/abilities/components/ability_play_sound.gd" id="7_ps"]
 [ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_magic.tres" id="8_snd"]
+[ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="9_hbsp"]
 
 [node name="ExplosiveCharge" type="Node"]
 script = ExtResource("1_ab")
@@ -22,6 +24,13 @@ manifest_scene = ExtResource("5_man")
 
 [node name="AbilityEmbeddedKillSplash" type="Node" parent="."]
 script = ExtResource("6_emb")
+splash_vfx_scene = ExtResource("6_vfx")
+
+[node name="PassiveSplashShape" type="Node2D" parent="AbilityEmbeddedKillSplash"]
+script = ExtResource("9_hbsp")
+shape_type = 1
+radius = 84.0
+metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"
 
 [node name="AbilityPlaySound" type="Node" parent="."]
 script = ExtResource("7_ps")

@@ -5,7 +5,6 @@
     <var name="skill_name" type="string" />
     <var name="description" type="string" />
     <var name="skill_type" type="string" />
-    <var name="is_passive" type="bool" />
     <var name="cooldown" type="float" />
     <var name="windup_duration" type="float" />
     <var name="active_duration" type="float" />

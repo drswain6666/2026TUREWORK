@@ -13,10 +13,17 @@ extends ProjectileManifest
 @export var splash_knockback: float = 420.0
 ## 溅射 Hitbox 存活时间（秒）
 @export var splash_hitbox_lifetime: float = 0.12
-@export var splash_hit_effect: HitEffectData
+@export_subgroup("溅射范围可视（调试用）")
+## 命中后在扇形溅射位置绘制半透明扇形，便于对齐半径/角度；发布前请关闭。
+@export var splash_shape_visible: bool = false
+@export var splash_debug_fill: Color = Color(1.0, 0.55, 0.12, 0.3)
+@export var splash_debug_outline: Color = Color(1.0, 0.35, 0.0, 0.9)
+@export var splash_debug_outline_width: float = 2.0
+## 调试图形保留秒数（可与 [member splash_hitbox_lifetime] 不同；Hitbox 仍按 lifetime 移除）。
+@export var splash_debug_hold_seconds: float = 2.0
 @export_subgroup("主目标命中（与溅射无关）")
 ## 飞行段**主目标**受击时在世界坐标播放的场景（如序列帧爆炸）。挂到当前场景根，不随本 Manifest 销毁。
-## [br][b]注意：[/b]与上方 [member splash_hit_effect] 不同——后者只作用于**扇形溅射** Hitbox 打到的人身上的受击闪/粒子数据。
+## [br]扇形溅射与飞行 Hitbox 的受击闪/僵直等均由子节点 [HitEffectComponent]（与 [HitboxSpawner] 约定一致）提供；溅射击退力度见 [member splash_knockback]。
 @export var primary_hit_world_vfx: PackedScene
 
 var _flight_hitbox: Hitbox = null
@@ -85,7 +92,7 @@ func _on_hitbox_hit(hurtbox: Hurtbox) -> void:
 	_splash_sector_spawner.sector_angle = splash_sector_angle
 	_splash_sector_spawner.position = Vector2.ZERO
 
-	var splash_hb: Hitbox = _splash_sector_spawner.spawn_hitbox(caster_team, context.ability if context else null)
+	var splash_hb: Hitbox = _splash_sector_spawner.spawn_hitbox(caster_team, context.ability if context else null, null, true)
 	if splash_hb == null:
 		queue_free()
 		return
@@ -94,14 +101,42 @@ func _on_hitbox_hit(hurtbox: Hurtbox) -> void:
 	splash_hb.damage_amount = 0.0
 	splash_hb.damage_deal_entity = null
 	splash_hb.knockback_force = splash_knockback
-	if splash_hit_effect != null:
-		splash_hb.hit_effect_data = splash_hit_effect
+	_apply_hit_effect_to_splash_hitbox(splash_hb)
+
+	if splash_shape_visible and _splash_sector_spawner != null:
+		var pts: PackedVector2Array = _splash_sector_spawner._generate_points()
+		if pts.size() > 2:
+			var fill: Polygon2D = Polygon2D.new()
+			fill.name = "SplashDebugFill"
+			fill.z_index = 200
+			fill.color = splash_debug_fill
+			fill.polygon = pts
+			add_child(fill)
+			var outline: Line2D = Line2D.new()
+			outline.name = "SplashDebugOutline"
+			outline.z_index = 201
+			outline.width = splash_debug_outline_width
+			outline.default_color = splash_debug_outline
+			var closed: PackedVector2Array = pts.duplicate()
+			closed.append(pts[0])
+			outline.points = closed
+			add_child(outline)
+
+	_deferred_splash_resolve(splash_hb)
+
+
+func _apply_hit_effect_to_splash_hitbox(splash_hb: Hitbox) -> void:
+	var effect_comp: Node = get_node_or_null("HitEffectComponent")
+	if effect_comp and "hit_effect_data" in effect_comp and effect_comp.hit_effect_data:
+		splash_hb.hit_effect_data = effect_comp.hit_effect_data
+		splash_hb.suppress_default_hit_effect = false
+		return
+	if ResourceLoader.exists(Hitbox.DEFAULT_HIT_EFFECT_PATH):
+		splash_hb.hit_effect_data = load(Hitbox.DEFAULT_HIT_EFFECT_PATH) as HitEffectData
 		splash_hb.suppress_default_hit_effect = false
 	else:
 		splash_hb.hit_effect_data = null
 		splash_hb.suppress_default_hit_effect = true
-
-	_deferred_splash_resolve(splash_hb)
 
 
 func _deferred_splash_resolve(splash_hb: Hitbox) -> void:
@@ -109,6 +144,7 @@ func _deferred_splash_resolve(splash_hb: Hitbox) -> void:
 	if tree == null:
 		queue_free()
 		return
+	await tree.process_frame
 	await tree.physics_frame
 	if is_instance_valid(splash_hb):
 		splash_hb.apply_overlapping_hurtboxes_now()
@@ -116,6 +152,13 @@ func _deferred_splash_resolve(splash_hb: Hitbox) -> void:
 	if _splash_sector_spawner != null and is_instance_valid(_splash_sector_spawner):
 		_splash_sector_spawner.queue_free()
 		_splash_sector_spawner = null
+
+	var extra_wait: float = 0.0
+	if splash_shape_visible and splash_debug_hold_seconds > splash_hitbox_lifetime:
+		extra_wait = splash_debug_hold_seconds - splash_hitbox_lifetime
+	if extra_wait > 0.0:
+		await tree.create_timer(extra_wait, false).timeout
+
 	queue_free()
 
 

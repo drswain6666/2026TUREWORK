@@ -106,6 +106,8 @@ var _passive_ring_angle_deg: float = 0.0
 var _passive_ring_speed_deg: float = 180.0
 var _is_skill_unactivated: bool = false
 var _is_passive_skill: bool = false
+var _is_sustained_skill: bool = false
+var _sustained_active: bool = false
 var _is_hovering: bool = false
 var _base_scale: Vector2 = Vector2.ONE
 var _scale_tween: Tween = null
@@ -155,6 +157,8 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if CombatEventBus.character_energy_changed.is_connected(_on_character_energy_changed):
 		CombatEventBus.character_energy_changed.disconnect(_on_character_energy_changed)
+	if ability != null and ability.sustained_state_changed.is_connected(_on_sustained_state_changed):
+		ability.sustained_state_changed.disconnect(_on_sustained_state_changed)
 	if CombatEventBus.character_ready.is_connected(_on_character_ready):
 		CombatEventBus.character_ready.disconnect(_on_character_ready)
 	if _scale_tween and _scale_tween.is_valid():
@@ -184,6 +188,12 @@ func _process(_delta: float):
 	if _is_passive_skill:
 		_update_passive_ring(_delta)
 		return
+
+	if passive_ring and enable_passive_ring:
+		var show_ring: bool = _is_sustained_skill and _sustained_active
+		passive_ring.visible = show_ring
+		if show_ring:
+			_update_passive_ring(_delta)
 
 	# 检查冷却和施放状态
 	var has_cooldown: bool = progress_bar != null and progress_bar.visible and progress_bar.max_value > 0.0
@@ -236,7 +246,34 @@ func _process(_delta: float):
 ## [br][br]
 ## @param _ability 要绑定的技能实例
 func set_ability(_ability: Ability) -> void:
-	# print("绑定技能：%s" % _ability.name)
+	if ability != null and ability.sustained_state_changed.is_connected(_on_sustained_state_changed):
+		ability.sustained_state_changed.disconnect(_on_sustained_state_changed)
+
+	if _ability == null:
+		ability = null
+		_skill_id = &""
+		_is_passive_skill = false
+		_is_sustained_skill = false
+		_sustained_active = false
+		disabled = true
+		self_modulate = Color(0.55, 0.55, 0.55, 1.0)
+		if icon:
+			icon.texture = null
+		if progress_bar:
+			progress_bar.visible = false
+		if cooldownlabel:
+			cooldownlabel.text = ""
+		if energy_cost_label:
+			energy_cost_label.visible = false
+		if level_dots_label and not hide_level_dots:
+			level_dots_label.text = _build_level_dots(0, 5)
+		if upgrade_button:
+			upgrade_button.visible = false
+		if passive_ring:
+			passive_ring.visible = false
+		_hide_tooltip(true)
+		set_process(false)
+		return
 
 	# 自带的禁用技能按钮功能，disabled=false表示启用按钮
 	disabled = false
@@ -257,13 +294,19 @@ func set_ability(_ability: Ability) -> void:
 		cd = _ability.stats.cooldown
 		if _ability.stats.has_method("get_skill_type"):
 			skill_type = _ability.stats.get_skill_type()
-		is_passive = (skill_type == &"passive_ability" or skill_type == &"passive_skill")
+		is_passive = (
+			skill_type == &"passive_ability"
+			or skill_type == &"hero_passive_skill"
+			or skill_type == &"passive_skill"
+		)
 		_is_passive_skill = is_passive
+		_is_sustained_skill = skill_type == AbilityStats.SKILL_TYPE_SUSTAINED_SKILL
 		tex = _ability.stats.icon
 		energy_cost = float(_ability.stats.energy_cost)
 		_skill_id = _ability.stats.skill_id
 	else:
 		push_error("Ability %s is missing its stats resource!" % _ability.name)
+		_is_sustained_skill = false
 
 	if tex == null and not _skill_id.is_empty():
 		var path_s: String = SkillRepository.get_skill_icon_path(_skill_id)
@@ -289,7 +332,7 @@ func set_ability(_ability: Ability) -> void:
 
 	# 被动技能显示"被动"标签，隐藏快捷键
 	if passive_ring:
-		passive_ring.visible = is_passive and enable_passive_ring
+		passive_ring.visible = (is_passive or (_is_sustained_skill and _sustained_active)) and enable_passive_ring
 		_passive_ring_angle_deg = 0.0
 		var passive_ring_mat := passive_ring.material as ShaderMaterial
 		if passive_ring_mat:
@@ -298,16 +341,30 @@ func set_ability(_ability: Ability) -> void:
 
 	# 仅展示有实际消耗的技能；被动技能和 0 消耗技能隐藏
 	if energy_cost_label:
-		var show_energy_cost: bool = (not is_passive) and energy_cost > 0.0
+		var dps: float = 0.0
+		var dpa: float = 0.0
+		if _ability.stats:
+			dps = maxf(0.0, float(_ability.stats.sustained_energy_drain_per_second))
+			dpa = maxf(0.0, float(_ability.stats.sustained_energy_drain_per_basic_attack))
+		var show_energy_cost: bool = (not is_passive) and (energy_cost > 0.0 or dps > 0.0 or dpa > 0.0)
 		energy_cost_label.visible = show_energy_cost
 		if show_energy_cost:
-			energy_cost_label.text = str(int(round(energy_cost)))
+			if dps > 0.0 and energy_cost <= 0.0 and dpa <= 0.0:
+				energy_cost_label.text = str(int(round(dps)))
+			elif energy_cost > 0.0:
+				energy_cost_label.text = str(int(round(energy_cost)))
+			else:
+				energy_cost_label.text = str(int(round(maxf(dps, dpa))))
 	_refresh_energy_cost_visual()
 	if level_dots_label:
 		level_dots_label.visible = not hide_level_dots
 	if upgrade_button:
 		upgrade_button.visible = false
 	_hide_tooltip(true)
+	if _is_sustained_skill and _ability != null:
+		if not _ability.sustained_state_changed.is_connected(_on_sustained_state_changed):
+			_ability.sustained_state_changed.connect(_on_sustained_state_changed)
+		_sync_sustained_active_from_controller()
 	set_process(true)
 	_apply_locked_visual(false)
 
@@ -319,7 +376,8 @@ func set_upgrade_state(current_level: int, max_level: int, can_upgrade: bool) ->
 	if level_dots_label:
 		level_dots_label.text = _build_level_dots(safe_current, safe_max)
 	if passive_ring:
-		passive_ring.visible = _is_passive_skill and enable_passive_ring and not _is_skill_unactivated
+		var show_passive_ring: bool = (_is_passive_skill or (_is_sustained_skill and _sustained_active)) and enable_passive_ring and not _is_skill_unactivated
+		passive_ring.visible = show_passive_ring
 	if upgrade_button:
 		upgrade_button.visible = can_upgrade and safe_current < safe_max and ability != null
 		upgrade_button.disabled = not can_upgrade
@@ -456,9 +514,27 @@ func _animate_scale(target_scale: Vector2, duration: float) -> void:
 	_scale_tween.tween_property(self, "scale", target_scale, duration)
 
 
+func _on_sustained_state_changed(active: bool) -> void:
+	_sustained_active = active
+	if passive_ring:
+		var show_sustain_ring: bool = (_is_passive_skill or (_is_sustained_skill and _sustained_active)) and enable_passive_ring and not _is_skill_unactivated
+		passive_ring.visible = show_sustain_ring
+
+
+func _sync_sustained_active_from_controller() -> void:
+	_sustained_active = false
+	if ability == null or not _is_sustained_skill or _tracked_character == null:
+		return
+	var st: Node = ability.find_sustained_toggle_component()
+	if st == null:
+		return
+	_sustained_active = st.is_active(_tracked_character)
+
+
 func _on_character_ready(character: Node) -> void:
 	if character is Entity:
 		_tracked_character = character as Entity
+		_sync_sustained_active_from_controller()
 
 
 func _on_character_energy_changed(entity: Node, current_energy: float, _max_energy: float) -> void:
@@ -471,6 +547,14 @@ func _on_character_energy_changed(entity: Node, current_energy: float, _max_ener
 func _can_afford_energy() -> bool:
 	if ability == null or ability.stats == null or _is_passive_skill:
 		return true
+	if _is_sustained_skill and _sustained_active:
+		return true
+	if _is_sustained_skill:
+		var min_need: float = 0.0
+		if ability.stats.sustained_energy_drain_per_second > 0.0:
+			min_need = float(ability.stats.sustained_energy_drain_per_second)
+		if min_need > 0.0 and _current_energy + 0.001 < min_need:
+			return false
 	var cost: float = maxf(0.0, float(ability.stats.energy_cost))
 	if cost <= 0.0:
 		return true
@@ -544,6 +628,22 @@ func _update_tooltip_content() -> void:
 	var energy_text: String = "消耗 %d" % int(round(energy_cost))
 	if _is_passive_skill:
 		energy_text = "被动技能"
+	elif _is_sustained_skill:
+		var parts: Array[String] = []
+		var dps2: float = maxf(0.0, float(ability.stats.sustained_energy_drain_per_second))
+		var dpa2: float = maxf(0.0, float(ability.stats.sustained_energy_drain_per_basic_attack))
+		if energy_cost > 0.0:
+			parts.append("开启消耗 %d" % int(round(energy_cost)))
+		if dps2 > 0.0:
+			parts.append("每秒 %d" % int(round(dps2)))
+		if dpa2 > 0.0:
+			parts.append("每次普攻 %d" % int(round(dpa2)))
+		if parts.is_empty():
+			energy_text = "无能量消耗"
+		else:
+			energy_text = parts[0]
+			for _ji in range(1, parts.size()):
+				energy_text += " / " + parts[_ji]
 	if tooltip_title_label:
 		tooltip_title_label.text = title_text
 	if tooltip_desc_label:

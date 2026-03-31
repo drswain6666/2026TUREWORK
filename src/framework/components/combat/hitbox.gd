@@ -25,7 +25,7 @@ var damage_strategy: DamageCalculationStrategy = null
 ## 未配置打击效果时使用的默认资源路径（普攻/小怪受击反馈）
 const DEFAULT_HIT_EFFECT_PATH := "res://resources/system/hit_effects/standard_hit.tres"
 
-## 为 true 且未配置 hit_effect_data 时，不加载 standard_hit，击退仅用 [member knockback_force]
+## 为 true 且未配置 hit_effect_data 时，不加载 standard_hit；击退仅由 [member knockback_force] 等玩法侧决定
 var suppress_default_hit_effect: bool = false
 ## 为 true 时击退方向为 (受击点 - knockback_direction_origin) 世界坐标
 var use_knockback_direction_origin: bool = false
@@ -36,6 +36,9 @@ var knockback_direction_origin: Vector2 = Vector2.ZERO
 var damage_deal_entity: Node = null
 ## 非空时写入 [member DamageData.source_skill_id]；用于无 [AbilityManifest] 父链的瞬时 Hitbox（如程序化爆炸）。
 var damage_source_skill_id: StringName = &""
+
+## 为 false 时不连接 [signal Area2D.area_entered]，仅由 [method apply_overlapping_hurtboxes_now] 结算（瞬时爆炸/脉冲 AOE，避免与手动扫重叠双通道重复出伤）。须在入树 [method Node._ready] 前由 [HitboxSpawner] 写入。
+var use_area_entered_for_hits: bool = true
 
 ## 阵营标识（更改时会自动同步物理层掩码）
 
@@ -52,9 +55,9 @@ func _ready() -> void:
 	set_deferred("monitorable", false) # 攻击盒不需要被别人监控，它去监控别人
 	
 	_update_collision_masks()
-	
-	# 连接自身的区域进入信号
-	area_entered.connect(_on_area_entered)
+
+	if use_area_entered_for_hits:
+		area_entered.connect(_on_area_entered)
 
 ## 根据阵营更新物理层掩码
 func _update_collision_masks() -> void:
@@ -70,124 +73,122 @@ func _update_collision_masks() -> void:
 		# 中立阵营或者未定义，可能两边都看
 		collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_CHARACTER) | CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
 
-## 对当前已重叠的 [Hurtbox] 立即结算（爆炸首帧等在 [code]area_entered[/code] 可能未触发时使用）
+## 对当前已重叠的 [Hurtbox] 立即结算。与 [member use_area_entered_for_hits] 为 false 的脉冲盒配合，作为唯一出伤入口。
 func apply_overlapping_hurtboxes_now() -> void:
 	for area in get_overlapping_areas():
 		if area is Hurtbox:
-			_on_area_entered(area as Area2D)
+			_deliver_hit_to_hurtbox(area as Hurtbox)
 
 
 func _on_area_entered(area: Area2D) -> void:
 	if area is Hurtbox:
-		var hurtbox = area as Hurtbox
+		_deliver_hit_to_hurtbox(area as Hurtbox)
 
-		# 1. 简单的阵营检查
-		if hurtbox.team == self.team:
-			return
-		
-		if damage_deal_entity != null and hurtbox.entity != damage_deal_entity:
-			return
-		
-		# 打击效果：Hitbox 配置 > 同级 HitEffectComponent > 系统默认（standard_hit）
-		var effect_data = hit_effect_data
-		if not effect_data:
-			var effect_comp = get_node_or_null("../HitEffectComponent")
-			if effect_comp and "hit_effect_data" in effect_comp:
-				effect_data = effect_comp.hit_effect_data
-		if not effect_data and not suppress_default_hit_effect:
-			effect_data = _get_default_hit_effect()
 
-		# 2. 查找施法者实体（用于伤害计算和 source_node）
-		var caster: Entity = null
-		
-		# 优先从 AbilityManifest.context 获取施法者（最可靠）
-		var manifest: AbilityManifest = null
-		var node = get_parent()
-		while node and not (node is AbilityManifest):
-			node = node.get_parent()
-		manifest = node as AbilityManifest
-		
-		if manifest and manifest.context and manifest.context.caster:
-			var caster_node = manifest.context.caster
-			if caster_node is Entity:
-				caster = caster_node as Entity
-		
-		# Fallback: 向上查找 Entity（兼容直接挂载在 Entity 下的情况）
-		if not caster:
-			# 优先检查父节点是否是 Entity（HitboxSpawner 直接添加到 Entity 下的情况）
-			if get_parent() is Entity:
-				caster = get_parent() as Entity
-			else:
-				# 否则向上查找 Entity
-				var parent_node = get_parent()
-				while parent_node and not (parent_node is Entity):
-					parent_node = parent_node.get_parent()
-				caster = parent_node as Entity
-		
-		# 3. 计算伤害值
-		var final_damage: float = damage_amount
-		var damage_type: DamageType.Type = DamageType.Type.PHYSICAL
+func _deliver_hit_to_hurtbox(hurtbox: Hurtbox) -> void:
+	# 1. 简单的阵营检查
+	if hurtbox.team == self.team:
+		return
 
-		# 如果存在动态策略，使用动态计算
-		if damage_strategy and damage_strategy.requires_target():
-			var target: Entity = hurtbox.entity as Entity
-			
-			if caster and target:
-				final_damage = damage_strategy.calculate_damage(caster, target)
-				damage_type = damage_strategy.damage_type
-			else:
-				# 如果找不到 caster，使用静态伤害值（fallback）
-				push_warning("[Hitbox] 动态策略需要 caster，但未找到，使用静态伤害值")
-		
-		# 4. 构造战斗载荷数据
-		# 击退：Hitbox.knockback_force > 0 视为本次判定显式配置（如溅射 Manifest），优先于 HitEffectData 内复用资源的默认推力；否则沿用打击表现资源。
-		var damage_data = DamageData.new()
-		damage_data.amount = final_damage
-		damage_data.damage_type = damage_type
-		# 优先使用 caster Entity（避免三元两侧 Node 子类型推断不一致）
-		if caster:
-			damage_data.source_node = caster
+	if damage_deal_entity != null and hurtbox.entity != damage_deal_entity:
+		return
+
+	# 打击效果：Hitbox 配置 > 同级 HitEffectComponent > 系统默认（standard_hit）
+	var effect_data = hit_effect_data
+	if not effect_data:
+		var effect_comp = get_node_or_null("../HitEffectComponent")
+		if effect_comp and "hit_effect_data" in effect_comp:
+			effect_data = effect_comp.hit_effect_data
+	if not effect_data and not suppress_default_hit_effect:
+		effect_data = _get_default_hit_effect()
+
+	# 2. 查找施法者实体（用于伤害计算和 source_node）
+	var caster: Entity = null
+
+	# 优先从 AbilityManifest.context 获取施法者（最可靠）
+	var manifest: AbilityManifest = null
+	var node = get_parent()
+	while node and not (node is AbilityManifest):
+		node = node.get_parent()
+	manifest = node as AbilityManifest
+
+	if manifest and manifest.context and manifest.context.caster:
+		var caster_node = manifest.context.caster
+		if caster_node is Entity:
+			caster = caster_node as Entity
+
+	# Fallback: 向上查找 Entity（兼容直接挂载在 Entity 下的情况）
+	if not caster:
+		# 优先检查父节点是否是 Entity（HitboxSpawner 直接添加到 Entity 下的情况）
+		if get_parent() is Entity:
+			caster = get_parent() as Entity
 		else:
-			damage_data.source_node = owner
-		var kb_force: float = knockback_force
-		if kb_force <= 0.0 and effect_data:
-			kb_force = effect_data.knockback_force
-		damage_data.knockback_force = kb_force
-		damage_data.hit_effect = effect_data # 注入打击反馈数据
-		if not damage_source_skill_id.is_empty():
-			damage_data.source_skill_id = damage_source_skill_id
-		elif manifest and manifest.context and manifest.context.ability and manifest.context.ability.stats:
-			damage_data.source_skill_id = manifest.context.ability.stats.skill_id
-		
-		var kb_origin: Vector2
-		if use_knockback_direction_origin:
-			kb_origin = knockback_direction_origin
+			# 否则向上查找 Entity
+			var parent_node = get_parent()
+			while parent_node and not (parent_node is Entity):
+				parent_node = parent_node.get_parent()
+			caster = parent_node as Entity
+
+	# 3. 计算伤害值
+	var final_damage: float = damage_amount
+	var damage_type: DamageType.Type = DamageType.Type.PHYSICAL
+
+	# 如果存在动态策略，使用动态计算
+	if damage_strategy and damage_strategy.requires_target():
+		var target: Entity = hurtbox.entity as Entity
+
+		if caster and target:
+			final_damage = damage_strategy.calculate_damage(caster, target)
+			damage_type = damage_strategy.damage_type
 		else:
-			kb_origin = global_position
-			if caster and caster is Entity:
-				kb_origin = caster.get_physics_position()
-			elif caster:
-				kb_origin = caster.global_position
-			elif owner is Entity:
-				kb_origin = owner.get_physics_position()
-			elif owner is Node2D:
-				kb_origin = owner.global_position
-		
-		var target_pos: Vector2
-		if hurtbox.entity and hurtbox.entity is Entity:
-			target_pos = hurtbox.entity.get_physics_position()
-		else:
-			target_pos = hurtbox.global_position
-		damage_data.direction = (target_pos - kb_origin).normalized()
-		
-		# 5. "握手"：把数据交给受击盒
-		hurtbox.handle_hit(damage_data)
-		
-		hit_hurtbox.emit(hurtbox)
-		
-		# 6. 通知施法者攻击命中（用于消耗型Buff等机制）
-		if caster:
-			_notify_attack_landed(caster, hurtbox.entity)
+			# 如果找不到 caster，使用静态伤害值（fallback）
+			push_warning("[Hitbox] 动态策略需要 caster，但未找到，使用静态伤害值")
+
+	# 4. 构造战斗载荷数据（击退仅来自 Hitbox，与 HitEffectData 解耦）
+	var damage_data = DamageData.new()
+	damage_data.amount = final_damage
+	damage_data.damage_type = damage_type
+	# 优先使用 caster Entity（避免三元两侧 Node 子类型推断不一致）
+	if caster:
+		damage_data.source_node = caster
+	else:
+		damage_data.source_node = owner
+	damage_data.knockback_force = knockback_force
+	damage_data.hit_effect = effect_data # 注入打击反馈数据
+	if not damage_source_skill_id.is_empty():
+		damage_data.source_skill_id = damage_source_skill_id
+	elif manifest and manifest.context and manifest.context.ability and manifest.context.ability.stats:
+		damage_data.source_skill_id = manifest.context.ability.stats.skill_id
+
+	var kb_origin: Vector2
+	if use_knockback_direction_origin:
+		kb_origin = knockback_direction_origin
+	else:
+		kb_origin = global_position
+		if caster and caster is Entity:
+			kb_origin = caster.get_physics_position()
+		elif caster:
+			kb_origin = caster.global_position
+		elif owner is Entity:
+			kb_origin = owner.get_physics_position()
+		elif owner is Node2D:
+			kb_origin = owner.global_position
+
+	var target_pos: Vector2
+	if hurtbox.entity and hurtbox.entity is Entity:
+		target_pos = hurtbox.entity.get_physics_position()
+	else:
+		target_pos = hurtbox.global_position
+	damage_data.direction = (target_pos - kb_origin).normalized()
+
+	# 5. "握手"：把数据交给受击盒
+	hurtbox.handle_hit(damage_data)
+
+	hit_hurtbox.emit(hurtbox)
+
+	# 6. 通知施法者攻击命中（用于消耗型Buff等机制）
+	if caster:
+		_notify_attack_landed(caster, hurtbox.entity)
 
 
 ## 未配置时加载系统默认受击效果（避免每个技能/敌人都拖 standard_hit）

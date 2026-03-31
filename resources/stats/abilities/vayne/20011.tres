@@ -27,7 +27,7 @@ ability_name = "弩箭射击"
 icon = ExtResource("0_icon")
 description = "远程普通攻击"
 skill_type = &"basic_attack"
-cooldown = 0.8
+cooldown = 0.0
 tracking_range = 170.0
 ability_range = 170.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
@@ -37,3 +37,19 @@ level_stats = {1: ExtResource("lvl_sync_1")}
 initial_level = 1
 
 max_level = 1
+
+is_passive = false
+
+windup_duration = 0.0
+
+active_duration = 0.1
+
+recovery_duration = 1.0
+
+can_move_during_recovery = true
+
+energy_cost = 0.0
+
+sustained_energy_drain_per_second = 0.0
+
+sustained_energy_drain_per_basic_attack = 0.0

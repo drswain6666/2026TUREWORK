@@ -10,7 +10,6 @@ FIELD_KEYS = [
     "skill_name",
     "description",
     "skill_type",
-    "is_passive",
     "cooldown",
     "windup_duration",
     "active_duration",
@@ -25,6 +24,10 @@ FIELD_KEYS = [
 def _pick(text: str, pattern: str, default: str = "") -> str:
     m = re.search(pattern, text, re.MULTILINE)
     return m.group(1) if m else default
+
+
+def _passive_from_skill_type(st: str) -> bool:
+    return str(st or "").strip() in {"passive_ability", "passive_skill", "hero_passive_skill"}
 
 
 def _parse_bool(value, default: bool = False) -> bool:
@@ -48,7 +51,6 @@ def parse_stats_tres(path: Path) -> dict | None:
         "skill_name": _pick(text, r'ability_name\s*=\s*"([^"]*)"', ""),
         "description": _pick(text, r'description\s*=\s*"([^"]*)"', ""),
         "skill_type": _pick(text, r'skill_type\s*=\s*&"([^"]+)"', "active_skill"),
-        "is_passive": _pick(text, r"is_passive\s*=\s*(true|false)", "false").lower() == "true",
         "cooldown": float(_pick(text, r"cooldown\s*=\s*([-\d.]+)", "1")),
         "windup_duration": float(_pick(text, r"windup_duration\s*=\s*([-\d.]+)", "0")),
         "active_duration": float(_pick(text, r"active_duration\s*=\s*([-\d.]+)", "0")),
@@ -77,6 +79,7 @@ def load_excel_base(path: Path) -> dict[str, dict]:
     rows: dict[str, dict] = {}
     level_col = col_map.get("level", None)
     skill_type_col = col_map.get("skill_type", None)
+    is_passive_col = col_map.get("is_passive", None)
     windup_col = col_map.get("windup_duration", None)
     active_col = col_map.get("active_duration", None)
     recovery_col = col_map.get("recovery_duration", None)
@@ -96,8 +99,16 @@ def load_excel_base(path: Path) -> dict[str, dict]:
             "skill_id": skill_id,
             "skill_name": str(ws.cell(row=row, column=col_map["skill_name"]).value or ""),
             "description": str(ws.cell(row=row, column=col_map["description"]).value or ""),
-            "skill_type": str(ws.cell(row=row, column=skill_type_col).value or "active_skill") if skill_type_col else "active_skill",
-            "is_passive": _parse_bool(ws.cell(row=row, column=col_map["is_passive"]).value, False),
+            "skill_type": str(ws.cell(row=row, column=skill_type_col).value or "active_skill")
+            if skill_type_col
+            else "active_skill",
+            "is_passive": (
+                _parse_bool(ws.cell(row=row, column=is_passive_col).value, False)
+                if is_passive_col
+                else _passive_from_skill_type(
+                    str(ws.cell(row=row, column=skill_type_col).value or "") if skill_type_col else ""
+                )
+            ),
             "cooldown": float(ws.cell(row=row, column=col_map["cooldown"]).value or 0.0),
             "windup_duration": float(ws.cell(row=row, column=windup_col).value or 0.0) if windup_col else 0.0,
             "active_duration": float(ws.cell(row=row, column=active_col).value or 0.0) if active_col else 0.0,

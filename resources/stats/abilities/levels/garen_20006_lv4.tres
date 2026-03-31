@@ -30,3 +30,7 @@ tracking_range = 300.0
 ability_range = 100.0
 
 inspector_growth_mode = false
+
+sustained_energy_drain_per_second = 0.0
+
+sustained_energy_drain_per_basic_attack = 0.0

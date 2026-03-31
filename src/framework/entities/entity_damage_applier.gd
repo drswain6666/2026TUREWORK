@@ -4,6 +4,7 @@ extends RefCounted
 class_name EntityDamageApplier
 
 const ShieldComponentScript = preload("res://src/framework/components/shield_component.gd")
+const CCComponentScript = preload("res://src/framework/components/cc_component.gd")
 
 
 static func apply_damage(entity: Entity, damage: float, damage_data: DamageData = null) -> void:
@@ -15,9 +16,13 @@ static func apply_damage(entity: Entity, damage: float, damage_data: DamageData 
 	if damage_data and damage_data.hit_effect and damage_data.hit_effect.stun_duration > 0.0:
 		entity.stun_timer = maxf(entity.stun_timer, damage_data.hit_effect.stun_duration)
 
-	# knockback_force 来自 Hitbox / HitEffectData
+	# knockback_force 来自 DamageData（由 Hitbox、AbilityApplyDamage 等写入）
 	if damage_data and damage_data.knockback_force > 0.0 and damage_data.direction.length() > 0.01:
-		entity.knockback_velocity += damage_data.direction * damage_data.knockback_force
+		var cc_comp: Node = entity.get_component(CCComponentScript) as Node
+		if cc_comp and cc_comp.has_method("apply_knockback"):
+			cc_comp.call("apply_knockback", damage_data.direction, damage_data.knockback_force)
+		else:
+			entity.knockback_velocity += damage_data.direction * damage_data.knockback_force
 
 	var final_damage: float = damage
 	var damage_type: DamageType.Type = DamageType.Type.PHYSICAL

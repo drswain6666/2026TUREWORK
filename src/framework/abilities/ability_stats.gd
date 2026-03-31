@@ -6,8 +6,11 @@ extends Resource
 
 const SKILL_TYPE_BASIC_ATTACK: StringName = &"basic_attack"
 const SKILL_TYPE_PASSIVE_ABILITY: StringName = &"passive_ability"
+## 英雄初始被动（绑定槽 passive_ability）；与 [member SKILL_TYPE_PASSIVE_ABILITY] 在成长规则上等价，表驱动推荐用此类型表达语义。
+const SKILL_TYPE_HERO_PASSIVE_SKILL: StringName = &"hero_passive_skill"
 const SKILL_TYPE_ACTIVE_SKILL: StringName = &"active_skill"
 const SKILL_TYPE_PASSIVE_SKILL: StringName = &"passive_skill"
+const SKILL_TYPE_SUSTAINED_SKILL: StringName = &"sustained_skill"
 
 var _inspector_growth_mode: bool = false
 
@@ -29,8 +32,7 @@ var _inspector_growth_mode: bool = false
 @export var icon: Texture2D
 ## 技能描述：对技能效果的文字说明，支持多行文本。
 @export_multiline var description: String = ""
-## @deprecated 兼容字段，将在后续版本移除。
-## [br]运行时逻辑请使用 skill_type 进行判断；该字段当前仅由 Luban 同步脚本自动维护，勿手动修改。
+## @deprecated 兼容字段；是否被动请以 [member skill_type] 为准（[code]passive_*[/code] / [code]hero_passive_skill[/code]）。同步脚本会从类型推导写入。
 @export var is_passive: bool = false
 ## 技能类型：用于区分普攻、初始被动、技能栏主动、技能栏被动。
 @export var skill_type: StringName = SKILL_TYPE_ACTIVE_SKILL
@@ -48,6 +50,10 @@ var _inspector_growth_mode: bool = false
 @export var can_move_during_recovery: bool = true
 ## 能量消耗：释放技能所需消耗的能量值。
 @export var energy_cost: float = 0.0
+## 持续技能：开启时每秒消耗的能量（0 表示不按时间扣）。表驱动时写入 [member parameters] 同名键，由同步脚本映射到此字段。
+@export var sustained_energy_drain_per_second: float = 0.0
+## 持续技能：每次普攻生效阶段额外消耗的能量（0 表示不按普攻扣）。表驱动见 [member parameters]。
+@export var sustained_energy_drain_per_basic_attack: float = 0.0
 ## 追踪范围：传感器发现敌人的距离，决定了角色开始追踪/产生反应的半径。
 ## [br][b]注意：[/b]此属性仅用于普攻技能，其他技能配置此值无效。
 @export var tracking_range: float = 300.0
@@ -69,7 +75,7 @@ var _inspector_growth_mode: bool = false
 ## [br]• `speed`: 投射物速度（ProjectileManifest 使用）
 ## [br]• `duration`: 持续时间（AbilityAOEDamage 等持续效果使用）
 ## [br]• `attack_scaling`: 攻击力系数（旧版 DamageCalculator 使用，已废弃）
-## [br]• `knockback_force`: 击退力度（旧组件链路已弃用；当前建议通过 HitEffectData/HitEffectComponent 配置）
+## [br]• `knockback_force`: 击退力度（[HitboxSpawner] / [AbilityApplyDamage] 读取；勿放在 HitEffectData）
 ## [br][b]注意：[/b]这些默认值只是示例，不需要的参数可以删除或留空。
 ## [br]键名应与组件所需的参数名保持一致。
 ## [br][b]伤害相关参数已迁移到 damage_strategy，此处的 damage/base_damage 仅作为 fallback。[/b]
@@ -104,6 +110,8 @@ func _validate_property(property: Dictionary) -> void:
 		"recovery_duration",
 		"can_move_during_recovery",
 		"energy_cost",
+		"sustained_energy_drain_per_second",
+		"sustained_energy_drain_per_basic_attack",
 		"tracking_range",
 		"ability_range",
 		"damage_strategy",
@@ -164,12 +172,21 @@ func is_basic_attack_skill() -> bool:
 
 
 func is_initial_passive_ability() -> bool:
-	return get_skill_type() == SKILL_TYPE_PASSIVE_ABILITY
+	var t := get_skill_type()
+	return t == SKILL_TYPE_PASSIVE_ABILITY or t == SKILL_TYPE_HERO_PASSIVE_SKILL
 
 
 func is_passive_skill_type() -> bool:
 	var t := get_skill_type()
-	return t == SKILL_TYPE_PASSIVE_ABILITY or t == SKILL_TYPE_PASSIVE_SKILL
+	return (
+		t == SKILL_TYPE_PASSIVE_ABILITY
+		or t == SKILL_TYPE_HERO_PASSIVE_SKILL
+		or t == SKILL_TYPE_PASSIVE_SKILL
+	)
+
+
+func is_sustained_skill_type() -> bool:
+	return get_skill_type() == SKILL_TYPE_SUSTAINED_SKILL
 
 
 func get_clamped_windup_duration() -> float:
