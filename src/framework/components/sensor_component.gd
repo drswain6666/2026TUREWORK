@@ -70,9 +70,14 @@ func _scan_existing_areas() -> void:
 
 
 ## 修改检测半径
+## 若在物理查询刷新（如 Area 信号栈）内修改形状，引擎会报错；统一延迟到空闲帧应用。
 func set_radius(radius: float) -> void:
+	call_deferred("_deferred_set_radius", radius)
+
+
+func _deferred_set_radius(radius: float) -> void:
 	var collision = get_node_or_null("CollisionShape2D")
-	
+
 	if not collision:
 		collision = CollisionShape2D.new()
 		collision.name = "CollisionShape2D"

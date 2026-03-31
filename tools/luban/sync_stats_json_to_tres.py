@@ -305,6 +305,8 @@ def _sync_stats_tres(path: Path, row: dict, extra_int_fields: list[str] | None =
                 updated = _replace_line(updated, key, str(int(row.get(key, 0))))
     if "enemy_scene_path" in row:
         updated = _replace_line(updated, "enemy_scene_path", f"\"{str(row.get('enemy_scene_path', ''))}\"")
+    if "character_scene_path" in row:
+        updated = _replace_line(updated, "character_scene_path", f"\"{str(row.get('character_scene_path', ''))}\"")
     if "profession_name" in row:
         updated = _replace_line(updated, "profession_id", f'&"{str(row.get("profession_name", ""))}"')
     if "level" in row:
@@ -543,6 +545,45 @@ def _sync_level_detail_config(path: Path, waves: list[dict], batches: list[dict]
     return True
 
 
+def _sync_global_gameplay_config_tres(repo_root: Path, characters_db: dict) -> bool:
+    raw = characters_db.get("gameplay_constants")
+    if not isinstance(raw, dict):
+        return False
+    path = repo_root / "resources" / "stats" / "global_gameplay_config.tres"
+    if not path.exists():
+        return False
+    text = path.read_text(encoding="utf-8", errors="ignore")
+    original = text
+    if "pickup_range" in raw:
+        text = _replace_line(text, "pickup_range", _fmt_float(raw.get("pickup_range")))
+    if "move_target_tolerance" in raw:
+        text = _replace_line(text, "move_target_tolerance", _fmt_float(raw.get("move_target_tolerance")))
+    if text != original:
+        path.write_text(text, encoding="utf-8")
+        return True
+    return False
+
+
+def _sync_world_drop_config_tres(repo_root: Path, item_db: dict) -> bool:
+    raw = item_db.get("world_constants")
+    if not isinstance(raw, dict):
+        return False
+    path = repo_root / "resources" / "stats" / "world_drop_config.tres"
+    if not path.exists():
+        return False
+    text = path.read_text(encoding="utf-8", errors="ignore")
+    original = text
+    for key in ("drop_radius_min", "drop_radius_max", "drop_clearance_radius"):
+        if key in raw:
+            text = _replace_line(text, key, _fmt_float(raw.get(key)))
+    if "drop_scatter_attempts" in raw:
+        text = _replace_line(text, "drop_scatter_attempts", str(int(raw.get("drop_scatter_attempts", 0))))
+    if text != original:
+        path.write_text(text, encoding="utf-8")
+        return True
+    return False
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     config_dir = repo_root / "resources" / "luban_json"
@@ -630,6 +671,15 @@ def main() -> int:
             base_row,
             extra_int_fields=["level", "exp_reward", "monster_id", "monster_level", "shield_type", "shield_priority"],
         ):
+            updated += 1
+
+    if _sync_global_gameplay_config_tres(repo_root, characters_db):
+        updated += 1
+
+    item_db_path = config_dir / "item_db.json"
+    if item_db_path.exists():
+        item_db = _load_json(item_db_path)
+        if _sync_world_drop_config_tres(repo_root, item_db):
             updated += 1
 
     level_waves = levels_db.get("level_waves", [])

@@ -728,6 +728,7 @@ shield_priority = 0
 script = ExtResource("1_stats")
 level_entries = Array[ExtResource("2_level_entry")]([SubResource("LevelEntry_1"), SubResource("LevelEntry_2"), SubResource("LevelEntry_3"), SubResource("LevelEntry_4"), SubResource("LevelEntry_5"), SubResource("LevelEntry_6"), SubResource("LevelEntry_7"), SubResource("LevelEntry_8"), SubResource("LevelEntry_9"), SubResource("LevelEntry_10"), SubResource("LevelEntry_11"), SubResource("LevelEntry_12"), SubResource("LevelEntry_13"), SubResource("LevelEntry_14"), SubResource("LevelEntry_15"), SubResource("LevelEntry_16"), SubResource("LevelEntry_17"), SubResource("LevelEntry_18"), SubResource("LevelEntry_19"), SubResource("LevelEntry_20"), SubResource("LevelEntry_21"), SubResource("LevelEntry_22"), SubResource("LevelEntry_23"), SubResource("LevelEntry_24"), SubResource("LevelEntry_25"), SubResource("LevelEntry_26"), SubResource("LevelEntry_27"), SubResource("LevelEntry_28"), SubResource("LevelEntry_29"), SubResource("LevelEntry_30")])
 profession_id = &"player_basic"
+character_scene_path = "res://src/content/entities/character/character.tscn"
 level = 1
 max_health = 10000
 speed = 50

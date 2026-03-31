@@ -171,6 +171,12 @@ func _acquire_sfx_player() -> AudioStreamPlayer2D:
 		_setup_sfx_players(grow_count)
 		return _acquire_sfx_player()
 
+	# 已达上限且均在播放：打断一条，避免 SFX 被静默丢弃（与 UI 池策略一致）
+	for player in _sfx_players:
+		if player.playing:
+			player.stop()
+			return player
+
 	push_warning("AudioController: SFX 播放器已达上限，忽略本次请求。")
 	return null
 

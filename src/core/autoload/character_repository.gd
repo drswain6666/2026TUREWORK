@@ -1,12 +1,13 @@
 ## 角色配置仓库（CharacterRepository）
 ##
-## 从 `characters_db.json` 读取职业表，按 `profession_name`（与选角 hero_id 一致）解析 `character_scene_path`，
-## 供 PlayScene 等运行时加载英雄实体场景，避免在脚本中手写 match。
-## [br]`characters_db.json` 的 `gameplay_constants` 段（来自 `tables/characters/character_gameplay_constants.xlsx`）提供全局角色玩法数值。
+## 运行时权威：扫 [CharacterStats]（[member CHARACTERS_STATS_DIR]）+ [GlobalGameplayConfig]（[member GLOBAL_GAMEPLAY_CONFIG_PATH]）。
+## [br]按 [member CharacterStats.profession_id]（与选角 hero_id 一致）解析 [member CharacterStats.character_scene_path]；**不读** characters_db.json。
 extends Node
 
-const CHARACTERS_DB_PATH: String = "res://resources/luban_json/characters_db.json"
-## 表缺失或字段不全时的保底（与 bootstrap 默认一致；正常应走表）
+const CHARACTERS_STATS_DIR: String = "res://resources/stats/characters"
+const GLOBAL_GAMEPLAY_CONFIG_PATH: String = "res://resources/stats/global_gameplay_config.tres"
+const _GLOBAL_GAMEPLAY_SCRIPT: Script = preload("res://src/framework/stats/global_gameplay_config.gd")
+## 表缺失或字段不全时的保底（与 bootstrap 默认一致；正常应走 .tres）
 const _FALLBACK_PICKUP_RANGE: float = 80.0
 const _FALLBACK_MOVE_TARGET_TOLERANCE: float = 56.0
 
@@ -32,56 +33,60 @@ func get_gameplay_move_target_tolerance() -> float:
 	return _gameplay_move_target_tolerance
 
 
-## 重建索引（读取 `professions` 顶层表，忽略按等级展开的行）。
+## 重建索引（扫描角色 .tres + 全局手感配置）。
 func reload() -> void:
 	_hero_id_to_scene_path.clear()
 	_gameplay_pickup_range = _FALLBACK_PICKUP_RANGE
 	_gameplay_move_target_tolerance = _FALLBACK_MOVE_TARGET_TOLERANCE
 
-	if not FileAccess.file_exists(CHARACTERS_DB_PATH):
-		push_warning("[CharacterRepository] 未找到: %s" % CHARACTERS_DB_PATH)
+	if ResourceLoader.exists(GLOBAL_GAMEPLAY_CONFIG_PATH):
+		var cfg_res: Resource = load(GLOBAL_GAMEPLAY_CONFIG_PATH) as Resource
+		if cfg_res and cfg_res.get_script() == _GLOBAL_GAMEPLAY_SCRIPT:
+			var pr: Variant = cfg_res.get("pickup_range")
+			var mt: Variant = cfg_res.get("move_target_tolerance")
+			if typeof(pr) in [TYPE_FLOAT, TYPE_INT]:
+				_gameplay_pickup_range = float(pr)
+			if typeof(mt) in [TYPE_FLOAT, TYPE_INT]:
+				_gameplay_move_target_tolerance = float(mt)
+		else:
+			push_warning("[CharacterRepository] 非 GlobalGameplayConfig: %s" % GLOBAL_GAMEPLAY_CONFIG_PATH)
+	else:
+		push_warning("[CharacterRepository] 未找到: %s" % GLOBAL_GAMEPLAY_CONFIG_PATH)
+
+	_scan_characters_dir(CHARACTERS_STATS_DIR)
+
+
+func _scan_characters_dir(path: String) -> void:
+	var dir := DirAccess.open(path)
+	if dir == null:
+		push_warning("[CharacterRepository] 目录不存在: %s" % path)
 		return
+	dir.list_dir_begin()
+	var entry_name := dir.get_next()
+	while entry_name != "":
+		if not entry_name.begins_with("."):
+			var full: String = path.path_join(entry_name)
+			if dir.current_is_dir():
+				_scan_characters_dir(full)
+			elif entry_name.ends_with(".tres"):
+				_try_index_character_stats(full)
+		entry_name = dir.get_next()
+	dir.list_dir_end()
 
-	var json_text := FileAccess.get_file_as_string(CHARACTERS_DB_PATH)
-	var parsed: Variant = JSON.parse_string(json_text)
-	if typeof(parsed) != TYPE_DICTIONARY:
-		push_warning("[CharacterRepository] JSON 根不是对象")
+
+func _try_index_character_stats(res_path: String) -> void:
+	var res: Resource = load(res_path)
+	var ch: CharacterStats = res as CharacterStats
+	if ch == null:
 		return
-
-	var root: Dictionary = parsed
-	_apply_gameplay_constants(root.get("gameplay_constants", null))
-
-	var professions_variant: Variant = root.get("professions", {})
-	if typeof(professions_variant) != TYPE_DICTIONARY:
+	var pname: String = String(ch.profession_id).strip_edges()
+	var scene_path: String = String(ch.character_scene_path).strip_edges()
+	if pname.is_empty() or scene_path.is_empty():
+		push_warning("[CharacterRepository] CharacterStats 缺少 profession_id 或 character_scene_path: %s" % res_path)
 		return
-
-	var professions: Dictionary = professions_variant
-	for raw_key in professions.keys():
-		var row_variant: Variant = professions.get(raw_key)
-		if typeof(row_variant) != TYPE_DICTIONARY:
-			continue
-		var row: Dictionary = row_variant
-		var pname: String = String(row.get("profession_name", "")).strip_edges()
-		var scene_path: String = String(row.get("character_scene_path", "")).strip_edges()
-		if pname.is_empty() or scene_path.is_empty():
-			continue
-		var key: String = pname.to_lower()
-		if not _hero_id_to_scene_path.has(key):
-			_hero_id_to_scene_path[key] = scene_path
-
-
-func _apply_gameplay_constants(raw: Variant) -> void:
-	if typeof(raw) != TYPE_DICTIONARY:
-		return
-	var d: Dictionary = raw
-	if d.has("pickup_range"):
-		var pr: Variant = d["pickup_range"]
-		if typeof(pr) in [TYPE_FLOAT, TYPE_INT]:
-			_gameplay_pickup_range = float(pr)
-	if d.has("move_target_tolerance"):
-		var mt: Variant = d["move_target_tolerance"]
-		if typeof(mt) in [TYPE_FLOAT, TYPE_INT]:
-			_gameplay_move_target_tolerance = float(mt)
+	var key: String = pname.to_lower()
+	if not _hero_id_to_scene_path.has(key):
+		_hero_id_to_scene_path[key] = scene_path
 
 
 ## 是否登记了该 hero_id（大小写不敏感）。

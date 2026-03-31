@@ -44,17 +44,9 @@ extends AbilityManifest
 @export_range(0.08, 0.85, 0.01) var ground_shadow_alpha_floor: float = 0.3
 @export_range(0.12, 0.95, 0.01) var ground_shadow_alpha_ceiling: float = 0.55
 
-@export_subgroup("飞行尾迹 (GPU)")
-## 为真时使用子节点 [code]FlightTrailGpu[/code]（[GPUParticles2D]），或在没有该节点时按 [member flight_trail_gpu_scene] / 默认场景实例化。
-@export var flight_trail_gpu_enabled: bool = true
-
 @export_group("调试")
 ## 为真时在落点绘制半透明多边形圈（约 1 秒），便于确认爆炸位置与半径；调完特效后关掉。
 @export var debug_show_land_marker: bool = false
-## 仅当场景中不存在 [code]FlightTrailGpu[/code] 时使用；根或子树内需含 [GPUParticles2D]。
-@export var flight_trail_gpu_scene: PackedScene
-
-const _DEFAULT_FLIGHT_TRAIL_GPU_SCENE: PackedScene = preload("res://src/content/vfx/thrown_bomb_flight_trail_gpu.tscn")
 
 const _GROUND_SHADOW_TEX_W: int = 32
 const _GROUND_SHADOW_TEX_H: int = 12
@@ -71,7 +63,6 @@ var _ground_explosion_vfx_effective: PackedScene = null
 var _visual_spin_node: Node2D = null
 var _air_spin_accum: float = 0.0
 var _ground_shadow: Sprite2D = null
-var _flight_trail_gpu: GPUParticles2D = null
 
 
 func _ready() -> void:
@@ -88,26 +79,6 @@ func _ready() -> void:
 		_ground_shadow.visible = false
 		_ground_shadow.top_level = true
 		add_child(_ground_shadow)
-	if flight_trail_gpu_enabled:
-		_flight_trail_gpu = get_node_or_null("FlightTrailGpu") as GPUParticles2D
-		if _flight_trail_gpu:
-			_flight_trail_gpu.emitting = false
-		else:
-			var trail_src: PackedScene = flight_trail_gpu_scene
-			if trail_src == null:
-				trail_src = _DEFAULT_FLIGHT_TRAIL_GPU_SCENE
-			var trail_root: Node = trail_src.instantiate()
-			if trail_root == null:
-				push_warning("ThrownBombManifest: 无法实例化 flight_trail_gpu_scene。")
-			else:
-				trail_root.name = "FlightTrailGpu"
-				_flight_trail_gpu = _find_first_gpuparticles2d(trail_root)
-				if _flight_trail_gpu == null:
-					push_warning("ThrownBombManifest: 尾迹场景中需包含 GPUParticles2D（根节点或子节点）。")
-					trail_root.queue_free()
-				else:
-					add_child(trail_root)
-					_flight_trail_gpu.emitting = false
 	set_process(false)
 
 
@@ -137,9 +108,6 @@ func activate(p_context: AbilityContext) -> void:
 	_exploded = false
 	if _ground_shadow:
 		_ground_shadow.visible = true
-	if _flight_trail_gpu:
-		_flight_trail_gpu.emitting = true
-		_flight_trail_gpu.restart()
 	set_process(true)
 
 
@@ -218,8 +186,6 @@ func _create_ground_shadow_texture() -> ImageTexture:
 func _finish_flight() -> void:
 	if _ground_shadow:
 		_ground_shadow.visible = false
-	if _flight_trail_gpu:
-		_flight_trail_gpu.emitting = false
 	_exploded = true
 	set_process(false)
 	global_position = _land_global
@@ -348,13 +314,3 @@ func _queue_free_ground_vfx(wr: WeakRef) -> void:
 	var n: Variant = wr.get_ref()
 	if n is Node and is_instance_valid(n):
 		(n as Node).queue_free()
-
-
-func _find_first_gpuparticles2d(n: Node) -> GPUParticles2D:
-	if n is GPUParticles2D:
-		return n as GPUParticles2D
-	for c: Node in n.get_children():
-		var found: GPUParticles2D = _find_first_gpuparticles2d(c)
-		if found:
-			return found
-	return null

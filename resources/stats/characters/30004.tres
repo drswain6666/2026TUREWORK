@@ -345,5 +345,6 @@ energy_regen_per_second = 25.6
 [resource]
 script = ExtResource("1_stats")
 profession_id = &"xiaopao"
+character_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
 level_entries = Array[ExtResource("2_level_entry")]([SubResource("LevelEntry_1"), SubResource("LevelEntry_2"), SubResource("LevelEntry_3"), SubResource("LevelEntry_4"), SubResource("LevelEntry_5"), SubResource("LevelEntry_6"), SubResource("LevelEntry_7"), SubResource("LevelEntry_8"), SubResource("LevelEntry_9"), SubResource("LevelEntry_10"), SubResource("LevelEntry_11"), SubResource("LevelEntry_12"), SubResource("LevelEntry_13"), SubResource("LevelEntry_14"), SubResource("LevelEntry_15"), SubResource("LevelEntry_16"), SubResource("LevelEntry_17"), SubResource("LevelEntry_18")])
 attack_power = 10000.0

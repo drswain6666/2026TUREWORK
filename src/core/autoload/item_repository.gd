@@ -1,7 +1,7 @@
 ## 物品数据仓库（ItemRepository）
 ##
 ## 运行时索引 [ItemData]、[EquipmentData]、[ConsumableData] 的 `.tres`（默认目录 [code]res://resources/stats/items[/code]）。
-## [br]`item_db.json` 的 `world_constants` 经本类加载；**散落/拾取手感**请由调用方走 [GameplayFeel]，勿在战斗脚本中直接读 [method get_world_drop_scatter_attempts] 等。
+## [br][WorldDropConfig]（[member WORLD_DROP_CONFIG_PATH]）经本类加载；**散落/拾取手感**请由调用方走 [GameplayFeel]，勿在战斗脚本中直接读 [method get_world_drop_scatter_attempts] 等。
 ## [br]**数据边界**：背包槽位权威在 [PlayerInventory]；存档持久化应对其状态序列化，本仓库仅作配置查询。
 extends Node
 
@@ -10,7 +10,8 @@ const EQUIPMENT_DATA_SCRIPT: Script = preload("res://src/framework/items/equipme
 const CONSUMABLE_DATA_SCRIPT: Script = preload("res://src/framework/items/consumable_data.gd")
 
 const ITEM_RESOURCE_DIR: String = "res://resources/stats/items"
-const ITEM_DB_PATH: String = "res://resources/luban_json/item_db.json"
+const WORLD_DROP_CONFIG_PATH: String = "res://resources/stats/world_drop_config.tres"
+const _WORLD_DROP_SCRIPT: Script = preload("res://src/framework/stats/world_drop_config.gd")
 const _FALLBACK_DROP_SCATTER_ATTEMPTS: int = 8
 const _FALLBACK_DROP_RADIUS_MIN: float = 40.0
 const _FALLBACK_DROP_RADIUS_MAX: float = 100.0
@@ -69,7 +70,7 @@ func reload() -> void:
 	_world_drop_radius_min = _FALLBACK_DROP_RADIUS_MIN
 	_world_drop_radius_max = _FALLBACK_DROP_RADIUS_MAX
 	_world_drop_clearance_radius = _FALLBACK_DROP_CLEARANCE_RADIUS
-	_load_world_constants_from_json()
+	_load_world_drop_config()
 	var dir := DirAccess.open(ITEM_RESOURCE_DIR)
 	_items_catalog_accessible = dir != null
 	if dir == null:
@@ -147,26 +148,34 @@ func _index_item_resource(path: String) -> void:
 		_consumable_cache[iid_c] = res
 
 
-func _load_world_constants_from_json() -> void:
-	if not FileAccess.file_exists(ITEM_DB_PATH):
+func _load_world_drop_config() -> void:
+	if not ResourceLoader.exists(WORLD_DROP_CONFIG_PATH):
 		return
-	var json_text := FileAccess.get_file_as_string(ITEM_DB_PATH)
-	var parsed: Variant = JSON.parse_string(json_text)
-	if typeof(parsed) != TYPE_DICTIONARY:
+	var res: Resource = load(WORLD_DROP_CONFIG_PATH) as Resource
+	if res == null or res.get_script() != _WORLD_DROP_SCRIPT:
+		push_warning("[ItemRepository] 非 WorldDropConfig: %s" % WORLD_DROP_CONFIG_PATH)
 		return
-	var wc: Variant = (parsed as Dictionary).get("world_constants", null)
-	if typeof(wc) != TYPE_DICTIONARY:
-		return
-	var d: Dictionary = wc
-	if d.has("drop_scatter_attempts"):
-		var n: Variant = d["drop_scatter_attempts"]
-		if typeof(n) == TYPE_INT:
-			_world_drop_scatter_attempts = n as int
-		elif typeof(n) == TYPE_FLOAT:
-			_world_drop_scatter_attempts = int(n as float)
-	if d.has("drop_radius_min") and typeof(d["drop_radius_min"]) in [TYPE_FLOAT, TYPE_INT]:
-		_world_drop_radius_min = float(d["drop_radius_min"])
-	if d.has("drop_radius_max") and typeof(d["drop_radius_max"]) in [TYPE_FLOAT, TYPE_INT]:
-		_world_drop_radius_max = float(d["drop_radius_max"])
-	if d.has("drop_clearance_radius") and typeof(d["drop_clearance_radius"]) in [TYPE_FLOAT, TYPE_INT]:
-		_world_drop_clearance_radius = float(d["drop_clearance_radius"])
+	var scatter_v: Variant = res.get("drop_scatter_attempts")
+	match typeof(scatter_v):
+		TYPE_INT:
+			_world_drop_scatter_attempts = scatter_v as int
+		TYPE_FLOAT:
+			_world_drop_scatter_attempts = int(scatter_v as float)
+		_:
+			if typeof(scatter_v) != TYPE_NIL:
+				push_warning("[ItemRepository] WorldDropConfig.drop_scatter_attempts 类型无效，保留默认 %d。" % _FALLBACK_DROP_SCATTER_ATTEMPTS)
+	var rmin_v: Variant = res.get("drop_radius_min")
+	if typeof(rmin_v) in [TYPE_FLOAT, TYPE_INT]:
+		_world_drop_radius_min = float(rmin_v)
+	elif typeof(rmin_v) != TYPE_NIL:
+		push_warning("[ItemRepository] WorldDropConfig.drop_radius_min 类型无效，保留默认。")
+	var rmax_v: Variant = res.get("drop_radius_max")
+	if typeof(rmax_v) in [TYPE_FLOAT, TYPE_INT]:
+		_world_drop_radius_max = float(rmax_v)
+	elif typeof(rmax_v) != TYPE_NIL:
+		push_warning("[ItemRepository] WorldDropConfig.drop_radius_max 类型无效，保留默认。")
+	var clr_v: Variant = res.get("drop_clearance_radius")
+	if typeof(clr_v) in [TYPE_FLOAT, TYPE_INT]:
+		_world_drop_clearance_radius = float(clr_v)
+	elif typeof(clr_v) != TYPE_NIL:
+		push_warning("[ItemRepository] WorldDropConfig.drop_clearance_radius 类型无效，保留默认。")
