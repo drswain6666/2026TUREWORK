@@ -12,9 +12,11 @@
   `tools/python/py312/python.exe tools/luban/ensure_item_tables_comment_row.py`  
   为 `tables/items/*.xlsx` 插入中文备注行（其它 `tables/` 下 xlsx 一般已自带该行）。
 
-## 一次性安装
+## 一次性安装 / 修复
 
-在仓库根目录执行：
+**正常情况下**：仓库已包含 `tools/luban/.dotnet` 与 `tools/python/py312`，clone 后可直接跑日常导表，无需再装。
+
+若上述目录缺失、损坏或需重装 / 升级 Luban 与依赖时，在仓库根目录执行：
 
 `tools/luban/download_and_build_luban.bat`
 

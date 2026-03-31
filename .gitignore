@@ -11,8 +11,13 @@
 # 本地临时目录（如 xlsx 解包、校验脚本输出）
 tmp/
 
-# 本地工具链（Luban、便携 Python 等，体积大；按团队文档自行安装）
-tools/
+# 工具链：Luban 用本地 .NET（tools/luban/.dotnet）与便携 Python（tools/python/py312），已纳入仓库以便 clone 即可导表。
+# 仍忽略下载包、缓存与无关目录。
+tools/python/python-*.zip
+tools/python/**/__pycache__/
+tools/luban/luban-v4.5.0.zip
+tools/luban/**/__pycache__/
+tools/_vendor/
 
 # 调试日志（本地产物）
 *.log
