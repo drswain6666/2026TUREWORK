@@ -1,16 +1,14 @@
-[gd_resource type="Resource" script_class="ItemData" format=3]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://cxl3alv8gnfmk"]
 
-[ext_resource type="Script" path="res://src/framework/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://s5kjw3aq1k1j" path="res://assets/icon/Separated Files/64x64/fc65.png" id="0_icon"]
+[ext_resource type="Script" uid="uid://c3obd2pjo6drd" path="res://src/framework/items/item_data.gd" id="1_item"]
 
-[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc65.png" id="0_icon"]
 [resource]
 script = ExtResource("1_item")
 item_id = &"2002"
 item_name = "红药水"
-icon = ExtResource("0_icon")
 description = "持续恢复生命值"
+icon = ExtResource("0_icon")
 icon_path = "res://assets/icon/Separated Files/64x64/fc65.png"
-item_type = 1
-rarity = 0
 is_stackable = true
 max_stack = 20

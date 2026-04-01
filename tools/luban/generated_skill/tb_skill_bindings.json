@@ -166,5 +166,26 @@
     "slot_name": "slot_4",
     "skill_id": "21115",
     "skill_scene_path": "res://src/content/heroes/xiaopao/abilities/devastating_shot.tscn"
+  },
+  {
+    "owner_id": "bomber",
+    "owner_scene_path": "res://src/content/entities/enemies/bomber/bomber.tscn",
+    "slot_name": "passive_ability",
+    "skill_id": "20016",
+    "skill_scene_path": "res://src/content/abilities/instances/enemy/bomber_death_passive.tscn"
+  },
+  {
+    "owner_id": "skeleton",
+    "owner_scene_path": "res://src/content/entities/enemies/skeleton/skeleton.tscn",
+    "slot_name": "passive_ability",
+    "skill_id": "20016",
+    "skill_scene_path": "res://src/content/abilities/instances/enemy/bomber_death_passive.tscn"
+  },
+  {
+    "owner_id": "skeleton_corruption",
+    "owner_scene_path": "res://src/content/entities/enemies/skeleton/skeleton_corruption.tscn",
+    "slot_name": "passive_ability",
+    "skill_id": "20016",
+    "skill_scene_path": "res://src/content/abilities/instances/enemy/bomber_death_passive.tscn"
   }
 ]

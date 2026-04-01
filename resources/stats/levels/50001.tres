@@ -51,17 +51,13 @@ position = Vector2(420, 420)
 script = ExtResource("4_group")
 monster_type_id = 40001
 
-[sub_resource type="Resource" id="Group53002"]
-script = ExtResource("4_group")
-monster_type_id = 40004
-
 [sub_resource type="Resource" id="Group53003"]
 script = ExtResource("4_group")
 monster_type_id = 40100
 
 [sub_resource type="Resource" id="Batch52001"]
 script = ExtResource("3_batch")
-monster_groups = Array[ExtResource("4_group")]([SubResource("Group53001"), SubResource("Group53002"), SubResource("Group53003")])
+monster_groups = Array[ExtResource("4_group")]([SubResource("Group53001"), SubResource("Group53003")])
 
 [sub_resource type="Resource" id="Group53101"]
 script = ExtResource("4_group")

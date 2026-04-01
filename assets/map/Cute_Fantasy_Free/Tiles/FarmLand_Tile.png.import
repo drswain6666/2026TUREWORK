@@ -3,11 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dgvghfgfjdyvq"
-valid=false
+path="res://.godot/imported/FarmLand_Tile.png-114a7fe90ee073f0fd7eb53a21fa6a27.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/map/Cute_Fantasy_Free/Tiles/FarmLand_Tile.png"
+dest_files=["res://.godot/imported/FarmLand_Tile.png-114a7fe90ee073f0fd7eb53a21fa6a27.ctex"]
 
 [params]
 

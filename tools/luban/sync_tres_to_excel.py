@@ -7,6 +7,13 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 
+def _print_excel_save_hints() -> None:
+    print(
+        "[HINT] 未开表格也可能失败：资源管理器「预览窗格」、WPS/Office 后台、OneDrive/网盘同步、杀毒实时扫描会锁 .xlsx；"
+        "另请确认 buff 回写会连续保存 buff_base.xlsx 与 buff_effects.xlsx 两个文件。"
+    )
+
+
 BUFF_TYPE_INT_TO_NAME = {0: "BUFF", 1: "DEBUFF", 2: "HIDDEN"}
 STACK_BEHAVIOR_INT_TO_NAME = {0: "REFRESH", 1: "EXTEND", 2: "STACK", 3: "INDEPENDENT", 4: "DENY"}
 STAT_TYPE_INT_TO_NAME = {
@@ -534,15 +541,27 @@ def main() -> int:
 
     try:
         wb.save(excel_path)
-        parsed_effect_count, effect_row_count = _sync_effects_excel(effect_excel_path, tres_root)
     except PermissionError:
-        print("[ERROR] Cannot write Excel file (file is locked):")
+        print("[ERROR] 无法写入（多为占用或只读）:")
         print(f"        {excel_path.as_posix()}")
-        print("[HINT] Close this file in Excel/WPS/File Explorer, then retry.")
+        _print_excel_save_hints()
         return 1
     except OSError as exc:
-        print("[ERROR] Failed to save Excel file:")
+        print("[ERROR] 保存失败:")
         print(f"        {excel_path.as_posix()}")
+        print(f"        {exc}")
+        return 1
+
+    try:
+        parsed_effect_count, effect_row_count = _sync_effects_excel(effect_excel_path, tres_root)
+    except PermissionError:
+        print("[ERROR] 无法写入（多为占用或只读）:")
+        print(f"        {effect_excel_path.as_posix()}")
+        _print_excel_save_hints()
+        return 1
+    except OSError as exc:
+        print("[ERROR] 保存失败:")
+        print(f"        {effect_excel_path.as_posix()}")
         print(f"        {exc}")
         return 1
     print("[INFO] .tres -> Excel detailed sync result:")
@@ -563,6 +582,9 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except Exception as exc:
+        import traceback
+
         print("[ERROR] Unhandled exception during sync.")
         print(f"        {exc}")
+        traceback.print_exc()
         raise SystemExit(1)

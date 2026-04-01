@@ -18,9 +18,6 @@ modifiers = Array[ExtResource("4_mod")]([SubResource("mod_slow")])
 
 [sub_resource type="Resource" id="eff_dot"]
 script = ExtResource("5_dot")
-damage_per_tick = 5.0
-tick_interval = 1.0
-scale_with_stacks = true
 
 [resource]
 script = ExtResource("1_buff_data")
@@ -30,16 +27,28 @@ description = "减速并持续受伤"
 buff_type = 1
 duration = 4
 effects = Array[ExtResource("2_base_effect")]([SubResource("eff_slow"), SubResource("eff_dot")])
-max_stacks = 1
-stack_behavior = 0
-is_dispellable = true
-show_float_text = true
 float_text_content = "腐蚀"
+
 icon_path = ""
+
+max_stacks = 1
+
+stack_behavior = 0
+
+is_dispellable = true
+
+show_float_text = true
+
 float_text_animation = ""
+
 float_text_color = Color(-1, -1, -1, -1)
+
 vfx_scene = ""
-sfx_apply = ""
-sfx_remove = ""
+
 vfx_offset = Vector2(0, 0)
+
 vfx_scale = Vector2(1, 1)
+
+sfx_apply = ""
+
+sfx_remove = ""

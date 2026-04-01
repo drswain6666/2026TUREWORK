@@ -1,16 +1,14 @@
-[gd_resource type="Resource" script_class="ItemData" format=3]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bn6ski146yu4y"]
 
-[ext_resource type="Script" path="res://src/framework/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://dmmryt3dpbr4c" path="res://assets/icon/Separated Files/64x64/fc61.png" id="0_icon"]
+[ext_resource type="Script" uid="uid://c3obd2pjo6drd" path="res://src/framework/items/item_data.gd" id="1_item"]
 
-[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc61.png" id="0_icon"]
 [resource]
 script = ExtResource("1_item")
 item_id = &"2001"
 item_name = "净化药水"
-icon = ExtResource("0_icon")
 description = "驱散可驱散的减益效果"
+icon = ExtResource("0_icon")
 icon_path = "res://assets/icon/Separated Files/64x64/fc61.png"
-item_type = 1
-rarity = 0
 is_stackable = true
 max_stack = 20

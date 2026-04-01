@@ -9,18 +9,29 @@ skill_id = &"21112"
 ability_name = "急速射击"
 icon = ExtResource("1_qxpgc")
 description = "开关：提高攻速、降低移速，消耗能量。"
-cooldown = 1.0
+skill_type = &"sustained_skill"
 energy_cost = 14.0
+sustained_energy_drain_per_second = 4.0
 tracking_range = 0.0
 ability_range = 0.0
 parameters = {}
-
-sustained_energy_drain_per_second = 4.0
-sustained_energy_drain_per_basic_attack = 0.0
-
-skill_type = &"sustained_skill"
+"高级属性/战斗通用/击退力度" = 0.0
+"高级属性/范围与速度/通用半径" = 50.0
+"高级属性/范围与速度/范围半径" = 50.0
+"高级属性/范围与速度/速度" = 100.0
+"高级属性/范围与速度/持续时间" = 0.5
+"高级属性/护盾/护盾量" = 0.0
+"高级属性/护盾/持续时间" = -1.0
+"高级属性/推离位移/推离距离" = 30.0
+"高级属性/推离位移/推离时长" = 0.1
+"高级属性/召唤/怪物编号" = 0
+"高级属性/召唤/召唤数量" = 1
+"高级属性/召唤/召唤等级" = 1
+"高级属性/被动溅射/溅射半径" = 80.0
 
 is_passive = false
+
+cooldown = 1.0
 
 windup_duration = 0.0
 
@@ -29,5 +40,7 @@ active_duration = 0.0
 recovery_duration = 0.0
 
 can_move_during_recovery = true
+
+sustained_energy_drain_per_basic_attack = 0.0
 
 inspector_growth_mode = false

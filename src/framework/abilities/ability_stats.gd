@@ -4,6 +4,8 @@
 class_name AbilityStats
 extends Resource
 
+const _ABILITY_PARAM_REGISTRY = preload("res://src/framework/abilities/ability_stats_parameter_registry.gd")
+
 const SKILL_TYPE_BASIC_ATTACK: StringName = &"basic_attack"
 const SKILL_TYPE_PASSIVE_ABILITY: StringName = &"passive_ability"
 ## 英雄初始被动（绑定槽 passive_ability）；与 [member SKILL_TYPE_PASSIVE_ABILITY] 在成长规则上等价，表驱动推荐用此类型表达语义。
@@ -64,27 +66,11 @@ var _inspector_growth_mode: bool = false
 ## 伤害计算策略
 ## [br]定义技能造成伤害的计算方式（基础伤害、攻击力加成、目标已损失生命值等）。
 ## [br]当前约定：技能/子弹默认 [code]BASE_DAMAGE[/code]（固定值）+ [code]ATTACK_POWER × 1.0[/code]，见 [method DamageCalculationStrategy.create_physical_flat_plus_full_ad]。
-## [br]如果为空，则使用 fallback 逻辑（从 parameters 读取或使用默认值）。
+## [br]如果为空，[HitboxSpawner] 使用其 [member HitboxSpawner.damage_fallback]；不在 [member parameters] 中读伤害。
 @export var damage_strategy: DamageCalculationStrategy
-
-@export_group("高级参数")
-## 用于存储特定组件需要的数值（可选参数，仅在使用对应组件时生效）
-## [br][b]常用参数说明：[/b]
-## [br]• `damage` / `base_damage`: 伤害值（旧版 DamageComponent、AbilityExecuteDamage 使用，已废弃）
-## [br]• `radius` / `aoe_radius`: 范围半径（AbilityAOEDamage 使用）
-## [br]• `speed`: 投射物速度（ProjectileManifest 使用）
-## [br]• `duration`: 持续时间（AbilityAOEDamage 等持续效果使用）
-## [br]• `attack_scaling`: 攻击力系数（旧版 DamageCalculator 使用，已废弃）
-## [br]• `knockback_force`: 击退力度（[HitboxSpawner] / [AbilityApplyDamage] 读取；勿放在 HitEffectData）
-## [br][b]注意：[/b]这些默认值只是示例，不需要的参数可以删除或留空。
-## [br]键名应与组件所需的参数名保持一致。
-## [br][b]伤害相关参数已迁移到 damage_strategy，此处的 damage/base_damage 仅作为 fallback。[/b]
-@export var parameters: Dictionary = {
-	"damage": 10.0,
-	"radius": 50.0,
-	"speed": 100.0,
-	"duration": 0.5
-}
+## 组件用键值字典（英文字符串键）。检视器「高级属性」仅列出**当前项目技能数据里确有在用**的键（见注册表）；其余键仍可手写进字典或由导表写入。
+## [br]注册表：[AbilityStatsParameterRegistry]（[code]ability_stats_parameter_registry.gd[/code]）。
+@export var parameters: Dictionary = {}
 
 @export_group("成长配置")
 ## 技能初始等级（由 skill_base 配置驱动）
@@ -94,9 +80,54 @@ var _inspector_growth_mode: bool = false
 ## 技能等级数值映射：key=技能等级，value=该等级使用的 AbilityStats 资源
 @export var level_stats: Dictionary = {}
 
+@export_category("高级属性")
+## 检视器分区锚点；勿删改。动态字段路径以「高级属性/」开头，嵌套子资源亦折叠于此；不继承上一段 [code]@export_group[/code]。
+@warning_ignore("unused_private_class_variable")
+@export var _adv_param_inspector_anchor: int = 0
+
+
+func _get(property: StringName) -> Variant:
+	var ps := String(property)
+	if _ABILITY_PARAM_REGISTRY.is_managed_path(ps):
+		var key_sn: StringName = _ABILITY_PARAM_REGISTRY.path_to_key(ps)
+		var def: Variant = _ABILITY_PARAM_REGISTRY.default_for_key(key_sn)
+		if def == null:
+			return null
+		var ks := String(key_sn)
+		if parameters.has(ks):
+			return parameters[ks]
+		return def
+	return null
+
+
+func _set(property: StringName, value: Variant) -> bool:
+	var ps := String(property)
+	if not _ABILITY_PARAM_REGISTRY.is_managed_path(ps):
+		return false
+	var key := String(_ABILITY_PARAM_REGISTRY.path_to_key(ps))
+	var t: int = _ABILITY_PARAM_REGISTRY.type_for_path(ps)
+	var coerced: Variant = value
+	if t == TYPE_INT:
+		coerced = int(value)
+	elif t == TYPE_FLOAT:
+		coerced = float(value)
+	parameters[key] = coerced
+	emit_changed()
+	return true
+
+
+func _get_property_list() -> Array[Dictionary]:
+	var extra: Array[Dictionary] = []
+	if not _inspector_growth_mode:
+		extra.append_array(_ABILITY_PARAM_REGISTRY.build_property_list())
+	return extra
+
 
 func _validate_property(property: Dictionary) -> void:
 	var prop_name: String = String(property.get("name", ""))
+	if prop_name == "parameters" or prop_name == "_adv_param_inspector_anchor":
+		property["usage"] = PROPERTY_USAGE_STORAGE
+		return
 	var base_fields: Array[String] = [
 		"skill_id",
 		"ability_name",

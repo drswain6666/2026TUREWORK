@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://cy4kplser5kxh"]
+[gd_scene format=3 uid="uid://ca4r75ei63l4e"]
 
 [ext_resource type="Script" uid="uid://xkkgywq0rh5v" path="res://src/framework/vfx/float_text/float_text_instance.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
@@ -89,13 +89,13 @@ _data = {
 &"exp_gain_pop": SubResource("Animation_exp_gain_pop")
 }
 
-[node name="ExpTextInstance" type="Node2D"]
+[node name="ExpTextInstance" type="Node2D" unique_id=182784151]
 z_index = 1000
 script = ExtResource("1_script")
 
-[node name="AnimOffset" type="Node2D" parent="."]
+[node name="AnimOffset" type="Node2D" parent="." unique_id=1188402185]
 
-[node name="Label" type="Label" parent="AnimOffset"]
+[node name="Label" type="Label" parent="AnimOffset" unique_id=1990269704]
 texture_filter = 1
 offset_left = -100.0
 offset_top = -20.0
@@ -109,7 +109,5 @@ text = "飘字效果"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_exp")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1927139652]
+libraries/ = SubResource("AnimationLibrary_exp")

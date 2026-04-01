@@ -12,20 +12,14 @@ ability_name = "坚韧"
 icon = ExtResource("1_p8j3b")
 description = "被动：每2秒回复5点生命"
 is_passive = true
+skill_type = &"hero_passive_skill"
 cooldown = 0.0
 parameters = {}
-
-energy_cost = 0.0
-
-tracking_range = 300.0
-
-ability_range = 100.0
-
-skill_type = &"hero_passive_skill"
-max_level = 1
 level_stats = {1: ExtResource("lvl_sync_1")}
 
 initial_level = 1
+
+max_level = 1
 
 windup_duration = 0.0
 
@@ -35,6 +29,12 @@ recovery_duration = 0.0
 
 can_move_during_recovery = true
 
+energy_cost = 0.0
+
 sustained_energy_drain_per_second = 0.0
 
 sustained_energy_drain_per_basic_attack = 0.0
+
+tracking_range = 300.0
+
+ability_range = 100.0

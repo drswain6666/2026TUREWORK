@@ -106,10 +106,12 @@ func activate(entity: Node, injected_context: AbilityContext = null) -> void:
 	_prepare_cast_durations(entity)
 	_reset_cast_state()
 
-	# 仅当 context 中没有预填目标时才执行目标搜索，避免与 trigger_ability 的搜索重复。
-	var target_searcher = get_target_searcher()
+	# 无预填目标时由搜索器搜索；已由 [AbilityController] 预填目标时仍须同步朝向（搜索器的 activate 会被跳过）。
+	var target_searcher := get_target_searcher()
 	if target_searcher and not context.has_targets():
 		target_searcher.activate(context)
+	elif target_searcher:
+		target_searcher.apply_facing_to_primary_target(context)
 
 	_run_cast_timeline(_cast_serial)
 
@@ -140,6 +142,31 @@ func _reset_cast_state() -> void:
 	is_casting = true
 	hitbox_toggle = false
 	_cast_serial += 1
+
+
+## 死亡等业务触发后走与主动技相同的 [windup/active/recovery] 时间轴（由 [AbilityPassiveDeathExplosion] 等 [code]call_deferred[/code] 调用，避免与 [method AbilityController.on_owner_died] 内 [method interrupt] 同帧竞态）。
+## [br]要求 [param context.caster] 仍为有效实体（尸体未清理前）；[member HitboxSpawner] 若需世界坐标脉冲爆炸请开启其脉冲导出项。
+func begin_death_triggered_cast(context: AbilityContext) -> void:
+	if is_casting or stats == null or context == null:
+		return
+	if context.ability != self or not is_instance_valid(context.caster):
+		return
+	_cached_context = context
+	_prepare_cast_durations(context.caster)
+	_reset_cast_state()
+	_notify_death_cast_windup_vfx()
+	_run_death_cast_timeline_async()
+
+
+func _notify_death_cast_windup_vfx() -> void:
+	for c: Node in get_children():
+		if c.has_method("play_death_cast_windup_vfx"):
+			c.call("play_death_cast_windup_vfx", _cached_context)
+
+
+func _run_death_cast_timeline_async() -> void:
+	var serial: int = _cast_serial
+	await _run_cast_timeline(serial)
 
 
 func _prepare_cast_durations(entity: Node) -> void:
@@ -181,8 +208,12 @@ func _run_cast_timeline(serial: int) -> void:
 	if not _is_serial_valid(serial):
 		return
 	hitbox_toggle = true
-	if _current_active_duration > 0.0:
-		await get_tree().create_timer(_current_active_duration, false).timeout
+	# Hitbox 经 call_deferred 入树并 deferred 开 monitoring；active 为 0 时若立刻关盒会与同批 deferred 的关盒叠在一起，
+	# 判定窗为零。用极短真实时间等待，避免依赖 physics_frame 信号（部分环境下与暂停/帧序不兼容）。
+	var active_wait: float = _current_active_duration
+	if active_wait <= 0.0:
+		active_wait = 1.0 / 60.0
+	await get_tree().create_timer(active_wait, false).timeout
 	if not _is_serial_valid(serial):
 		return
 

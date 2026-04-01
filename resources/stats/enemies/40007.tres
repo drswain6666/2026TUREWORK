@@ -247,12 +247,11 @@ shield_priority = 0
 script = ExtResource("1_stats")
 monster_id = 40007
 enemy_scene_path = "res://src/content/entities/enemies/demon_haste/demon_haste.tscn"
-monster_display_name = "疾行者"
 movement_type = 0
+monster_level = 1
+monster_display_name = "疾行者"
 exp_reward = 55
 profession_id = &"demon_haste"
 level_entries = Array[ExtResource("2_level_entry")]([SubResource("LevelEntry_1"), SubResource("LevelEntry_2"), SubResource("LevelEntry_3"), SubResource("LevelEntry_4"), SubResource("LevelEntry_5"), SubResource("LevelEntry_6"), SubResource("LevelEntry_7"), SubResource("LevelEntry_8"), SubResource("LevelEntry_9"), SubResource("LevelEntry_10")])
 max_health = 300
 speed = 35
-
-monster_level = 1

@@ -31,4 +31,3 @@ audio_config = ExtResource("20_slash_cast")
 script = ExtResource("13_y7l7i")
 radius = 50.0
 sector_angle = 148.397
-

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://00v72is8bqic"]
+
+[ext_resource type="Texture2D" uid="uid://cngs14gp2sdvj" path="res://assets/icon/Separated Files/64x64/fc1264.png" id="0_icon"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
+[ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
+[ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]
+[ext_resource type="Resource" uid="uid://bt0q7rjq62thi" path="res://resources/stats/abilities/levels/20016_lv1.tres" id="lvl_sync_1"]
+
+[sub_resource type="Resource" id="DamageScaling_1"]
+script = ExtResource("2_scaling")
+coefficient = 45
+
+[sub_resource type="Resource" id="DamageCalculationStrategy_1"]
+script = ExtResource("3_strategy")
+scalings = Array[ExtResource("2_scaling")]([SubResource("DamageScaling_1")])
+
+[resource]
+script = ExtResource("1_stats")
+inspector_growth_mode = true
+skill_id = &"20016"
+ability_name = "自爆"
+icon = ExtResource("0_icon")
+description = "被动：死亡时对周围造成范围伤害。"
+is_passive = true
+skill_type = &"passive_ability"
+cooldown = 0.0
+windup_duration = 0.1
+active_duration = 0.1
+damage_strategy = SubResource("DamageCalculationStrategy_1")
+level_stats = {
+1: ExtResource("lvl_sync_1")
+}

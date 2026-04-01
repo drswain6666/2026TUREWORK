@@ -28,15 +28,15 @@ metadata/_custom_type_script = "uid://conblm46oyvdc"
 script = ExtResource("5")
 metadata/_custom_type_script = "uid://bnfvyftcncsul"
 
-[node name="ApplyCorruptionDebuff" type="Node" parent="."]
+[node name="ApplyCorruptionDebuff" type="Node" parent="." unique_id=801783775]
 script = ExtResource("15_apply_buff")
 buff_id = &"1015"
-target_type = 1
 notify_ability_finish_on_buff_removed = false
 metadata/_custom_type_script = "uid://n48yl3623cr4"
 
 [node name="HitboxSpawner" type="Node2D" parent="." unique_id=2016892819]
 script = ExtResource("10")
+snap_hitbox_to_cardinal_facing = true
 radius = 50.0
 sector_angle = 80.0
 metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"

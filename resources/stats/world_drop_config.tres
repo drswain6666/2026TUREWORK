@@ -1,10 +1,12 @@
-[gd_resource type="Resource" script_class="WorldDropConfig" format=3]
+[gd_resource type="Resource" script_class="WorldDropConfig" format=3 uid="uid://q53klhebck5y"]
 
-[ext_resource type="Script" path="res://src/framework/stats/world_drop_config.gd" id="1_cfg"]
+[ext_resource type="Script" uid="uid://debg1xkdilmqu" path="res://src/framework/stats/world_drop_config.gd" id="1_cfg"]
 
 [resource]
 script = ExtResource("1_cfg")
-drop_scatter_attempts = 8
 drop_radius_min = 10
 drop_radius_max = 30
+
 drop_clearance_radius = 14
+
+drop_scatter_attempts = 8

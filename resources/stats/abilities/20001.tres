@@ -26,10 +26,10 @@ ability_name = "火球术"
 icon = ExtResource("0_icon")
 description = "恶魔发射火球"
 cooldown = 5.0
+active_duration = 0.1
 tracking_range = 1000.0
 ability_range = 170.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
-parameters = {}
 level_stats = {
 1: ExtResource("lvl_sync_1")
 }

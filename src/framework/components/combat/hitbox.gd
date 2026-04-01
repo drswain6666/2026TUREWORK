@@ -36,6 +36,8 @@ var knockback_direction_origin: Vector2 = Vector2.ZERO
 var damage_deal_entity: Node = null
 ## 非空时写入 [member DamageData.source_skill_id]；用于无 [AbilityManifest] 父链的瞬时 Hitbox（如程序化爆炸）。
 var damage_source_skill_id: StringName = &""
+## 脉冲爆炸挂在世界层时父链上无施法者 [Entity]，由此注入，供伤害计算与 [member DamageData.source_node]。
+var logical_damage_caster: Entity = null
 
 ## 为 false 时不连接 [signal Area2D.area_entered]，仅由 [method apply_overlapping_hurtboxes_now] 结算（瞬时爆炸/脉冲 AOE，避免与手动扫重叠双通道重复出伤）。须在入树 [method Node._ready] 前由 [HitboxSpawner] 写入。
 var use_area_entered_for_hits: bool = true
@@ -103,7 +105,7 @@ func _deliver_hit_to_hurtbox(hurtbox: Hurtbox) -> void:
 		effect_data = _get_default_hit_effect()
 
 	# 2. 查找施法者实体（用于伤害计算和 source_node）
-	var caster: Entity = null
+	var caster: Entity = logical_damage_caster
 
 	# 优先从 AbilityManifest.context 获取施法者（最可靠）
 	var manifest: AbilityManifest = null
@@ -112,7 +114,7 @@ func _deliver_hit_to_hurtbox(hurtbox: Hurtbox) -> void:
 		node = node.get_parent()
 	manifest = node as AbilityManifest
 
-	if manifest and manifest.context and manifest.context.caster:
+	if caster == null and manifest and manifest.context and manifest.context.caster:
 		var caster_node = manifest.context.caster
 		if caster_node is Entity:
 			caster = caster_node as Entity

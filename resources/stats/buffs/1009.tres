@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://ccota8g4a80rh"]
 
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1234.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_effect_base"]
 [ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3_stat_effect"]
@@ -7,8 +8,6 @@
 [ext_resource type="Script" uid="uid://cjhsbygebm4kr" path="res://src/framework/buffs/effects/consume_on_hit_effect.gd" id="5_consume"]
 [ext_resource type="Script" uid="uid://0p1ldfgfx0si" path="res://src/framework/buffs/effects/weapon_glow_effect.gd" id="7_weapon_glow"]
 
-
-[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1234.png" id="0_icon"]
 [sub_resource type="Resource" id="mod_attack"]
 script = ExtResource("4_modifier")
 stat_type = 3
@@ -29,8 +28,8 @@ glow_color = Color(0.7, 0.6, 1, 1)
 script = ExtResource("1_buff_data")
 buff_id = &"1009"
 buff_name = "翻滚突袭"
-icon = ExtResource("0_icon")
 description = "下次攻击伤害+30"
+icon = ExtResource("0_icon")
 icon_path = "res://assets/icon/Separated Files/64x64/fc1234.png"
 duration = 3
 effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats"), SubResource("effect_consume"), SubResource("effect_weapon_glow")])

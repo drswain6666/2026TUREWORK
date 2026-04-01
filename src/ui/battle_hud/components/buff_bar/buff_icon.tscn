@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dxtcokc3au3me"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/pixel_quest_ui_vol3/Panels/Panels/F_UI_Panel_B.png" id="1_bg"]
+[ext_resource type="Texture2D" uid="uid://ptfqo4s4rbdj" path="res://assets/ui/pixel_quest_ui_vol3/Panels/Panels/F_UI_Panel_B.png" id="1_bg"]
 [ext_resource type="Script" uid="uid://dce1vg3v74keh" path="res://src/ui/battle_hud/components/buff_bar/buff_icon.gd" id="2_script"]
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="3_pixel_theme"]
 
@@ -60,7 +60,6 @@ offset_bottom = 3.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"Label_12"
-text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -78,5 +77,4 @@ offset_bottom = -36.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_type_variation = &"Label_12"
-text = ""
 horizontal_alignment = 2

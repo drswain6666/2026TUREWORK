@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://bvu6ch2lf8574"]
 
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1183.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_effect_base"]
 [ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3_stat_effect"]
@@ -7,8 +8,6 @@
 [ext_resource type="Script" uid="uid://cv4046td28hqk" path="res://src/framework/buffs/effects/duration_vfx_effect.gd" id="6_effect_vfx"]
 [ext_resource type="Script" uid="uid://dxp7k8nan5q2w" path="res://src/framework/buffs/effects/trail_effect.gd" id="8_trail_effect"]
 
-
-[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1183.png" id="0_icon"]
 [sub_resource type="Resource" id="mod_attack"]
 script = ExtResource("4_modifier")
 stat_type = 3
@@ -30,8 +29,8 @@ ghost_lifetime = 0.25
 script = ExtResource("1_buff_data")
 buff_id = &"1006"
 buff_name = "终极时刻"
-icon = ExtResource("0_icon")
 description = "攻击力+40"
+icon = ExtResource("0_icon")
 icon_path = "res://assets/icon/Separated Files/64x64/fc1183.png"
 duration = 8
 effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats"), SubResource("effect_duration_vfx"), SubResource("effect_trail")])

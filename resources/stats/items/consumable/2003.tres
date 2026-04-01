@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="ConsumableData" format=3]
+[gd_resource type="Resource" script_class="ConsumableData" format=3 uid="uid://ccil8dnd6pdql"]
 
-[ext_resource type="Script" path="res://src/framework/items/consumable_data.gd" id="1_con"]
+[ext_resource type="Script" uid="uid://davlp4i63atkp" path="res://src/framework/items/consumable_data.gd" id="1_con"]
 
 [resource]
 script = ExtResource("1_con")
 item_id = &"2003"
 item_name = "蓝药水"
-consumable_type = 0
 use_cooldown = 15
 buff_id = &"1013"

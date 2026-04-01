@@ -1,39 +1,38 @@
-[gd_scene load_steps=10 format=3 uid="uid://buw0vxxhhtx3w"]
+[gd_scene format=3 uid="uid://buw0vxxhhtx3w"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_16r88"]
-[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc732.png" id="2_k7jhl"]
-[ext_resource type="Resource" path="res://resources/stats/abilities/20001.tres" id="2_stats"]
 [ext_resource type="Script" uid="uid://ci7f4rcjapq7t" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="2_l8w1q"]
 [ext_resource type="Script" uid="uid://bnfvyftcncsul" path="res://src/framework/abilities/components/ability_target_character.gd" id="2_nl5o0"]
+[ext_resource type="Resource" uid="uid://x2urimgom7ov" path="res://resources/stats/abilities/20001.tres" id="2_stats"]
 [ext_resource type="Script" uid="uid://conblm46oyvdc" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="2_tqbi7"]
 [ext_resource type="PackedScene" uid="uid://b7knm8qlixf5v" path="res://src/content/manifestation/projectile/fireball_manifest.tscn" id="3_4stdu"]
 [ext_resource type="Script" uid="uid://d2hub3oknd0sn" path="res://src/framework/abilities/components/ability_component_group.gd" id="6_108xp"]
 [ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="7_l8w1q"]
 [ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_magic.tres" id="10_cast_sfx"]
 
-[node name="FireballAbility" type="Node"]
+[node name="FireballAbility" type="Node" unique_id=1508031534]
 script = ExtResource("1_16r88")
 stats = ExtResource("2_stats")
 
-[node name="AbilityAnimationRunner" type="Node" parent="."]
+[node name="AbilityAnimationRunner" type="Node" parent="." unique_id=709330391]
 script = ExtResource("2_tqbi7")
 animation_name = "cast"
 metadata/_custom_type_script = "uid://conblm46oyvdc"
 
-[node name="DelayedSpawn" type="Node" parent="."]
+[node name="DelayedSpawn" type="Node" parent="." unique_id=2065788971]
 script = ExtResource("6_108xp")
 exec_delay = 0.5
 metadata/_custom_type_script = "uid://d2hub3oknd0sn"
 
-[node name="AbilityTargetCharacter" type="Node" parent="DelayedSpawn"]
+[node name="AbilityTargetCharacter" type="Node" parent="DelayedSpawn" unique_id=1784125759]
 script = ExtResource("2_nl5o0")
 metadata/_custom_type_script = "uid://bnfvyftcncsul"
 
-[node name="SpawnManifest" type="Node" parent="DelayedSpawn"]
+[node name="SpawnManifest" type="Node" parent="DelayedSpawn" unique_id=364121402]
 script = ExtResource("2_l8w1q")
 manifest_scene = ExtResource("3_4stdu")
 
-[node name="AbilityPlaySound" type="Node" parent="."]
+[node name="AbilityPlaySound" type="Node" parent="." unique_id=569352034]
 script = ExtResource("7_l8w1q")
 audio_config = ExtResource("10_cast_sfx")
 metadata/_custom_type_script = "uid://devatwyxkem5y"

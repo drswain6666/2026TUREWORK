@@ -35,9 +35,7 @@ energy_cost = 90.0
 tracking_range = 0.0
 ability_range = 200.0
 damage_strategy = SubResource("DamageCalculationStrategy_condemn")
-parameters = {
-"knockback_force": 80.0
-}
+parameters = {}
 max_level = 5
 level_stats = {1: ExtResource("lvl_sync_1"), 2: ExtResource("lvl_sync_2"), 3: ExtResource("lvl_sync_3"), 4: ExtResource("lvl_sync_4"), 5: ExtResource("lvl_sync_5")}
 

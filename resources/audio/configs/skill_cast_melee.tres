@@ -1,12 +1,10 @@
-[gd_resource type="Resource" script_class="AudioConfig" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="AudioConfig" format=3 uid="uid://ckybpx3mdhf3g"]
 
-[ext_resource type="Script" path="res://src/framework/data_types/audio_config.gd" id="1_2qbhe"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/skill/cast_melee.wav" id="2_stream"]
+[ext_resource type="Script" uid="uid://clo7b3t1pq370" path="res://src/framework/data_types/audio_config.gd" id="1_2qbhe"]
+[ext_resource type="AudioStream" uid="uid://bhsfe8ncmjjlr" path="res://assets/audio/sfx/skill/cast_melee.wav" id="2_stream"]
 
 [resource]
 script = ExtResource("1_2qbhe")
 audio_streams = Array[AudioStream]([ExtResource("2_stream")])
 volume_db = -2.0
 max_distance = 240.0
-pitch_scale = 1.0
-bus = &"sfx"

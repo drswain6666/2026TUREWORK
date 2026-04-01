@@ -10,16 +10,24 @@ ability_name = "圣银弩箭"
 icon = ExtResource("1_42ytx")
 description = "被动：第三次攻击触发额外伤害"
 is_passive = true
-cooldown = 0.0
-parameters = {}
-
-energy_cost = 0.0
-
-tracking_range = 0.0
-
-ability_range = 0.0
-
 skill_type = &"passive_skill"
+cooldown = 0.0
+tracking_range = 0.0
+ability_range = 0.0
+parameters = {}
+"高级属性/战斗通用/击退力度" = 0.0
+"高级属性/范围与速度/通用半径" = 50.0
+"高级属性/范围与速度/范围半径" = 50.0
+"高级属性/范围与速度/速度" = 100.0
+"高级属性/范围与速度/持续时间" = 0.5
+"高级属性/护盾/护盾量" = 0.0
+"高级属性/护盾/持续时间" = -1.0
+"高级属性/推离位移/推离距离" = 30.0
+"高级属性/推离位移/推离时长" = 0.1
+"高级属性/召唤/怪物编号" = 0
+"高级属性/召唤/召唤数量" = 1
+"高级属性/召唤/召唤等级" = 1
+"高级属性/被动溅射/溅射半径" = 80.0
 
 windup_duration = 0.0
 
@@ -29,8 +37,10 @@ recovery_duration = 0.0
 
 can_move_during_recovery = true
 
-inspector_growth_mode = false
+energy_cost = 0.0
 
 sustained_energy_drain_per_second = 0.0
 
 sustained_energy_drain_per_basic_attack = 0.0
+
+inspector_growth_mode = false

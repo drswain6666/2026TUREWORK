@@ -1,8 +1,8 @@
-[gd_scene format=3 uid="uid://buggc27fn408c"]
+[gd_scene format=3 uid="uid://dwnxwta64sybk"]
 
 [ext_resource type="PackedScene" uid="uid://c41q07lm4362u" path="res://src/content/vfx/explosion_particles.tscn" id="1_exp"]
 
-[node name="SummonSpawnFlash" type="Node2D"]
+[node name="SummonSpawnFlash" type="Node2D" unique_id=237845627]
 
-[node name="Fx" parent="." instance=ExtResource("1_exp")]
+[node name="Fx" parent="." unique_id=1725110125 instance=ExtResource("1_exp")]
 scale = Vector2(0.65, 0.65)

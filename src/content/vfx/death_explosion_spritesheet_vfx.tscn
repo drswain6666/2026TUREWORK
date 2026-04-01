@@ -1,0 +1,64 @@
+[gd_scene format=3 uid="uid://8o8ks7mj8m88"]
+
+[ext_resource type="Texture2D" uid="uid://1rlycd5rxh52" path="res://assets/effect/Explosions/explosion_003/assassin_3_skill_2_effect_1_0.png" id="1_rywuv"]
+[ext_resource type="Texture2D" uid="uid://y3gv60drtg1r" path="res://assets/effect/Explosions/explosion_003/assassin_3_skill_2_effect_1_1.png" id="2_dps51"]
+[ext_resource type="Texture2D" uid="uid://cq8fcheqpygnk" path="res://assets/effect/Explosions/explosion_003/assassin_3_skill_2_effect_1_2.png" id="3_aeh3t"]
+[ext_resource type="Texture2D" uid="uid://ey8fis4cgf4c" path="res://assets/effect/Explosions/explosion_003/assassin_3_skill_2_effect_1_3.png" id="4_uj40r"]
+[ext_resource type="Texture2D" uid="uid://d1ggruvdy0e2d" path="res://assets/effect/Explosions/explosion_003/assassin_3_skill_2_effect_1_4.png" id="5_whpmf"]
+[ext_resource type="Texture2D" uid="uid://cacpbog7xe45e" path="res://assets/effect/Explosions/explosion_003/assassin_3_skill_2_effect_1_5.png" id="6_v5dqq"]
+[ext_resource type="Texture2D" uid="uid://6ab70hw742nw" path="res://assets/effect/Explosions/explosion_003/assassin_3_skill_2_effect_1_6.png" id="7_6ar4m"]
+[ext_resource type="Texture2D" uid="uid://c1k2pl6c8bjpe" path="res://assets/effect/Explosions/explosion_003/assassin_3_skill_2_effect_1_7.png" id="8_fab4q"]
+[ext_resource type="Texture2D" uid="uid://dabivgi8c76j1" path="res://assets/effect/Explosions/explosion_003/assassin_3_skill_2_effect_1_8.png" id="9_ktxnt"]
+[ext_resource type="Texture2D" uid="uid://cxvjglmleh6xt" path="res://assets/effect/Explosions/explosion_003/assassin_3_skill_2_effect_1_9.png" id="10_81eui"]
+[ext_resource type="Texture2D" uid="uid://djsno7t3vpr6n" path="res://assets/effect/Explosions/explosion_003/assassin_3_skill_2_effect_1_10.png" id="11_m85sf"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_explosion"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_rywuv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_dps51")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_aeh3t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_uj40r")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_whpmf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_v5dqq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_6ar4m")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_fab4q")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_ktxnt")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_81eui")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_m85sf")
+}],
+"loop": false,
+"name": &"default",
+"speed": 15.0
+}]
+
+[node name="DeathExplosionSpritesheet" type="Node2D" unique_id=1231378552]
+z_index = 50
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=791377975]
+texture_filter = 1
+scale = Vector2(2, 2)
+sprite_frames = SubResource("SpriteFrames_explosion")
+frame = 0
+frame_progress = 0.0

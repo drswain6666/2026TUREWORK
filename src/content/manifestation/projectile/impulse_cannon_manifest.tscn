@@ -1,13 +1,13 @@
-[gd_scene load_steps=6 format=3 uid="uid://impulse_cannon_manifest1"]
+[gd_scene format=3 uid="uid://c725paq07l75k"]
 
-[ext_resource type="Script" path="res://src/framework/abilities/base/projectile_splash_knockback_manifest.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://duv2mkilowanh" path="res://src/framework/abilities/base/projectile_splash_knockback_manifest.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://dj8so2cina45g" path="res://assets/bullet/bullet_30.png" id="2_tex"]
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="3_spawner"]
-[ext_resource type="Resource" path="res://resources/audio/configs/projectile_hit_common.tres" id="4_hit"]
+[ext_resource type="Resource" uid="uid://bhuelkywt5uls" path="res://resources/audio/configs/projectile_hit_common.tres" id="4_hit"]
 [ext_resource type="Script" uid="uid://y0q2kn21cvmv" path="res://src/framework/components/combat/hit_effect_component.gd" id="5_fx"]
-[ext_resource type="Resource" path="res://resources/system/hit_effects/standard_hit.tres" id="6_std"]
+[ext_resource type="Resource" uid="uid://dpnwggs8vjf07" path="res://resources/system/hit_effects/standard_hit.tres" id="6_std"]
 
-[node name="ImpulseCannonManifest" type="Node2D"]
+[node name="ImpulseCannonManifest" type="Node2D" unique_id=1000187336]
 z_index = 100
 script = ExtResource("1_script")
 speed = 520.0
@@ -16,18 +16,18 @@ rotating = true
 rotation_speed = 720.0
 hit_sound = ExtResource("4_hit")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1594096654]
 texture_filter = 1
 scale = Vector2(1.2, 1.2)
 texture = ExtResource("2_tex")
 
-[node name="HitboxSpawner" type="Node2D" parent="."]
+[node name="HitboxSpawner" type="Node2D" parent="." unique_id=1358722241]
 script = ExtResource("3_spawner")
 shape_type = 1
 radius = 12.0
 metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"
 
-[node name="HitEffectComponent" type="Node" parent="."]
+[node name="HitEffectComponent" type="Node" parent="." unique_id=1505465939]
 script = ExtResource("5_fx")
 hit_effect_data = ExtResource("6_std")
 metadata/_custom_type_script = "uid://y0q2kn21cvmv"

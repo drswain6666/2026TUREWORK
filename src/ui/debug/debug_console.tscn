@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://flbteqbv5p3y"]
 
-[ext_resource type="Script" path="res://src/ui/debug/debug_console.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://buv3gexdtuijn" path="res://src/ui/debug/debug_console.gd" id="1_script"]
 
 [node name="DebugConsole" type="CanvasLayer" unique_id=1 node_paths=PackedStringArray("command_input", "execute_button", "output_log", "quick_grid", "item_pick_panel", "item_pick_grid", "item_pick_close_button", "summon_pick_panel", "summon_monster_option", "summon_count_option", "summon_exec_button", "summon_close_button", "perf_pick_panel", "perf_tier_option", "perf_start_button", "perf_stop_button", "perf_close_button")]
 layer = 200
@@ -24,12 +24,10 @@ perf_stop_button = NodePath("PerfPickPanel/Margin/VBox/StopBtn")
 perf_close_button = NodePath("PerfPickPanel/Margin/VBox/HeaderRow/PerfCloseBtn")
 
 [node name="RootPanel" type="PanelContainer" parent="." unique_id=2]
-anchors_preset = 0
 offset_left = 16.0
 offset_top = 80.0
 offset_right = 420.0
 offset_bottom = 520.0
-mouse_filter = 0
 theme_type_variation = &"PanelPopup"
 
 [node name="Margin" type="MarginContainer" parent="RootPanel" unique_id=3]
@@ -78,17 +76,13 @@ layout_mode = 2
 size_flags_vertical = 3
 bbcode_enabled = true
 scroll_following = true
-fit_content = false
-autowrap_mode = 3
 
 [node name="ItemPickPanel" type="PanelContainer" parent="." unique_id=12]
 visible = false
-anchors_preset = 0
 offset_left = 432.0
 offset_top = 80.0
 offset_right = 812.0
 offset_bottom = 520.0
-mouse_filter = 0
 theme_type_variation = &"PanelPopup"
 
 [node name="Margin" type="MarginContainer" parent="ItemPickPanel" unique_id=13]
@@ -131,12 +125,10 @@ columns = 3
 
 [node name="SummonPickPanel" type="PanelContainer" parent="." unique_id=19]
 visible = false
-anchors_preset = 0
 offset_left = 824.0
 offset_top = 80.0
 offset_right = 1224.0
 offset_bottom = 520.0
-mouse_filter = 0
 theme_type_variation = &"PanelPopup"
 
 [node name="Margin" type="MarginContainer" parent="SummonPickPanel" unique_id=20]
@@ -186,12 +178,10 @@ text = "召唤"
 
 [node name="PerfPickPanel" type="PanelContainer" parent="." unique_id=28]
 visible = false
-anchors_preset = 0
 offset_left = 1236.0
 offset_top = 80.0
 offset_right = 1596.0
 offset_bottom = 520.0
-mouse_filter = 0
 theme_type_variation = &"PanelPopup"
 
 [node name="Margin" type="MarginContainer" parent="PerfPickPanel" unique_id=29]

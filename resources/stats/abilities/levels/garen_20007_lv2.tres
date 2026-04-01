@@ -11,8 +11,8 @@ coefficient = 22
 
 [sub_resource type="Resource" id="DamageScaling_2"]
 script = ExtResource("2_scaling")
-source = 1
 coefficient = 1
+source = 1
 
 [sub_resource type="Resource" id="DamageCalculationStrategy_1"]
 script = ExtResource("3_strategy")
@@ -27,9 +27,20 @@ description = "持续旋转造成更高伤害"
 cooldown = 0.0
 energy_cost = 35.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
-parameters = {
-"duration": 7.0,
-}
+parameters = {}
+"高级属性/战斗通用/击退力度" = 0.0
+"高级属性/范围与速度/通用半径" = 50.0
+"高级属性/范围与速度/范围半径" = 50.0
+"高级属性/范围与速度/速度" = 100.0
+"高级属性/范围与速度/持续时间" = 7.0
+"高级属性/护盾/护盾量" = 0.0
+"高级属性/护盾/持续时间" = -1.0
+"高级属性/推离位移/推离距离" = 30.0
+"高级属性/推离位移/推离时长" = 0.1
+"高级属性/召唤/怪物编号" = 0
+"高级属性/召唤/召唤数量" = 1
+"高级属性/召唤/召唤等级" = 1
+"高级属性/被动溅射/溅射半径" = 80.0
 
 skill_type = &"active_skill"
 
@@ -43,12 +54,12 @@ recovery_duration = 0.0
 
 can_move_during_recovery = true
 
+sustained_energy_drain_per_second = 0.0
+
+sustained_energy_drain_per_basic_attack = 0.0
+
 tracking_range = 300.0
 
 ability_range = 100.0
 
 inspector_growth_mode = false
-
-sustained_energy_drain_per_second = 0.0
-
-sustained_energy_drain_per_basic_attack = 0.0

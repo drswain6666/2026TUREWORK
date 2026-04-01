@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://3l6f4ut12r8o"]
 
-[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc981.png" id="1_qxpgc"]
+[ext_resource type="Texture2D" uid="uid://dfaoghhmrdx6j" path="res://assets/icon/Separated Files/64x64/fc981.png" id="1_qxpgc"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
 
 [resource]
@@ -10,25 +10,16 @@ ability_name = "火箭跳跃"
 icon = ExtResource("1_qxpgc")
 description = "向鼠标方向快速位移；不消耗能量。"
 cooldown = 8.0
-energy_cost = 0.0
+active_duration = 0.1
 tracking_range = 0.0
 ability_range = 0.0
-parameters = {}
-
-skill_type = &"active_skill"
-
-is_passive = false
-
-windup_duration = 0.0
-
-active_duration = 0.1
-
-recovery_duration = 0.0
-
-can_move_during_recovery = true
-
-inspector_growth_mode = false
-
-sustained_energy_drain_per_second = 0.0
-
-sustained_energy_drain_per_basic_attack = 0.0
+parameters = {
+"knockback_force": 0.0,
+"summon_count": 1,
+"summon_monster_id": 0,
+"summon_monster_level": 1
+}
+"高级属性/战斗通用/击退力度" = 0.0
+"高级属性/召唤/怪物编号" = 0
+"高级属性/召唤/召唤数量" = 1
+"高级属性/召唤/召唤等级" = 1

@@ -100,8 +100,6 @@ texture_filter = 1
 scale = Vector2(1.6, 1.6)
 sprite_frames = SubResource("SpriteFrames_chest_death_vfx")
 autoplay = "default"
-frame = 0
-frame_progress = 0.0
 
 [node name="CleanupTimer" type="Timer" parent="." unique_id=1376878652]
 one_shot = true

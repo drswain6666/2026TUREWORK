@@ -40,19 +40,19 @@ func _is_fsm_knockback_state() -> bool:
 
 ## 根据速度与朝向刷新动画和左右翻转。
 func _handle_movement_visuals() -> void:
-	if _is_high_priority_playing or not sprite or not sprite.sprite_frames:
+	if not sprite or not sprite.sprite_frames:
+		return
+
+	# 普攻/受击等高优先级片段仍须每帧对齐左右翻转，否则会在「physics 里已改 facing、_process 整段不翻」时整刀砍反方向
+	if _is_high_priority_playing:
+		_apply_sprite_horizontal_flip(true)
 		return
 
 	var in_kb_cc: bool = entity.knockback_velocity.length() > CCComponent.KNOCKBACK_ACTIVE_THRESHOLD
 	## has_cc 仅看 knockback_velocity 阈值，与 FSM「knockback」可能不同步（如撞墙当帧清空击退、_process 早于物理帧），仍会误切 walk，故 FSM 为准一并拦截。
 	if in_kb_cc or _is_fsm_knockback_state():
 		_play_visual_animation("knockback")
-		var kb_hint_x: float = entity.facing_direction.x
-		if kb_hint_x > _FLIP_HYSTERESIS:
-			_sprite_flip_x = 1.0
-		elif kb_hint_x < -_FLIP_HYSTERESIS:
-			_sprite_flip_x = -1.0
-		scale.x = _sprite_flip_x
+		_apply_sprite_horizontal_flip(false)
 		return
 
 	if entity.velocity.length() > 0.1:
@@ -60,12 +60,20 @@ func _handle_movement_visuals() -> void:
 	else:
 		_play_first_available(["idle", "walk", "run"])
 
-	# 翻转：仅用逻辑朝向 + 滞回。不用合速度（击退/贴墙滑移时 velocity 方向抖动会导致摇头）。
+	# 翻转：行走/待机用滞回，减轻贴墙滑移时摇头
+	_apply_sprite_horizontal_flip(false)
+
+
+func _apply_sprite_horizontal_flip(snap: bool) -> void:
 	var hint_x: float = entity.facing_direction.x
-	if hint_x > _FLIP_HYSTERESIS:
-		_sprite_flip_x = 1.0
-	elif hint_x < -_FLIP_HYSTERESIS:
-		_sprite_flip_x = -1.0
+	if snap:
+		if absf(hint_x) > 0.001:
+			_sprite_flip_x = signf(hint_x)
+	else:
+		if hint_x > _FLIP_HYSTERESIS:
+			_sprite_flip_x = 1.0
+		elif hint_x < -_FLIP_HYSTERESIS:
+			_sprite_flip_x = -1.0
 	scale.x = _sprite_flip_x
 
 ## 覆盖基类方法：怪物被选中时使用红色描边

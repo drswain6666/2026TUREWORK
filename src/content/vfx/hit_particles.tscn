@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://df7mjlhl8x386"]
 
-[node name="CPUParticles2D" type="CPUParticles2D"]
+[node name="CPUParticles2D" type="CPUParticles2D" unique_id=1392911976]
 z_index = 100
 emitting = false
 amount = 20

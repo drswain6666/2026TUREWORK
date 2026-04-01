@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="SkillRuntimeCatalog" format=3]
+[gd_resource type="Resource" script_class="SkillRuntimeCatalog" format=3 uid="uid://bvhislb8uybg5"]
 
-[ext_resource type="Script" path="res://src/framework/stats/skill_runtime_catalog.gd" id="1_cat"]
-[ext_resource type="Script" path="res://src/framework/stats/skill_slot_binding_entry.gd" id="2_bind"]
+[ext_resource type="Script" uid="uid://dh2bsoejr5q8n" path="res://src/framework/stats/skill_runtime_catalog.gd" id="1_cat"]
+[ext_resource type="Script" uid="uid://4vsy62sa303p" path="res://src/framework/stats/skill_slot_binding_entry.gd" id="2_bind"]
 
 [sub_resource type="Resource" id="sb0"]
 script = ExtResource("2_bind")
@@ -195,9 +195,30 @@ slot_name = "slot_4"
 skill_id = "21115"
 skill_scene_path = "res://src/content/heroes/xiaopao/abilities/devastating_shot.tscn"
 
+[sub_resource type="Resource" id="sb24"]
+script = ExtResource("2_bind")
+owner_id = "bomber"
+owner_scene_path = "res://src/content/entities/enemies/bomber/bomber.tscn"
+slot_name = "passive_ability"
+skill_id = "20016"
+skill_scene_path = "res://src/content/abilities/instances/enemy/bomber_death_passive.tscn"
+
+[sub_resource type="Resource" id="sb25"]
+script = ExtResource("2_bind")
+owner_id = "skeleton"
+owner_scene_path = "res://src/content/entities/enemies/skeleton/skeleton.tscn"
+slot_name = "passive_ability"
+skill_id = "20016"
+skill_scene_path = "res://src/content/abilities/instances/enemy/bomber_death_passive.tscn"
+
+[sub_resource type="Resource" id="sb26"]
+script = ExtResource("2_bind")
+owner_id = "skeleton_corruption"
+owner_scene_path = "res://src/content/entities/enemies/skeleton/skeleton_corruption.tscn"
+slot_name = "passive_ability"
+skill_id = "20016"
+skill_scene_path = "res://src/content/abilities/instances/enemy/bomber_death_passive.tscn"
+
 [resource]
 script = ExtResource("1_cat")
-initial_skill_points = 1
-skill_points_per_level = 1
-upgrade_cost_constant = 1
-slot_bindings = Array[ExtResource("2_bind")]([SubResource("sb0"), SubResource("sb1"), SubResource("sb2"), SubResource("sb3"), SubResource("sb4"), SubResource("sb5"), SubResource("sb6"), SubResource("sb7"), SubResource("sb8"), SubResource("sb9"), SubResource("sb10"), SubResource("sb11"), SubResource("sb12"), SubResource("sb13"), SubResource("sb14"), SubResource("sb15"), SubResource("sb16"), SubResource("sb17"), SubResource("sb18"), SubResource("sb19"), SubResource("sb20"), SubResource("sb21"), SubResource("sb22"), SubResource("sb23")])
+slot_bindings = [SubResource("sb0"), SubResource("sb1"), SubResource("sb2"), SubResource("sb3"), SubResource("sb4"), SubResource("sb5"), SubResource("sb6"), SubResource("sb7"), SubResource("sb8"), SubResource("sb9"), SubResource("sb10"), SubResource("sb11"), SubResource("sb12"), SubResource("sb13"), SubResource("sb14"), SubResource("sb15"), SubResource("sb16"), SubResource("sb17"), SubResource("sb18"), SubResource("sb19"), SubResource("sb20"), SubResource("sb21"), SubResource("sb22"), SubResource("sb23"), SubResource("sb24"), SubResource("sb25"), SubResource("sb26")]

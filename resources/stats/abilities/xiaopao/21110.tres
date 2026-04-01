@@ -14,6 +14,8 @@ description = "随英雄等级获得「普攻射程点数」，每 1 点增加 1
 is_passive = true
 skill_type = &"hero_passive_skill"
 cooldown = 0.0
+tracking_range = 0.0
+ability_range = 0.0
 parameters = {}
 level_stats = {1: ExtResource("lvl_sync_1")}
 
@@ -34,7 +36,3 @@ energy_cost = 0.0
 sustained_energy_drain_per_second = 0.0
 
 sustained_energy_drain_per_basic_attack = 0.0
-
-tracking_range = 0.0
-
-ability_range = 0.0

@@ -1,16 +1,14 @@
-[gd_resource type="Resource" script_class="ItemData" format=3]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://5jj4vmqm13rd"]
 
-[ext_resource type="Script" path="res://src/framework/items/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://bw5d0hb8piofi" path="res://assets/icon/Separated Files/64x64/fc1819.png" id="0_icon"]
+[ext_resource type="Script" uid="uid://c3obd2pjo6drd" path="res://src/framework/items/item_data.gd" id="1_item"]
 
-[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1819.png" id="0_icon"]
 [resource]
 script = ExtResource("1_item")
 item_id = &"2102"
 item_name = "测试板甲"
-icon = ExtResource("0_icon")
 description = "测试用护甲，增加防御力"
+icon = ExtResource("0_icon")
 icon_path = "res://assets/icon/Separated Files/64x64/fc1819.png"
 item_type = 0
 rarity = 1
-is_stackable = false
-max_stack = 1

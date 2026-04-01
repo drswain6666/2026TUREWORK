@@ -1,16 +1,15 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://ckj81c23ybt0m"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
-[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc725.png" id="2_icon"]
 [ext_resource type="Resource" uid="uid://pekxdmravmts" path="res://resources/stats/abilities/vayne/20010.tres" id="3_stats"]
 [ext_resource type="Script" uid="uid://n48yl3623cr4" path="res://src/framework/abilities/components/ability_apply_buff.gd" id="4_apply_buff"]
 [ext_resource type="Resource" uid="uid://ca5jmknu06y6v" path="res://resources/stats/buffs/1007.tres" id="5_buff"]
 
-[node name="PassiveNightHunter" type="Node"]
+[node name="PassiveNightHunter" type="Node" unique_id=1866150240]
 script = ExtResource("1_ability")
 stats = ExtResource("3_stats")
 
-[node name="AbilityApplyBuff" type="Node" parent="."]
+[node name="AbilityApplyBuff" type="Node" parent="." unique_id=1501529735]
 script = ExtResource("4_apply_buff")
 buff_id = &"1007"
 buff_data = ExtResource("5_buff")

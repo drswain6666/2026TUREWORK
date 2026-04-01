@@ -1,63 +1,63 @@
 [gd_scene format=3 uid="uid://c0uymv8x0v5wu"]
 
-[ext_resource type="Script" path="res://src/content/scenes/play_scene/perf_play_scene.gd" id="1_perf"]
+[ext_resource type="Script" uid="uid://dperfplay01" path="res://src/content/scenes/play_scene/perf_play_scene.gd" id="1_perf"]
 [ext_resource type="Script" uid="uid://j0hdd2opi1f8" path="res://src/framework/components/follow_camera.gd" id="2_iwtdr"]
 [ext_resource type="PackedScene" uid="uid://dervl6rpudb5q" path="res://src/ui/battle_hud/battle_hud.tscn" id="3_battle_hud"]
 [ext_resource type="Script" uid="uid://xr56x4pcgnxs" path="res://src/content/scenes/play_scene/levels/enemy_level_manager.gd" id="4_wave_manager"]
 [ext_resource type="Resource" uid="uid://pesaqypa406m" path="res://resources/stats/levels/50001.tres" id="5_level_cfg"]
 [ext_resource type="Script" uid="uid://ourg48q38a82" path="res://src/content/scenes/play_scene/levels/spawn_points_preview.gd" id="6_spawn_preview"]
-[ext_resource type="PackedScene" path="res://src/content/scenes/play_scene/map/map_perf_complex.tscn" id="7_map_perf"]
-[ext_resource type="Script" path="res://src/content/scenes/play_scene/enemy_perf_harness.gd" id="8_harness"]
+[ext_resource type="PackedScene" uid="uid://nvj664kywky8" path="res://src/content/scenes/play_scene/map/map_perf_complex.tscn" id="7_map_perf"]
+[ext_resource type="Script" uid="uid://denemyperf01" path="res://src/content/scenes/play_scene/enemy_perf_harness.gd" id="8_harness"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bounds"]
 size = Vector2(1214.5, 30.970139)
 
-[node name="PerfPlayScene" type="Node2D" groups=["play_scene_root"]]
+[node name="PerfPlayScene" type="Node2D" unique_id=1493030298 groups=["play_scene_root"]]
 script = ExtResource("1_perf")
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=917723320]
 zoom = Vector2(3, 3)
 script = ExtResource("2_iwtdr")
 smooth_speed = 10.0
 
-[node name="Map" parent="." instance=ExtResource("7_map_perf")]
+[node name="Map" parent="." unique_id=761617882 instance=ExtResource("7_map_perf")]
 z_index = -100
 
-[node name="EntityLayer" type="Node2D" parent="."]
+[node name="EntityLayer" type="Node2D" parent="." unique_id=1207180954]
 y_sort_enabled = true
 
-[node name="BattleHUD" parent="." instance=ExtResource("3_battle_hud")]
+[node name="BattleHUD" parent="." unique_id=649553277 instance=ExtResource("3_battle_hud")]
 
-[node name="EnemyLevelManager" type="Node" parent="."]
+[node name="EnemyLevelManager" type="Node" parent="." unique_id=589875445]
 script = ExtResource("4_wave_manager")
 level_config = ExtResource("5_level_cfg")
 
-[node name="SpawnPointsPreview" type="Node2D" parent="."]
+[node name="SpawnPointsPreview" type="Node2D" parent="." unique_id=40405782]
 script = ExtResource("6_spawn_preview")
 
-[node name="MapBounds" type="StaticBody2D" parent="."]
+[node name="MapBounds" type="StaticBody2D" parent="." unique_id=1446455074]
 scale = Vector2(1, 1.0062048)
 collision_mask = 0
 
-[node name="up" type="CollisionShape2D" parent="MapBounds"]
+[node name="up" type="CollisionShape2D" parent="MapBounds" unique_id=1212424286]
 position = Vector2(-6, -535)
 shape = SubResource("RectangleShape2D_bounds")
 
-[node name="down" type="CollisionShape2D" parent="MapBounds"]
+[node name="down" type="CollisionShape2D" parent="MapBounds" unique_id=1100119123]
 position = Vector2(0, 473)
 shape = SubResource("RectangleShape2D_bounds")
 
-[node name="right" type="CollisionShape2D" parent="MapBounds"]
+[node name="right" type="CollisionShape2D" parent="MapBounds" unique_id=1802283168]
 position = Vector2(521, -7.000002)
 rotation = 1.5707964
 scale = Vector2(1.1200013, 2.6800013)
 shape = SubResource("RectangleShape2D_bounds")
 
-[node name="left" type="CollisionShape2D" parent="MapBounds"]
+[node name="left" type="CollisionShape2D" parent="MapBounds" unique_id=151350013]
 position = Vector2(-540, 19)
 rotation = 1.5707964
 scale = Vector2(1, 2.6800013)
 shape = SubResource("RectangleShape2D_bounds")
 
-[node name="EnemyPerfHarness" type="Node" parent="."]
+[node name="EnemyPerfHarness" type="Node" parent="." unique_id=773142110]
 script = ExtResource("8_harness")

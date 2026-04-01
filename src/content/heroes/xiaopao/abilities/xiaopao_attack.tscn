@@ -1,24 +1,24 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3 uid="uid://mu8kpgdod48c"]
 
-[ext_resource type="Script" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
-[ext_resource type="Resource" path="res://resources/stats/abilities/xiaopao/21111.tres" id="3_stats"]
-[ext_resource type="Script" path="res://src/framework/abilities/components/ability_target_nearest.gd" id="4_target_nearest"]
-[ext_resource type="Script" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="5_spawn_manifest"]
-[ext_resource type="PackedScene" uid="uid://dj7xiaopcbolt1" path="res://src/content/manifestation/xiaopao/xiaopao_cannon_bolt.tscn" id="6_bolt_manifest"]
-[ext_resource type="Script" path="res://src/framework/abilities/components/ability_play_sound.gd" id="7_play_sound"]
+[ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
+[ext_resource type="Resource" uid="uid://bgg2cgllvvhh7" path="res://resources/stats/abilities/xiaopao/21111.tres" id="3_stats"]
+[ext_resource type="Script" uid="uid://b6ayx5bmoyslt" path="res://src/framework/abilities/components/ability_target_nearest.gd" id="4_target_nearest"]
+[ext_resource type="Script" uid="uid://ci7f4rcjapq7t" path="res://src/framework/abilities/components/ability_spawn_manifest.gd" id="5_spawn_manifest"]
+[ext_resource type="PackedScene" uid="uid://d0i4q3yah03mm" path="res://src/content/manifestation/xiaopao/xiaopao_cannon_bolt.tscn" id="6_bolt_manifest"]
+[ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="7_play_sound"]
 [ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_melee.tres" id="8_sound_cfg"]
 
-[node name="XiaopaoAttack" type="Node"]
+[node name="XiaopaoAttack" type="Node" unique_id=1740512089]
 script = ExtResource("1_ability")
 stats = ExtResource("3_stats")
 
-[node name="AbilityTargetNearest" type="Node" parent="."]
+[node name="AbilityTargetNearest" type="Node" parent="." unique_id=511937475]
 script = ExtResource("4_target_nearest")
 
-[node name="AbilitySpawnManifest" type="Node" parent="."]
+[node name="AbilitySpawnManifest" type="Node" parent="." unique_id=1654204955]
 script = ExtResource("5_spawn_manifest")
 manifest_scene = ExtResource("6_bolt_manifest")
 
-[node name="AbilityPlaySound" type="Node" parent="."]
+[node name="AbilityPlaySound" type="Node" parent="." unique_id=2067134661]
 script = ExtResource("7_play_sound")
 audio_config = ExtResource("8_sound_cfg")

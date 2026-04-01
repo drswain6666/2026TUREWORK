@@ -1789,7 +1789,7 @@
     "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
     "max_health": 99999,
     "speed": 100,
-    "attack_power": 1,
+    "attack_power": 100,
     "attack_speed": 1,
     "defense": 0,
     "crit_rate": 0,

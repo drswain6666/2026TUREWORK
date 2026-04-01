@@ -19,7 +19,7 @@
 ## [br][br]
 ## [b]注意事项：[/b]
 ## [br]• 需要技能的 Manifest 触发 [signal Ability.ability_hit] 信号
-## [br]• [ProjectileManifest] 和 [SlashManifest] 已内置此信号触发
+## [br]• [ProjectileManifest] 等含 Hitbox 命中逻辑的表现场景通常已触发此信号
 ## @tutorial(Buff系统指南): res://学习报告/系统指南/Buff系统指南.md
 class_name AbilityOnHitApplyBuff
 extends AbilityComponent

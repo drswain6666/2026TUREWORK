@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://bkofj3g7warv"]
+[gd_scene format=3 uid="uid://bkofj3g7warv"]
 
 [ext_resource type="Script" uid="uid://xkkgywq0rh5v" path="res://src/framework/vfx/float_text/float_text_instance.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
@@ -101,14 +101,14 @@ _data = {
 &"damage_pop": SubResource("Animation_damage_pop")
 }
 
-[node name="DamageTextInstance" type="Node2D"]
+[node name="DamageTextInstance" type="Node2D" unique_id=606830304]
 z_index = 1000
 script = ExtResource("1_script")
 
-[node name="AnimOffset" type="Node2D" parent="."]
+[node name="AnimOffset" type="Node2D" parent="." unique_id=1453904656]
 scale = Vector2(1.5, 1.5)
 
-[node name="Label" type="Label" parent="AnimOffset"]
+[node name="Label" type="Label" parent="AnimOffset" unique_id=270384663]
 texture_filter = 1
 offset_left = -100.0
 offset_top = -25.0
@@ -121,7 +121,5 @@ text = "9999"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_damage")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1816580162]
+libraries/ = SubResource("AnimationLibrary_damage")

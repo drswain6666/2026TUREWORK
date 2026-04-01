@@ -1,13 +1,12 @@
 [gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://5ee8bb2qoiix"]
 
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1232.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_effect_base"]
 [ext_resource type="Script" uid="uid://c32dgalukyifo" path="res://src/framework/buffs/effects/silver_bolts_effect.gd" id="3_silver_bolts"]
 [ext_resource type="Script" uid="uid://c5bj8qw8m7x2p" path="res://src/framework/buffs/effects/stacked_ring_visual_effect.gd" id="4_stacked_ring"]
 [ext_resource type="PackedScene" uid="uid://cd2dg8mtlpe3o" path="res://src/content/vfx/silver_bolt_ring.tscn" id="5_ring_scene"]
 
-
-[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1232.png" id="0_icon"]
 [sub_resource type="Resource" id="effect_silver_bolts"]
 script = ExtResource("3_silver_bolts")
 
@@ -24,8 +23,8 @@ ring_color = Color(0.7, 0.8, 1, 0.8)
 script = ExtResource("1_buff_data")
 buff_id = &"1008"
 buff_name = "圣银弩箭"
-icon = ExtResource("0_icon")
 description = "3层时触发额外伤害"
+icon = ExtResource("0_icon")
 icon_path = "res://assets/icon/Separated Files/64x64/fc1232.png"
 buff_type = 1
 duration = 3

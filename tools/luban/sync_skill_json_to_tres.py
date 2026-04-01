@@ -139,6 +139,30 @@ def _fmt_gd_parameters_from_json(pj: dict) -> str:
     return "\n".join(lines)
 
 
+def _replace_parameters_assignment_block(text: str, new_block: str) -> str:
+    """将首个 parameters = { ... } 整段替换为 new_block（支持多行或 parameters = {}）。"""
+    marker = "parameters = "
+    idx = text.find(marker)
+    if idx < 0:
+        return text
+    brace_start = idx + len(marker)
+    if brace_start >= len(text) or text[brace_start] != "{":
+        return text
+    depth = 0
+    i = brace_start
+    while i < len(text):
+        c = text[i]
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                end = i + 1
+                return text[:idx] + new_block + text[end:]
+        i += 1
+    return text
+
+
 def _set_line_in_subresource_block(text: str, res_id: str, key: str, value: str) -> str:
     pat = rf'(\[sub_resource type="Resource" id="{re.escape(res_id)}"\]\n)(.*?)(?=\n\[sub_resource type=|\n\[resource\]|\Z)'
     m = re.search(pat, text, flags=re.DOTALL)
@@ -193,14 +217,19 @@ def _apply_damage_and_params_from_excel_json(text: str, row: dict) -> str:
     dmg_raw = str(row.get("damage_strategy_json", "") or "").strip()
     text = _apply_damage_strategy_json_to_tres(text, dmg_raw)
     params_raw = str(row.get("parameters_json", "") or "").strip()
+    pj: dict = {}
     if params_raw and params_raw != "{}":
         try:
-            pj = json.loads(params_raw)
-            if isinstance(pj, dict) and pj:
-                blk = _fmt_gd_parameters_from_json(pj)
-                text, _ = re.subn(r"parameters\s*=\s*\{[^}]*\}", blk, text, count=1, flags=re.DOTALL)
+            parsed = json.loads(params_raw)
+            if isinstance(parsed, dict):
+                pj = parsed
         except json.JSONDecodeError:
-            pass
+            pj = {}
+    if pj:
+        blk = _fmt_gd_parameters_from_json(pj)
+    else:
+        blk = "parameters = {}"
+    text = _replace_parameters_assignment_block(text, blk)
     return text
 
 

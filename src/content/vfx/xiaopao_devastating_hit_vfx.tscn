@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c57docegklq2"]
 
-[ext_resource type="Script" path="res://src/content/vfx/one_shot_spritesheet_vfx.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://cpt7pqftak666" path="res://src/content/vfx/one_shot_spritesheet_vfx.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://c8x0joeyo0xq5" path="res://assets/effect/Explosions/stylized_explosion_001/stylized_explosion_001_large_yellow/spritesheet.png" id="2_sheet"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_f0"]
@@ -74,11 +74,11 @@ animations = [{
 "speed": 20.0
 }]
 
-[node name="XiaopaoDevastatingHitVfx" type="Node2D"]
+[node name="XiaopaoDevastatingHitVfx" type="Node2D" unique_id=1139751955]
 z_index = 125
 script = ExtResource("1_script")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1925106319]
 texture_filter = 1
 scale = Vector2(1.85, 1.85)
 sprite_frames = SubResource("SpriteFrames_dev_hit")

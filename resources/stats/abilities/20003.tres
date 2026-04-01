@@ -1,60 +1,44 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://cocblaj8ga0v5"]
 
-[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
-[ext_resource type="Script" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
-[ext_resource type="Script" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]
-
 [ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1256.png" id="0_icon"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
+[ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
+[ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/levels/20003_lv1.tres" id="lvl_sync_1"]
+
 [sub_resource type="Resource" id="DamageScaling_1"]
 script = ExtResource("2_scaling")
-resource_local_to_scene = false
-resource_name = ""
-source = 0
 coefficient = 8
 
 [sub_resource type="Resource" id="DamageScaling_2"]
 script = ExtResource("2_scaling")
-resource_local_to_scene = false
-resource_name = ""
-source = 1
 coefficient = 1
+source = 1
 
 [sub_resource type="Resource" id="DamageCalculationStrategy_1"]
 script = ExtResource("3_strategy")
-resource_local_to_scene = false
-resource_name = ""
-damage_type = 0
-scalings = [SubResource("DamageScaling_1"), SubResource("DamageScaling_2")]
+scalings = Array[ExtResource("2_scaling")]([SubResource("DamageScaling_1"), SubResource("DamageScaling_2")])
 
 [resource]
 script = ExtResource("1_stats")
 inspector_growth_mode = true
+skill_id = &"20003"
 ability_name = "飞剑"
 icon = ExtResource("0_icon")
 description = "远程投掷武器"
 cooldown = 1.2
-damage_strategy = SubResource("DamageCalculationStrategy_1")
-parameters = {
-"knockback_force": 500.0,
-}
-
-skill_id = &"20003"
-
-is_passive = false
-
-
-tracking_range = 300.0
-
-ability_range = 100.0
-
 energy_cost = 20.0
-
-skill_type = &"active_skill"
-max_level = 1
+damage_strategy = SubResource("DamageCalculationStrategy_1")
+parameters = {}
 level_stats = {1: ExtResource("lvl_sync_1")}
 
 initial_level = 1
+
+max_level = 1
+
+skill_type = &"active_skill"
+
+is_passive = false
 
 windup_duration = 0.0
 
@@ -67,3 +51,7 @@ can_move_during_recovery = true
 sustained_energy_drain_per_second = 0.0
 
 sustained_energy_drain_per_basic_attack = 0.0
+
+tracking_range = 300.0
+
+ability_range = 100.0

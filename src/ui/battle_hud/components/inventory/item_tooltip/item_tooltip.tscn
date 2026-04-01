@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://d3og0ovfds1vc"]
 
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="1_theme"]
-[ext_resource type="Script" path="res://src/ui/battle_hud/components/inventory/item_tooltip/item_tooltip.gd" id="2_script"]
+[ext_resource type="Script" uid="uid://ckr42taxx8bbp" path="res://src/ui/battle_hud/components/inventory/item_tooltip/item_tooltip.gd" id="2_script"]
 
 [node name="ItemTooltipPanel" type="PanelContainer" unique_id=1 node_paths=PackedStringArray("title_label", "desc_label", "meta_label")]
 visible = false
@@ -41,5 +41,4 @@ autowrap_mode = 3
 [node name="TooltipMeta" type="Label" parent="TooltipMargin/TooltipVBox" unique_id=6]
 layout_mode = 2
 theme_type_variation = &"Label_16"
-text = ""
 autowrap_mode = 3

@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_base_effect"]
 [ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3_stat_eff"]
 [ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/modifier/stat_modifier.gd" id="4_mod"]
-[ext_resource type="Script" path="res://src/framework/buffs/effects/trail_effect.gd" id="5_trail"]
+[ext_resource type="Script" uid="uid://dxp7k8nan5q2w" path="res://src/framework/buffs/effects/trail_effect.gd" id="5_trail"]
 
 [sub_resource type="Resource" id="mod_spd"]
 script = ExtResource("4_mod")
@@ -27,19 +27,32 @@ script = ExtResource("1_buff_data")
 buff_id = &"1016"
 buff_name = "狂躁"
 description = "移动速度提升"
-buff_type = 0
 duration = 3.5
 effects = Array[ExtResource("2_base_effect")]([SubResource("eff_stat"), SubResource("eff_trail")])
-max_stacks = 1
-stack_behavior = 0
-is_dispellable = true
-show_float_text = true
 float_text_content = "加速"
+
 icon_path = ""
+
+buff_type = 0
+
+max_stacks = 1
+
+stack_behavior = 0
+
+is_dispellable = true
+
+show_float_text = true
+
 float_text_animation = ""
+
 float_text_color = Color(-1, -1, -1, -1)
+
 vfx_scene = ""
-sfx_apply = ""
-sfx_remove = ""
+
 vfx_offset = Vector2(0, 0)
+
 vfx_scale = Vector2(1, 1)
+
+sfx_apply = ""
+
+sfx_remove = ""

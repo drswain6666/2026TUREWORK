@@ -1,12 +1,11 @@
 [gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://ca5jmknu06y6v"]
 
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1229.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_effect_base"]
 [ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3_stat_effect"]
 [ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/modifier/stat_modifier.gd" id="4_modifier"]
 
-
-[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1229.png" id="0_icon"]
 [sub_resource type="Resource" id="mod_speed"]
 script = ExtResource("4_modifier")
 stat_type = 2
@@ -21,8 +20,8 @@ modifiers = Array[ExtResource("4_modifier")]([SubResource("mod_speed")])
 script = ExtResource("1_buff_data")
 buff_id = &"1007"
 buff_name = "暗影猎手"
-icon = ExtResource("0_icon")
 description = "移动速度+15%"
+icon = ExtResource("0_icon")
 icon_path = "res://assets/icon/Separated Files/64x64/fc1229.png"
 buff_type = 2
 duration = -1

@@ -108,7 +108,7 @@ func _activate_with_duration(context: AbilityContext) -> void:
 				_current_manifest.queue_free()
 			_current_manifest = null
 	else:
-		# 没有明确持续时间，等待 Manifest 自行销毁（如 SlashManifest 会在动画结束时销毁）
+		# 没有明确持续时间，等待 Manifest 自行销毁（如动画结束时 queue_free 的表现场景）
 		# 定期检查 Manifest 是否还存在
 		while _current_manifest != null and is_instance_valid(_current_manifest):
 			await get_tree().process_frame
@@ -127,8 +127,8 @@ func _get_duration(context: AbilityContext) -> float:
 		if params.has("duration"):
 			return params["duration"]
 
-	# 2. 检查 Manifest 场景路径：如果是即时技能（如 SlashManifest），不等待 duration
-	# 这些技能会在动画结束时自行销毁，不需要等待固定的 duration
+	# 2. 检查 Manifest 场景路径：路径含 slash/projectile 时视为即时表现，不等待 duration
+	# 这些场景通常在动画结束时自行销毁，不需要等待固定的 duration
 	if manifest_scene:
 		var scene_path = manifest_scene.resource_path
 		# 检查是否是即时技能类型（会在动画结束时自行销毁）

@@ -223,8 +223,8 @@ polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3), PackedInt32Arr
 outlines = Array[PackedVector2Array]([PackedVector2Array(-488, -512, 472, -512, 472, 456, -488, 448, -496, -520)])
 parsed_collision_mask = 1
 source_geometry_mode = 1
-agent_radius = 12.0
 cell_size = 4.0
+agent_radius = 12.0
 
 [node name="Map" type="Node2D" unique_id=1129037782]
 

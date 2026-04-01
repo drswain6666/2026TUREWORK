@@ -23,6 +23,16 @@ const _EnemyLODControllerScript = preload("res://src/framework/components/enemy_
 const _POST_KNOCKBACK_SEPARATION_STEPS: int = 8
 const _POST_KNOCKBACK_SEPARATION_STEP: float = 3.5
 
+## 将实体逻辑朝向对准 [param target]（用于近战出手前转身，与 [AbilityTargetSearcher.apply_facing_to_primary_target] 规则一致）。
+static func face_toward_target(ent: Entity, target: Node2D) -> void:
+	if ent == null or target == null or not is_instance_valid(target):
+		return
+	var tpos: Vector2 = target.get_physics_position() if target is Entity else target.global_position
+	var dir: Vector2 = (tpos - ent.get_physics_position()).normalized()
+	if dir.length() > 0.1:
+		ent.facing_direction = dir
+
+
 ## 初始化敌人基础状态并加入 enemy 分组。
 func _ready() -> void:
 	super._ready()

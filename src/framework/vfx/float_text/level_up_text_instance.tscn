@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://cpoxj8gqsygnb"]
+[gd_scene format=3 uid="uid://gnlh15de2m60"]
 
 [ext_resource type="Script" uid="uid://xkkgywq0rh5v" path="res://src/framework/vfx/float_text/float_text_instance.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
@@ -101,14 +101,14 @@ _data = {
 &"level_up_burst": SubResource("Animation_level_up_burst")
 }
 
-[node name="LevelUpTextInstance" type="Node2D"]
+[node name="LevelUpTextInstance" type="Node2D" unique_id=1382949526]
 z_index = 1000
 script = ExtResource("1_script")
 
-[node name="AnimOffset" type="Node2D" parent="."]
+[node name="AnimOffset" type="Node2D" parent="." unique_id=1970209066]
 scale = Vector2(1.05, 1.05)
 
-[node name="Label" type="Label" parent="AnimOffset"]
+[node name="Label" type="Label" parent="AnimOffset" unique_id=1735720860]
 texture_filter = 1
 offset_left = -100.0
 offset_top = -20.0
@@ -122,7 +122,5 @@ text = "飘字效果"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_level_up")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=577750127]
+libraries/ = SubResource("AnimationLibrary_level_up")

@@ -3,11 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpempd7qi2qy7"
-valid=false
+path="res://.godot/imported/Path_Middle.png-a5710be9fada3e9eb2f192cd73304edb.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/map/Cute_Fantasy_Free/Tiles/Path_Middle.png"
+dest_files=["res://.godot/imported/Path_Middle.png-a5710be9fada3e9eb2f192cd73304edb.ctex"]
 
 [params]
 

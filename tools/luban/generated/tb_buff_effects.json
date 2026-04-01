@@ -15,7 +15,7 @@
     "enabled": true,
     "param_key": "modifiers",
     "param_type": "json",
-    "param_value": "[{\"stat_type\": \"MAX_ENERGY\", \"layer\": \"PERCENT_ADD\", \"value\": -0.3}]"
+    "param_value": "[{\"stat_type\": \"MOVE_SPEED\", \"layer\": \"PERCENT_ADD\", \"value\": -0.3}]"
   },
   {
     "buff_id": "1003",
@@ -301,8 +301,26 @@
     "effect_order": 2,
     "effect_type": "trail_effect",
     "enabled": true,
-    "param_key": "",
-    "param_type": "",
-    "param_value": ""
+    "param_key": "ghost_interval",
+    "param_type": "float",
+    "param_value": "0.06"
+  },
+  {
+    "buff_id": "1016",
+    "effect_order": 2,
+    "effect_type": "trail_effect",
+    "enabled": true,
+    "param_key": "ghost_lifetime",
+    "param_type": "float",
+    "param_value": "0.28"
+  },
+  {
+    "buff_id": "1016",
+    "effect_order": 2,
+    "effect_type": "trail_effect",
+    "enabled": true,
+    "param_key": "ghost_color",
+    "param_type": "string",
+    "param_value": "Color(1, 0.55, 0.2, 0.55)"
   }
 ]

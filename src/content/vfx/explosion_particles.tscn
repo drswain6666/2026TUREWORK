@@ -1,15 +1,15 @@
-[gd_scene load_steps=2 format=3 uid="uid://c41q07lm4362u"]
+[gd_scene format=3 uid="uid://c41q07lm4362u"]
 
 [sub_resource type="Curve" id="Curve_ukfys"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[node name="explosion" type="Node2D"]
+[node name="explosion" type="Node2D" unique_id=994131270]
 
-[node name="CPUParticles2D" type="CPUParticles2D" parent="."]
-one_shot = true
+[node name="CPUParticles2D" type="CPUParticles2D" parent="." unique_id=116892948]
 amount = 60
 lifetime = 0.5
+one_shot = true
 explosiveness = 1.0
 spread = 180.0
 gravity = Vector2(0, 0)

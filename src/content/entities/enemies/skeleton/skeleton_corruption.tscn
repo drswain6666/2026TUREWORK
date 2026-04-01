@@ -1,13 +1,13 @@
-[gd_scene format=3 uid="uid://la1p7ldd2n1j"]
+[gd_scene format=3 uid="uid://dnd00ypdp1ltr"]
 
-[ext_resource type="Shader" uid="uid://d36k77idc43f0" path="res://src/framework/shaders/entity.gdshader" id="1_2di4e"]
+[ext_resource type="Shader" uid="uid://dbjmigbqiyppf" path="res://src/framework/shaders/entity_recolor.gdshader" id="1_2di4e"]
 [ext_resource type="Script" uid="uid://ddne0qg3wc4sl" path="res://src/framework/entities/enemy.gd" id="1_mb7nf"]
 [ext_resource type="Script" uid="uid://cd882m6873c6j" path="res://src/framework/entities/enemy_visual.gd" id="2_visual"]
 [ext_resource type="Script" uid="uid://dml80icbdg7ls" path="res://src/framework/abilities/base/ability_controller.gd" id="5_d7bxq"]
-[ext_resource type="PackedScene" uid="uid://stashcorruption01" path="res://src/content/abilities/instances/enemy/skeleton_stash_corruption.tscn" id="6_lm2m6"]
+[ext_resource type="PackedScene" uid="uid://bl6bl8s66uafw" path="res://src/content/abilities/instances/enemy/skeleton_stash_corruption.tscn" id="6_lm2m6"]
 [ext_resource type="PackedScene" uid="uid://df7mjlhl8x386" path="res://src/content/vfx/hit_particles.tscn" id="7_jafab"]
 [ext_resource type="Script" uid="uid://dxrpi2hjaj7tl" path="res://src/framework/components/pathfinding.gd" id="10_tgcwm"]
-[ext_resource type="Resource" path="res://resources/stats/enemies/40005.tres" id="12_stats_res"]
+[ext_resource type="Resource" uid="uid://ci4wpu3gonfyp" path="res://resources/stats/enemies/40005.tres" id="12_stats_res"]
 [ext_resource type="Script" uid="uid://qwhp10hubtcj" path="res://src/framework/components/health_component.gd" id="13_health"]
 [ext_resource type="Script" uid="uid://cppidkpmix460" path="res://src/framework/components/mover_component.gd" id="14_mover"]
 [ext_resource type="Script" uid="uid://cv55q2fa1c8lp" path="res://src/framework/components/state_machine/fsm.gd" id="15_fsm"]
@@ -23,7 +23,7 @@
 [ext_resource type="Script" uid="uid://dxe6yvkhcqq17" path="res://src/framework/components/shadow_component.gd" id="23_shadow"]
 [ext_resource type="Script" uid="uid://cr4aa6ueqcrpw" path="res://src/framework/components/overhead_vitals_bar_component.gd" id="24_overhead_bar_comp"]
 [ext_resource type="Script" path="res://src/framework/components/cc_component.gd" id="25_cc_comp"]
-[ext_resource type="Script" path="res://src/content/entities/enemies/states/enemy_knockback.gd" id="26_kb_state"]
+[ext_resource type="Script" uid="uid://bnsk6dglmfc4a" path="res://src/content/entities/enemies/states/enemy_knockback.gd" id="26_kb_state"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_kjshh"]
 
@@ -38,6 +38,11 @@ shader_parameter/outline_width = 1.0
 shader_parameter/is_highlighted = false
 shader_parameter/base_outline_color = Color(0, 0, 0, 1)
 shader_parameter/base_outline_width = 0.0
+shader_parameter/recolor_enabled = true
+shader_parameter/recolor_hue_shift = 0.28
+shader_parameter/recolor_saturation_mul = 1.15
+shader_parameter/recolor_value_mul = 0.95
+shader_parameter/recolor_tint = Color(0.75, 1, 0.82, 1)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_a1c0t"]
 atlas = ExtResource("18_j4od4")
@@ -372,8 +377,9 @@ friction = 300.0
 [node name="CCComponent" type="Node" parent="Components" unique_id=277001001]
 script = ExtResource("25_cc_comp")
 
-[node name="AbilityController" type="Node" parent="Components" unique_id=1930373327]
+[node name="AbilityController" type="Node" parent="Components" unique_id=1930373327 node_paths=PackedStringArray("passive_ability")]
 script = ExtResource("5_d7bxq")
+passive_ability = NodePath("")
 metadata/_custom_type_script = "uid://cp6ya7fsfvppx"
 
 [node name="SkeletonStash" parent="Components/AbilityController" unique_id=1867471565 instance=ExtResource("6_lm2m6")]

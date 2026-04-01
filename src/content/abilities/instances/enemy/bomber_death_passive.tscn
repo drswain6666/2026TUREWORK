@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://cl0m8g187w3le"]
+
+[ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ability"]
+[ext_resource type="Resource" uid="uid://00v72is8bqic" path="res://resources/stats/abilities/20016.tres" id="2_stats"]
+[ext_resource type="Script" uid="uid://dva0hcof180qc" path="res://src/framework/abilities/components/ability_passive_death_explosion.gd" id="3_comp"]
+[ext_resource type="PackedScene" uid="uid://8o8ks7mj8m88" path="res://src/content/vfx/death_explosion_spritesheet_vfx.tscn" id="4_vfx"]
+[ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="5_hbs"]
+
+[node name="BomberDeathPassive" type="Node" unique_id=1930164648]
+script = ExtResource("1_ability")
+stats = ExtResource("2_stats")
+
+[node name="HitboxSpawner" type="Node2D" parent="." unique_id=1930164649]
+script = ExtResource("5_hbs")
+shape_type = 1
+center_offset = Vector2(0, 10)
+radius = 100.0
+metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"
+
+[node name="AbilityPassiveDeathExplosion" type="Node" parent="." unique_id=255986170]
+script = ExtResource("3_comp")
+explosion_vfx_scene = ExtResource("4_vfx")

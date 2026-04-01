@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://b21ba0summon"]
 
-[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
-
 [ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1287.png" id="0_icon"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/levels/20990_lv1.tres" id="lvl_sync_1"]
+
 [resource]
 script = ExtResource("1_stats")
 inspector_growth_mode = true
@@ -13,24 +13,28 @@ icon = ExtResource("0_icon")
 description = "在技能范围内召唤骷髅"
 cooldown = 8.0
 windup_duration = 0.35
-active_duration = 0.05
+active_duration = 0.1
 recovery_duration = 0.45
 tracking_range = 900.0
 ability_range = 200.0
-energy_cost = 0.0
 parameters = {
 "summon_count": 2,
 "summon_monster_id": 40001,
 "summon_monster_level": 1,
 }
-skill_type = &"active_skill"
-initial_level = 1
-max_level = 1
 level_stats = {1: ExtResource("lvl_sync_1")}
+
+initial_level = 1
+
+max_level = 1
+
+skill_type = &"active_skill"
 
 is_passive = false
 
 can_move_during_recovery = true
+
+energy_cost = 0.0
 
 sustained_energy_drain_per_second = 0.0
 

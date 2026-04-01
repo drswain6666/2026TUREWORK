@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-01T05:59:48.625138+00:00",
+  "generated_at": "2026-04-01T13:38:14.841947+00:00",
   "progression_constants": {
     "upgrade_cost_constant": 1,
     "initial_skill_points": 1,
@@ -20,7 +20,7 @@
       "is_passive": false,
       "cooldown": 5.0,
       "windup_duration": 0.0,
-      "active_duration": 0.0,
+      "active_duration": 0.1,
       "recovery_duration": 0.0,
       "can_move_during_recovery": true,
       "energy_cost": 0.0,
@@ -40,8 +40,7 @@
           },
           {
             "sub_resource_id": "DamageScaling_2",
-            "source": 1,
-            "coefficient": 1.0
+            "source": 1
           }
         ]
       },
@@ -59,9 +58,9 @@
       "description": "骷髅投掷骨簇",
       "is_passive": false,
       "cooldown": 1.2,
-      "windup_duration": 0.0,
-      "active_duration": 0.0,
-      "recovery_duration": 0.0,
+      "windup_duration": 0.5,
+      "active_duration": 0.1,
+      "recovery_duration": 0.1,
       "can_move_during_recovery": true,
       "energy_cost": 0.0,
       "sustained_energy_drain_per_second": 0.0,
@@ -80,8 +79,7 @@
           },
           {
             "sub_resource_id": "DamageScaling_2",
-            "source": 1,
-            "coefficient": 1.0
+            "source": 1
           }
         ]
       },
@@ -789,7 +787,7 @@
       "is_passive": false,
       "cooldown": 8.0,
       "windup_duration": 0.35,
-      "active_duration": 0.05,
+      "active_duration": 0.1,
       "recovery_duration": 0.45,
       "can_move_during_recovery": true,
       "energy_cost": 0.0,
@@ -806,11 +804,6 @@
           {
             "sub_resource_id": "DamageScaling_1",
             "coefficient": 0.0
-          },
-          {
-            "sub_resource_id": "DamageScaling_2",
-            "source": 1,
-            "coefficient": 1.0
           }
         ]
       },
@@ -833,7 +826,7 @@
       "is_passive": false,
       "cooldown": 5.0,
       "windup_duration": 0.15,
-      "active_duration": 0.05,
+      "active_duration": 0.1,
       "recovery_duration": 0.25,
       "can_move_during_recovery": true,
       "energy_cost": 0.0,
@@ -850,15 +843,47 @@
           {
             "sub_resource_id": "DamageScaling_1",
             "coefficient": 0.0
-          },
-          {
-            "sub_resource_id": "DamageScaling_2",
-            "source": 1,
-            "coefficient": 1.0
           }
         ]
       },
       "parameters": {}
+    },
+    "20016": {
+      "skill_id": "20016",
+      "initial_level": 1,
+      "max_level": 1,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/20016_lv1.tres"
+      },
+      "skill_type": "passive_ability",
+      "skill_name": "自爆",
+      "description": "被动：死亡时对周围造成范围伤害。",
+      "is_passive": true,
+      "cooldown": 0.0,
+      "windup_duration": 0.1,
+      "active_duration": 0.1,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 0.0,
+      "sustained_energy_drain_per_second": 0.0,
+      "sustained_energy_drain_per_basic_attack": 0.0,
+      "tracking_range": 300.0,
+      "ability_range": 100.0,
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc1264.png",
+      "stats_path": "res://resources/stats/abilities/20016.tres",
+      "ability_scene_path": "res://src/content/abilities/instances/enemy/bomber_death_passive.tscn",
+      "damage_strategy": {
+        "sub_resource_id": "DamageCalculationStrategy_1",
+        "scalings": [
+          {
+            "sub_resource_id": "DamageScaling_1",
+            "coefficient": 45.0
+          }
+        ]
+      },
+      "parameters": {
+        "knockback_force": 300.0
+      }
     }
   },
   "bindings": [
@@ -1029,6 +1054,27 @@
       "slot_name": "slot_4",
       "skill_id": "21115",
       "skill_scene_path": "res://src/content/heroes/xiaopao/abilities/devastating_shot.tscn"
+    },
+    {
+      "owner_id": "bomber",
+      "owner_scene_path": "res://src/content/entities/enemies/bomber/bomber.tscn",
+      "slot_name": "passive_ability",
+      "skill_id": "20016",
+      "skill_scene_path": "res://src/content/abilities/instances/enemy/bomber_death_passive.tscn"
+    },
+    {
+      "owner_id": "skeleton",
+      "owner_scene_path": "res://src/content/entities/enemies/skeleton/skeleton.tscn",
+      "slot_name": "passive_ability",
+      "skill_id": "20016",
+      "skill_scene_path": "res://src/content/abilities/instances/enemy/bomber_death_passive.tscn"
+    },
+    {
+      "owner_id": "skeleton_corruption",
+      "owner_scene_path": "res://src/content/entities/enemies/skeleton/skeleton_corruption.tscn",
+      "slot_name": "passive_ability",
+      "skill_id": "20016",
+      "skill_scene_path": "res://src/content/abilities/instances/enemy/bomber_death_passive.tscn"
     }
   ]
 }

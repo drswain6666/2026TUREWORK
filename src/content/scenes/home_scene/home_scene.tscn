@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://did67af7jfllu"]
+[gd_scene format=3 uid="uid://did67af7jfllu"]
 
-[ext_resource type="PackedScene" path="res://src/ui/screens/home_menu/home_menu.tscn" id="1_home_menu"]
+[ext_resource type="PackedScene" uid="uid://cnqq2gw2adsmp" path="res://src/ui/screens/home_menu/home_menu.tscn" id="1_home_menu"]
 
-[node name="HomeScene" type="Control"]
+[node name="HomeScene" type="Control" unique_id=1482065074]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -10,4 +10,5 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="HomeMenu" parent="." instance=ExtResource("1_home_menu")]
+[node name="HomeMenu" parent="." unique_id=867404866 instance=ExtResource("1_home_menu")]
+layout_mode = 1

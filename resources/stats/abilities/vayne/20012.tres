@@ -17,6 +17,8 @@ icon = ExtResource("1_qxpgc")
 description = "向鼠标方向翻滚，强化下次攻击"
 cooldown = 3.0
 energy_cost = 30.0
+tracking_range = 0.0
+ability_range = 0.0
 parameters = {}
 max_level = 5
 level_stats = {1: ExtResource("lvl_sync_1"), 2: ExtResource("lvl_sync_2"), 3: ExtResource("lvl_sync_3"), 4: ExtResource("lvl_sync_4"), 5: ExtResource("lvl_sync_5")}
@@ -38,7 +40,3 @@ can_move_during_recovery = true
 sustained_energy_drain_per_second = 0.0
 
 sustained_energy_drain_per_basic_attack = 0.0
-
-tracking_range = 0.0
-
-ability_range = 0.0

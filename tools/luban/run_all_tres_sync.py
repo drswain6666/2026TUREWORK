@@ -5,6 +5,33 @@ import sys
 from pathlib import Path
 
 
+def _configure_stdio_utf8() -> None:
+    ## Windows 默认控制台常为 GBK，直接 print 含生僻 Unicode 的子进程日志会 UnicodeEncodeError。
+    for stream in (sys.stdout, sys.stderr):
+        reconf = getattr(stream, "reconfigure", None)
+        if callable(reconf):
+            try:
+                reconf(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
+def _print_subprocess_chunk(text: str) -> None:
+    if not text:
+        return
+    chunk: str = text.strip()
+    if not chunk:
+        return
+    try:
+        print(chunk)
+    except UnicodeEncodeError:
+        try:
+            sys.stdout.buffer.write((chunk + "\n").encode("utf-8", errors="replace"))
+            sys.stdout.buffer.flush()
+        except Exception:
+            print(chunk.encode("ascii", errors="replace").decode("ascii"))
+
+
 SYSTEM_RULES = [
     {
         "name": "buff",
@@ -122,9 +149,9 @@ def _run_one(repo_root: Path, python_exe: Path, rule: dict) -> int:
         check=False,
     )
     if proc.stdout:
-        print(proc.stdout.strip())
+        _print_subprocess_chunk(proc.stdout)
     if proc.stderr:
-        print(proc.stderr.strip())
+        _print_subprocess_chunk(proc.stderr)
     if proc.returncode == 0:
         print(f"[DONE] .tres sync success: {rule['name']}")
     else:
@@ -133,6 +160,7 @@ def _run_one(repo_root: Path, python_exe: Path, rule: dict) -> int:
 
 
 def main() -> int:
+    _configure_stdio_utf8()
     repo_root = _repo_root()
     python_exe = _python_exe(repo_root)
 

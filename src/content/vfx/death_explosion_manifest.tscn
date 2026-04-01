@@ -1,12 +1,10 @@
-[gd_scene load_steps=3 format=3 uid="uid://b8death_expl_manifest"]
+[gd_scene format=3 uid="uid://c8irdpa4udtrq"]
 
 [ext_resource type="Script" path="res://src/content/vfx/death_explosion_manifest.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://c41q07lm4362u" path="res://src/content/vfx/explosion_particles.tscn" id="2_vfx"]
 
-[node name="DeathExplosionManifest" type="Node2D"]
+[node name="DeathExplosionManifest" type="Node2D" unique_id=1261325592]
 script = ExtResource("1_script")
-effect_radius = 88.0
-damage_amount = 45.0
 linger_seconds = 0.45
 
-[node name="Fx" parent="." instance=ExtResource("2_vfx")]
+[node name="Fx" parent="." unique_id=1221422515 instance=ExtResource("2_vfx")]

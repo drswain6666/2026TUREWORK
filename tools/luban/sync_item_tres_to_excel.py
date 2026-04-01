@@ -3,7 +3,8 @@ from __future__ import annotations
 
 
 def main() -> int:
-    print("[INFO] sync_item_tres_to_excel: 尚未实现，当前以 resources/stats/items 下 .tres 为运行时权威数据源。")
+    ## 仅用 ASCII，避免经 Godot/GBK 管道打印子进程输出时乱码。
+    print("[INFO] sync_item_tres_to_excel: stub; items under resources/stats/items/ are runtime source (no Excel writeback).")
     return 0
 
 

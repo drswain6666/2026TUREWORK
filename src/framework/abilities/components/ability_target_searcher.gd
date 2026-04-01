@@ -214,31 +214,36 @@ func _is_target_in_range(target: Variant, context: AbilityContext) -> bool:
 	return distance <= ability_range
 
 
+## 根据 [param context.targets] 的首个目标，把施法者 [member Entity.facing_direction] 指向该目标。
+## [br][b]必须调用场景：[/b][AbilityController] 已预填目标时会跳过 [method activate]，但仍需对齐朝向。
+func apply_facing_to_primary_target(context: AbilityContext) -> void:
+	if not context or not context.caster or context.targets.is_empty():
+		return
+	var first_target: Variant = context.targets[0]
+	var target_pos: Vector2
+	if first_target is Entity:
+		target_pos = first_target.get_physics_position()
+	elif first_target is Node2D:
+		target_pos = first_target.global_position
+	elif first_target is Vector2:
+		target_pos = first_target
+	else:
+		return
+	if target_pos == Vector2.ZERO:
+		return
+	var caster_pos: Vector2
+	if context.caster is Entity:
+		caster_pos = context.caster.get_physics_position()
+	else:
+		caster_pos = context.caster.global_position
+	var dir: Vector2 = (target_pos - caster_pos).normalized()
+	if dir.length() > 0.1:
+		context.caster.facing_direction = dir
+
+
 func _activate(context: AbilityContext) -> void:
 	# 激活时自动搜索并填充 context
 	var targets = search_targets(context)
 	if targets.size() > 0:
 		context.targets = targets
-		
-		# 自动同步施法者朝向到首个目标
-		var first_target = targets[0]
-		var target_pos: Vector2
-		
-		if first_target is Entity:
-			target_pos = first_target.get_physics_position()
-		elif first_target is Node2D:
-			target_pos = first_target.global_position
-		elif first_target is Vector2:
-			target_pos = first_target
-		else:
-			return
-
-		if context.caster and target_pos != Vector2.ZERO:
-			var caster_pos: Vector2
-			if context.caster is Entity:
-				caster_pos = context.caster.get_physics_position()
-			else:
-				caster_pos = context.caster.global_position
-			var dir = (target_pos - caster_pos).normalized()
-			if dir.length() > 0.1:
-				context.caster.facing_direction = dir
+	apply_facing_to_primary_target(context)

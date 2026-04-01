@@ -32,7 +32,7 @@
 | `stats_path` | string | **本行等级对应的 `AbilityStats` 资源**（`.tres`），`res://` 路径；导表会用来对齐等级切片。 |
 | `ability_scene_path` | string | **技能逻辑/表现场景**（`.tscn`），内含 `Ability` 与子组件（目标选择、伤害、特效等）。 |
 | `damage_strategy_json` | string | **伤害如何计算**的 JSON（基础伤害、攻击力加成、缩放来源等）。结构需与同项目已有技能一致；不懂时可**复制同类技能再改数**。与 `AbilityStats.damage_strategy` 对应。 |
-| `parameters_json` | string | **扩展参数**：JSON 字符串。**通用玩法参数**（半径、速度等）与 **持续技专用参数**（见下文 **「parameters_json 详解」**）都写在这里；**不要**在表里为持续技再开单独列。 |
+| `parameters_json` | string | **扩展参数**：JSON 字符串。**通用玩法参数**（仅填程序/组件已接线的键，见下文）与 **持续技专用参数**（见 **「parameters_json 详解」**）都写在这里；**不要**在表里为持续技再开单独列。 |
 
 ---
 
@@ -53,7 +53,7 @@
 
 ### `parameters_json` 详解（策划重点）
 
-`parameters_json` 是一个 **JSON 对象**字符串，例如：`{"radius":80,"speed":600}` 或持续技专用键组合。
+`parameters_json` 是一个 **JSON 对象**字符串，例如：`{"knockback_force":120}` 或与持续技键组合。
 
 #### 1）持续开关技专用键（仅当 `skill_type = sustained_skill` 时必配核心项）
 
@@ -81,15 +81,25 @@
 
 #### 2）通用玩法参数（按技能组件需要选填）
 
-下列键进入 `AbilityStats.parameters`，供**投射物、范围伤害、击退**等组件读取；**键名需与程序/场景约定一致**，不需要的键可省略。
+下列键进入 `AbilityStats.parameters`。**检视器「高级属性」**与下表「当前内容在用」一致，避免误以为全技能都要填。
 
-| JSON 键（常见） | 含义提示 |
-|-----------------|----------|
-| `radius` / `aoe_radius` | 范围类技能的作用半径（像素或逻辑单位，以组件为准）。 |
-| `speed` | 投射物移动速度等。 |
-| `duration` | 持续效果、地面残留等持续时间（秒）。 |
-| `knockback_force` | 击退力度（Hitbox / 伤害组件侧读取，勿与特效数据混放）。 |
-| `damage` / `base_damage` | **遗留 fallback**，优先用 `damage_strategy_json` 配伤害。 |
+**伤害与范围**：常规技能伤害一律走 **`damage_strategy_json`** / `AbilityStats.damage_strategy`；**不要**用 `parameters` 填伤害数字。若缺策略，`HitboxSpawner` 仅使用场景上的 **`damage_fallback`**，**不会**再读 `parameters` 里的 `damage` / `base_damage`（已移除）。
+
+| JSON 键 | 当前内容是否在用（示例） | 说明 |
+|---------|--------------------------|------|
+| `knockback_force` | 是（如自爆 `20016` 等级 `.tres`） | `HitboxSpawner` / `AbilityApplyDamage` / `AbilityKnockbackTarget` 可读。 |
+| `summon_monster_id` / `summon_count` / `summon_monster_level` | 是（召唤 `20990`） | 技能场景须挂 `AbilitySummonEnemies`。 |
+
+**框架仍可能用到的 `parameters` 键**（当前仓库技能数据多未填；与伤害无关的见下表）：
+
+| JSON 键 | 读取方（代码） |
+|---------|----------------|
+| `duration` | `AbilitySpawnManifest` + `use_toggle_control` 时可覆盖表现层秒数（如盖伦 E 当前用组件默认 `duration`，`parameters` 为空）。 |
+| `shield_value` / `shield_duration` | `AbilityApplyShield` 在组件导出为 0 时回退（如薇恩 Q 护盾写在场景 `shield_value`/`duration`）。 |
+| `push_back_distance` / `push_back_duration` | `AbilityPushBack` 在组件距离/时间为 0 时回退（如火箭跳跃写在场景导出）。 |
+| `passive_splash_radius` | `AbilityEmbeddedKillSplash` 无子节点 `HitboxSpawner` 模板时的圆半径回退（小炮 E 已配子节点形状，不走此键）。 |
+
+**说明**：`attack_scaling` 仅出现在未接线的 `DamageCalculator.calculate_damage*` 路径，**不要**指望 `parameters_json` 生效；攻击力段用 `damage_strategy_json`。
 
 **注意**：同一 `parameters_json` 里可以**同时**包含「持续技专用键」与「通用键」，例如持续扣蓝相关：
 
@@ -140,7 +150,7 @@
 ### 主动技能某一等级
 
 - `skill_type = active_skill`
-- 填 `cooldown`、`energy_cost`、`ability_range` 等；`parameters_json` 按需填范围/速度等。
+- 填 `cooldown`、`energy_cost`、`ability_range` 等；`parameters_json` 仅按需填组件实际读取的键（见上文通用参数表）。
 - `damage_strategy_json` 复制同类改数。
 
 ### 普攻

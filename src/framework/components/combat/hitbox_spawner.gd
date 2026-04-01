@@ -5,6 +5,7 @@ extends Node2D
 ## 伤害判定盒生成器 (Hitbox Spawner)
 ## 负责在运行时动态生成 Hitbox 和 CollisionPolygon2D。
 ## 支持在编辑器中预览形状，并由 AbilityManifest 从数据配置中驱动。
+## 挂在 [Ability] 下且由 [member Ability.hitbox_toggle] 自动管理时：若技能子节点含 [AbilityPassiveDeathExplosion]，会自动走「瞬时扫重叠 + 施法者世界中心挂关卡层」自爆路径；手雷/溅射等 Manifest 仍可对 [method spawn_hitbox] 显式传入 [code]pulse_overlap_only[/code]。
 
 enum ShapeType {
 	SECTOR,    ## 扇形
@@ -43,10 +44,17 @@ enum TargetMode {
 		rotation_offset_deg = value
 		queue_redraw()
 
+## 为 true 时，判定盒朝向仅取 [member Entity.facing_direction] 的左右符号（水平朝左/右），
+## 避免目标在斜上方/下方时出现扇形与挥剑表现不一致。依赖鼠标/全向瞄准的技能请保持 false。
+@export var snap_hitbox_to_cardinal_facing: bool = false:
+	set(value):
+		snap_hitbox_to_cardinal_facing = value
+		queue_redraw()
+
 # --- 尺寸参数 ---
 @export_group("尺寸参数")
 
-## 备用伤害（当没有 damage_strategy 时使用，仅用于 fallback）
+## 无 [member AbilityStats.damage_strategy] 时写入 Hitbox 的固定伤害（场景级调试/临时盒；常规技能应配置策略）
 @export var damage_fallback: float = 10.0
 
 ## 备用击退力：当 [AbilityStats.parameters] 未提供正数 [code]knockback_force[/code] 时使用（场景级覆盖）
@@ -73,6 +81,14 @@ const DEFAULT_HIT_EFFECT_PATH := "res://resources/system/hit_effects/standard_hi
 		rect_size = value
 		queue_redraw()
 
+@export_group("调试")
+## 为真时仅在 [method spawn_hitbox]（及 Ability 自动模式下每次开启判定盒）时，给对应 [Hitbox] 挂上轮廓线；**不会**在进场景后一直画在 Spawner 上。
+## 若编辑器中已开启「调试 → 可见碰撞形状 / Visible Collision Shapes」，[member SceneTree.debug_collisions_hint] 会为碰撞体再画一层，与本线叠成「双圈」，此时将自动跳过本线，仅保留引擎绘制。
+@export var debug_preview_hitbox_in_game: bool = false:
+	set(value):
+		debug_preview_hitbox_in_game = value
+		queue_redraw()
+
 
 ## 从另一 Spawner 复制形状、目标模式与 fallback（用于运行时克隆编辑器内摆好的模板，如内嵌被动爆炸）。
 func copy_shape_settings_from(other: HitboxSpawner) -> void:
@@ -82,6 +98,7 @@ func copy_shape_settings_from(other: HitboxSpawner) -> void:
 	shape_type = other.shape_type
 	center_offset = other.center_offset
 	rotation_offset_deg = other.rotation_offset_deg
+	snap_hitbox_to_cardinal_facing = other.snap_hitbox_to_cardinal_facing
 	radius = other.radius
 	sector_angle = other.sector_angle
 	rect_size = other.rect_size
@@ -95,11 +112,21 @@ var spawned_hitbox: Hitbox
 
 ## 自动管理模式下的活动 Hitbox (用于直接挂载在 Ability 下的情况)
 var active_hitbox: Hitbox
+## 当前 [member active_hitbox] 是否挂在世界层且不应再按施法者每帧同步（如 [AbilityPassiveDeathExplosion] 自爆路径）。
+var _world_detached_active_hitbox: bool = false
+
+
+func _wants_custom_game_hitbox_outline() -> bool:
+	if Engine.is_editor_hint() or not debug_preview_hitbox_in_game:
+		return false
+	var st := get_tree()
+	return st == null or not st.debug_collisions_hint
+
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	set_process(false)
+	_update_process_for_active_hitbox_sync()
 	# 检查是否直接挂载在 Ability 下，开启自动管理模式
 	var p = get_parent()
 	if p is Ability:
@@ -107,38 +134,143 @@ func _ready() -> void:
 		# 初始状态同步
 		_on_ability_hitbox_toggle(p.hitbox_toggle)
 
+
+func _pulse_hitbox_owner_group() -> StringName:
+	return StringName("pulse_hb_spawner_%d" % get_instance_id())
+
+
+func _ability_has_passive_death_explosion(ability: Ability) -> bool:
+	if ability == null:
+		return false
+	for child: Node in ability.get_children():
+		if child is AbilityPassiveDeathExplosion:
+			return true
+	return false
+
+
+func _exit_tree() -> void:
+	if Engine.is_editor_hint():
+		return
+	# 瞬时世界判定盒按本 Spawner 实例分组扫尾；非该路径的盒未进组。退出时若仍持有 active_hitbox 须 queue_free，否则调试圈/盒可残留。
+	var tree := get_tree()
+	var gn: StringName = _pulse_hitbox_owner_group()
+	if tree:
+		var nodes: Array[Node] = tree.get_nodes_in_group(gn)
+		for n: Node in nodes:
+			if n is Hitbox and is_instance_valid(n):
+				n.queue_free()
+	if active_hitbox != null and is_instance_valid(active_hitbox):
+		active_hitbox.queue_free()
+	active_hitbox = null
+	_world_detached_active_hitbox = false
+	set_process(false)
+
+
+func _update_process_for_active_hitbox_sync() -> void:
+	var need_process: bool = (
+		active_hitbox != null
+		and is_instance_valid(active_hitbox)
+		and _is_hitbox_world_pose_from_caster()
+		and not _world_detached_active_hitbox
+	)
+	set_process(need_process)
+
+
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
-	# 自动跟随实体的朝向旋转 (仅在自动管理模式下生效)
-	if active_hitbox and is_instance_valid(active_hitbox):
-		var ent = _get_caster_entity()
-		if ent and ent.facing_direction.length() > 0.01:
-			# 如果 Hitbox 的父节点是 Entity，需要加上配置的旋转偏移
-			active_hitbox.rotation = ent.facing_direction.angle() + deg_to_rad(rotation_offset_deg)
+	# 自动跟随施法者本地变换（挂到 Entity 下时生效；复用同一 Hitbox 时每帧对齐朝向）
+	if active_hitbox and is_instance_valid(active_hitbox) and _is_hitbox_world_pose_from_caster():
+		var ent := _get_caster_entity()
+		if ent:
+			_sync_active_hitbox_transform(ent)
 
-func _on_ability_hitbox_toggle(state: bool):
+func _on_ability_hitbox_toggle(state: bool) -> void:
 	if state:
-		# 自动获取阵营
-		var team = "Neutral"
-		var ent = _get_caster_entity()
-		var hurtbox = ent.get_component(Hurtbox)
-		if ent and hurtbox:
-			team = hurtbox.team
+		var team: String = "Neutral"
+		var ent: Entity = _get_caster_entity()
+		if ent:
+			var hurtbox: Hurtbox = ent.get_component(Hurtbox) as Hurtbox
+			if hurtbox:
+				team = hurtbox.team
+
+		var ab: Ability = (get_parent() as Ability) if get_parent() is Ability else null
+		var instant_overlap: bool = _ability_has_passive_death_explosion(ab)
+		var world_center: Vector2 = Vector2.ZERO
+		var use_world: bool = false
+		if instant_overlap:
+			if ent:
+				world_center = ent.global_position
+				use_world = true
+			else:
+				push_warning("[HitboxSpawner] 死亡自爆类技能需要施法者实体以放置世界层判定盒，未找到，回退为挂到施法者子树")
 
 		if not active_hitbox:
-			active_hitbox = spawn_hitbox(team)
+			active_hitbox = spawn_hitbox(
+				team, ab, ent, instant_overlap, world_center, instant_overlap and use_world
+			)
+			if active_hitbox == null:
+				return
+			_world_detached_active_hitbox = instant_overlap and use_world
+			if instant_overlap:
+				_pulse_resolve_overlaps_after_spawn(active_hitbox)
 		else:
-			# 每次开启时重新同步一次战斗数据，防止数值在运行时变化没更新
 			_refresh_hitbox_data(active_hitbox)
-		
+			if ent:
+				_sync_active_hitbox_transform(ent)
+			# 复用同一 Hitbox 时不会再次触发 [signal Node.tree_entered]，需补挂调试线。
+			# 新创建的盒仅在 [method spawn_hitbox] 内用 [code]tree_entered[/code] 挂线，避免与这里同帧双挂两条 [DebugHitboxPreview]。
+			_ensure_debug_outline_on_hitbox(active_hitbox)
+
 		active_hitbox.set_deferred("monitoring", true)
 		active_hitbox.set_deferred("monitorable", true)
+		_update_process_for_active_hitbox_sync()
 	else:
 		if active_hitbox:
 			active_hitbox.set_deferred("monitoring", false)
 			active_hitbox.set_deferred("monitorable", false)
-		set_process(false)
+			var ab_off: Ability = (get_parent() as Ability) if get_parent() is Ability else null
+			if _ability_has_passive_death_explosion(ab_off):
+				var hb: Hitbox = active_hitbox
+				active_hitbox = null
+				_world_detached_active_hitbox = false
+				if is_instance_valid(hb):
+					hb.queue_free()
+		_update_process_for_active_hitbox_sync()
+
+
+func _pulse_resolve_overlaps_after_spawn(hitbox: Hitbox) -> void:
+	await get_tree().process_frame
+	await get_tree().physics_frame
+	if is_instance_valid(hitbox):
+		hitbox.apply_overlapping_hurtboxes_now()
+
+
+func _is_hitbox_world_pose_from_caster() -> bool:
+	var ent := _get_caster_entity()
+	return ent != null and not (get_parent() is Node2D)
+
+
+## Hitbox 挂在施法者 [Entity] 上时，同步本地 position / rotation（与 [method spawn_hitbox] 规则一致）。
+func _sync_active_hitbox_transform(caster: Entity) -> void:
+	if not active_hitbox or not is_instance_valid(active_hitbox) or not caster:
+		return
+	active_hitbox.position = center_offset + position
+	active_hitbox.rotation = _resolve_hitbox_forward_angle_rad(caster)
+
+
+func _resolve_hitbox_forward_angle_rad(caster: Entity) -> float:
+	if not caster or caster.facing_direction.length() <= 0.01:
+		return deg_to_rad(rotation_offset_deg)
+	var base_angle: float
+	if snap_hitbox_to_cardinal_facing:
+		var sx := signf(caster.facing_direction.x)
+		var horiz: Vector2 = Vector2.RIGHT if absf(sx) < 0.0001 else Vector2(sx, 0.0)
+		base_angle = horiz.angle()
+	else:
+		base_angle = caster.facing_direction.angle()
+	return base_angle + deg_to_rad(rotation_offset_deg)
+
 
 ## 内部方法：递归向上寻找负责施法的实体
 func _get_caster_entity() -> Entity:
@@ -198,14 +330,7 @@ func _refresh_hitbox_data(hitbox: Hitbox):
 			hitbox.damage_amount = 0.0  # 占位值
 			hitbox.damage_strategy = strategy
 	else:
-		# Fallback：使用旧逻辑（从 parameters 读取或使用 fallback）
-		var damage_val = damage_fallback
-		if ability.stats and ability.stats.parameters.has("damage"):
-			damage_val = ability.stats.parameters["damage"]
-		elif ability.stats and ability.stats.parameters.has("base_damage"):
-			damage_val = ability.stats.parameters["base_damage"]
-		
-		hitbox.damage_amount = damage_val
+		hitbox.damage_amount = damage_fallback
 		hitbox.damage_strategy = null
 	
 	# 同步其他属性（击退、打击效果等）
@@ -216,8 +341,17 @@ func _refresh_hitbox_data(hitbox: Hitbox):
 ## @param caster_team: 施法者阵营
 ## @param ability_override: 可选的 Ability 引用（如果提供，直接使用，跳过查找）
 ## @param caster_entity_override: 无 Manifest/Entity 父链时（如事件里临时生成的 Spawner）传入施法者实体
-## @param pulse_overlap_only: 为真时 [Hitbox] 不连接 [signal Area2D.area_entered]，仅由调用方 [method Hitbox.apply_overlapping_hurtboxes_now] 做一次结算（手雷落地爆炸等）。
-func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = null, caster_entity_override: Entity = null, pulse_overlap_only: bool = false) -> Hitbox:
+## @param pulse_overlap_only: 为真时 [Hitbox] 不连接 [signal Area2D.area_entered]，仅由调用方 [method Hitbox.apply_overlapping_hurtboxes_now] 做一次结算。自动管理模式下若父 [Ability] 含 [AbilityPassiveDeathExplosion] 会走此路径；手雷/溅射等可显式传入 [code]true[/code]。
+## @param world_shape_center_global: 与 [param use_world_shape_center] 联用：形状几何中心的世界坐标（如死亡自爆点）。
+## @param use_world_shape_center: 为真且 [param pulse_overlap_only] 时，将 Hitbox 挂到施法者同级的 [Node2D] 关卡层（避免实体死亡剥壳后判定失效），并写入 [member Hitbox.logical_damage_caster]。
+func spawn_hitbox(
+	caster_team: String = "Neutral",
+	ability_override: Ability = null,
+	caster_entity_override: Entity = null,
+	pulse_overlap_only: bool = false,
+	world_shape_center_global: Vector2 = Vector2.ZERO,
+	use_world_shape_center: bool = false
+) -> Hitbox:
 	# 0. 尝试多路径获取 Ability 数据源
 	var ability: Ability = null
 	
@@ -257,6 +391,8 @@ func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = n
 	var hitbox = Hitbox.new()
 	hitbox.name = "Hitbox"
 	hitbox.knockback_force = _resolve_hitbox_knockback(ability)
+	if ability and ability.stats and not ability.stats.skill_id.is_empty():
+		hitbox.damage_source_skill_id = ability.stats.skill_id
 	# 打击效果：优先从表现体（Manifest，如子弹）取 HitEffectComponent，其次从技能取，无配置则留空由 Hitbox 命中时按“同级/默认”解析
 	var effect_comp: Node = null
 	var manifest_parent = get_parent()
@@ -291,15 +427,7 @@ func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = n
 			hitbox.damage_amount = 0.0  # 占位值
 			hitbox.damage_strategy = strategy
 	else:
-		# Fallback：使用旧逻辑（从 parameters 读取或使用 fallback）
-		var damage_val = damage_fallback
-		if ability and ability.stats:
-			if ability.stats.parameters.has("damage"):
-				damage_val = ability.stats.parameters["damage"]
-			elif ability.stats.parameters.has("base_damage"):
-				damage_val = ability.stats.parameters["base_damage"]
-		
-		hitbox.damage_amount = damage_val
+		hitbox.damage_amount = damage_fallback
 		hitbox.damage_strategy = null
 	
 	# 阵营逻辑映射
@@ -326,32 +454,124 @@ func spawn_hitbox(caster_team: String = "Neutral", ability_override: Ability = n
 	# monitoring / monitorable 由 Hitbox._ready 内 set_deferred 设置。
 	var local_pos: Vector2 = center_offset
 	var local_rot: float = 0.0
-	
-	if caster_entity and not (get_parent() is Node2D):
+
+	if pulse_overlap_only and use_world_shape_center:
+		var lr_world: float = deg_to_rad(rotation_offset_deg)
+		var world_parent: Node2D = _resolve_pulse_hitbox_world_parent(caster_entity)
+		hitbox.logical_damage_caster = caster_entity
+		if world_parent == null:
+			push_warning(
+				"[HitboxSpawner] 瞬时世界判定盒无可用世界父节点，回挂施法者（若已死亡可能被剥壳导致扫不到重叠）"
+			)
+			local_pos = caster_entity.to_local(world_shape_center_global) - center_offset.rotated(lr_world)
+			local_rot = lr_world
+			call_deferred("_deferred_add_hitbox_to_parent", hitbox, caster_entity, local_pos, local_rot)
+		else:
+			call_deferred(
+				"_deferred_add_pulse_hitbox_in_world",
+				hitbox,
+				world_parent,
+				world_shape_center_global,
+				lr_world
+			)
+	elif caster_entity and not (get_parent() is Node2D):
 		local_pos = center_offset + position
-		if caster_entity.facing_direction.length() > 0.01:
-			local_rot = caster_entity.facing_direction.angle() + deg_to_rad(rotation_offset_deg)
+		local_rot = _resolve_hitbox_forward_angle_rad(caster_entity)
 		call_deferred("_deferred_add_hitbox_to_parent", hitbox, caster_entity, local_pos, local_rot)
 	else:
 		call_deferred("_deferred_add_hitbox_to_parent", hitbox, self, center_offset, 0.0)
-	
+
 	spawned_hitbox = hitbox
+	if pulse_overlap_only:
+		hitbox.add_to_group(_pulse_hitbox_owner_group(), false)
+	var want_outline := _wants_custom_game_hitbox_outline()
+	if want_outline:
+		hitbox.tree_entered.connect(_on_spawned_hitbox_tree_entered.bind(hitbox), CONNECT_ONE_SHOT)
 	return hitbox
 
-## 编辑器绘制预览
-func _draw() -> void:
-	if not Engine.is_editor_hint():
+
+func _on_spawned_hitbox_tree_entered(hitbox: Hitbox) -> void:
+	if not is_instance_valid(hitbox) or not _wants_custom_game_hitbox_outline():
 		return
-		
-	var points = _generate_points()
+	_attach_debug_outline_to_hitbox(hitbox)
+
+
+func _ensure_debug_outline_on_hitbox(hitbox: Hitbox) -> void:
+	if not _wants_custom_game_hitbox_outline():
+		return
+	if is_instance_valid(hitbox):
+		_attach_debug_outline_to_hitbox(hitbox)
+
+
+func _attach_debug_outline_to_hitbox(hitbox: Hitbox) -> void:
+	if not _wants_custom_game_hitbox_outline():
+		return
+	var poly: CollisionPolygon2D = hitbox.get_node_or_null("CollisionPolygon2D") as CollisionPolygon2D
+	if poly == null:
+		return
+	var preview_nodes: Array[Node] = []
+	for c: Node in poly.get_children():
+		if String(c.name) == "DebugHitboxPreview":
+			preview_nodes.append(c)
+	if preview_nodes.size() > 1:
+		for i: int in range(1, preview_nodes.size()):
+			if is_instance_valid(preview_nodes[i]):
+				preview_nodes[i].queue_free()
+	if preview_nodes.size() >= 1:
+		return
+	var line := Line2D.new()
+	line.name = "DebugHitboxPreview"
+	line.width = 2.0
+	line.default_color = Color(0.0, 0.95, 1.0, 0.92)
+	line.joint_mode = Line2D.LINE_JOINT_ROUND
+	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	line.end_cap_mode = Line2D.LINE_CAP_ROUND
+	line.z_as_relative = false
+	line.z_index = 4096
+	line.points = poly.polygon
+	line.closed = true
+	line.position = poly.position
+	line.rotation = poly.rotation
+	poly.add_child(line)
+
+
+func _resolve_pulse_hitbox_world_parent(caster_entity: Entity) -> Node2D:
+	if caster_entity == null:
+		return null
+	var p: Node = caster_entity.get_parent()
+	if p is Node2D:
+		return p as Node2D
+	var tree: SceneTree = caster_entity.get_tree()
+	if tree and tree.current_scene is Node2D:
+		return tree.current_scene as Node2D
+	return null
+
+
+func _deferred_add_pulse_hitbox_in_world(
+	hitbox: Hitbox,
+	world_parent: Node2D,
+	world_center: Vector2,
+	lr: float
+) -> void:
+	if not is_instance_valid(hitbox) or not is_instance_valid(world_parent):
+		return
+	world_parent.add_child(hitbox)
+	hitbox.rotation = lr
+	var off: Vector2 = center_offset.rotated(lr)
+	hitbox.global_position = world_center - off
+
+## 仅在编辑器中绘制形状预览；运行时的调试轮廓见 [member debug_preview_hitbox_in_game]（随 [method spawn_hitbox] 挂到 Hitbox 上）。
+func _draw() -> void:
+	if Engine.is_editor_hint():
+		_draw_shape_preview()
+
+
+func _draw_shape_preview() -> void:
+	var points := _generate_points()
 	if points.size() > 2:
-		# 绘制半透明填充
 		draw_colored_polygon(points, Color(0, 1, 1, 0.3))
-		# 绘制轮廓
-		points.append(points[0]) # 闭合
+		points.append(points[0])
 		draw_polyline(points, Color(0, 1, 1, 0.8), 2.0)
-		
-	# 绘制中心点
 	draw_circle(center_offset, 3, Color.YELLOW)
 
 ## 生成多边形顶点数据

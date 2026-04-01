@@ -15,6 +15,7 @@ description = "每秒受到5点伤害"
 buff_type = 1
 duration = 3
 effects = Array[ExtResource("2_base_effect")]([SubResource("effect_poison")])
+float_text_content = "中毒"
 
 icon_path = ""
 
@@ -26,18 +27,16 @@ is_dispellable = true
 
 show_float_text = true
 
-float_text_content = "中毒"
-
 float_text_animation = ""
 
 float_text_color = Color(-1, -1, -1, -1)
 
 vfx_scene = ""
 
-sfx_apply = ""
-
-sfx_remove = ""
-
 vfx_offset = Vector2(0, 0)
 
 vfx_scale = Vector2(1, 1)
+
+sfx_apply = ""
+
+sfx_remove = ""

@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://heal_text_instance"]
+[gd_scene format=3 uid="uid://pn6cfig5jq2e"]
 
 [ext_resource type="Script" uid="uid://xkkgywq0rh5v" path="res://src/framework/vfx/float_text/float_text_instance.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
@@ -68,7 +68,7 @@ tracks/1/keys = {
 "times": PackedFloat32Array(0, 0.5, 0.8),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Color(0.4, 1.0, 0.4, 1), Color(0.4, 1.0, 0.4, 1), Color(0.4, 1.0, 0.4, 0)]
+"values": [Color(0.4, 1, 0.4, 1), Color(0.4, 1, 0.4, 1), Color(0.4, 1, 0.4, 0)]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -78,9 +78,9 @@ tracks/2/interp = 2
 tracks/2/loop_wrap = true
 tracks/2/keys = {
 "times": PackedFloat32Array(0, 0.08, 0.18, 0.3, 0.8),
-"transitions": PackedFloat32Array(0.3, 2.0, 1.0, 1, 1),
+"transitions": PackedFloat32Array(0.3, 2, 1, 1, 1),
 "update": 0,
-"values": [Vector2(0.5, 0.5), Vector2(1.3, 1.3), Vector2(1.0, 1.0), Vector2(1.1, 1.1), Vector2(0.9, 0.9)]
+"values": [Vector2(0.5, 0.5), Vector2(1.3, 1.3), Vector2(1, 1), Vector2(1.1, 1.1), Vector2(0.9, 0.9)]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_heal"]
@@ -89,14 +89,14 @@ _data = {
 &"heal_pop": SubResource("Animation_heal_pop")
 }
 
-[node name="HealTextInstance" type="Node2D"]
+[node name="HealTextInstance" type="Node2D" unique_id=793800894]
 z_index = 1000
 script = ExtResource("1_script")
 
-[node name="AnimOffset" type="Node2D" parent="."]
+[node name="AnimOffset" type="Node2D" parent="." unique_id=1124172444]
 scale = Vector2(1.3, 1.3)
 
-[node name="Label" type="Label" parent="AnimOffset"]
+[node name="Label" type="Label" parent="AnimOffset" unique_id=346852755]
 texture_filter = 1
 offset_left = -100.0
 offset_top = -25.0
@@ -109,7 +109,5 @@ text = "+9999"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_heal")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=316672953]
+libraries/ = SubResource("AnimationLibrary_heal")

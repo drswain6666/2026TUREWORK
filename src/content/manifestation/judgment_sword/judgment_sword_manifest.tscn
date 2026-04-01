@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cc65ma4vo7n6m"]
 
 [ext_resource type="Script" uid="uid://b766apt0fidq4" path="res://src/content/manifestation/judgment_sword/judgment_sword_manifest.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/weapons/weapon_garen.png" id="2_l4ggu"]
+[ext_resource type="Texture2D" uid="uid://cbo5wp85gnxkv" path="res://assets/weapons/weapon_garen.png" id="2_l4ggu"]
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="3_spawner"]
 
 [node name="JudgmentSwordManifest" type="Node2D" unique_id=1348597095]

@@ -67,6 +67,8 @@ func physics_update(delta: float) -> void:
 		return
 		
 	if dist_sq <= attack_range * attack_range:
+		# 进攻击态前先对准目标，避免上一帧寻路方向与玩家方位不一致导致连续数次挥空朝向
+		Enemy.face_toward_target(entity, target)
 		fsm.change_state("attack")
 		return
 

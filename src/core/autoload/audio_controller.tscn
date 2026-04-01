@@ -1,9 +1,9 @@
-[gd_scene load_steps=2 format=3 uid="uid://8y1rokil8bkk"]
+[gd_scene format=3 uid="uid://8y1rokil8bkk"]
 
 [ext_resource type="Script" uid="uid://bsj2fod3whlxr" path="res://src/core/autoload/audio_controller.gd" id="1_bijex"]
 
-[node name="AudioController" type="Node"]
+[node name="AudioController" type="Node" unique_id=1877181975]
 script = ExtResource("1_bijex")
 
-[node name="BGM" type="AudioStreamPlayer" parent="."]
+[node name="BGM" type="AudioStreamPlayer" parent="." unique_id=525641775]
 bus = &"music"

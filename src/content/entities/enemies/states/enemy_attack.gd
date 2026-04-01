@@ -19,8 +19,10 @@ func enter() -> void:
 	if _mover:
 		_mover.stop()
 	
-	# 触发攻击技能（默认使用配置的普攻）
-	# 注意：朝向由技能内部的目标搜索组件自动同步
+	var atk_target: Node2D = _ability_controller.get_basic_attack_target() as Node2D
+	if atk_target:
+		Enemy.face_toward_target(entity, atk_target)
+	# 触发攻击技能（默认使用配置的普攻）；[Ability.activate] 内仍会再次对齐朝向
 	_ability_controller.trigger_ability(_ability_controller.basic_attack)
 
 ## 攻击结束后切回追击。

@@ -1,29 +1,28 @@
 [gd_scene format=3 uid="uid://7mewvun7ssc3"]
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ab"]
-[ext_resource type="Resource" path="res://resources/stats/abilities/20990.tres" id="2_stats"]
-[ext_resource type="Script" uid="uid://dq7summonabl01" path="res://src/framework/abilities/components/ability_summon_enemies.gd" id="3_summon"]
+[ext_resource type="Resource" uid="uid://b21ba0summon" path="res://resources/stats/abilities/20990.tres" id="2_stats"]
+[ext_resource type="Script" path="res://src/framework/abilities/components/ability_summon_enemies.gd" id="3_summon"]
 [ext_resource type="Script" uid="uid://conblm46oyvdc" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="4_anim"]
 [ext_resource type="PackedScene" path="res://src/content/vfx/summon_spawn_flash.tscn" id="5_flash"]
 [ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="6_sfx"]
 [ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_magic.tres" id="7_cast"]
 
-[node name="EnemySummonAbility" type="Node"]
+[node name="EnemySummonAbility" type="Node" unique_id=1033223031]
 script = ExtResource("1_ab")
 stats = ExtResource("2_stats")
 auto_trigger_for_ai = true
 
-[node name="AbilityAnimationRunner" type="Node" parent="."]
+[node name="AbilityAnimationRunner" type="Node" parent="." unique_id=857031212]
 script = ExtResource("4_anim")
 animation_name = "cast"
 metadata/_custom_type_script = "uid://conblm46oyvdc"
 
-[node name="SummonEnemies" type="Node" parent="."]
+[node name="SummonEnemies" type="Node" parent="." unique_id=1780576733]
 script = ExtResource("3_summon")
 spawn_flash_scene = ExtResource("5_flash")
-metadata/_custom_type_script = "uid://dq7summonabl01"
 
-[node name="AbilityPlaySound" type="Node" parent="."]
+[node name="AbilityPlaySound" type="Node" parent="." unique_id=1069957155]
 script = ExtResource("6_sfx")
 audio_config = ExtResource("7_cast")
 metadata/_custom_type_script = "uid://devatwyxkem5y"
