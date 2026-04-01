@@ -1,19 +1,19 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://bocwlr81i7ycj"]
 
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1234.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
 [ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
 [ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]
-
-[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1234.png" id="0_icon"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20011_lv1.tres" id="lvl_sync_1"]
+
 [sub_resource type="Resource" id="DamageScaling_1"]
 script = ExtResource("2_scaling")
 coefficient = 15
 
 [sub_resource type="Resource" id="DamageScaling_2"]
 script = ExtResource("2_scaling")
-source = 1
 coefficient = 1
+source = 1
 
 [sub_resource type="Resource" id="DamageCalculationStrategy_1"]
 script = ExtResource("3_strategy")
@@ -28,6 +28,8 @@ icon = ExtResource("0_icon")
 description = "远程普通攻击"
 skill_type = &"basic_attack"
 cooldown = 0.0
+active_duration = 0.1
+recovery_duration = 1.0
 tracking_range = 170.0
 ability_range = 170.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
@@ -41,10 +43,6 @@ max_level = 1
 is_passive = false
 
 windup_duration = 0.0
-
-active_duration = 0.1
-
-recovery_duration = 1.0
 
 can_move_during_recovery = true
 

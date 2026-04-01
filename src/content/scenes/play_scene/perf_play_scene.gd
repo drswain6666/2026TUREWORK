@@ -1,10 +1,10 @@
-## 性能测试专用 [PlayScene] 子类。
+## 通用测试用 [PlayScene] 子类（调试入口称「测试场景」）。
 ##
 ## 不替换 [member PlayScene.hero_select_scene] 时由父类直接 [method PlayScene._spawn_hero]；
 ## 不重载关卡配置的地图（避免 [LevelConfig.map_scene] 覆盖为正式 [code]map_root[/code]）；
-## 不启动 [EnemyLevelManager] 波次，由 [EnemyPerfHarness] 负责 S0–S4。
+## 不启动 [EnemyLevelManager] 波次；性能压测由 [EnemyPerfHarness] 承担（调试台「性能测试」侧栏）。
 ##
-## 进入方式（推荐）：Debug 构建下按反引号打开调试控制台，点「性能测试场」或输入指令 [code]perf_scene[/code]。
+## 进入方式（推荐）：Debug 构建下反引号打开调试控制台，点「测试场景」或输入 [code]perf_scene[/code]。
 ## 亦可临时将 [code]project.godot[/code] → [code]application/run/main_scene[/code] 指向本场景（测完改回主菜单场景）。
 extends PlayScene
 

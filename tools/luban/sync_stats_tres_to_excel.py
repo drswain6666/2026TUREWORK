@@ -244,6 +244,7 @@ def _parse_enemy(text: str, target_level: int = 0) -> dict:
         data["monster_level"] = target_level
         data["level"] = target_level
         data["exp_reward"] = int(_safe_float(_pick(text, r"exp_reward\s*=\s*([-\d.]+)", "0"), 0.0))
+        data["monster_display_name"] = _pick(text, r'monster_display_name\s*=\s*"([^"]*)"', "")
         return data
     parsed_level = _safe_int(_pick(text, r"monster_level\s*=\s*([-\d.]+)", ""), 0)
     if parsed_level <= 0:
@@ -253,6 +254,7 @@ def _parse_enemy(text: str, target_level: int = 0) -> dict:
         "level": parsed_level,
         **_parse_stat_values(text),
         "exp_reward": int(_safe_float(_pick(text, r"exp_reward\s*=\s*([-\d.]+)", "0"), 0.0)),
+        "monster_display_name": _pick(text, r'monster_display_name\s*=\s*"([^"]*)"', ""),
     }
 
 

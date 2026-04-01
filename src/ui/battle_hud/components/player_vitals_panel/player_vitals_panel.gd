@@ -19,6 +19,9 @@ var _current_health: float = 0.0
 var _max_health: float = 0.0
 var _current_energy: float = 0.0
 var _max_energy: float = 0.0
+## 首帧/换场景时条形容器宽度常为 0，延迟重算避免血蓝条被算成空条
+var _bar_layout_retry_count: int = 0
+const _BAR_LAYOUT_MAX_RETRIES: int = 12
 
 
 func _ready() -> void:
@@ -60,7 +63,9 @@ func _on_character_ready(character: Node) -> void:
 		_on_health_changed(float(_health_component.current_health), float(_health_component.max_health))
 	if _energy_component:
 		_on_energy_changed(float(_energy_component.get_current_energy()), float(_energy_component.get_max_energy()))
+	_bar_layout_retry_count = 0
 	_refresh_bars()
+	call_deferred("_refresh_bars")
 
 
 ## 角色血量变化回调。
@@ -79,21 +84,34 @@ func _on_energy_changed(current_energy: float, max_energy: float) -> void:
 
 ## 将缓存数值映射为条形长度和文本。
 func _refresh_bars() -> void:
+	var need_defer: bool = false
 	if health_fill and health_fill.get_parent():
 		var health_width: float = float(health_fill.get_parent().size.x)
-		var health_reference: float = maxf(1.0, _max_health)
-		var health_ratio: float = clampf(_current_health / health_reference, 0.0, 1.0)
-		health_fill.offset_right = health_width * health_ratio
+		if health_width <= 1.0:
+			need_defer = true
+		else:
+			var health_reference: float = maxf(1.0, _max_health)
+			var health_ratio: float = clampf(_current_health / health_reference, 0.0, 1.0)
+			health_fill.offset_right = health_width * health_ratio
 	if health_label:
 		health_label.text = "%d / %d" % [int(round(_current_health)), int(round(_max_health))]
 
 	if energy_fill and energy_fill.get_parent():
 		var energy_width: float = float(energy_fill.get_parent().size.x)
-		var energy_reference: float = maxf(1.0, _max_energy)
-		var energy_ratio: float = clampf(_current_energy / energy_reference, 0.0, 1.0)
-		energy_fill.offset_right = energy_width * energy_ratio
+		if energy_width <= 1.0:
+			need_defer = true
+		else:
+			var energy_reference: float = maxf(1.0, _max_energy)
+			var energy_ratio: float = clampf(_current_energy / energy_reference, 0.0, 1.0)
+			energy_fill.offset_right = energy_width * energy_ratio
 	if energy_label:
 		energy_label.text = "%d / %d" % [int(round(_current_energy)), int(round(_max_energy))]
+
+	if need_defer and _bar_layout_retry_count < _BAR_LAYOUT_MAX_RETRIES:
+		_bar_layout_retry_count += 1
+		call_deferred("_refresh_bars")
+	elif not need_defer:
+		_bar_layout_retry_count = 0
 
 
 ## 断开当前角色相关信号并清空缓存引用。

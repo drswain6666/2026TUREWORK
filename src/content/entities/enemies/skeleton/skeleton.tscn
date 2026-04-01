@@ -23,7 +23,7 @@
 [ext_resource type="Script" uid="uid://dxe6yvkhcqq17" path="res://src/framework/components/shadow_component.gd" id="23_shadow"]
 [ext_resource type="Script" uid="uid://cr4aa6ueqcrpw" path="res://src/framework/components/overhead_vitals_bar_component.gd" id="24_overhead_bar_comp"]
 [ext_resource type="Script" path="res://src/framework/components/cc_component.gd" id="25_cc_comp"]
-[ext_resource type="Script" path="res://src/content/entities/enemies/states/enemy_knockback.gd" id="26_kb_state"]
+[ext_resource type="Script" uid="uid://bnsk6dglmfc4a" path="res://src/content/entities/enemies/states/enemy_knockback.gd" id="26_kb_state"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_kjshh"]
 
@@ -388,9 +388,9 @@ team = "Enemy"
 script = ExtResource("10_tgcwm")
 
 [node name="NavigationObstacle2D" type="NavigationObstacle2D" parent="Components" unique_id=1526246493]
-position = Vector2(1.25, 21.25)
+position = Vector2(1.25, 23.75)
 scale = Vector2(0.71148247, 0.26670688)
-radius = 18.0
+radius = 14.0
 
 [node name="InteractableComponent" type="Area2D" parent="Components" unique_id=54201959]
 collision_layer = 32

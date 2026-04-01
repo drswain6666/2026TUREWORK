@@ -1,8 +1,12 @@
 ## 调试控制台 UI：由 [member DebugConsoleHost] 在 Debug 构建下实例化；本场景不作为 autoload 根节点。
-## [br]反引号键（[code]debug_toggle[/code]）开关。快捷含「升1级」「获取物品」「性能测试场」；后者在右侧打开物品子面板。
+## [br]反引号键（[code]debug_toggle[/code]）开关。快捷含「升1级」「获取物品」「测试场景」「性能测试」「召唤怪物」等。
 extends CanvasLayer
 
 const PERF_PLAY_SCENE: PackedScene = preload("res://src/content/scenes/play_scene/perf_play_scene.tscn")
+const ENEMIES_DB_PATH: String = "res://resources/luban_json/enemies_db.json"
+const _SUMMON_RANGE_PX: float = 120.0
+const _SUMMON_BODY_RADIUS: float = 18.0
+const _SUMMON_MAX_TRIES: int = 40
 
 @export var command_input: LineEdit
 @export var execute_button: Button
@@ -11,8 +15,20 @@ const PERF_PLAY_SCENE: PackedScene = preload("res://src/content/scenes/play_scen
 @export var item_pick_panel: Control
 @export var item_pick_grid: GridContainer
 @export var item_pick_close_button: Button
+@export var summon_pick_panel: Control
+@export var summon_monster_option: OptionButton
+@export var summon_count_option: OptionButton
+@export var summon_exec_button: Button
+@export var summon_close_button: Button
+@export var perf_pick_panel: Control
+@export var perf_tier_option: OptionButton
+@export var perf_start_button: Button
+@export var perf_stop_button: Button
+@export var perf_close_button: Button
 
 var _item_pick_built: bool = false
+var _summon_options_built: bool = false
+var _perf_tier_built: bool = false
 
 ## 右侧「获取物品」面板条目（展示为 配置名*数量，名称来自 [ItemData.item_name]）
 const ITEM_PICK_ENTRIES: Array[Dictionary] = [
@@ -29,7 +45,6 @@ func _ready() -> void:
 		queue_free()
 		return
 	_bind_debug_toggle_to_grave()
-	## 暂停/英雄选择等 get_tree().paused 时仍能开关；否则 _input 不会触发
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 200
 	visible = false
@@ -41,6 +56,16 @@ func _ready() -> void:
 		execute_button.pressed.connect(_on_execute_pressed)
 	if item_pick_close_button and not item_pick_close_button.pressed.is_connected(_on_item_pick_close_pressed):
 		item_pick_close_button.pressed.connect(_on_item_pick_close_pressed)
+	if summon_close_button and not summon_close_button.pressed.is_connected(_on_summon_pick_close_pressed):
+		summon_close_button.pressed.connect(_on_summon_pick_close_pressed)
+	if summon_exec_button and not summon_exec_button.pressed.is_connected(_on_summon_pressed):
+		summon_exec_button.pressed.connect(_on_summon_pressed)
+	if perf_close_button and not perf_close_button.pressed.is_connected(_on_perf_pick_close_pressed):
+		perf_close_button.pressed.connect(_on_perf_pick_close_pressed)
+	if perf_start_button and not perf_start_button.pressed.is_connected(_on_perf_start_pressed):
+		perf_start_button.pressed.connect(_on_perf_start_pressed)
+	if perf_stop_button and not perf_stop_button.pressed.is_connected(_on_perf_stop_pressed):
+		perf_stop_button.pressed.connect(_on_perf_stop_pressed)
 	_build_quick_buttons()
 
 
@@ -51,7 +76,7 @@ func _input(event: InputEvent) -> void:
 		return
 	visible = not visible
 	if not visible:
-		_set_item_pick_open(false)
+		_close_all_side_panels()
 	get_viewport().set_input_as_handled()
 
 
@@ -69,6 +94,12 @@ func _bind_debug_toggle_to_grave() -> void:
 	InputMap.action_add_event(&"debug_toggle", key_ev)
 
 
+func _close_all_side_panels() -> void:
+	_set_item_pick_open(false)
+	_set_summon_pick_open(false)
+	_set_perf_pick_open(false)
+
+
 func _build_quick_buttons() -> void:
 	if quick_grid == null:
 		return
@@ -82,10 +113,18 @@ func _build_quick_buttons() -> void:
 	b_items.text = "获取物品"
 	b_items.pressed.connect(_on_open_item_pick_pressed)
 	quick_grid.add_child(b_items)
+	var b_scene := Button.new()
+	b_scene.text = "测试场景"
+	b_scene.pressed.connect(_go_test_play_scene)
+	quick_grid.add_child(b_scene)
 	var b_perf := Button.new()
-	b_perf.text = "性能测试场"
-	b_perf.pressed.connect(_go_perf_play_scene)
+	b_perf.text = "性能测试"
+	b_perf.pressed.connect(_on_open_perf_pick_pressed)
 	quick_grid.add_child(b_perf)
+	var b_summon := Button.new()
+	b_summon.text = "召唤怪物"
+	b_summon.pressed.connect(_on_open_summon_pick_pressed)
+	quick_grid.add_child(b_summon)
 
 
 func _on_open_item_pick_pressed() -> void:
@@ -121,6 +160,227 @@ func _ensure_item_pick_grid() -> void:
 	b_clear.pressed.connect(_run_command_string.bind("clear_inventory"))
 	item_pick_grid.add_child(b_clear)
 	_item_pick_built = true
+
+
+func _on_open_summon_pick_pressed() -> void:
+	_ensure_summon_monster_options()
+	_set_summon_pick_open(true)
+
+
+func _on_summon_pick_close_pressed() -> void:
+	_set_summon_pick_open(false)
+
+
+func _set_summon_pick_open(open: bool) -> void:
+	if summon_pick_panel:
+		summon_pick_panel.visible = open
+
+
+func _ensure_summon_monster_options() -> void:
+	if _summon_options_built or summon_monster_option == null:
+		return
+	summon_monster_option.clear()
+	var rows: Array[Dictionary] = _load_monsters_sorted()
+	for row: Dictionary in rows:
+		var label: String = _monster_row_label(row)
+		summon_monster_option.add_item(label)
+		summon_monster_option.set_item_metadata(summon_monster_option.item_count - 1, row)
+	if summon_count_option:
+		summon_count_option.clear()
+		for i: int in range(1, 11):
+			summon_count_option.add_item("%d 只" % i)
+		summon_count_option.select(0)
+	_summon_options_built = true
+	if rows.is_empty():
+		_log("未加载到怪物列表（检查 enemies_db.json）")
+
+
+func _load_monsters_sorted() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not FileAccess.file_exists(ENEMIES_DB_PATH):
+		return out
+	var f := FileAccess.open(ENEMIES_DB_PATH, FileAccess.READ)
+	if f == null:
+		return out
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return out
+	var monsters: Variant = (parsed as Dictionary).get("monsters", {})
+	if typeof(monsters) != TYPE_DICTIONARY:
+		return out
+	var keys: Array = (monsters as Dictionary).keys()
+	keys.sort_custom(func(a: Variant, b: Variant) -> bool: return int(a) < int(b))
+	for k: Variant in keys:
+		var row: Variant = (monsters as Dictionary).get(k)
+		if typeof(row) != TYPE_DICTIONARY:
+			continue
+		out.append(row as Dictionary)
+	return out
+
+
+func _monster_row_label(row: Dictionary) -> String:
+	var display: String = str(row.get("monster_display_name", "")).strip_edges()
+	var mid: int = int(row.get("monster_id", 0))
+	var mn: String = str(row.get("monster_name", ""))
+	if display != "":
+		return "%s (%d)" % [display, mid]
+	if mn != "":
+		return "%s (%d)" % [mn, mid]
+	return "怪物 %d" % mid
+
+
+func _on_summon_pressed() -> void:
+	if summon_monster_option == null or summon_monster_option.get_item_count() <= 0:
+		_log("怪物列表为空")
+		return
+	var row: Variant = summon_monster_option.get_item_metadata(summon_monster_option.get_selected())
+	if typeof(row) != TYPE_DICTIONARY:
+		_log("怪物条目无效")
+		return
+	var count: int = summon_count_option.get_selected() + 1 if summon_count_option else 1
+	_debug_summon_from_row(row as Dictionary, count)
+
+
+func _debug_summon_from_row(row: Dictionary, count: int) -> void:
+	var scene_path: String = str(row.get("enemy_scene_path", "")).strip_edges()
+	if scene_path.is_empty():
+		_log("enemy_scene_path 为空")
+		return
+	var ps: PackedScene = load(scene_path) as PackedScene
+	if ps == null:
+		_log("无法加载场景: %s" % scene_path)
+		return
+	var root: Node = get_tree().get_first_node_in_group("play_scene_root")
+	if root == null:
+		_log("未找到 play_scene_root（请先进入战斗/测试场景）")
+		return
+	var spawn_root: Node = root.get_node_or_null("EntityLayer")
+	if spawn_root == null:
+		_log("未找到 EntityLayer")
+		return
+	var player: Node2D = get_tree().get_first_node_in_group("character") as Node2D
+	if player == null:
+		_log("未找到玩家 character")
+		return
+	var center: Vector2 = player.global_position
+	var nav_map: RID = _get_player_nav_map_rid(player)
+	var flying: bool = int(row.get("movement_type", 0)) == 1
+	var space: PhysicsDirectSpaceState2D = player.get_world_2d().direct_space_state
+	var serial_base: int = Time.get_ticks_msec()
+	var spawned: int = 0
+	for i: int in count:
+		var pos: Vector2 = _debug_find_spawn_position(center, nav_map, flying, space)
+		if pos == Vector2.INF:
+			_log("第 %d 只：无可用落点" % (i + 1))
+			continue
+		var inst: Node = ps.instantiate()
+		inst.set_meta("wave_spawn_serial", serial_base + i)
+		inst.set_meta("spawn_level_override", 1)
+		spawn_root.add_child(inst)
+		if inst is Node2D:
+			(inst as Node2D).global_position = pos
+		spawned += 1
+	_log("已召唤 %d / %d 只 (monster_id=%d)" % [spawned, count, int(row.get("monster_id", 0))])
+
+
+func _get_player_nav_map_rid(player: Node2D) -> RID:
+	var ent: Entity = player as Entity
+	if ent == null:
+		return RID()
+	var pf: PathfindingComponent = ent.get_component(PathfindingComponent) as PathfindingComponent
+	if pf == null or pf.agent == null:
+		return RID()
+	return pf.agent.get_navigation_map()
+
+
+func _debug_find_spawn_position(center: Vector2, nav_map: RID, skip_nav_snap: bool, space: PhysicsDirectSpaceState2D) -> Vector2:
+	if space == null:
+		return Vector2.INF
+	for _t: int in _SUMMON_MAX_TRIES:
+		var ang: float = randf() * TAU
+		var dist: float = randf_range(40.0, _SUMMON_RANGE_PX)
+		var raw: Vector2 = center + Vector2(cos(ang), sin(ang)) * dist
+		var pos: Vector2 = raw
+		if not skip_nav_snap and nav_map.is_valid():
+			pos = NavigationServer2D.map_get_closest_point(nav_map, raw)
+			if pos.distance_squared_to(raw) > 3600.0:
+				continue
+		if not _debug_spawn_position_clear(pos, space):
+			continue
+		return pos
+	return Vector2.INF
+
+
+func _debug_spawn_position_clear(pos: Vector2, space: PhysicsDirectSpaceState2D) -> bool:
+	var circle := CircleShape2D.new()
+	circle.radius = _SUMMON_BODY_RADIUS
+	var qp := PhysicsShapeQueryParameters2D.new()
+	qp.shape = circle
+	qp.transform = Transform2D(0.0, pos)
+	qp.collision_mask = CollisionConfig.mask([
+		CollisionConfig.LAYER_WORLD,
+		CollisionConfig.LAYER_ENEMY,
+		CollisionConfig.LAYER_CHARACTER,
+	])
+	qp.collide_with_bodies = true
+	qp.collide_with_areas = false
+	var hits: Array = space.intersect_shape(qp, 12)
+	return hits.is_empty()
+
+
+func _on_open_perf_pick_pressed() -> void:
+	_ensure_perf_tier_options()
+	_set_perf_pick_open(true)
+
+
+func _on_perf_pick_close_pressed() -> void:
+	_set_perf_pick_open(false)
+
+
+func _set_perf_pick_open(open: bool) -> void:
+	if perf_pick_panel:
+		perf_pick_panel.visible = open
+
+
+func _ensure_perf_tier_options() -> void:
+	if _perf_tier_built or perf_tier_option == null:
+		return
+	perf_tier_option.clear()
+	perf_tier_option.add_item("S0 基线（清怪）")
+	perf_tier_option.add_item("S1 冻结刷怪群")
+	perf_tier_option.add_item("S2 全 AI")
+	perf_tier_option.add_item("S3 全 AI（贴近怪群）")
+	perf_tier_option.add_item("S4 全 AI（高压）")
+	perf_tier_option.select(1)
+	_perf_tier_built = true
+
+
+func _resolve_perf_harness() -> EnemyPerfHarness:
+	var root: Node = get_tree().get_first_node_in_group("play_scene_root")
+	if root == null:
+		return null
+	return root.get_node_or_null("EnemyPerfHarness") as EnemyPerfHarness
+
+
+func _on_perf_start_pressed() -> void:
+	var harness: EnemyPerfHarness = _resolve_perf_harness()
+	if harness == null:
+		_log("当前场景无 EnemyPerfHarness（请先进入测试场景）")
+		return
+	if perf_tier_option == null:
+		return
+	var tier: int = perf_tier_option.get_selected()
+	harness.set_tier(tier as EnemyPerfHarness.PerfTier)
+	_log("性能测试已开始：档位索引 %d" % tier)
+
+
+func _on_perf_stop_pressed() -> void:
+	var harness: EnemyPerfHarness = _resolve_perf_harness()
+	if harness == null:
+		_log("当前场景无 EnemyPerfHarness")
+		return
+	harness.set_tier(EnemyPerfHarness.PerfTier.S0)
+	_log("已关闭性能测试（S0 清怪）")
 
 
 func _get_item_display_name(item_id: StringName) -> String:
@@ -191,7 +451,7 @@ func _execute_command(raw: String) -> void:
 		"level_up":
 			_debug_level_up_one()
 		"perf_scene":
-			_go_perf_play_scene()
+			_go_test_play_scene()
 		_:
 			_log("未知指令: %s" % parts[0])
 
@@ -203,16 +463,16 @@ func _find_player_entity() -> Entity:
 	return null
 
 
-func _go_perf_play_scene() -> void:
+func _go_test_play_scene() -> void:
 	if PERF_PLAY_SCENE == null:
-		_log("未加载 perf_play_scene")
+		_log("未加载测试场景")
 		return
 	var tree: SceneTree = get_tree()
 	if tree == null:
 		return
 	tree.paused = false
 	visible = false
-	_set_item_pick_open(false)
+	_close_all_side_panels()
 	tree.change_scene_to_packed(PERF_PLAY_SCENE)
 
 

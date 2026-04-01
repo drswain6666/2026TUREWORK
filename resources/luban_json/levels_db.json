@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-03-31T12:39:56.894426+00:00",
+  "generated_at": "2026-04-01T05:59:49.355900+00:00",
   "levels": {
     "50001": {
       "level_id": 50001,
@@ -27,7 +27,7 @@
       "wave_index": 1,
       "survival_duration_seconds": 120,
       "timeline_mode": "FIXED_INTERVAL",
-      "fixed_interval_seconds": 1,
+      "fixed_interval_seconds": 3,
       "fixed_interval_spawn_count": -1
     },
     {
@@ -36,7 +36,7 @@
       "wave_index": 2,
       "survival_duration_seconds": 120,
       "timeline_mode": "FIXED_INTERVAL",
-      "fixed_interval_seconds": 1,
+      "fixed_interval_seconds": 3,
       "fixed_interval_spawn_count": -1
     },
     {
@@ -65,23 +65,16 @@
       "trigger_time_seconds": 0
     },
     {
-      "wave_id": 51003,
-      "batch_id": 52003,
-      "batch_order": 1,
-      "batch_mode": "FIXED_INTERVAL",
-      "trigger_time_seconds": 0
-    },
-    {
-      "wave_id": 51001,
-      "batch_id": 52101,
-      "batch_order": 2,
-      "batch_mode": "FIXED_INTERVAL",
-      "trigger_time_seconds": 0
-    },
-    {
       "wave_id": 51002,
       "batch_id": 52102,
       "batch_order": 2,
+      "batch_mode": "FIXED_INTERVAL",
+      "trigger_time_seconds": 0
+    },
+    {
+      "wave_id": 51003,
+      "batch_id": 52003,
+      "batch_order": 1,
       "batch_mode": "FIXED_INTERVAL",
       "trigger_time_seconds": 0
     },
@@ -102,30 +95,37 @@
       "spawn_count": 1
     },
     {
-      "batch_id": 52002,
+      "batch_id": 52001,
       "group_id": 53002,
-      "monster_id": 40001,
+      "monster_id": 40004,
       "monster_level": 1,
       "spawn_count": 1
     },
     {
-      "batch_id": 52003,
+      "batch_id": 52001,
       "group_id": 53003,
+      "monster_id": 40100,
+      "monster_level": 1,
+      "spawn_count": 1
+    },
+    {
+      "batch_id": 52002,
+      "group_id": 53020,
       "monster_id": 40001,
       "monster_level": 1,
       "spawn_count": 1
     },
     {
       "batch_id": 52003,
-      "group_id": 53004,
+      "group_id": 53030,
       "monster_id": 40001,
       "monster_level": 1,
       "spawn_count": 1
     },
     {
-      "batch_id": 52101,
-      "group_id": 53101,
-      "monster_id": 40100,
+      "batch_id": 52003,
+      "group_id": 53031,
+      "monster_id": 40001,
       "monster_level": 1,
       "spawn_count": 1
     },

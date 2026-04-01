@@ -7,30 +7,37 @@
     "spawn_count": 1
   },
   {
-    "batch_id": 52002,
+    "batch_id": 52001,
     "group_id": 53002,
-    "monster_id": 40001,
+    "monster_id": 40004,
     "monster_level": 1,
     "spawn_count": 1
   },
   {
-    "batch_id": 52003,
+    "batch_id": 52001,
     "group_id": 53003,
+    "monster_id": 40100,
+    "monster_level": 1,
+    "spawn_count": 1
+  },
+  {
+    "batch_id": 52002,
+    "group_id": 53020,
     "monster_id": 40001,
     "monster_level": 1,
     "spawn_count": 1
   },
   {
     "batch_id": 52003,
-    "group_id": 53004,
+    "group_id": 53030,
     "monster_id": 40001,
     "monster_level": 1,
     "spawn_count": 1
   },
   {
-    "batch_id": 52101,
-    "group_id": 53101,
-    "monster_id": 40100,
+    "batch_id": 52003,
+    "group_id": 53031,
+    "monster_id": 40001,
     "monster_level": 1,
     "spawn_count": 1
   },

@@ -506,10 +506,21 @@ func _get_skill_repository() -> Node:
 	return SkillRepository
 
 
+## 飞行敌人击退时不应与世界墙交互（掩码本就不含 WORLD；若仍用「仅世界」击退掩码会与飞行逻辑冲突）。
+func _knockback_passes_through_world() -> bool:
+	var es: EnemyStats = stats as EnemyStats
+	if es == null:
+		return false
+	return int(es.movement_type) == int(EnemyStats.MovementType.FLYING)
+
+
 ## 本帧 [method move_and_slide] 使用的碰撞掩码。
-## 击退中仅与世界层碰撞，便于 [member knockback_velocity] 撞墙刹停，且不会因撞到单位提前清空击退（与旧版英雄行为对齐）。
+## 击退中默认仅与世界层碰撞，便于 [member knockback_velocity] 撞墙刹停，且不会因撞到单位提前清空击退（与旧版英雄行为对齐）。
+## 飞行单位保持 [member collision_mask]（通常不含地形），击退可穿过墙体。
 func _get_physics_mask_for_movement() -> int:
 	if knockback_velocity.length() > KNOCKBACK_VELOCITY_ZERO_THRESHOLD:
+		if _knockback_passes_through_world():
+			return collision_mask
 		return CollisionConfig.mask([CollisionConfig.LAYER_WORLD])
 	return collision_mask
 
@@ -530,10 +541,11 @@ func _physics_process(delta: float) -> void:
 
 	collision_mask = saved_collision_mask
 
-	## 击退中碰到固体则刹停，避免沿碰撞边缘滑移
+	## 击退中碰到固体则刹停，避免沿碰撞边缘滑移（飞行单位不刹停于墙，由掩码保证不与 WORLD 产生滑移碰撞）
 	if knockback_velocity.length() > KNOCKBACK_VELOCITY_ZERO_THRESHOLD and get_slide_collision_count() > 0:
-		knockback_velocity = Vector2.ZERO
-		velocity = Vector2.ZERO
+		if not _knockback_passes_through_world():
+			knockback_velocity = Vector2.ZERO
+			velocity = Vector2.ZERO
 
 ## 碰撞形状同步：将子组件（受击盒、交互盒）的形状强制同步为根节点的 PhysicsCollision
 ## 这样你只需要在编辑器里调整一个 PhysicsCollision，其他都会自动创建并对齐

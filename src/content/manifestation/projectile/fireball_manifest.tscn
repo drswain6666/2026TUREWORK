@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dh57qs5mx5qwc" path="res://src/framework/abilities/base/projectile_manifest.gd" id="1_1pj3r"]
 [ext_resource type="Texture2D" uid="uid://dj8so2cina45g" path="res://assets/bullet/bullet_30.png" id="4_5q22i"]
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="9_u52qg"]
-[ext_resource type="Resource" path="res://resources/audio/configs/projectile_hit_common.tres" id="10_prj_hit"]
+[ext_resource type="Resource" uid="uid://bhuelkywt5uls" path="res://resources/audio/configs/projectile_hit_common.tres" id="10_prj_hit"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_7hwns"]
 animations = [{
@@ -29,7 +29,7 @@ texture_filter = 1
 position = Vector2(10, 0)
 sprite_frames = SubResource("SpriteFrames_7hwns")
 autoplay = "default"
-frame_progress = 0.38300714
+frame_progress = 0.98604673
 
 [node name="HitboxSpawner" type="Node2D" parent="." unique_id=1793459211]
 script = ExtResource("9_u52qg")

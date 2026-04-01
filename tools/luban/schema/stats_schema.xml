@@ -31,8 +31,10 @@
     <var name="monster_id" type="int" />
     <var name="monster_level" type="int" />
     <var name="monster_name" type="string" />
+    <var name="monster_display_name" type="string" />
     <var name="stats_path" type="string" />
     <var name="enemy_scene_path" type="string" />
+    <var name="movement_type" type="int" />
     <var name="max_health" type="float" />
     <var name="speed" type="float" />
     <var name="attack_power" type="float" />

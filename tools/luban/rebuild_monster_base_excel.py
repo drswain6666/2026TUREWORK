@@ -17,8 +17,10 @@ _MONSTER_VARS: list[str] = [
     "monster_id",
     "monster_level",
     "monster_name",
+    "monster_display_name",
     "stats_path",
     "enemy_scene_path",
+    "movement_type",
     "max_health",
     "speed",
     "attack_power",
@@ -42,7 +44,7 @@ _MONSTER_VARS: list[str] = [
 ]
 
 _MONSTER_TYPES: list[str] = (
-    ["int", "int", "string", "string", "string"]
+    ["int", "int", "string", "string", "string", "string", "int"]
     + ["float"] * 7
     + ["float"] * 5
     + ["int", "int"]
@@ -54,8 +56,10 @@ _MONSTER_COMMENTS: list[str] = [
     "怪物唯一ID（全局唯一数值）",
     "怪物等级（与 monster_id 组成联合索引）",
     "内部名称",
+    "界面显示名（中文等，可空）",
     "属性资源路径（EnemyStats .tres）",
     "怪物场景路径",
+    "移动形态：0=地面 1=飞行（EnemyStats.MovementType）",
     "最大生命值",
     "移动速度",
     "攻击力",
@@ -105,8 +109,10 @@ def _migrate_old_row(old: dict[str, object]) -> dict[str, object]:
         "monster_id": old.get("monster_id"),
         "monster_level": old.get("monster_level"),
         "monster_name": old.get("monster_name"),
+        "monster_display_name": old.get("monster_display_name", "") or "",
         "stats_path": old.get("stats_path"),
         "enemy_scene_path": old.get("enemy_scene_path"),
+        "movement_type": old.get("movement_type", 0),
         "max_health": old.get("max_health"),
         "speed": old.get("speed"),
         "attack_power": old.get("attack_power"),

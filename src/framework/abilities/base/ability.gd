@@ -28,6 +28,9 @@ enum CastPhase {
 ## 技能数值配置资源
 @export var stats: AbilityStats
 
+## 敌人 AI：追击态可自动尝试释放（需 [AbilityController.try_trigger_auto_skills]）；敌人槽位技能默认需在成长里视为已解锁。
+@export var auto_trigger_for_ai: bool = false
+
 ## 伤害判定开关：用于 AnimationPlayer 精确控制 Hitbox 的开启与关闭（可配合 Slash 下 HitboxToggle 组件）
 @export var hitbox_toggle: bool = false:
 	set(v):
@@ -61,11 +64,19 @@ func get_range_component() -> AbilityRange:
 			return child
 	return null
 
-## 获取该技能定义的目标搜索组件
+## 获取该技能定义的目标搜索组件（含子树；支持 [AbilityComponentGroup] 等中间包装节点）
 func get_target_searcher() -> AbilityTargetSearcher:
-	for child in get_children():
+	return _find_first_target_searcher_in_subtree(self)
+
+
+func _find_first_target_searcher_in_subtree(node: Node) -> AbilityTargetSearcher:
+	for child in node.get_children():
 		if child is AbilityTargetSearcher:
-			return child
+			return child as AbilityTargetSearcher
+	for child in node.get_children():
+		var nested: AbilityTargetSearcher = _find_first_target_searcher_in_subtree(child)
+		if nested != null:
+			return nested
 	return null
 
 ## 激活技能
@@ -116,7 +127,8 @@ func _activate_phase_components(context: AbilityContext, phase: CastPhase) -> vo
 			continue
 		var component := child as AbilityComponent
 		if component.should_execute_in_phase(phase):
-			component.activate(context)
+			## 必须 await：含 [member AbilityComponent.exec_delay] 的组件（如火球 DelayedSpawn）否则会与 [method finish] 竞态，is_casting 已 false 后 _activate 被跳过。
+			await component.activate(context)
 
 
 func _activate_passive_components(context: AbilityContext) -> void:
@@ -156,7 +168,7 @@ func _prepare_cast_durations(entity: Node) -> void:
 
 func _run_cast_timeline(serial: int) -> void:
 	_set_phase(CastPhase.WINDUP)
-	_activate_phase_components(_cached_context, CastPhase.WINDUP)
+	await _activate_phase_components(_cached_context, CastPhase.WINDUP)
 	if not _is_serial_valid(serial):
 		return
 	if _current_windup_duration > 0.0:
@@ -165,7 +177,7 @@ func _run_cast_timeline(serial: int) -> void:
 		return
 
 	_set_phase(CastPhase.ACTIVE)
-	_activate_phase_components(_cached_context, CastPhase.ACTIVE)
+	await _activate_phase_components(_cached_context, CastPhase.ACTIVE)
 	if not _is_serial_valid(serial):
 		return
 	hitbox_toggle = true
@@ -176,7 +188,7 @@ func _run_cast_timeline(serial: int) -> void:
 
 	hitbox_toggle = false
 	_set_phase(CastPhase.RECOVERY)
-	_activate_phase_components(_cached_context, CastPhase.RECOVERY)
+	await _activate_phase_components(_cached_context, CastPhase.RECOVERY)
 	if not _is_serial_valid(serial):
 		return
 	if _current_recovery_duration > 0.0:

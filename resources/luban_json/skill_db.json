@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-03-31T05:37:06.220098+00:00",
+  "generated_at": "2026-04-01T05:59:48.625138+00:00",
   "progression_constants": {
     "upgrade_cost_constant": 1,
     "initial_skill_points": 1,
@@ -18,7 +18,7 @@
       "skill_name": "火球术",
       "description": "恶魔发射火球",
       "is_passive": false,
-      "cooldown": 2.0,
+      "cooldown": 5.0,
       "windup_duration": 0.0,
       "active_duration": 0.0,
       "recovery_duration": 0.0,
@@ -26,8 +26,8 @@
       "energy_cost": 0.0,
       "sustained_energy_drain_per_second": 0.0,
       "sustained_energy_drain_per_basic_attack": 0.0,
-      "tracking_range": 200.0,
-      "ability_range": 150.0,
+      "tracking_range": 1000.0,
+      "ability_range": 170.0,
       "icon_path": "res://assets/icon/Separated Files/64x64/fc1264.png",
       "stats_path": "res://resources/stats/abilities/20001.tres",
       "ability_scene_path": "res://src/content/abilities/instances/enemy/fireball_ability.tscn",
@@ -59,9 +59,9 @@
       "description": "骷髅投掷骨簇",
       "is_passive": false,
       "cooldown": 1.2,
-      "windup_duration": 0.4,
-      "active_duration": 0.1,
-      "recovery_duration": 0.5,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
       "can_move_during_recovery": true,
       "energy_cost": 0.0,
       "sustained_energy_drain_per_second": 0.0,
@@ -622,8 +622,7 @@
           },
           {
             "sub_resource_id": "DamageScaling_2",
-            "source": 1,
-            "coefficient": 1.0
+            "source": 1
           }
         ]
       },
@@ -677,7 +676,7 @@
       "is_passive": false,
       "cooldown": 10.0,
       "windup_duration": 0.0,
-      "active_duration": 0.0,
+      "active_duration": 0.1,
       "recovery_duration": 0.0,
       "can_move_during_recovery": true,
       "energy_cost": 0.0,
@@ -728,8 +727,7 @@
           },
           {
             "sub_resource_id": "DamageScaling_2",
-            "source": 1,
-            "coefficient": 1.0
+            "source": 1
           }
         ]
       },
@@ -769,6 +767,89 @@
           {
             "sub_resource_id": "DamageScaling_1",
             "coefficient": 45.0
+          },
+          {
+            "sub_resource_id": "DamageScaling_2",
+            "source": 1
+          }
+        ]
+      },
+      "parameters": {}
+    },
+    "20990": {
+      "skill_id": "20990",
+      "initial_level": 1,
+      "max_level": 1,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/20990_lv1.tres"
+      },
+      "skill_type": "active_skill",
+      "skill_name": "召唤仆从",
+      "description": "在技能范围内召唤骷髅",
+      "is_passive": false,
+      "cooldown": 8.0,
+      "windup_duration": 0.35,
+      "active_duration": 0.05,
+      "recovery_duration": 0.45,
+      "can_move_during_recovery": true,
+      "energy_cost": 0.0,
+      "sustained_energy_drain_per_second": 0.0,
+      "sustained_energy_drain_per_basic_attack": 0.0,
+      "tracking_range": 900.0,
+      "ability_range": 200.0,
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc1287.png",
+      "stats_path": "res://resources/stats/abilities/20990.tres",
+      "ability_scene_path": "res://src/content/abilities/instances/enemy/enemy_summon_ability.tscn",
+      "damage_strategy": {
+        "sub_resource_id": "DamageCalculationStrategy_1",
+        "scalings": [
+          {
+            "sub_resource_id": "DamageScaling_1",
+            "coefficient": 0.0
+          },
+          {
+            "sub_resource_id": "DamageScaling_2",
+            "source": 1,
+            "coefficient": 1.0
+          }
+        ]
+      },
+      "parameters": {
+        "summon_monster_id": 40001,
+        "summon_count": 2,
+        "summon_monster_level": 1
+      }
+    },
+    "20991": {
+      "skill_id": "20991",
+      "initial_level": 1,
+      "max_level": 1,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/20991_lv1.tres"
+      },
+      "skill_type": "active_skill",
+      "skill_name": "狂躁",
+      "description": "自身短暂加速",
+      "is_passive": false,
+      "cooldown": 5.0,
+      "windup_duration": 0.15,
+      "active_duration": 0.05,
+      "recovery_duration": 0.25,
+      "can_move_during_recovery": true,
+      "energy_cost": 0.0,
+      "sustained_energy_drain_per_second": 0.0,
+      "sustained_energy_drain_per_basic_attack": 0.0,
+      "tracking_range": 1200.0,
+      "ability_range": 400.0,
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc732.png",
+      "stats_path": "res://resources/stats/abilities/20991.tres",
+      "ability_scene_path": "res://src/content/abilities/instances/enemy/enemy_speed_boost_ability.tscn",
+      "damage_strategy": {
+        "sub_resource_id": "DamageCalculationStrategy_1",
+        "scalings": [
+          {
+            "sub_resource_id": "DamageScaling_1",
+            "coefficient": 0.0
           },
           {
             "sub_resource_id": "DamageScaling_2",

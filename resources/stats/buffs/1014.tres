@@ -7,6 +7,8 @@
 [ext_resource type="Script" uid="uid://cv4046td28hqk" path="res://src/framework/buffs/effects/duration_vfx_effect.gd" id="5"]
 [ext_resource type="PackedScene" uid="uid://busk1pffcq071" path="res://src/content/heroes/xiaopao/vfx/rapid_fire_aura_placeholder.tscn" id="6"]
 
+
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1234.png" id="0_icon"]
 [sub_resource type="Resource" id="m_as"]
 script = ExtResource("4")
 stat_type = 6
@@ -30,9 +32,32 @@ script = ExtResource("5")
 script = ExtResource("1")
 buff_id = &"1014"
 buff_name = "急速射击"
+icon = ExtResource("0_icon")
 description = "攻速 +25%，移速 -12%"
 icon_path = "res://assets/icon/Separated Files/64x64/fc1234.png"
-duration = -1.0
+duration = -1
 effects = Array[ExtResource("2")]([SubResource("eff"), SubResource("vfx_eff")])
-vfx_scene = ExtResource("6")
+vfx_scene = ""
 vfx_offset = Vector2(0, 10)
+
+buff_type = 0
+
+max_stacks = 1
+
+stack_behavior = 0
+
+is_dispellable = true
+
+show_float_text = true
+
+float_text_content = ""
+
+float_text_animation = ""
+
+float_text_color = Color(-1, -1, -1, -1)
+
+vfx_scale = Vector2(1, 1)
+
+sfx_apply = ""
+
+sfx_remove = ""

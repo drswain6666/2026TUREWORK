@@ -2,10 +2,12 @@
 
 [ext_resource type="Script" path="res://src/framework/items/item_data.gd" id="1_item"]
 
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1819.png" id="0_icon"]
 [resource]
 script = ExtResource("1_item")
 item_id = &"2102"
 item_name = "测试板甲"
+icon = ExtResource("0_icon")
 description = "测试用护甲，增加防御力"
 icon_path = "res://assets/icon/Separated Files/64x64/fc1819.png"
 item_type = 0

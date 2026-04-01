@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-03-29T11:38:38.109405+00:00",
+  "generated_at": "2026-04-01T05:59:47.872885+00:00",
   "buffs": {
     "1001": {
       "buff_id": "1001",
@@ -638,6 +638,164 @@
               ]
             }
           }
+        }
+      ]
+    },
+    "1014": {
+      "buff_id": "1014",
+      "buff_name": "急速射击",
+      "description": "攻速 +25%，移速 -12%",
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc1234.png",
+      "buff_type": "BUFF",
+      "duration": -1.0,
+      "max_stacks": 1,
+      "stack_behavior": "REFRESH",
+      "is_dispellable": true,
+      "show_float_text": true,
+      "float_text_content": "",
+      "float_text_animation": "",
+      "float_text_color": "",
+      "vfx_scene": "",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 10.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "stat_modifier_effect",
+          "enabled": true,
+          "params": {
+            "modifiers": {
+              "type": "json",
+              "value": [
+                {
+                  "stat_type": "ATTACK_SPEED",
+                  "layer": "PERCENT_ADD",
+                  "value": 0.25
+                },
+                {
+                  "stat_type": "MOVE_SPEED",
+                  "layer": "PERCENT_ADD",
+                  "value": -0.12
+                }
+              ]
+            }
+          }
+        },
+        {
+          "effect_order": 2,
+          "effect_type": "duration_vfx_effect",
+          "enabled": true,
+          "params": {}
+        }
+      ]
+    },
+    "1015": {
+      "buff_id": "1015",
+      "buff_name": "腐蚀",
+      "description": "减速并持续受伤",
+      "icon_path": "",
+      "buff_type": "DEBUFF",
+      "duration": 4.0,
+      "max_stacks": 1,
+      "stack_behavior": "REFRESH",
+      "is_dispellable": true,
+      "show_float_text": true,
+      "float_text_content": "腐蚀",
+      "float_text_animation": "",
+      "float_text_color": "",
+      "vfx_scene": "",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "stat_modifier_effect",
+          "enabled": true,
+          "params": {
+            "modifiers": {
+              "type": "json",
+              "value": [
+                {
+                  "stat_type": "MOVE_SPEED",
+                  "layer": "PERCENT_ADD",
+                  "value": -0.3
+                }
+              ]
+            }
+          }
+        },
+        {
+          "effect_order": 2,
+          "effect_type": "damage_over_time_effect",
+          "enabled": true,
+          "params": {}
+        }
+      ]
+    },
+    "1016": {
+      "buff_id": "1016",
+      "buff_name": "狂躁",
+      "description": "移动速度提升",
+      "icon_path": "",
+      "buff_type": "BUFF",
+      "duration": 3.5,
+      "max_stacks": 1,
+      "stack_behavior": "REFRESH",
+      "is_dispellable": true,
+      "show_float_text": true,
+      "float_text_content": "加速",
+      "float_text_animation": "",
+      "float_text_color": "",
+      "vfx_scene": "",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "stat_modifier_effect",
+          "enabled": true,
+          "params": {
+            "modifiers": {
+              "type": "json",
+              "value": [
+                {
+                  "stat_type": "MOVE_SPEED",
+                  "layer": "PERCENT_ADD",
+                  "value": 0.5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "effect_order": 2,
+          "effect_type": "trail_effect",
+          "enabled": true,
+          "params": {}
         }
       ]
     }

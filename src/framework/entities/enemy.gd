@@ -41,13 +41,20 @@ func _setup_collision_identity() -> void:
 	# 怪物身份：第 4 格
 	collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
 	
-	# 怪物需要被墙(1)阻挡，且被其他怪物(4)阻挡防止堆叠
-	# 同时也可以被角色(2)阻挡（可选，取决于是否允许穿过角色）
-	collision_mask = CollisionConfig.mask([
-		CollisionConfig.LAYER_WORLD,
-		CollisionConfig.LAYER_ENEMY,
-		CollisionConfig.LAYER_CHARACTER
-	])
+	var flying: bool = enemy_stats != null and int(enemy_stats.movement_type) == int(EnemyStats.MovementType.FLYING)
+	if flying:
+		# 飞行：不碰撞地形，仍与单位碰撞以防完全重叠
+		collision_mask = CollisionConfig.mask([
+			CollisionConfig.LAYER_ENEMY,
+			CollisionConfig.LAYER_CHARACTER
+		])
+	else:
+		# 地面：被墙阻挡，且被其他怪物阻挡防止堆叠，可被角色阻挡
+		collision_mask = CollisionConfig.mask([
+			CollisionConfig.LAYER_WORLD,
+			CollisionConfig.LAYER_ENEMY,
+			CollisionConfig.LAYER_CHARACTER
+		])
 	
 	# 怪物的传感器视力：看英雄(2)
 	var sensor = get_component(SensorComponent)

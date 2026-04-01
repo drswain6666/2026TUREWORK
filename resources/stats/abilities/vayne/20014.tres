@@ -1,23 +1,23 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://djubpd5st23ue"]
 
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1202.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
 [ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
 [ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]
-
-[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1202.png" id="0_icon"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20014_lv1.tres" id="lvl_sync_1"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20014_lv2.tres" id="lvl_sync_2"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20014_lv3.tres" id="lvl_sync_3"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20014_lv4.tres" id="lvl_sync_4"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/levels/vayne_20014_lv5.tres" id="lvl_sync_5"]
+
 [sub_resource type="Resource" id="DamageScaling_condemn_base"]
 script = ExtResource("2_scaling")
 coefficient = 50
 
 [sub_resource type="Resource" id="DamageScaling_condemn_ad"]
 script = ExtResource("2_scaling")
-source = 1
 coefficient = 1
+source = 1
 
 [sub_resource type="Resource" id="DamageCalculationStrategy_condemn"]
 script = ExtResource("3_strategy")
@@ -33,9 +33,10 @@ description = "击退最近的敌人"
 cooldown = 2.0
 energy_cost = 90.0
 tracking_range = 0.0
+ability_range = 200.0
 damage_strategy = SubResource("DamageCalculationStrategy_condemn")
 parameters = {
-"knockback_force": 80.0,
+"knockback_force": 80.0
 }
 max_level = 5
 level_stats = {1: ExtResource("lvl_sync_1"), 2: ExtResource("lvl_sync_2"), 3: ExtResource("lvl_sync_3"), 4: ExtResource("lvl_sync_4"), 5: ExtResource("lvl_sync_5")}
@@ -57,5 +58,3 @@ can_move_during_recovery = true
 sustained_energy_drain_per_second = 0.0
 
 sustained_energy_drain_per_basic_attack = 0.0
-
-ability_range = 200.0

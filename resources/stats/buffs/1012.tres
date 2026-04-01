@@ -5,6 +5,8 @@
 [ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3_sme"]
 [ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/modifier/stat_modifier.gd" id="4_mod"]
 
+
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1234.png" id="0_icon"]
 [sub_resource type="Resource" id="modifier_health_regen"]
 script = ExtResource("4_mod")
 stat_type = 12
@@ -19,6 +21,7 @@ modifiers = Array[ExtResource("4_mod")]([SubResource("modifier_health_regen")])
 script = ExtResource("1_buff_data")
 buff_id = &"1012"
 buff_name = "生命涌现"
+icon = ExtResource("0_icon")
 description = "提升生命恢复速度"
 buff_type = 0
 duration = 10

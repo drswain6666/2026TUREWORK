@@ -1,5 +1,5 @@
-## 性能档位：[b]F5–F9[/b] 对应 S0–S4；小键盘 [code]0[/code]–[code]4[/code] 亦可（不与物品栏 1–6 冲突）。
-## [br]勿用主键盘数字键：项目里已绑定 [code]inventory_bar_1..6[/code]，按 1–6 会先用道具/物品。
+## 性能档位 S0–S4：默认由调试控制台「性能测试」侧栏调用 [method set_tier]。
+## [br]可选：开启 [member keyboard_shortcuts_enabled] 后 F5–F9 / 小键盘 0–4 切换档位（勿用主键盘 1–6，会与物品栏冲突）。
 ##
 ## S0：清怪；S1：刷 enemy_count 只并冻结；S2–S4：解冻。
 class_name EnemyPerfHarness
@@ -9,6 +9,7 @@ const GROUP_PERF_SPAWNED: StringName = &"perf_spawned_enemy"
 
 enum PerfTier { S0, S1, S2, S3, S4 }
 
+@export var keyboard_shortcuts_enabled: bool = false
 @export var enemy_scene: PackedScene
 @export var enemy_count: int = 90
 @export var entity_layer_path: NodePath = ^"../EntityLayer"
@@ -18,7 +19,6 @@ enum PerfTier { S0, S1, S2, S3, S4 }
 
 var _tier: PerfTier = PerfTier.S0
 var _entity_layer: Node2D = null
-var _tier_label: Label = null
 
 
 func _scene_tree() -> SceneTree:
@@ -36,10 +36,11 @@ func _ready() -> void:
 		_entity_layer = get_parent().get_node_or_null("EntityLayer") as Node2D
 	if _entity_layer == null:
 		push_error("[EnemyPerfHarness] 未解析到 EntityLayer，检查 entity_layer_path（应为 ../EntityLayer）")
-	_setup_label()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not keyboard_shortcuts_enabled:
+		return
 	if not (event is InputEventKey):
 		return
 	var ek: InputEventKey = event as InputEventKey
@@ -82,7 +83,6 @@ func set_tier(tier: PerfTier) -> void:
 			_request_spawn_for_tier(true)
 		PerfTier.S2, PerfTier.S3, PerfTier.S4:
 			_request_spawn_for_tier(false)
-	_refresh_label_text()
 
 
 func _request_spawn_for_tier(freeze: bool) -> void:
@@ -124,7 +124,6 @@ func _deferred_spawn_grid(freeze: bool) -> void:
 			n2.global_position = center + Vector2(float(col) * grid_spacing - half_w, float(row) * grid_spacing)
 		_entity_layer.add_child(inst)
 	_apply_freeze(freeze)
-	_refresh_label_text()
 
 
 func _apply_freeze(freeze: bool) -> void:
@@ -149,33 +148,3 @@ func _set_spawned_process_mode(mode: Node.ProcessMode) -> void:
 	for n: Node in tree.get_nodes_in_group(GROUP_PERF_SPAWNED):
 		if is_instance_valid(n) and not n.is_queued_for_deletion():
 			n.process_mode = mode
-
-
-func _setup_label() -> void:
-	var layer: CanvasLayer = CanvasLayer.new()
-	layer.layer = 100
-	add_child(layer)
-	_tier_label = Label.new()
-	_tier_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tier_label.position = Vector2(12, 12)
-	_tier_label.add_theme_font_size_override("font_size", 18)
-	layer.add_child(_tier_label)
-	_refresh_label_text()
-
-
-func _refresh_label_text() -> void:
-	if _tier_label == null:
-		return
-	var line: String = ""
-	match _tier:
-		PerfTier.S0:
-			line = "S0 基线（无 Harness 怪）"
-		PerfTier.S1:
-			line = "S1 冻结 x%d" % enemy_count
-		PerfTier.S2:
-			line = "S2 全 AI"
-		PerfTier.S3:
-			line = "S3 全 AI — 请贴近怪群或地图红标"
-		PerfTier.S4:
-			line = "S4 全 AI — 请手动高频 AOE/投射物"
-	_tier_label.text = "%s | F5–F9 或 小键盘0–4（F6/S1 刷 %d 只；勿按主键盘 1–6 物品栏）" % [line, enemy_count]

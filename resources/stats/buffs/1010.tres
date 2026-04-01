@@ -5,6 +5,8 @@
 [ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="2_effect"]
 [ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/modifier/stat_modifier.gd" id="3_modifier"]
 
+
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1234.png" id="0_icon"]
 [sub_resource type="Resource" id="modifier_speed"]
 script = ExtResource("3_modifier")
 stat_type = 2
@@ -19,6 +21,7 @@ modifiers = Array[ExtResource("3_modifier")]([SubResource("modifier_speed")])
 script = ExtResource("1_buff_data")
 buff_id = &"1010"
 buff_name = "疾风"
+icon = ExtResource("0_icon")
 description = "冲刺后移动速度提升50%"
 duration = 2
 effects = Array[ExtResource("1_c3l03")]([SubResource("effect_speed")])

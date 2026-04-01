@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="modifier_speed"]
 script = ExtResource("3_modifier")
-stat_type = 2
+stat_type = 4
 layer = 1
 value = -0.3
 

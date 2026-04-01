@@ -119,3 +119,6 @@ func physics_update(delta: float) -> void:
 		)
 		if _mover:
 			_mover.move_in_direction(direction)
+
+	var chase_targets: Array[Node] = [target]
+	_ability_controller.try_trigger_auto_skills(chase_targets)

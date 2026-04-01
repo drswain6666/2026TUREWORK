@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/ui/debug/debug_console.gd" id="1_script"]
 
-[node name="DebugConsole" type="CanvasLayer" unique_id=1 node_paths=PackedStringArray("command_input", "execute_button", "output_log", "quick_grid", "item_pick_panel", "item_pick_grid", "item_pick_close_button")]
+[node name="DebugConsole" type="CanvasLayer" unique_id=1 node_paths=PackedStringArray("command_input", "execute_button", "output_log", "quick_grid", "item_pick_panel", "item_pick_grid", "item_pick_close_button", "summon_pick_panel", "summon_monster_option", "summon_count_option", "summon_exec_button", "summon_close_button", "perf_pick_panel", "perf_tier_option", "perf_start_button", "perf_stop_button", "perf_close_button")]
 layer = 200
 script = ExtResource("1_script")
 command_input = NodePath("RootPanel/Margin/VBox/CommandRow/LineEdit")
@@ -11,7 +11,17 @@ output_log = NodePath("RootPanel/Margin/VBox/OutputLog")
 quick_grid = NodePath("RootPanel/Margin/VBox/QuickGrid")
 item_pick_panel = NodePath("ItemPickPanel")
 item_pick_grid = NodePath("ItemPickPanel/Margin/VBox/ItemGrid")
-item_pick_close_button = NodePath("ItemPickPanel/Margin/VBox/CloseBtn")
+item_pick_close_button = NodePath("ItemPickPanel/Margin/VBox/HeaderRow/CloseBtn")
+summon_pick_panel = NodePath("SummonPickPanel")
+summon_monster_option = NodePath("SummonPickPanel/Margin/VBox/MonsterOption")
+summon_count_option = NodePath("SummonPickPanel/Margin/VBox/CountOption")
+summon_exec_button = NodePath("SummonPickPanel/Margin/VBox/SummonBtn")
+summon_close_button = NodePath("SummonPickPanel/Margin/VBox/HeaderRow/SummonCloseBtn")
+perf_pick_panel = NodePath("PerfPickPanel")
+perf_tier_option = NodePath("PerfPickPanel/Margin/VBox/TierOption")
+perf_start_button = NodePath("PerfPickPanel/Margin/VBox/StartBtn")
+perf_stop_button = NodePath("PerfPickPanel/Margin/VBox/StopBtn")
+perf_close_button = NodePath("PerfPickPanel/Margin/VBox/HeaderRow/PerfCloseBtn")
 
 [node name="RootPanel" type="PanelContainer" parent="." unique_id=2]
 anchors_preset = 0
@@ -53,17 +63,17 @@ text = "执行"
 [node name="Hint" type="Label" parent="RootPanel/Margin/VBox" unique_id=9]
 layout_mode = 2
 theme_type_variation = &"Label_12"
-text = "level_up | perf_scene | add_item | clear_inventory | fill_inventory | list_items"
+text = "level_up | perf_scene(测试场景) | add_item | clear_inventory | fill_inventory | list_items"
 autowrap_mode = 3
 
 [node name="QuickGrid" type="GridContainer" parent="RootPanel/Margin/VBox" unique_id=10]
 layout_mode = 2
 theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 6
-columns = 2
+columns = 3
 
 [node name="OutputLog" type="RichTextLabel" parent="RootPanel/Margin/VBox" unique_id=11]
-custom_minimum_size = Vector2(0, 180)
+custom_minimum_size = Vector2(0, 140)
 layout_mode = 2
 size_flags_vertical = 3
 bbcode_enabled = true
@@ -92,10 +102,20 @@ theme_override_constants/margin_bottom = 10
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="PickTitle" type="Label" parent="ItemPickPanel/Margin/VBox" unique_id=15]
+[node name="HeaderRow" type="HBoxContainer" parent="ItemPickPanel/Margin/VBox" unique_id=37]
 layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PickTitle" type="Label" parent="ItemPickPanel/Margin/VBox/HeaderRow" unique_id=15]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"Label_20"
 text = "获取物品"
+
+[node name="CloseBtn" type="Button" parent="ItemPickPanel/Margin/VBox/HeaderRow" unique_id=18]
+custom_minimum_size = Vector2(52, 32)
+layout_mode = 2
+text = "关闭"
 
 [node name="PickHint" type="Label" parent="ItemPickPanel/Margin/VBox" unique_id=16]
 layout_mode = 2
@@ -109,7 +129,113 @@ theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
 columns = 3
 
-[node name="CloseBtn" type="Button" parent="ItemPickPanel/Margin/VBox" unique_id=18]
-custom_minimum_size = Vector2(0, 36)
+[node name="SummonPickPanel" type="PanelContainer" parent="." unique_id=19]
+visible = false
+anchors_preset = 0
+offset_left = 824.0
+offset_top = 80.0
+offset_right = 1224.0
+offset_bottom = 520.0
+mouse_filter = 0
+theme_type_variation = &"PanelPopup"
+
+[node name="Margin" type="MarginContainer" parent="SummonPickPanel" unique_id=20]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="SummonPickPanel/Margin" unique_id=21]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderRow" type="HBoxContainer" parent="SummonPickPanel/Margin/VBox" unique_id=38]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SummonTitle" type="Label" parent="SummonPickPanel/Margin/VBox/HeaderRow" unique_id=22]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Label_20"
+text = "召唤怪物"
+
+[node name="SummonCloseBtn" type="Button" parent="SummonPickPanel/Margin/VBox/HeaderRow" unique_id=27]
+custom_minimum_size = Vector2(52, 32)
 layout_mode = 2
 text = "关闭"
+
+[node name="SummonHint" type="Label" parent="SummonPickPanel/Margin/VBox" unique_id=23]
+layout_mode = 2
+theme_type_variation = &"Label_12"
+text = "需在战斗/测试场景；在玩家附近生成"
+autowrap_mode = 3
+
+[node name="MonsterOption" type="OptionButton" parent="SummonPickPanel/Margin/VBox" unique_id=24]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+
+[node name="CountOption" type="OptionButton" parent="SummonPickPanel/Margin/VBox" unique_id=25]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+
+[node name="SummonBtn" type="Button" parent="SummonPickPanel/Margin/VBox" unique_id=26]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "召唤"
+
+[node name="PerfPickPanel" type="PanelContainer" parent="." unique_id=28]
+visible = false
+anchors_preset = 0
+offset_left = 1236.0
+offset_top = 80.0
+offset_right = 1596.0
+offset_bottom = 520.0
+mouse_filter = 0
+theme_type_variation = &"PanelPopup"
+
+[node name="Margin" type="MarginContainer" parent="PerfPickPanel" unique_id=29]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="PerfPickPanel/Margin" unique_id=30]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderRow" type="HBoxContainer" parent="PerfPickPanel/Margin/VBox" unique_id=39]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PerfTitle" type="Label" parent="PerfPickPanel/Margin/VBox/HeaderRow" unique_id=31]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Label_20"
+text = "性能测试"
+
+[node name="PerfCloseBtn" type="Button" parent="PerfPickPanel/Margin/VBox/HeaderRow" unique_id=36]
+custom_minimum_size = Vector2(52, 32)
+layout_mode = 2
+text = "关闭"
+
+[node name="PerfHint" type="Label" parent="PerfPickPanel/Margin/VBox" unique_id=32]
+layout_mode = 2
+theme_type_variation = &"Label_12"
+text = "需先进入测试场景；开始=应用所选档位，关闭测试=S0 清怪"
+autowrap_mode = 3
+
+[node name="TierOption" type="OptionButton" parent="PerfPickPanel/Margin/VBox" unique_id=33]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+
+[node name="StartBtn" type="Button" parent="PerfPickPanel/Margin/VBox" unique_id=34]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "开始性能测试"
+
+[node name="StopBtn" type="Button" parent="PerfPickPanel/Margin/VBox" unique_id=35]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "关闭测试"

@@ -2,10 +2,12 @@
 
 [ext_resource type="Script" path="res://src/framework/items/item_data.gd" id="1_item"]
 
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc68.png" id="0_icon"]
 [resource]
 script = ExtResource("1_item")
 item_id = &"2003"
 item_name = "蓝药水"
+icon = ExtResource("0_icon")
 description = "提升能量恢复速度"
 icon_path = "res://assets/icon/Separated Files/64x64/fc68.png"
 item_type = 1

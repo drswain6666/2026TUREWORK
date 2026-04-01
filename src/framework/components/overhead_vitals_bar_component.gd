@@ -1,5 +1,6 @@
 ## 头顶状态条组件 (Overhead Vitals Bar Component)
 ## 挂载在实体组件树中，负责实例化统一状态条场景并跟随实体位置。
+@tool
 class_name OverheadVitalsBarComponent
 extends Node
 
@@ -23,6 +24,11 @@ enum ShieldSegmentMode {
 
 const ShieldComponentScript = preload("res://src/framework/components/shield_component.gd")
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
+const _EditorPreviewScript: GDScript = preload("res://src/framework/components/overhead_vitals_bar_editor_preview.gd")
+
+@export_group("编辑器")
+## 仅在编辑器 2D 视口绘制血条占位框（不占位运行、默认不写回 .tscn）；调 bar_offset / bar_size 时可关。
+@export var show_editor_bar_preview: bool = true
 
 @export_group("资源")
 ## 头顶状态条场景（同时包含生命与护盾）
@@ -32,7 +38,7 @@ const EnergyComponentScript = preload("res://src/framework/components/energy_com
 @export var bars_root_path: NodePath = NodePath("")
 
 @export_group("布局")
-## 状态条相对实体的世界坐标偏移
+## 状态条锚点（底边中心）相对**实体根节点（Node2D）局部坐标**的偏移；与编辑器绿色预览一致，勿按「世界向量 + global_position」理解。
 @export var bar_offset: Vector2 = Vector2(0.0, -56.0)
 ## 状态条尺寸（宽，高）
 @export var bar_size: Vector2 = Vector2(180.0, 52.0)
@@ -81,9 +87,39 @@ var _last_energy_max: float = -1.0
 static var _shared_canvas_layer: CanvasLayer = null
 static var _shared_bars_root: Control = null
 const OVERHEAD_UI_LAYER: int = 10
+const _EDITOR_PREVIEW_META: StringName = &"_overhead_vitals_bar_component"
+## 编辑器占位条画在精灵之上：实体场景里 Visual 往往在 Components 之后绘制，挂在 Components 下会被挡住。
+const _EDITOR_PREVIEW_Z: int = 64
+
+
+func _enter_tree() -> void:
+	if Engine.is_editor_hint():
+		call_deferred("_ensure_editor_preview_node")
+
+
+func _ensure_editor_preview_node() -> void:
+	if not Engine.is_editor_hint():
+		return
+	if get_node_or_null("_OverheadBarEditorPreview") != null:
+		return
+	var entity_root: Node2D = _find_entity()
+	if entity_root and entity_root.get_node_or_null("_OverheadBarEditorPreview") != null:
+		return
+	var preview := Node2D.new()
+	preview.name = "_OverheadBarEditorPreview"
+	preview.set_script(_EditorPreviewScript)
+	preview.set_meta(_EDITOR_PREVIEW_META, self)
+	var host: Node = self
+	if entity_root:
+		host = entity_root
+	if host is Node2D:
+		(preview as Node2D).z_index = _EDITOR_PREVIEW_Z
+	host.add_child(preview)
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
 	_entity = _find_entity()
 	if not _entity:
 		push_warning("[OverheadVitalsBarComponent] 未找到所属实体")
@@ -109,6 +145,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	if not is_instance_valid(_entity) or not is_instance_valid(_bar_instance):
 		return
 
@@ -122,6 +160,8 @@ func _process(delta: float) -> void:
 
 
 func _exit_tree() -> void:
+	if Engine.is_editor_hint():
+		return
 	_unbind_signals()
 	if is_instance_valid(_bar_instance):
 		_bar_instance.queue_free()
@@ -369,7 +409,8 @@ func _resolve_bars_root() -> Control:
 
 func _get_bar_world_pos() -> Vector2:
 	if _entity:
-		return _entity.global_position + bar_offset
+		# 与编辑器预览一致：bar_offset 为实体根局部空间，经全局变换到世界（勿用 global_position + 向量，否则在缩放/旋转下会偏）
+		return _entity.to_global(bar_offset)
 	return Vector2.ZERO
 
 
@@ -379,8 +420,12 @@ func _apply_bar_size(target_bar: Control) -> void:
 
 
 func _world_to_screen(world_pos: Vector2) -> Vector2:
-	var viewport := get_viewport()
-	if not viewport:
+	var viewport: Viewport = null
+	if is_instance_valid(_entity):
+		viewport = _entity.get_viewport()
+	if viewport == null:
+		viewport = get_viewport()
+	if viewport == null:
 		return world_pos
 	return viewport.get_canvas_transform() * world_pos
 

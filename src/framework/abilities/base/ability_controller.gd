@@ -283,6 +283,13 @@ func _build_skill_states() -> void:
 			max_skill_level = current_skill_level
 		else:
 			current_skill_level = 0
+		# 敌人 AI 自动施法槽：开局视为已解锁（不走英雄加点）；在 Entity._ready 内调用，可用 [method Entity.is_class] 判断
+		if (
+			current_skill_level <= 0
+			and entity is Enemy
+			and ability.auto_trigger_for_ai
+		):
+			current_skill_level = maxi(1, init_level)
 		_skill_states[skill_id] = {
 			"current_level": current_skill_level,
 			"max_level": max_skill_level,
@@ -666,6 +673,33 @@ func trigger_ability_by_slot(slot: Slot) -> void:
 		trigger_ability(ability)
 
 
+## 敌人 AI：按槽位顺序尝试释放首个 [member Ability.auto_trigger_for_ai] 且冷却就绪的技能（每调用最多触发一个）。
+func try_trigger_auto_skills(preferred_targets: Array[Node] = []) -> void:
+	if entity == null or not is_instance_valid(entity):
+		return
+	if entity.get("is_dead") != null and entity.is_dead:
+		return
+	for ab in [slot_1, slot_2, slot_3, slot_4]:
+		if ab == null or not ab.auto_trigger_for_ai:
+			continue
+		if cooldowns.get(ab, 0.0) > 0.0:
+			continue
+		if ab.is_casting:
+			continue
+		if _is_passive_ability(ab):
+			continue
+		if ab.stats:
+			if get_skill_level(ab.stats.skill_id) <= 0:
+				continue
+			if ab.stats.is_sustained_skill_type():
+				continue
+		var ctx := AbilityContext.new(entity, ab)
+		if not preferred_targets.is_empty():
+			ctx.targets.assign(preferred_targets)
+		trigger_ability(ab, ctx)
+		return
+
+
 func trigger_ability(ability: Ability, injected_context: AbilityContext = null) -> void:
 	if ability == null:
 		push_warning("[AbilityController] Ability is null!")
@@ -739,9 +773,20 @@ func trigger_ability(ability: Ability, injected_context: AbilityContext = null) 
 		return
 
 	_active_ability = ability
+	# 必须在 activate 之前连接：零前摇/后摇技能会在 activate 调用栈内就 finish 并 emit ability_finished，
+	# 若在此之后才 connect，信号已错过；仅靠 is_casting 分支在部分协程时序下不可靠。
+	var finished_cb: Callable = _on_ability_finished.bind(ability)
+	if ability.ability_finished.is_connected(finished_cb):
+		ability.ability_finished.disconnect(finished_cb)
+	ability.ability_finished.connect(finished_cb, CONNECT_ONE_SHOT)
 	ability.activate(entity, context)
-
-	_set_cooldown_on_finish(ability)
+	if not is_instance_valid(ability):
+		return
+	# 异步施法：仍在施法则已由 ONE_SHOT 等待后续 emit。
+	# 若已结束但连接仍在，说明本段施法从未 emit（异常路径），手动结算以免漏 CD。
+	if not ability.is_casting and ability.ability_finished.is_connected(finished_cb):
+		ability.ability_finished.disconnect(finished_cb)
+		_on_ability_finished(ability)
 
 
 func _try_consume_energy_for_ability(ability: Ability) -> bool:
@@ -766,19 +811,6 @@ func _try_consume_energy_for_ability(ability: Ability) -> bool:
 
 	energy_comp.set_reference_cost(energy_cost)
 	return energy_comp.try_consume(energy_cost)
-
-
-## 设置冷却时间（延迟到技能结束）
-## [br]检查技能是否有需要等待的组件，如果有则等待 ability_finished 信号，否则立即设置冷却时间
-func _set_cooldown_on_finish(ability: Ability) -> void:
-	if not ability:
-		return
-
-	if not ability.ability_finished.is_connected(_on_ability_finished.bind(ability)):
-		ability.ability_finished.connect(_on_ability_finished.bind(ability), CONNECT_ONE_SHOT)
-
-	if not ability.is_casting:
-		_on_ability_finished(ability)
 
 
 ## 技能结束回调：设置冷却时间
@@ -818,6 +850,9 @@ func _apply_cooldown(ability: Ability) -> void:
 	cooldowns[ability] = cd
 	ability.current_cooldown = cd
 	_cooldown_end_msec[ability] = Time.get_ticks_msec() + int(cd * 1000.0)
+	# 进入冷却后必须刷新 process：否则若上一帧已 set_process(false)，本帧内又未再跑 _process，
+	# SpellButton 等 UI 只依赖 ability.current_cooldown 时仍可能长时间不更新径向遮罩。
+	set_process(true)
 
 	# 事件驱动到期：SceneTreeTimer 精确触发，确保 cooldowns 在到期时归零。
 	get_tree().create_timer(cd, false).timeout.connect(

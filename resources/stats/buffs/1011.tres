@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_base_effect"]
 [ext_resource type="Script" path="res://src/framework/buffs/effects/cleanse_debuff_effect.gd" id="3_cleanse"]
 
+
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1234.png" id="0_icon"]
 [sub_resource type="Resource" id="effect_cleanse"]
 script = ExtResource("3_cleanse")
 
@@ -11,6 +13,7 @@ script = ExtResource("3_cleanse")
 script = ExtResource("1_buff_data")
 buff_id = &"1011"
 buff_name = "净化"
+icon = ExtResource("0_icon")
 description = "驱散所有可驱散的减益效果"
 buff_type = 2
 duration = 0.1

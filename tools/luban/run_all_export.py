@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -139,6 +140,57 @@ def _run_one(repo_root: Path, rule: dict) -> int:
     return proc.returncode
 
 
+def _python_exe(repo_root: Path) -> Path:
+    bundled = repo_root / "tools" / "python" / "py312" / "python.exe"
+    if bundled.is_file():
+        return bundled
+    return Path(sys.executable)
+
+
+def _run_python_script(repo_root: Path, script_relative: str) -> int:
+    script = repo_root / script_relative
+    if not script.is_file():
+        return 0
+    proc = subprocess.run(
+        [str(_python_exe(repo_root)), str(script)],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="ignore",
+        check=False,
+    )
+    if proc.stdout:
+        _safe_print(proc.stdout)
+    if proc.stderr:
+        _safe_print(proc.stderr)
+    return proc.returncode
+
+
+def _stats_tres_self_heal(repo_root: Path) -> int:
+    ## 与 gen_stats.bat 末尾校验一致；run_all_export 在「无 Excel 变更」时会跳过 gen_stats，此处兜底避免 level_entries 缺字段落回 speed=300。
+    if os.environ.get("LUBAN_NO_STATS_TRES_HEAL", "").strip().lower() in ("1", "true", "yes", "on"):
+        return 0
+    validate = repo_root / "tools" / "luban" / "validate_stats_tres_level_entries.py"
+    sync = repo_root / "tools" / "luban" / "sync_stats_json_to_tres.py"
+    if not validate.is_file() or not sync.is_file():
+        return 0
+    if _run_python_script(repo_root, "tools/luban/validate_stats_tres_level_entries.py") == 0:
+        return 0
+    print(
+        "[WARN] stats .tres 的 level_entries 校验未通过（子资源缺 speed/max_health 等时会落回脚本默认移速 300）；"
+        "正在自动执行 sync_stats_json_to_tres.py …"
+    )
+    if _run_python_script(repo_root, "tools/luban/sync_stats_json_to_tres.py") != 0:
+        print("[ERROR] 自动同步 stats .tres 失败（请确认 resources/luban_json 下合并 JSON 存在且完整）。")
+        return 1
+    if _run_python_script(repo_root, "tools/luban/validate_stats_tres_level_entries.py") != 0:
+        print("[ERROR] 自动同步后校验仍失败，请检查表数据或手工排查对应 .tres。")
+        return 1
+    print("[DONE] stats .tres 已通过 JSON 自动修复并通过校验。")
+    return 0
+
+
 def main() -> int:
     _configure_stdio_for_windows()
     repo_root = _repo_root()
@@ -161,7 +213,7 @@ def main() -> int:
             print("[WARN] changed excel detected but no supported system rule matched.")
         print("[INFO] no changed excel file detected in supported systems.")
         print("[INFO] skip export.")
-        return 0
+        return _stats_tres_self_heal(repo_root)
 
     print("[INFO] changed systems: %s" % ", ".join(rule["name"] for rule in matched))
     executed_commands: set[tuple[str, ...]] = set()
@@ -174,7 +226,7 @@ def main() -> int:
             return code
         executed_commands.add(command_key)
     print("[DONE] unified export completed.")
-    return 0
+    return _stats_tres_self_heal(repo_root)
 
 
 if __name__ == "__main__":

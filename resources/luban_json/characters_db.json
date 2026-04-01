@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-03-31T12:39:56.894426+00:00",
+  "generated_at": "2026-04-01T05:59:49.355900+00:00",
   "professions": {
     "30001": {
       "profession_id": 30001,
@@ -1900,9 +1900,9 @@
       "profession_name": "xiaopao",
       "stats_path": "res://resources/stats/characters/30004.tres",
       "character_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
-      "max_health": 3000,
+      "max_health": 99999,
       "speed": 100,
-      "attack_power": 100,
+      "attack_power": 1,
       "attack_speed": 1,
       "defense": 0,
       "crit_rate": 0,

@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://c2jfumgwbnkou"]
+
+[ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
+[ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_base_effect"]
+[ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3_stat_eff"]
+[ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/modifier/stat_modifier.gd" id="4_mod"]
+[ext_resource type="Script" uid="uid://bwti6folwghnm" path="res://src/framework/buffs/effects/damage_over_time_effect.gd" id="5_dot"]
+
+[sub_resource type="Resource" id="mod_slow"]
+script = ExtResource("4_mod")
+stat_type = 4
+layer = 1
+value = -0.3
+
+[sub_resource type="Resource" id="eff_slow"]
+script = ExtResource("3_stat_eff")
+modifiers = Array[ExtResource("4_mod")]([SubResource("mod_slow")])
+
+[sub_resource type="Resource" id="eff_dot"]
+script = ExtResource("5_dot")
+damage_per_tick = 5.0
+tick_interval = 1.0
+scale_with_stacks = true
+
+[resource]
+script = ExtResource("1_buff_data")
+buff_id = &"1015"
+buff_name = "腐蚀"
+description = "减速并持续受伤"
+buff_type = 1
+duration = 4
+effects = Array[ExtResource("2_base_effect")]([SubResource("eff_slow"), SubResource("eff_dot")])
+max_stacks = 1
+stack_behavior = 0
+is_dispellable = true
+show_float_text = true
+float_text_content = "腐蚀"
+icon_path = ""
+float_text_animation = ""
+float_text_color = Color(-1, -1, -1, -1)
+vfx_scene = ""
+sfx_apply = ""
+sfx_remove = ""
+vfx_offset = Vector2(0, 0)
+vfx_scale = Vector2(1, 1)

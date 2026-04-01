@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
+
+_luban_dir = Path(__file__).resolve().parent
+if str(_luban_dir) not in sys.path:
+    sys.path.insert(0, str(_luban_dir))
 
 from tres_texture_icon_sync import sync_texture_icon_in_tres
 

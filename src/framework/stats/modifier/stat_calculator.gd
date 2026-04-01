@@ -13,11 +13,31 @@
 class_name StatCalculator
 
 
+## 百分比加成层：移速在多个减速/加速并存时，取「最强减速 + 最强加速」再相加（而非全部百分比简单相加）。
+static func _aggregate_percent_add(stack, stat_type: int) -> float:
+	var mods: Array = stack.get_modifiers_by_layer(1)  # PERCENT_ADD
+	if stat_type != StatType.Type.MOVE_SPEED:
+		var sum_plain := 0.0
+		for mod in mods:
+			sum_plain += mod.get_effective_value()
+		return sum_plain
+	var max_neg := 0.0
+	var max_pos := 0.0
+	for mod in mods:
+		var v: float = mod.get_effective_value()
+		if v < 0.0:
+			max_neg = minf(max_neg, v)
+		else:
+			max_pos = maxf(max_pos, v)
+	return max_neg + max_pos
+
+
 ## 根据基础值和修饰器栈计算最终属性值
 ## @param base: 属性的基础值（来自 EntityStats）
 ## @param stack: 该属性的修饰器栈（ModifierStack 类型）
+## @param stat_type: 属性类型（[enum StatType.Type]），用于移速等特殊聚合规则
 ## @return: 计算后的最终值
-static func calculate(base: float, stack) -> float:
+static func calculate(base: float, stack, stat_type: int = -1) -> float:
 	if stack == null or stack.is_empty():
 		return base
 	
@@ -31,9 +51,8 @@ static func calculate(base: float, stack) -> float:
 	for mod in stack.get_modifiers_by_layer(0):  # FLAT_ADD
 		flat_add += mod.get_effective_value()
 	
-	# 百分比加成层（累加）
-	for mod in stack.get_modifiers_by_layer(1):  # PERCENT_ADD
-		percent_add += mod.get_effective_value()
+	# 百分比加成层
+	percent_add = _aggregate_percent_add(stack, stat_type)
 	
 	# 百分比乘算层（连乘）
 	for mod in stack.get_modifiers_by_layer(2):  # PERCENT_MULT
@@ -51,7 +70,7 @@ static func calculate(base: float, stack) -> float:
 
 ## 计算并返回详细的计算过程（用于调试）
 ## @return: 包含各层贡献值的字典
-static func calculate_detailed(base: float, stack) -> Dictionary:
+static func calculate_detailed(base: float, stack, stat_type: int = -1) -> Dictionary:
 	var flat_add := 0.0
 	var percent_add := 0.0
 	var percent_mult := 1.0
@@ -61,8 +80,7 @@ static func calculate_detailed(base: float, stack) -> Dictionary:
 		for mod in stack.get_modifiers_by_layer(0):  # FLAT_ADD
 			flat_add += mod.get_effective_value()
 		
-		for mod in stack.get_modifiers_by_layer(1):  # PERCENT_ADD
-			percent_add += mod.get_effective_value()
+		percent_add = _aggregate_percent_add(stack, stat_type)
 		
 		for mod in stack.get_modifiers_by_layer(2):  # PERCENT_MULT
 			percent_mult *= (1.0 + mod.get_effective_value())
@@ -89,8 +107,8 @@ static func calculate_detailed(base: float, stack) -> Dictionary:
 
 
 ## 格式化计算过程为可读字符串（用于调试输出）
-static func format_calculation(base: float, stack) -> String:
-	var details := calculate_detailed(base, stack)
+static func format_calculation(base: float, stack, stat_type: int = -1) -> String:
+	var details := calculate_detailed(base, stack, stat_type)
 	
 	var output := "Stat Calculation:\n"
 	output += "  Base: %.2f\n" % details["base"]

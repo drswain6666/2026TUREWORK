@@ -14,23 +14,16 @@
     "trigger_time_seconds": 0
   },
   {
-    "wave_id": 51003,
-    "batch_id": 52003,
-    "batch_order": 1,
-    "batch_mode": "FIXED_INTERVAL",
-    "trigger_time_seconds": 0
-  },
-  {
-    "wave_id": 51001,
-    "batch_id": 52101,
-    "batch_order": 2,
-    "batch_mode": "FIXED_INTERVAL",
-    "trigger_time_seconds": 0
-  },
-  {
     "wave_id": 51002,
     "batch_id": 52102,
     "batch_order": 2,
+    "batch_mode": "FIXED_INTERVAL",
+    "trigger_time_seconds": 0
+  },
+  {
+    "wave_id": 51003,
+    "batch_id": 52003,
+    "batch_order": 1,
     "batch_mode": "FIXED_INTERVAL",
     "trigger_time_seconds": 0
   },

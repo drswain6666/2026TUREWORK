@@ -13,6 +13,7 @@
 | `monster_name` | string | 显示名/备注 |
 | `stats_path` | string | 敌人属性资源 `res://resources/stats/enemies/...` |
 | `enemy_scene_path` | string | 敌人场景 `.tscn` |
+| `movement_type` | int | 移动形态：`0` 地面、`1` 飞行（与 `EnemyStats.MovementType` 一致） |
 | `max_health` | float | 最大生命 |
 | `speed` | float | 移动速度 |
 | `attack_power` | float | 攻击力 |

@@ -5,7 +5,7 @@
     "wave_index": 1,
     "survival_duration_seconds": 120,
     "timeline_mode": "FIXED_INTERVAL",
-    "fixed_interval_seconds": 1,
+    "fixed_interval_seconds": 3,
     "fixed_interval_spawn_count": -1
   },
   {
@@ -14,7 +14,7 @@
     "wave_index": 2,
     "survival_duration_seconds": 120,
     "timeline_mode": "FIXED_INTERVAL",
-    "fixed_interval_seconds": 1,
+    "fixed_interval_seconds": 3,
     "fixed_interval_spawn_count": -1
   },
   {

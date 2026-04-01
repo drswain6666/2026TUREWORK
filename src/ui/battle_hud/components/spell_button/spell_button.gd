@@ -206,15 +206,21 @@ func _process(_delta: float):
 	if disabled != should_disable:
 		disabled = should_disable
 	# 3.1f中，f是浮点数类型标识，.1表示保留 1 位小数，3表示字符串最小宽度为 3（不足补空格），让字符串大小保持一致；
-	_cooldown_update_timer -= _delta
-	var should_update_cooldown: bool = _cooldown_update_timer <= 0.0 or _last_disabled != disabled
-	if should_update_cooldown:
-		_cooldown_update_timer = _cooldown_update_interval
-		var next_progress: float = ability.current_cooldown
-		if has_cooldown and not is_equal_approx(_last_progress, next_progress):
-			_last_progress = next_progress
-			progress_bar.value = next_progress
+	# 径向遮罩每帧同步：避免仅靠 0.1s 节流时首帧不赋值、TextureProgressBar 仍停留在 set_ability 时的 0。
+	if has_cooldown and is_on_cooldown:
+		var cd_val: float = ability.current_cooldown
+		if not is_equal_approx(progress_bar.value, cd_val):
+			progress_bar.value = cd_val
+		_last_progress = cd_val
+	elif has_cooldown and not is_casting:
+		if not is_equal_approx(progress_bar.value, 0.0):
+			progress_bar.value = 0.0
+			_last_progress = 0.0
 
+	_cooldown_update_timer -= _delta
+	var should_update_label: bool = _cooldown_update_timer <= 0.0 or _last_disabled != disabled
+	if should_update_label:
+		_cooldown_update_timer = _cooldown_update_interval
 		var next_text: String = ""
 		if is_on_cooldown or is_casting:
 			if is_casting:

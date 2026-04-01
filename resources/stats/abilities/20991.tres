@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://b21ba1haste"]
+
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
+
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc732.png" id="0_icon"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/20991_lv1.tres" id="lvl_sync_1"]
+[resource]
+script = ExtResource("1_stats")
+inspector_growth_mode = true
+skill_id = &"20991"
+ability_name = "狂躁"
+icon = ExtResource("0_icon")
+description = "自身短暂加速"
+cooldown = 5.0
+windup_duration = 0.15
+active_duration = 0.05
+recovery_duration = 0.25
+tracking_range = 1200.0
+ability_range = 400.0
+energy_cost = 0.0
+parameters = {}
+skill_type = &"active_skill"
+initial_level = 1
+max_level = 1
+level_stats = {1: ExtResource("lvl_sync_1")}
+
+is_passive = false
+
+can_move_during_recovery = true
+
+sustained_energy_drain_per_second = 0.0
+
+sustained_energy_drain_per_basic_attack = 0.0

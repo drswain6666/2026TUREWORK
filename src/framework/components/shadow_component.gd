@@ -14,7 +14,7 @@ extends Node2D
 		enabled = v
 		if is_inside_tree():
 			if enabled and _shadow_sprite == null:
-				call_deferred("_setup_shadow")
+				_request_shadow_rebuild()
 			else:
 				_update_visibility()
 
@@ -30,38 +30,79 @@ extends Node2D
 		shadow_width_ratio = v
 		_refresh()
 
-## 浮空高度 (模拟飞行单位，值越大阴影越小越淡)
+## 浮空高度 (模拟飞行单位，值越大阴影越小越淡；**会写入场景**，请用本项调节而非拖动子节点 ShadowSprite)。
 @export var height_offset: float = 0.0:
 	set(v):
 		height_offset = v
+		_refresh()
+
+## 在自动对齐基础上的额外偏移（本组件局部坐标，**会保存**；用于把影子再挪远/挪近）。
+@export var extra_shadow_offset: Vector2 = Vector2.ZERO:
+	set(v):
+		extra_shadow_offset = v
 		_refresh()
 
 ## 手动指定物理形状 (可选，如果不指定则自动寻找)
 @export var target_shape: CollisionShape2D
 
 var _shadow_sprite: Sprite2D
+var _setup_shadow_queued: bool = false
 
 func _ready() -> void:
 	if not enabled: return
 	# 延时执行，确保父节点的物理形状已初始化
-	call_deferred("_setup_shadow")
+	_request_shadow_rebuild()
+
+
+func _request_shadow_rebuild() -> void:
+	if _setup_shadow_queued:
+		return
+	_setup_shadow_queued = true
+	call_deferred("_setup_shadow_deferred")
 
 func _update_visibility() -> void:
 	if _shadow_sprite:
 		_shadow_sprite.visible = enabled
 
 func _refresh() -> void:
-	if is_inside_tree() and _shadow_sprite:
-		# 简单刷新属性，如果需要重新生成纹理则需要调用 _setup_shadow
-		# 这里我们主要更新位置和透明度，尺寸变化比较大，建议重新生成
-		_setup_shadow()
+	## 勿要求 _shadow_sprite 已存在：编辑器里改导出项时，deferred 的首次生成可能尚未执行，否则会永远不再生成。
+	if not is_inside_tree():
+		return
+	if not enabled:
+		_free_shadow_visual()
+		return
+	_request_shadow_rebuild()
+
+
+func _free_shadow_visual() -> void:
+	if _shadow_sprite != null and is_instance_valid(_shadow_sprite):
+		_shadow_sprite.queue_free()
+	_shadow_sprite = null
+
+
+func _remove_shadow_sprites_immediate() -> void:
+	_shadow_sprite = null
+	var stale: Array[Node] = []
+	for c in get_children():
+		if c is Sprite2D and str(c.name) == "ShadowSprite":
+			stale.append(c)
+	for n in stale:
+		if n.get_parent() == self:
+			remove_child(n)
+		n.free()
+
+
+func _setup_shadow_deferred() -> void:
+	_setup_shadow_queued = false
+	if not is_inside_tree() or not enabled:
+		return
+	_setup_shadow()
+
 
 func _setup_shadow() -> void:
-	# 清理旧阴影
-	if _shadow_sprite:
-		_shadow_sprite.queue_free()
-		_shadow_sprite = null
-	
+	## 必须同步移除旧节点：若用 queue_free，本帧内仍会占用子节点名 ShadowSprite，导致新建失败或状态错乱。
+	_remove_shadow_sprites_immediate()
+
 	if not enabled: return
 	
 	# 1. 获取物理数据作为参考标准
@@ -107,18 +148,20 @@ func _setup_shadow() -> void:
 	
 	var align_pos = Vector2.ZERO
 	if shape_node:
-		# 阴影应该位于物理盒的底部中心
-		# shape_rect.position 是相对于 shape_node 父节点的偏移（通常就是 Entity）
-		# 加上 shape_rect.size.y 就到了底部
-		var bottom_center = shape_rect.position + Vector2(shape_rect.size.x / 2.0, shape_rect.size.y)
-		align_pos = bottom_center
+		# 底部中心在「碰撞形状父节点」本地坐标中，再转换到本 ShadowComponent 的本地坐标（避免误用 Interactable 等子树时坐标系错乱）。
+		var bottom_in_shape_parent: Vector2 = shape_rect.position + Vector2(shape_rect.size.x / 2.0, shape_rect.size.y)
+		var shape_parent: Node2D = shape_node.get_parent() as Node2D
+		if shape_parent and is_inside_tree():
+			align_pos = to_local(shape_parent.to_global(bottom_in_shape_parent))
+		else:
+			align_pos = bottom_in_shape_parent
 	else:
-		align_pos = Vector2(0, 5) # 默认向下偏移一点
-		
-	# 加上浮空带来的视觉偏移 (y轴)
+		align_pos = Vector2(0, 5)
+
+	align_pos += extra_shadow_offset
+	# 浮空：在组件局部 Y 轴再下移，并参与缩小/变淡（见上文尺寸与 modulate）
 	align_pos.y += height_offset
-	
-	# 应用变换
+
 	_shadow_sprite.position = align_pos
 	# 反向缩放以匹配目标尺寸
 	_shadow_sprite.scale = Vector2(target_width / tex_w, target_height / tex_h)
@@ -154,17 +197,20 @@ func _resolve_target_collision_shape() -> CollisionShape2D:
 	return _find_physics_shape()
 
 
-## 辅助：寻找物理盒
+## 辅助：寻找物理盒（优先实体根下的 PhysicsCollision，避免先命中 Components 内交互区等形状）
 func _find_physics_shape() -> CollisionShape2D:
-	var entity = NodeUtils.get_first_parent_of_type(self, Entity)
-	if entity:
-		var node = NodeUtils.get_child_of_type(entity, CollisionShape2D, true)
-		if node is CollisionShape2D: return node
-		
-		# 保底：遍历直接子节点
-		for child in entity.get_children():
-			if child is CollisionShape2D: return child
-			
+	var entity: Node = NodeUtils.get_first_parent_of_type(self, Entity)
+	if entity == null:
+		return null
+	var named: Node = entity.get_node_or_null(NodePath("PhysicsCollision"))
+	if named is CollisionShape2D:
+		return named as CollisionShape2D
+	for child in entity.get_children():
+		if child is CollisionShape2D:
+			return child as CollisionShape2D
+	var deep: Node = NodeUtils.get_child_of_type(entity, CollisionShape2D, true)
+	if deep is CollisionShape2D:
+		return deep as CollisionShape2D
 	return null
 
 ## 辅助：获取形状的边界矩形 (相对于父节点)

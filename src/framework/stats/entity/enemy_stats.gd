@@ -5,6 +5,12 @@
 class_name EnemyStats
 extends EntityStats
 
+## 移动形态：地面怪参与地形碰撞与常规寻路；飞行怪不碰撞地形（掩码不含 WORLD），通常不挂 PathfindingComponent。
+enum MovementType {
+	GROUND = 0,
+	FLYING = 1,
+}
+
 @export_group("怪物映射")
 ## 怪物唯一ID（来自 monster_base.xlsx）
 @export var monster_id: int = 0
@@ -12,6 +18,11 @@ extends EntityStats
 @export var monster_level: int = 1
 ## 怪物对应场景路径（来自 monster_base.xlsx）
 @export var enemy_scene_path: String = ""
+## 界面显示名（中文等，来自 monster_base.xlsx；可为空）
+@export var monster_display_name: String = ""
+
+@export_group("移动")
+@export var movement_type: MovementType = MovementType.GROUND
 
 @export_group("奖励")
 ## 击杀奖励经验（用于成长系统）

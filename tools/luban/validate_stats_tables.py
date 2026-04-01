@@ -46,8 +46,10 @@ MONSTER_LEVEL_STAT_COLUMNS: list[str] = [
     "monster_id",
     "monster_level",
     "monster_name",
+    "monster_display_name",
     "stats_path",
     "enemy_scene_path",
+    "movement_type",
     "max_health",
     "speed",
     "attack_power",
@@ -215,9 +217,11 @@ def main() -> int:
         rid = row["__row"]
         for key in MONSTER_LEVEL_STAT_COLUMNS:
             v = row.get(key)
-            if key in _string_stat_keys:
-                if v is None or str(v).strip() == "":
-                    _err(errors, "monster_base.xlsx", rid, key, "cannot be empty")
+        if key in _string_stat_keys:
+            if key == "monster_display_name":
+                continue
+            if v is None or str(v).strip() == "":
+                _err(errors, "monster_base.xlsx", rid, key, "cannot be empty")
             elif v is None:
                 _err(errors, "monster_base.xlsx", rid, key, "cannot be empty (sync requires cell value)")
 

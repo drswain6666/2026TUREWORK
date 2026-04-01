@@ -201,7 +201,7 @@ func debug_print_stat(stat_type: int) -> String:
 	}
 	var stat_name: String = stat_names.get(stat_type, "UNKNOWN")
 	var output := "=== %s ===\n" % stat_name
-	output += StatCalculator.format_calculation(base, stack)
+	output += StatCalculator.format_calculation(base, stack, stat_type)
 	
 	if stack:
 		output += "\nModifiers:\n"
@@ -221,7 +221,7 @@ func _recalculate(stat_type: int) -> void:
 	var stack = _modifier_stacks.get(stat_type)
 	
 	var old_value: float = _cached_values.get(stat_type, base)
-	var new_value: float = StatCalculator.calculate(base, stack)
+	var new_value: float = StatCalculator.calculate(base, stack, stat_type)
 	
 	_cached_values[stat_type] = new_value
 	_dirty_flags[stat_type] = false

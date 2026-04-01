@@ -19,6 +19,36 @@ def _replace_line(text: str, key: str, value: str) -> str:
     return text + f"\n{replacement}\n"
 
 
+def _sync_int_field_in_resource(text: str, key: str, int_val: int, anchor_key: str | None) -> str:
+    ## 根 [resource] 上的整型字段：已存在则替换；否则插在 anchor 行之后，避免 _replace_line 追加到文件末尾破坏 .tres 结构。
+    line = f"{key} = {int(int_val)}"
+    pat = rf"^{re.escape(key)}\s*=.*$"
+    if re.search(pat, text, flags=re.MULTILINE):
+        return re.sub(pat, line, text, count=1, flags=re.MULTILINE)
+    if anchor_key:
+        anchor_pat = rf"^({re.escape(anchor_key)}\s*=.*)$"
+        m = re.search(anchor_pat, text, flags=re.MULTILINE)
+        if m:
+            pos = m.end()
+            return text[:pos] + "\n" + line + text[pos:]
+    return text + f"\n{line}\n"
+
+
+def _sync_gd_quoted_string_in_resource(text: str, key: str, raw: str, insert_after: str | None) -> str:
+    val = str(raw).replace("\\", "\\\\").replace('"', '\\"')
+    line = f'{key} = "{val}"'
+    pat = rf"^{re.escape(key)}\s*=.*$"
+    if re.search(pat, text, flags=re.MULTILINE):
+        return re.sub(pat, line, text, count=1, flags=re.MULTILINE)
+    if insert_after:
+        anchor_pat = rf"^({re.escape(insert_after)}\s*=.*)$"
+        m = re.search(anchor_pat, text, flags=re.MULTILINE)
+        if m:
+            pos = m.end()
+            return text[:pos] + "\n" + line + text[pos:]
+    return text + "\n" + line + "\n"
+
+
 def _ensure_script_before_custom_fields(text: str) -> str:
     marker = "[resource]\n"
     resource_idx = text.find(marker)
@@ -299,12 +329,21 @@ def _sync_stats_tres(path: Path, row: dict, extra_int_fields: list[str] | None =
     for key in float_fields:
         if key in row:
             updated = _replace_line(updated, key, _fmt_float(row.get(key, 0.0)))
+    anchor_key: str | None = None
+    if "enemy_scene_path" in row:
+        anchor_key = "enemy_scene_path"
+    elif "character_scene_path" in row:
+        anchor_key = "character_scene_path"
     if extra_int_fields:
         for key in extra_int_fields:
-            if key in row:
-                updated = _replace_line(updated, key, str(int(row.get(key, 0))))
+            if key not in row:
+                continue
+            updated = _sync_int_field_in_resource(updated, key, int(row.get(key, 0)), anchor_key)
     if "enemy_scene_path" in row:
         updated = _replace_line(updated, "enemy_scene_path", f"\"{str(row.get('enemy_scene_path', ''))}\"")
+        updated = _sync_gd_quoted_string_in_resource(
+            updated, "monster_display_name", str(row.get("monster_display_name", "")), "enemy_scene_path"
+        )
     if "character_scene_path" in row:
         updated = _replace_line(updated, "character_scene_path", f"\"{str(row.get('character_scene_path', ''))}\"")
     if "profession_name" in row:
@@ -380,10 +419,15 @@ def _build_level_detail_blocks(waves: list[dict], batches: list[dict], groups: l
         rows.sort(key=lambda x: int(x.get("group_id", 0)))
 
     lines: list[str] = []
-    # Group blocks
-    all_group_rows = sorted(groups, key=lambda x: int(x.get("group_id", 0)))
-    for row in all_group_rows:
+    ## Godot 解析 .tres 时要求 SubResource 先于引用出现：按波次顺序，对每个批次先写其 Group 再写 Batch。
+    emitted_group_ids: set[int] = set()
+    batches_seen: set[int] = set()
+
+    def _emit_group_block(row: dict) -> None:
         group_id = int(row.get("group_id", 0))
+        if group_id in emitted_group_ids:
+            return
+        emitted_group_ids.add(group_id)
         lines.append(f'[sub_resource type="Resource" id="Group{group_id}"]')
         lines.append('script = ExtResource("4_group")')
         lines.append(f'monster_type_id = {int(row.get("monster_id", 0))}')
@@ -391,10 +435,11 @@ def _build_level_detail_blocks(waves: list[dict], batches: list[dict], groups: l
         lines.append(f'spawn_count = {int(row.get("spawn_count", 1))}')
         lines.append("")
 
-    # Batch blocks
-    all_batch_rows = sorted(batches, key=lambda x: int(x.get("batch_id", 0)))
-    for row in all_batch_rows:
+    def _emit_batch_block(row: dict) -> None:
         batch_id = int(row.get("batch_id", 0))
+        if batch_id in batches_seen:
+            return
+        batches_seen.add(batch_id)
         group_rows = groups_by_batch_id.get(batch_id, [])
         group_refs = ", ".join([f'SubResource("Group{int(g.get("group_id", 0))}")' for g in group_rows])
         lines.append(f'[sub_resource type="Resource" id="Batch{batch_id}"]')
@@ -402,6 +447,27 @@ def _build_level_detail_blocks(waves: list[dict], batches: list[dict], groups: l
         lines.append(f'trigger_time_seconds = {_fmt_float(row.get("trigger_time_seconds", 0.0))}')
         lines.append(f'monster_groups = Array[ExtResource("4_group")]([{group_refs}])')
         lines.append("")
+
+    for wave in wave_rows:
+        wave_id = int(wave.get("wave_id", 0))
+        for batch_row in batches_by_wave_id.get(wave_id, []):
+            bid = int(batch_row.get("batch_id", 0))
+            for g in groups_by_batch_id.get(bid, []):
+                _emit_group_block(g)
+            _emit_batch_block(batch_row)
+
+    batch_ids_all = {int(b.get("batch_id", 0)) for b in batches}
+    orphan_batch_ids = sorted(batch_ids_all - batches_seen)
+    for bid in orphan_batch_ids:
+        brow = next((b for b in batches if int(b.get("batch_id", 0)) == bid), None)
+        if brow is None:
+            continue
+        for g in groups_by_batch_id.get(bid, []):
+            _emit_group_block(g)
+        _emit_batch_block(brow)
+
+    for row in sorted(groups, key=lambda x: int(x.get("group_id", 0))):
+        _emit_group_block(row)
 
     # Wave blocks
     for row in wave_rows:
@@ -460,6 +526,32 @@ def _rebuild_level_detail_config_if_missing(path: Path, text: str, waves: list[d
     return updated
 
 
+def _upsert_batch_monster_groups_line(block_lines: list[str], group_subresource_refs: str) -> list[str]:
+    ## 更新 Batch 子资源内的 monster_groups 行，保留原有 ExtResource("…") 的 id（多为 4_group）。
+    ext_id = "4_group"
+    new_lines: list[str] = []
+    replaced = False
+    for bl in block_lines:
+        m = re.match(r'^monster_groups\s*=\s*Array\[ExtResource\("([^"]+)"\)\]\(', bl)
+        if m:
+            ext_id = m.group(1)
+            new_lines.append(f'monster_groups = Array[ExtResource("{ext_id}")]([{group_subresource_refs}])\n')
+            replaced = True
+        else:
+            new_lines.append(bl)
+    if not replaced and group_subresource_refs:
+        insert_at = 0
+        for idx, bl in enumerate(new_lines):
+            if bl.startswith("script ="):
+                insert_at = idx + 1
+                break
+        new_lines.insert(
+            insert_at,
+            f'monster_groups = Array[ExtResource("{ext_id}")]([{group_subresource_refs}])\n',
+        )
+    return new_lines
+
+
 def _sync_level_detail_config(path: Path, waves: list[dict], batches: list[dict], groups: list[dict]) -> bool:
     original = path.read_text(encoding="utf-8", errors="ignore")
     healed = _rebuild_level_detail_config_if_missing(path, original, waves, batches, groups)
@@ -471,7 +563,22 @@ def _sync_level_detail_config(path: Path, waves: list[dict], batches: list[dict]
         return False
 
     wave_by_index = {int(item.get("wave_index", 0)): item for item in waves}
-    group_by_id = {int(item.get("group_id", 0)): item for item in groups}
+    group_by_id: dict[int, dict] = {}
+    for item in groups:
+        gid = int(item.get("group_id", 0))
+        if gid in group_by_id:
+            print(
+                "[WARN] sync_stats_json_to_tres: duplicate group_id %d in level_monster_groups; "
+                "group_id 应在关卡内全局唯一，否则 .tres 的 SubResource(Group…) 会互相覆盖。"
+                % gid
+            )
+        group_by_id[gid] = item
+    groups_by_batch_id: dict[int, list[dict]] = {}
+    for item in groups:
+        bid = int(item.get("batch_id", 0))
+        groups_by_batch_id.setdefault(bid, []).append(item)
+    for bid_key in groups_by_batch_id:
+        groups_by_batch_id[bid_key].sort(key=lambda x: int(x.get("group_id", 0)))
     changed = False
 
     i = 0
@@ -533,6 +640,33 @@ def _sync_level_detail_config(path: Path, waves: list[dict], batches: list[dict]
 
         after = "".join(block_lines)
         if after != before:
+            changed = True
+            lines[start:end] = block_lines
+            i = start + len(block_lines)
+        else:
+            i = end
+
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        batch_match = re.match(r'^\[sub_resource type="Resource" id="Batch(\d+)"\]\s*$', line)
+        if not batch_match:
+            i += 1
+            continue
+        batch_id = int(batch_match.group(1))
+        start = i
+        i += 1
+        end = i
+        while end < len(lines) and not lines[end].startswith("["):
+            end += 1
+        block_lines = lines[start:end]
+        before_blk = "".join(block_lines)
+        grow = groups_by_batch_id.get(batch_id, [])
+        if grow:
+            refs = ", ".join([f'SubResource("Group{int(g.get("group_id", 0))}")' for g in grow])
+            block_lines = _upsert_batch_monster_groups_line(block_lines, refs)
+        after_blk = "".join(block_lines)
+        if after_blk != before_blk:
             changed = True
             lines[start:end] = block_lines
             i = start + len(block_lines)
@@ -669,7 +803,15 @@ def main() -> int:
         if _sync_stats_tres(
             stats_path,
             base_row,
-            extra_int_fields=["level", "exp_reward", "monster_id", "monster_level", "shield_type", "shield_priority"],
+            extra_int_fields=[
+                "level",
+                "exp_reward",
+                "monster_id",
+                "monster_level",
+                "movement_type",
+                "shield_type",
+                "shield_priority",
+            ],
         ):
             updated += 1
 
