@@ -299,28 +299,10 @@
   {
     "buff_id": "1016",
     "effect_order": 2,
-    "effect_type": "trail_effect",
+    "effect_type": "duration_vfx_effect",
     "enabled": true,
-    "param_key": "ghost_interval",
-    "param_type": "float",
-    "param_value": "0.06"
-  },
-  {
-    "buff_id": "1016",
-    "effect_order": 2,
-    "effect_type": "trail_effect",
-    "enabled": true,
-    "param_key": "ghost_lifetime",
-    "param_type": "float",
-    "param_value": "0.28"
-  },
-  {
-    "buff_id": "1016",
-    "effect_order": 2,
-    "effect_type": "trail_effect",
-    "enabled": true,
-    "param_key": "ghost_color",
-    "param_type": "string",
-    "param_value": "Color(1, 0.55, 0.2, 0.55)"
+    "param_key": "",
+    "param_type": "",
+    "param_value": ""
   }
 ]

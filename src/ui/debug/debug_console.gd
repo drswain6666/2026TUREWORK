@@ -2,6 +2,8 @@
 ## [br]反引号键（[code]debug_toggle[/code]）开关。快捷含「升1级」「获取物品」「测试场景」「性能测试」「召唤怪物」等。
 extends CanvasLayer
 
+const InventoryServiceScript = preload("res://src/core/inventory_service.gd")
+const ItemCatalogScript = preload("res://src/core/item_catalog.gd")
 const PERF_PLAY_SCENE_PATH: String = "res://src/content/scenes/play_scene/perf_play_scene.tscn"
 const ENEMIES_DB_PATH: String = "res://resources/luban_json/enemies_db.json"
 const _SUMMON_RANGE_PX: float = 120.0
@@ -391,7 +393,7 @@ func _on_perf_stop_pressed() -> void:
 
 
 func _get_item_display_name(item_id: StringName) -> String:
-	var data: ItemData = ItemRepository.get_item_data(item_id) as ItemData
+	var data: ItemData = ItemCatalogScript.get_item_data(item_id)
 	if data != null:
 		var n: String = str(data.item_name).strip_edges()
 		if not n.is_empty():
@@ -400,7 +402,7 @@ func _get_item_display_name(item_id: StringName) -> String:
 
 
 func _on_item_pick_add(item_id: StringName, count: int) -> void:
-	var left: int = PlayerInventory.add_item(item_id, count)
+	var left: int = InventoryServiceScript.add_item(item_id, count)
 	if left > 0:
 		_log("未能全部入包 %s 剩余 %d" % [String(item_id), left])
 	else:
@@ -441,20 +443,20 @@ func _execute_command(raw: String) -> void:
 			if count <= 0:
 				_log("数量须 > 0")
 				return
-			var left: int = PlayerInventory.add_item(item_id, count)
+			var left: int = InventoryServiceScript.add_item(item_id, count)
 			if left > 0:
 				_log("已添加部分，剩余未能入包: %d" % left)
 			else:
 				_log("已添加 %s x%d" % [parts[1], count])
 		"clear_inventory":
-			PlayerInventory.clear()
+			InventoryServiceScript.clear()
 			_log("背包已清空")
 		"fill_inventory":
 			for test_id: String in ["2001", "2002", "2003", "2101", "2102"]:
-				PlayerInventory.add_item(StringName(test_id), 2)
+				InventoryServiceScript.add_item(StringName(test_id), 2)
 			_log("已填充测试物品")
 		"list_items":
-			_log(PlayerInventory.get_debug_dump())
+			_log(InventoryServiceScript.get_debug_dump())
 		"level_up":
 			_debug_level_up_one()
 		"perf_scene":

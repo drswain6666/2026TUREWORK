@@ -6,26 +6,29 @@
 class_name GameplayFeel
 extends RefCounted
 
+const CharacterCatalogScript = preload("res://src/core/character_catalog.gd")
+const ItemCatalogScript = preload("res://src/core/item_catalog.gd")
+
 
 static func get_pickup_range() -> float:
-	return CharacterRepository.get_gameplay_pickup_range()
+	return CharacterCatalogScript.get_gameplay_pickup_range()
 
 
 static func get_move_target_tolerance() -> float:
-	return CharacterRepository.get_gameplay_move_target_tolerance()
+	return CharacterCatalogScript.get_gameplay_move_target_tolerance()
 
 
 static func get_world_drop_scatter_attempts() -> int:
-	return ItemRepository.get_world_drop_scatter_attempts()
+	return ItemCatalogScript.get_world_drop_scatter_attempts()
 
 
 static func get_world_drop_radius_min() -> float:
-	return ItemRepository.get_world_drop_radius_min()
+	return ItemCatalogScript.get_world_drop_radius_min()
 
 
 static func get_world_drop_radius_max() -> float:
-	return ItemRepository.get_world_drop_radius_max()
+	return ItemCatalogScript.get_world_drop_radius_max()
 
 
 static func get_world_drop_clearance_radius() -> float:
-	return ItemRepository.get_world_drop_clearance_radius()
+	return ItemCatalogScript.get_world_drop_clearance_radius()

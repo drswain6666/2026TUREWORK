@@ -7,7 +7,7 @@ extends RefCounted
 
 static func initialize(scene: PlayScene) -> void:
 	Engine.max_fps = 60
-	if not ItemRepository.ensure_items_catalog_ready():
+	if not PlaySceneContentRouter.ensure_runtime_catalogs_ready():
 		push_error("[PlayScene] ItemRepository catalog is unavailable; inventory and drops may be inconsistent")
 
 	var hud_node: Node = scene.get_node_or_null("BattleHUD")

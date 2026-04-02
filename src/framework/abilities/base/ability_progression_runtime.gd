@@ -62,6 +62,46 @@ static func get_skill_level(controller: AbilityController, skill_id: StringName)
 	return maxi(0, int(state.get("current_level", 0)))
 
 
+static func apply_initial_stats(controller: AbilityController, ability: Ability) -> void:
+	if ability == null or ability.stats == null:
+		return
+	var skill_id: StringName = ability.stats.skill_id
+	if skill_id.is_empty():
+		return
+	apply_skill_level_stats(controller, skill_id, 1)
+
+
+static func apply_skill_level_stats(
+	controller: AbilityController,
+	skill_id: StringName,
+	level: int
+) -> void:
+	if skill_id.is_empty():
+		return
+	var touched_basic_attack: bool = false
+	for ability in controller._get_all_abilities():
+		if ability == null or ability.stats == null:
+			continue
+		if ability.stats.skill_id != skill_id:
+			continue
+		var source_stats: AbilityStats = ability.stats
+		var stats_for_level: AbilityStats = source_stats.get_stats_for_level(level)
+		if stats_for_level == null:
+			continue
+		var duplicated_stats: AbilityStats = stats_for_level.duplicate(true)
+		if duplicated_stats.damage_strategy == null and source_stats.damage_strategy != null:
+			duplicated_stats.damage_strategy = source_stats.damage_strategy.duplicate(true)
+		duplicated_stats.initial_level = source_stats.initial_level
+		duplicated_stats.max_level = source_stats.max_level
+		duplicated_stats.level_stats = source_stats.level_stats.duplicate(true)
+		ability.stats = duplicated_stats
+		if ability == controller.basic_attack:
+			touched_basic_attack = true
+	if touched_basic_attack:
+		controller.invalidate_basic_attack_range_cache()
+		controller._sync_sensor_range()
+
+
 static func build_skill_states(controller: AbilityController) -> void:
 	controller._skill_states.clear()
 	var skill_repo: Node = controller._get_skill_repository()

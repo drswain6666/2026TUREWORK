@@ -129,3 +129,22 @@ static func get_basic_attack_lock_remaining(controller: AbilityController) -> fl
 	if now_msec >= controller._basic_attack_lock_end_msec:
 		return 0.0
 	return float(controller._basic_attack_lock_end_msec - now_msec) / 1000.0
+
+
+static func is_basic_attack_ready(controller: AbilityController) -> bool:
+	if controller.basic_attack == null:
+		return false
+	if controller.basic_attack.is_casting:
+		return false
+	if get_basic_attack_lock_remaining(controller) > 0.0:
+		return false
+	return controller.cooldowns.get(controller.basic_attack, 0.0) <= 0.0
+
+
+static func get_basic_attack_cooldown_remaining(controller: AbilityController) -> float:
+	if controller.basic_attack == null:
+		return 0.0
+	return maxf(
+		get_basic_attack_lock_remaining(controller),
+		maxf(0.0, controller.cooldowns.get(controller.basic_attack, 0.0))
+	)

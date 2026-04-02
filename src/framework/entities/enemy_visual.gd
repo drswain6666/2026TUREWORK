@@ -92,19 +92,42 @@ func _play_visual_animation(anim_name: String) -> void:
 	var mapped_anim: String = str(state_animation_overrides.get(anim_name, ""))
 	if mapped_anim != "" and sprite.sprite_frames.has_animation(mapped_anim):
 		sprite.play(mapped_anim)
+		_release_high_priority_if_current_anim_loops()
 		return
 	if sprite.sprite_frames.has_animation(anim_name):
 		sprite.play(anim_name)
+		_release_high_priority_if_current_anim_loops()
 		return
 
 	# 统一降级策略：缺帧资源时按语义回退，避免为特殊怪单独写 visual 脚本。
 	if anim_name == "move" or anim_name == "chase" or anim_name == "run":
 		_play_first_available(["walk", "run", "idle"])
+		_release_high_priority_if_current_anim_loops()
 		return
 	if anim_name == "die":
 		_play_first_available(["die", "idle"])
+		_release_high_priority_if_current_anim_loops()
 		return
 	_play_first_available(["idle", "walk", "run", "die"])
+	_release_high_priority_if_current_anim_loops()
+
+
+## 技能等高优先级施法请求了不存在的动画名（如 cast）时会降级到 walk/idle 等循环动画；
+## 循环动画不会触发 [signal AnimatedSprite2D.animation_finished]，[member Entity.is_acting] 无法清除，
+## [MoverComponent] 会永久禁止加速 → 表现为不追击。此处若当前实为循环片段则立即结束动作锁。
+func _release_high_priority_if_current_anim_loops() -> void:
+	if not _is_high_priority_playing:
+		return
+	if sprite == null or sprite.sprite_frames == null:
+		return
+	var current: StringName = sprite.animation
+	if String(current).is_empty():
+		return
+	if not sprite.sprite_frames.get_animation_loop(current):
+		return
+	_is_high_priority_playing = false
+	if entity:
+		entity.on_action_finished()
 
 
 func _play_first_available(candidates: Array[String]) -> void:

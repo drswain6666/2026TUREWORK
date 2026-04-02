@@ -2,6 +2,8 @@
 class_name InventoryItemSlot
 extends TextureButton
 
+const ItemCatalogScript = preload("res://src/core/item_catalog.gd")
+
 @export var slot_index: int = 0
 
 @export var icon_rect: TextureRect
@@ -62,7 +64,7 @@ func apply_slot_state(
 	) -> void:
 	var tex: Texture2D = null
 	if not item_id.is_empty():
-		var base: ItemData = ItemRepository.get_item_data(item_id) as ItemData
+		var base: ItemData = ItemCatalogScript.get_item_data(item_id)
 		if base:
 			if base.icon:
 				tex = base.icon

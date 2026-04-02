@@ -30,11 +30,10 @@ static func handle_hero_selected(scene: PlayScene, hero_id: String) -> void:
 
 
 static func spawn_hero(scene: PlayScene, hero_id: String) -> void:
-	var hero_scene_to_use: PackedScene = null
-	if is_instance_valid(CharacterRepository):
-		hero_scene_to_use = CharacterRepository.get_hero_packed_scene(hero_id)
-		if hero_scene_to_use == null and hero_id.strip_edges().to_lower() != scene.DEFAULT_HERO_ID:
-			hero_scene_to_use = CharacterRepository.get_hero_packed_scene(scene.DEFAULT_HERO_ID)
+	var hero_scene_to_use: PackedScene = PlaySceneContentRouter.resolve_hero_scene(
+		hero_id,
+		scene.DEFAULT_HERO_ID
+	)
 	if hero_scene_to_use == null:
 		push_warning("[PlayScene] Failed to resolve hero scene: %s" % hero_id)
 		return

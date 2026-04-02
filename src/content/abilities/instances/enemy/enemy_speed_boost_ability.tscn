@@ -2,27 +2,13 @@
 
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ab"]
 [ext_resource type="Resource" uid="uid://b21ba1haste" path="res://resources/stats/abilities/20991.tres" id="2_stats"]
-[ext_resource type="Script" uid="uid://conblm46oyvdc" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="3_anim"]
 [ext_resource type="Script" uid="uid://n48yl3623cr4" path="res://src/framework/abilities/components/ability_apply_buff.gd" id="4_buff"]
-[ext_resource type="Script" uid="uid://bh23k5o3kenyt" path="res://src/framework/abilities/components/ability_aura_effect.gd" id="5_aura"]
 [ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="6_sfx"]
-[ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_magic.tres" id="7_cast"]
+[ext_resource type="Resource" uid="uid://bhgd7egmws7m5" path="res://resources/audio/configs/skill_cast_magic.tres" id="7_cast"]
 
 [node name="EnemySpeedBoostAbility" type="Node" unique_id=707603489]
 script = ExtResource("1_ab")
 stats = ExtResource("2_stats")
-
-[node name="AbilityAnimationRunner" type="Node" parent="." unique_id=1447213614]
-script = ExtResource("3_anim")
-animation_name = "cast"
-metadata/_custom_type_script = "uid://conblm46oyvdc"
-
-[node name="AbilityAuraEffect" type="Node" parent="." unique_id=257762995]
-script = ExtResource("5_aura")
-aura_color = Color(1, 0.45, 0.15, 0.65)
-aura_radius = 56.0
-duration = 0.45
-metadata/_custom_type_script = "uid://bh23k5o3kenyt"
 
 [node name="ApplyHaste" type="Node" parent="." unique_id=1918734444]
 script = ExtResource("4_buff")

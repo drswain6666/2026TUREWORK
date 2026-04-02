@@ -2,8 +2,8 @@
 [ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc725.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_base_effect"]
+[ext_resource type="Script" uid="uid://cv4046td28hqk" path="res://src/framework/buffs/effects/duration_vfx_effect.gd" id="6_dur_vfx"]
 [ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3_stat_eff"]
-[ext_resource type="Script" uid="uid://dxp7k8nan5q2w" path="res://src/framework/buffs/effects/trail_effect.gd" id="5_trail"]
 [ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/modifier/stat_modifier.gd" id="4_mod"]
 
 [sub_resource type="Resource" id="sb_m0_0"]
@@ -17,22 +17,18 @@ script = ExtResource("3_stat_eff")
 modifiers = Array[ExtResource("4_mod")]([SubResource("sb_m0_0")])
 
 [sub_resource type="Resource" id="sb_e1"]
-script = ExtResource("5_trail")
-ghost_interval = 0.06
-ghost_lifetime = 0.28
-ghost_color = Color(1, 0.55, 0.2, 0.55)
+script = ExtResource("6_dur_vfx")
 
 [resource]
 script = ExtResource("1_buff_data")
 buff_id = &"1016"
 buff_name = "狂躁"
-icon = ExtResource("0_icon")
 description = "移动速度提升"
+icon = ExtResource("0_icon")
+icon_path = "res://assets/icon/Separated Files/64x64/fc725.png"
 duration = 3.5
 effects = Array[ExtResource("2_base_effect")]([SubResource("sb_e0"), SubResource("sb_e1")])
 float_text_content = "加速"
-
-icon_path = "res://assets/icon/Separated Files/64x64/fc725.png"
 
 buff_type = 0
 
@@ -48,14 +44,14 @@ float_text_animation = ""
 
 float_text_color = Color(-1, -1, -1, -1)
 
-vfx_scene = ""
+vfx_scene = "res://src/content/vfx/ghost_sprint_vfx.tscn"
 
-vfx_offset = Vector2(0, 0)
+vfx_scene_path = "res://src/content/vfx/ghost_sprint_vfx.tscn"
+
+vfx_offset = Vector2(0, -6)
 
 vfx_scale = Vector2(1, 1)
 
 sfx_apply = ""
 
 sfx_remove = ""
-
-vfx_scene_path = ""

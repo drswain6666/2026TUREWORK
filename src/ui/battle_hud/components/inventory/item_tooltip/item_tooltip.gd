@@ -2,6 +2,8 @@
 class_name ItemTooltipPanel
 extends PanelContainer
 
+const ItemCatalogScript = preload("res://src/core/item_catalog.gd")
+
 const TOOLTIP_VERTICAL_GAP: float = 14.0
 const TOOLTIP_SCREEN_PADDING: float = 16.0
 
@@ -33,7 +35,7 @@ func show_for_item(item_id: StringName, anchor_global_rect: Rect2) -> void:
 	if item_id.is_empty():
 		hide_immediate()
 		return
-	var base: ItemData = ItemRepository.get_item_data(item_id) as ItemData
+	var base: ItemData = ItemCatalogScript.get_item_data(item_id)
 	if base == null:
 		hide_immediate()
 		return

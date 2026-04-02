@@ -23,6 +23,8 @@
 class_name AbilityApplyBuff
 extends AbilityComponent
 
+const BuffCatalogScript = preload("res://src/core/buff_catalog.gd")
+
 ## 应用目标类型枚举
 enum TargetType {
 	SELF,    ## 对施法者自身应用 Buff
@@ -121,10 +123,7 @@ func _resolve_buff_data() -> BuffData:
 	if buff_id.is_empty():
 		push_warning("[AbilityApplyBuff] 未配置 buff_id")
 		return null
-	if not is_instance_valid(BuffRepository):
-		push_warning("[AbilityApplyBuff] 未找到 BuffRepository 自动加载")
-		return null
-	var data: BuffData = BuffRepository.get_buff_data(buff_id)
+	var data: BuffData = BuffCatalogScript.get_buff_data(buff_id)
 	if data:
 		return data
 	push_warning("[AbilityApplyBuff] BuffRepository 找不到 buff_id: %s" % buff_id)

@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://ddne0qg3wc4sl" path="res://src/framework/entities/enemy.gd" id="1_mb7nf"]
 [ext_resource type="Script" uid="uid://cd882m6873c6j" path="res://src/framework/entities/enemy_visual.gd" id="2_visual"]
 [ext_resource type="Script" uid="uid://dml80icbdg7ls" path="res://src/framework/abilities/base/ability_controller.gd" id="5_d7bxq"]
-[ext_resource type="PackedScene" uid="uid://buw0vxxhhtx3w" path="res://src/content/abilities/instances/enemy/fireball_ability.tscn" id="6_lm2m6"]
+[ext_resource type="PackedScene" uid="uid://b4telgflk2jko" path="res://src/content/abilities/instances/enemy/skeleton_stash.tscn" id="6_lm2m6"]
 [ext_resource type="PackedScene" uid="uid://clth0blno4q3u" path="res://src/content/abilities/instances/enemy/enemy_speed_boost_ability.tscn" id="7_death_passive"]
 [ext_resource type="PackedScene" uid="uid://df7mjlhl8x386" path="res://src/content/vfx/hit_particles.tscn" id="7_jafab"]
 [ext_resource type="Script" uid="uid://dxrpi2hjaj7tl" path="res://src/framework/components/pathfinding.gd" id="10_tgcwm"]
@@ -380,11 +380,14 @@ script = ExtResource("25_cc_comp")
 
 [node name="AbilityController" type="Node" parent="Components" unique_id=538972690]
 script = ExtResource("5_d7bxq")
+basic_attack = NodePath("SkeletonStash")
+slot_1 = NodePath("EnemySpeedBoostAbility")
+slot_2 = NodePath("SkeletonStash")
 metadata/_custom_type_script = "uid://cp6ya7fsfvppx"
 
-[node name="FireballAbility" parent="Components/AbilityController" unique_id=845863747 instance=ExtResource("6_lm2m6")]
-
 [node name="EnemySpeedBoostAbility" parent="Components/AbilityController" unique_id=2053883077 instance=ExtResource("7_death_passive")]
+
+[node name="SkeletonStash" parent="Components/AbilityController" unique_id=845863747 instance=ExtResource("6_lm2m6")]
 
 [node name="Hurtbox" type="Area2D" parent="Components" unique_id=1638539537]
 collision_layer = 8

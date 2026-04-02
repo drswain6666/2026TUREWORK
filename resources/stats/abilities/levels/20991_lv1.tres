@@ -19,11 +19,8 @@ skill_id = &"20991"
 ability_name = "狂躁"
 icon = ExtResource("0_icon")
 description = "自身短暂加速"
-cooldown = 5.0
-windup_duration = 0.15
-active_duration = 0.1
-recovery_duration = 0.25
-tracking_range = 1200.0
+cooldown = 10.0
+tracking_range = 1000.0
 ability_range = 0.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {}
@@ -36,6 +33,12 @@ skill_type = &"active_skill"
 
 is_passive = false
 
+windup_duration = 0.0
+
+active_duration = 0.0
+
+recovery_duration = 0.0
+
 can_move_during_recovery = true
 
 energy_cost = 0.0
@@ -44,6 +47,6 @@ sustained_energy_drain_per_second = 0.0
 
 sustained_energy_drain_per_basic_attack = 0.0
 
-inspector_growth_mode = false
-
 range_authority = &"cast"
+
+inspector_growth_mode = false

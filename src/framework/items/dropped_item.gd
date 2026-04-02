@@ -8,6 +8,8 @@
 class_name DroppedItemEntity
 extends Node2D
 
+const ItemCatalogScript = preload("res://src/core/item_catalog.gd")
+
 ## 根节点统一缩放（1 = 当前默认大小；0.65～0.8 常见为「更小掉落物」）
 @export_range(0.35, 1.5, 0.01) var world_visual_scale: float = 1.0
 ## 贴图最长边超过该值会按比例缩小后再乘 [member world_visual_scale]（像素向逻辑单位，与项目里原 36 一致）
@@ -77,7 +79,7 @@ func setup(id: StringName, count: int) -> void:
 		_walk_ring = get_node_or_null("WalkPickupRing") as Node2D
 	var tex: Texture2D = null
 	var display_name: String = ""
-	var base: ItemData = ItemRepository.get_item_data(item_id) as ItemData
+	var base: ItemData = ItemCatalogScript.get_item_data(item_id)
 	if base:
 		display_name = base.item_name
 		if base.icon:
@@ -110,7 +112,7 @@ func refresh_world_label() -> void:
 	if _name_label == null:
 		_name_label = get_node_or_null("ItemNameLabel") as Label
 	var nm: String = ""
-	var base2: ItemData = ItemRepository.get_item_data(item_id) as ItemData
+	var base2: ItemData = ItemCatalogScript.get_item_data(item_id)
 	if base2:
 		nm = base2.item_name
 	_apply_name_label(nm, stack_count)

@@ -63,8 +63,15 @@ static func trigger_ability(
 			controller._active_ability.interrupt(true)
 		else:
 			if controller._active_ability.is_in_windup_or_active():
-				return
-			if controller._active_ability.is_in_recovery():
+				# 敌人：普攻应能打断自身增益等非普攻施法；否则疾跑等若未正常 finish，会永久挡住 attack 态里的普攻。
+				if (
+					controller.entity is Enemy
+					and controller._is_basic_attack_ability(ability)
+				):
+					controller._active_ability.interrupt(true)
+				else:
+					return
+			elif controller._active_ability.is_in_recovery():
 				controller._active_ability.interrupt(true)
 
 	if injected_context == null and controller._try_start_approach_ground_cast(ability):
@@ -153,7 +160,10 @@ static func try_trigger_auto_skills(
 		if controller._is_passive_ability(ability):
 			continue
 		if ability.stats:
-			if controller.get_skill_level(ability.stats.skill_id) <= 0:
+			if (
+				controller.get_skill_level(ability.stats.skill_id) <= 0
+				and not controller._is_basic_attack_ability(ability)
+			):
 				continue
 			if ability.stats.is_sustained_skill_type():
 				continue

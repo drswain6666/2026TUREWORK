@@ -206,3 +206,12 @@ static func get_caster_physics_position(controller: AbilityController) -> Vector
 	if controller.entity is Entity:
 		return (controller.entity as Entity).get_physics_position()
 	return (controller.entity as Node2D).global_position
+
+
+static func is_target_unit_ability(_controller: AbilityController, ability: Ability) -> bool:
+	if ability == null:
+		return false
+	var searcher: AbilityTargetSearcher = ability.get_target_searcher()
+	if searcher:
+		return searcher.requires_target
+	return false

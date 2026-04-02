@@ -24,6 +24,8 @@
 class_name AbilityOnHitApplyBuff
 extends AbilityComponent
 
+const BuffCatalogScript = preload("res://src/core/buff_catalog.gd")
+
 ## 要施加的 Buff ID（从 [BuffRepository] 读取 [BuffData]）。
 @export var buff_id: StringName = &""
 
@@ -108,10 +110,7 @@ func _resolve_buff_data() -> BuffData:
 	if buff_id.is_empty():
 		push_warning("[AbilityOnHitApplyBuff] 未配置 buff_id")
 		return null
-	if not is_instance_valid(BuffRepository):
-		push_warning("[AbilityOnHitApplyBuff] 未找到 BuffRepository 自动加载")
-		return null
-	var data: BuffData = BuffRepository.get_buff_data(buff_id)
+	var data: BuffData = BuffCatalogScript.get_buff_data(buff_id)
 	if data:
 		return data
 	push_warning("[AbilityOnHitApplyBuff] BuffRepository 找不到 buff_id: %s" % buff_id)

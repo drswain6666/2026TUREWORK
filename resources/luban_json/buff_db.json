@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-02T03:24:15.917454+00:00",
+  "generated_at": "2026-04-02T07:12:13.738711+00:00",
   "buffs": {
     "1001": {
       "buff_id": "1001",
@@ -737,11 +737,11 @@
       "float_text_content": "加速",
       "float_text_animation": "",
       "float_text_color": "",
-      "vfx_scene": "",
-      "vfx_scene_path": "",
+      "vfx_scene": "res://src/content/vfx/ghost_sprint_vfx.tscn",
+      "vfx_scene_path": "res://src/content/vfx/ghost_sprint_vfx.tscn",
       "vfx_offset": {
         "x": 0.0,
-        "y": 0.0
+        "y": -6.0
       },
       "vfx_scale": {
         "x": 1.0,
@@ -769,22 +769,9 @@
         },
         {
           "effect_order": 2,
-          "effect_type": "trail_effect",
+          "effect_type": "duration_vfx_effect",
           "enabled": true,
-          "params": {
-            "ghost_interval": {
-              "type": "float",
-              "value": "0.06"
-            },
-            "ghost_lifetime": {
-              "type": "float",
-              "value": "0.28"
-            },
-            "ghost_color": {
-              "type": "string",
-              "value": "Color(1, 0.55, 0.2, 0.55)"
-            }
-          }
+          "params": {}
         }
       ]
     }
