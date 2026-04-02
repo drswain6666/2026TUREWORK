@@ -96,7 +96,7 @@ func has_valid_target(context: AbilityContext) -> bool:
 	return targets.size() > 0
 
 
-## 当 [member AbilityContext.targets] 已由外部预填（如敌人 AI [method AbilityController.try_trigger_auto_skills]）时，
+## 当 [member AbilityContext.targets] 已由外部预填（如敌人 AI [method EnemySkillSelector.build_enemy_auto_cast_context] / [method AbilityController.try_trigger_auto_skills]）时，
 ## 校验其中每个目标是否均在 [method _get_ability_range] 内；用于防止追击途中无视 [AbilityStats.ability_range] 反复空放技能。
 func are_prefilled_targets_in_cast_range(context: AbilityContext) -> bool:
 	if context == null or context.targets.is_empty():

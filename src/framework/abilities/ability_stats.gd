@@ -25,10 +25,7 @@ var _inspector_growth_mode: bool = false
 	get:
 		return _inspector_growth_mode
 	set(value):
-		if _inspector_growth_mode == value:
-			return
 		_inspector_growth_mode = value
-		notify_property_list_changed()
 
 @export_group("基础信息")
 ## 技能主ID：配置系统中的唯一标识（推荐数值ID字符串，如 20001）。
@@ -124,16 +121,19 @@ func _set(property: StringName, value: Variant) -> bool:
 
 
 func _get_property_list() -> Array[Dictionary]:
-	var extra: Array[Dictionary] = []
-	if not _inspector_growth_mode:
-		extra.append_array(_ABILITY_PARAM_REGISTRY.build_property_list())
-	return extra
+	## 不在检视器注册虚拟「高级属性/…」行：在 [member level_stats] 内嵌展开等级子资源时，与 Godot 4.6 字典嵌套检视器叠用会触发 VM「Stack underflow」。
+	## 等级 .tres 请直接编辑 [member parameters]（成长根仍为 STORAGE，走表/子资源维护）。
+	return []
 
 
 func _validate_property(property: Dictionary) -> void:
 	var prop_name: String = String(property.get("name", ""))
-	if prop_name == "parameters" or prop_name == "_adv_param_inspector_anchor":
+	if prop_name == "_adv_param_inspector_anchor":
 		property["usage"] = PROPERTY_USAGE_STORAGE
+		return
+	if prop_name == "parameters":
+		if _inspector_growth_mode:
+			property["usage"] = PROPERTY_USAGE_STORAGE
 		return
 	var base_fields: Array[String] = [
 		"skill_id",

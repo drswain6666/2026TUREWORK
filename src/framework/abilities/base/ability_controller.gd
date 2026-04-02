@@ -68,6 +68,8 @@ var _last_out_of_range_warning_time: int = 0
 var _warning_debounce_ms: int = 500
 var _last_not_activated_warning_time: int = 0
 var _active_ability: Ability = null
+## 敌人 AI 当前锁定的主动技能（意图提交）；玩家实体始终为 null。
+var _enemy_skill_lock: Ability = null
 ## 普攻锁计时结束时间（毫秒）
 var _basic_attack_lock_end_msec: int = 0
 
@@ -125,6 +127,11 @@ const _APPROACH_MOVE_MATCH_EPS_PX: float = 28.0
 ## 技能槽4（大招）
 @export var slot_4: Ability
 
+@export_group("敌人技能AI")
+## 敌人自动施法优先配置；未配置时回退为 slot_1 -> slot_4 的旧顺序。
+## 运行时 [Enemy] 会从 [EnemyStats.skill_priority_profile] 再赋一次（与表一致）；在敌人场景中显式引用同名 .tres 仅为编辑器预览，导表不会自动写入此槽位。
+@export var enemy_skill_priority_profile: Resource
+
 
 func _ready() -> void:
 	AbilitySetupRuntimeScript.ready(self)
@@ -147,10 +154,12 @@ func _static_analysis_anchor() -> void:
 		_sensor_range_sync_deferred_pending,
 		_range_cache_stat_container,
 		_active_ability,
+		_enemy_skill_lock,
 		_pending_approach_ability,
 		_pending_aim_point,
 		_pending_stand_point,
 		_approach_command_hooks_bound,
+		enemy_skill_priority_profile,
 	]
 
 
@@ -327,6 +336,10 @@ func is_basic_attack_target_within_hitbox_footprint(target: Node2D) -> bool:
 	return AbilityRangeRuntimeScript.is_basic_attack_target_within_hitbox_footprint(self, target)
 
 
+func is_ability_target_within_hitbox_footprint(ability: Ability, target: Node2D) -> bool:
+	return AbilityRangeRuntimeScript.is_ability_target_within_hitbox_footprint(self, ability, target)
+
+
 ## 获取指定技能的范围
 func get_ability_range(ability: Ability) -> float:
 	return AbilityRangeRuntimeScript.get_ability_range(self, ability)
@@ -403,7 +416,20 @@ func try_interrupt_recovery_for_move() -> bool:
 
 
 func on_owner_died() -> void:
+	clear_enemy_skill_lock()
 	AbilityCooldownRuntimeScript.on_owner_died(self)
+
+
+func get_enemy_skill_lock() -> Ability:
+	return _enemy_skill_lock
+
+
+func set_enemy_skill_lock(ability: Ability) -> void:
+	_enemy_skill_lock = ability
+
+
+func clear_enemy_skill_lock() -> void:
+	_enemy_skill_lock = null
 
 
 ## 检查技能是否是单位目标技能

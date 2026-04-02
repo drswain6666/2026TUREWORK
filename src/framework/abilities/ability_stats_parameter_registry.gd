@@ -47,6 +47,26 @@ const _PROPS: Array = [
 		"default": 1,
 		"doc": "同上。",
 	},
+	{
+		"subcat": "召唤",
+		"label": "距召唤者最小距离",
+		"key": &"summon_distance_min",
+		"type": TYPE_FLOAT,
+		"hint": PROPERTY_HINT_RANGE,
+		"hint_string": "0,2000,1,or_greater",
+		"default": 0.0,
+		"doc": "像素；0 表示内圈约 28（与旧版一致）。与最大距离组成环带随机半径。",
+	},
+	{
+		"subcat": "召唤",
+		"label": "距召唤者最大距离",
+		"key": &"summon_distance_max",
+		"type": TYPE_FLOAT,
+		"hint": PROPERTY_HINT_RANGE,
+		"hint_string": "0,2000,1,or_greater",
+		"default": 0.0,
+		"doc": "像素；0 表示外圈为技能射程。可与最小距离相等以固定半径。",
+	},
 ]
 
 

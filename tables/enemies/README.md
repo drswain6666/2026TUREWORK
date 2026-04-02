@@ -28,6 +28,30 @@
 
 ---
 
+## `enemy_skill_priority.xlsx` — 敌人技能优先级 AI（EnemySkillPriorityRow）
+
+与 `monster_base.xlsx` 同一套 **Stats / `gen_stats.bat`** 管线导出；合并进 `resources/luban_json/enemies_db.json` 的 `enemy_skill_priorities`，并由 `sync_stats_json_to_tres.py` 生成：
+
+- `resources/stats/enemies/ai/{monster_id}_skill_priority.tres`
+- 并在对应 `EnemyStats`（`resources/stats/enemies/{monster_id}.tres`）上写入 `skill_priority_profile` 引用。
+
+运行时由敌人实体 `Enemy` 在 `_ready` 中把 `EnemyStats.skill_priority_profile` 赋给 `AbilityController.enemy_skill_priority_profile`。
+
+| 字段 | 类型 | 含义 |
+|------|------|------|
+| `monster_id` | int | 须存在于 `monster_base.xlsx` |
+| `skill_id` | string | 与场上 Ability 的 `stats.skill_id` 一致 |
+| `priority` | int | 越大越优先尝试 |
+| `enabled` | bool | `false` 时 AI 跳过该条 |
+
+**说明**：`monster_base` 中出现的每个 `monster_id` 在合并后都会有 `enemy_skill_priorities` 条目；未在表中配置任何行时对应列表为空（空 `entries` 的 profile）。
+
+可选用 `tools/luban/bootstrap_enemy_skill_priority_xlsx.py` 生成/覆盖该表骨架。
+
+**`.tres` 回写**：在编辑器中修改 `resources/stats/enemies/ai/{monster_id}_skill_priority.tres` 后，执行 **`tools/luban/run_all_tres_sync.bat`**（或 Godot **Luban/.tres回写**）时，由 `sync_stats_tres_to_excel.py` 将上述 AI 资源合并回 `enemy_skill_priority.xlsx`（未单独提供 `*_skill_priority.tres` 的怪物 ID 仍保留表内原有行）。
+
+---
+
 ## 常用配置示例
 
 ### 1）普通小怪

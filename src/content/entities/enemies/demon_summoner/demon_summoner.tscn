@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://df7mjlhl8x386" path="res://src/content/vfx/hit_particles.tscn" id="7_jafab"]
 [ext_resource type="Script" uid="uid://dxrpi2hjaj7tl" path="res://src/framework/components/pathfinding.gd" id="10_tgcwm"]
 [ext_resource type="Resource" uid="uid://ci4wpu3gp4ltk" path="res://resources/stats/enemies/40006.tres" id="12_stats_res"]
+[ext_resource type="Resource" path="res://resources/stats/enemies/ai/40006_skill_priority.tres" id="27_skill_prio"]
 [ext_resource type="Script" uid="uid://qwhp10hubtcj" path="res://src/framework/components/health_component.gd" id="13_health"]
 [ext_resource type="Script" uid="uid://cppidkpmix460" path="res://src/framework/components/mover_component.gd" id="14_mover"]
 [ext_resource type="Script" uid="uid://cv55q2fa1c8lp" path="res://src/framework/components/state_machine/fsm.gd" id="15_fsm"]
@@ -380,6 +381,7 @@ script = ExtResource("25_cc_comp")
 
 [node name="AbilityController" type="Node" parent="Components" unique_id=538972690 node_paths=PackedStringArray("passive_ability")]
 script = ExtResource("5_d7bxq")
+enemy_skill_priority_profile = ExtResource("27_skill_prio")
 passive_ability = NodePath("")
 metadata/_custom_type_script = "uid://cp6ya7fsfvppx"
 

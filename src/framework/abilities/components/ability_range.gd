@@ -40,6 +40,9 @@ func get_range() -> float:
 	if ability.stats.uses_hitbox_range_authority():
 		var sp: HitboxSpawner = ability.find_first_hitbox_spawner_in_subtree()
 		if sp:
+			var caster_node: Node2D = NodeUtils.get_first_parent_of_type(ability, Entity) as Node2D
+			if caster_node:
+				return sp.get_authoritative_reach_world_pixels(caster_node) + ext
 			return sp.get_authoritative_reach_pixels() + ext
 		push_warning(
 			"AbilityRange: skill_id=%s 配置为 range_authority=hitbox 但未找到 HitboxSpawner，已回退 ability_range。"

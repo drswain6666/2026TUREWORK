@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemySkillPriorityProfile" format=3 uid="uid://db3yfh4iv7wag"]
+
+[ext_resource type="Script" uid="uid://dr5jgxv5uit26" path="res://src/framework/entities/enemy_ai/enemy_skill_priority_profile.gd" id="1_profile"]
+[ext_resource type="Script" uid="uid://djqhf57lt8emw" path="res://src/framework/entities/enemy_ai/enemy_skill_priority_entry.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="Entry_0"]
+script = ExtResource("2_entry")
+skill_id = &"20991"
+priority = 100
+
+[sub_resource type="Resource" id="Entry_1"]
+script = ExtResource("2_entry")
+skill_id = &"20002"
+priority = 80
+
+[resource]
+script = ExtResource("1_profile")
+monster_id = 40007
+entries = [SubResource("Entry_0"), SubResource("Entry_1")]

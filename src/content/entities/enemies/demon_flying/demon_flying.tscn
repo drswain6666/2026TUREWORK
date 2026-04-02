@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://dml80icbdg7ls" path="res://src/framework/abilities/base/ability_controller.gd" id="8_3pxp0"]
 [ext_resource type="PackedScene" uid="uid://buw0vxxhhtx3w" path="res://src/content/abilities/instances/enemy/fireball_ability.tscn" id="9_pdsyd"]
 [ext_resource type="Resource" uid="uid://7xkcbbgkhsei" path="res://resources/stats/enemies/40004.tres" id="12_stats_res"]
+[ext_resource type="Resource" path="res://resources/stats/enemies/ai/40004_skill_priority.tres" id="25_skill_prio"]
 [ext_resource type="Script" uid="uid://qwhp10hubtcj" path="res://src/framework/components/health_component.gd" id="13_health"]
 [ext_resource type="Script" uid="uid://cppidkpmix460" path="res://src/framework/components/mover_component.gd" id="14_mover"]
 [ext_resource type="Script" uid="uid://cv55q2fa1c8lp" path="res://src/framework/components/state_machine/fsm.gd" id="15_fsm"]
@@ -246,6 +247,7 @@ script = ExtResource("23_cc_comp")
 
 [node name="AbilityController" type="Node" parent="Components" unique_id=1839336465]
 script = ExtResource("8_3pxp0")
+enemy_skill_priority_profile = ExtResource("25_skill_prio")
 metadata/_custom_type_script = "uid://cp6ya7fsfvppx"
 
 [node name="FireballAbility" parent="Components/AbilityController" unique_id=1985607884 instance=ExtResource("9_pdsyd")]

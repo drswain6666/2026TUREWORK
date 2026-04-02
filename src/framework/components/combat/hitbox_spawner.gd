@@ -44,8 +44,9 @@ enum TargetMode {
 		rotation_offset_deg = value
 		queue_redraw()
 
-## 为 true 时，判定盒朝向仅取 [member Entity.facing_direction] 的左右符号（水平朝左/右），
-## 避免目标在斜上方/下方时出现扇形与挥剑表现不一致。依赖鼠标/全向瞄准的技能请保持 false。
+## 为 true 时，判定盒朝向取 [member Entity.facing_direction] 的**主坐标轴**四向（左/右/上/下），
+## 避免纯竖直相对时旧逻辑把 |x|≈0 误判为朝右导致扇形永远罩不到正上/正下的目标（贴脸仍不进 footprint）。
+## 依赖鼠标连续角瞄准的技能请保持 false。
 @export var snap_hitbox_to_cardinal_facing: bool = false:
 	set(value):
 		snap_hitbox_to_cardinal_facing = value
@@ -334,9 +335,16 @@ func _forward_angle_from_facing_dir(facing_dir: Vector2) -> float:
 		return deg_to_rad(rotation_offset_deg)
 	var base_angle: float
 	if snap_hitbox_to_cardinal_facing:
-		var sx := signf(facing_dir.x)
-		var horiz: Vector2 = Vector2.RIGHT if absf(sx) < 0.0001 else Vector2(sx, 0.0)
-		base_angle = horiz.angle()
+		var ax: float = absf(facing_dir.x)
+		var ay: float = absf(facing_dir.y)
+		var card: Vector2
+		if ax > ay:
+			var sx := signf(facing_dir.x)
+			card = Vector2.RIGHT if absf(sx) < 0.0001 else Vector2(sx, 0.0)
+		else:
+			var sy := signf(facing_dir.y)
+			card = Vector2.DOWN if absf(sy) < 0.0001 else Vector2(0.0, sy)
+		base_angle = card.angle()
 	else:
 		base_angle = facing_dir.angle()
 	return base_angle + deg_to_rad(rotation_offset_deg)

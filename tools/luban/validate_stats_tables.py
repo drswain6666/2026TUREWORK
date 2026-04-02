@@ -41,6 +41,14 @@ CHARACTER_LEVEL_STAT_COLUMNS: list[str] = [
     "attack_range_points",
 ]
 
+## 与 stats_schema.xml EnemySkillPriorityRow 一致
+ENEMY_SKILL_PRIORITY_COLUMNS: list[str] = [
+    "monster_id",
+    "skill_id",
+    "priority",
+    "enabled",
+]
+
 ## 与 stats_schema.xml MonsterBaseRow、LevelBaseStatsEntry 一致
 MONSTER_LEVEL_STAT_COLUMNS: list[str] = [
     "monster_id",
@@ -158,6 +166,10 @@ def main() -> int:
     errors.extend(_validate_columns_and_types(_wb_m.active, MONSTER_LEVEL_STAT_COLUMNS, "monster_base.xlsx"))
     _wb_m.close()
 
+    _wb_esp = load_workbook(cfg_enemies / "enemy_skill_priority.xlsx")
+    errors.extend(_validate_columns_and_types(_wb_esp.active, ENEMY_SKILL_PRIORITY_COLUMNS, "enemy_skill_priority.xlsx"))
+    _wb_esp.close()
+
     profession_rows, e = _collect_rows(
         cfg_characters / "characters_base.xlsx",
         ["profession_id", "profession_name", "stats_path"],
@@ -166,6 +178,11 @@ def main() -> int:
     monster_rows, e = _collect_rows(
         cfg_enemies / "monster_base.xlsx",
         ["monster_id", "monster_name", "stats_path", "enemy_scene_path"],
+    )
+    errors.extend(e)
+    enemy_skill_priority_rows, e = _collect_rows(
+        cfg_enemies / "enemy_skill_priority.xlsx",
+        ["monster_id", "skill_id", "priority", "enabled"],
     )
     errors.extend(e)
     level_base_rows, e = _collect_rows(
@@ -217,11 +234,11 @@ def main() -> int:
         rid = row["__row"]
         for key in MONSTER_LEVEL_STAT_COLUMNS:
             v = row.get(key)
-        if key in _string_stat_keys:
-            if key == "monster_display_name":
-                continue
-            if v is None or str(v).strip() == "":
-                _err(errors, "monster_base.xlsx", rid, key, "cannot be empty")
+            if key in _string_stat_keys:
+                if key == "monster_display_name":
+                    continue
+                if v is None or str(v).strip() == "":
+                    _err(errors, "monster_base.xlsx", rid, key, "cannot be empty")
             elif v is None:
                 _err(errors, "monster_base.xlsx", rid, key, "cannot be empty (sync requires cell value)")
 
@@ -262,6 +279,18 @@ def main() -> int:
             monster_ids.add(mid)
         except Exception as ex:
             _err(errors, "monster_base.xlsx", rid, "monster_id", str(ex))
+
+    for row in enemy_skill_priority_rows:
+        rid = row["__row"]
+        try:
+            mid = _as_int(row.get("monster_id"))
+            if mid not in monster_ids:
+                _err(errors, "enemy_skill_priority.xlsx", rid, "monster_id", "not found in monster_base.xlsx")
+            if _as_str(row.get("skill_id")) == "":
+                _err(errors, "enemy_skill_priority.xlsx", rid, "skill_id", "cannot be empty")
+            _as_int(row.get("priority"))
+        except Exception as ex:
+            _err(errors, "enemy_skill_priority.xlsx", rid, "monster_id", str(ex))
 
     level_ids: set[int] = set()
     for row in level_base_rows:

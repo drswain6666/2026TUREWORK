@@ -121,8 +121,16 @@
     <var name="y" type="float" />
   </bean>
 
+  <bean name="EnemySkillPriorityRow">
+    <var name="monster_id" type="int" />
+    <var name="skill_id" type="string" />
+    <var name="priority" type="int" />
+    <var name="enabled" type="bool" />
+  </bean>
+
   <table name="TbProfessionBase" value="ProfessionBaseRow" input="characters/characters_base.xlsx" output="tb_profession_base" mode="list" />
   <table name="TbMonsterBase" value="MonsterBaseRow" input="enemies/monster_base.xlsx" output="tb_monster_base" mode="list" />
+  <table name="TbEnemySkillPriority" value="EnemySkillPriorityRow" input="enemies/enemy_skill_priority.xlsx" output="tb_enemy_skill_priority" mode="list" />
   <table name="TbCharacterLevelExp" value="CharacterLevelExpRow" input="characters/characters_level_exp.xlsx" output="tb_character_level_exp" mode="list" />
   <table name="TbCharacterGameplayConstants" value="CharacterGameplayConstantsRow" input="characters/character_gameplay_constants.xlsx" output="tb_character_gameplay_constants" mode="list" />
   <table name="TbLevelBase" value="LevelBaseRow" input="levels/level_base.xlsx" output="tb_level_base" index="level_id" mode="map" />

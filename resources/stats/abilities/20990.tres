@@ -10,7 +10,7 @@ inspector_growth_mode = true
 skill_id = &"20990"
 ability_name = "召唤仆从"
 icon = ExtResource("0_icon")
-description = "在技能范围内召唤骷髅"
+description = "在技能范围内召唤小恶魔"
 cooldown = 8.0
 windup_duration = 0.35
 active_duration = 0.1
@@ -19,7 +19,7 @@ tracking_range = 900.0
 ability_range = 200.0
 parameters = {
 "summon_count": 2,
-"summon_monster_id": 40001,
+"summon_monster_id": 40008,
 "summon_monster_level": 1,
 }
 level_stats = {1: ExtResource("lvl_sync_1")}

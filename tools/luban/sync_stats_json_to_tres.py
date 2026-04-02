@@ -698,6 +698,152 @@ def _sync_global_gameplay_config_tres(repo_root: Path, characters_db: dict) -> b
     return False
 
 
+_AI_SKILL_PRIO_EXT_ID: str = "ai_skill_prio"
+_ENEMY_SKILL_PROFILE_SCRIPT_UID: str = "uid://dr5jgxv5uit26"
+_ENEMY_SKILL_ENTRY_SCRIPT_UID: str = "uid://djqhf57lt8emw"
+
+
+def _enemy_skill_priority_res_path(monster_id: int) -> str:
+    return f"res://resources/stats/enemies/ai/{int(monster_id)}_skill_priority.tres"
+
+
+def _write_enemy_skill_priority_profile_tres(repo_root: Path, monster_id: int, entries: list[dict]) -> bool:
+    out_dir = repo_root / "resources" / "stats" / "enemies" / "ai"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{int(monster_id)}_skill_priority.tres"
+    lines: list[str] = [
+        '[gd_resource type="Resource" script_class="EnemySkillPriorityProfile" format=3]',
+        "",
+        (
+            f'[ext_resource type="Script" uid="{_ENEMY_SKILL_PROFILE_SCRIPT_UID}" '
+            'path="res://src/framework/entities/enemy_ai/enemy_skill_priority_profile.gd" id="1_profile"]'
+        ),
+        (
+            f'[ext_resource type="Script" uid="{_ENEMY_SKILL_ENTRY_SCRIPT_UID}" '
+            'path="res://src/framework/entities/enemy_ai/enemy_skill_priority_entry.gd" id="2_entry"]'
+        ),
+        "",
+    ]
+    sub_refs: list[str] = []
+    sub_idx = 0
+    for e in entries:
+        sid = str(e.get("skill_id", "")).strip()
+        if sid == "":
+            continue
+        rid = f"Entry_{sub_idx}"
+        sub_idx += 1
+        sub_refs.append(f'SubResource("{rid}")')
+        prio = _safe_int(e.get("priority", 0), 0)
+        en_raw = e.get("enabled", True)
+        if isinstance(en_raw, str):
+            en = str(en_raw).strip().lower() in ("1", "true", "yes", "y")
+        else:
+            en = bool(en_raw)
+        lines.append(f'[sub_resource type="Resource" id="{rid}"]')
+        lines.append('script = ExtResource("2_entry")')
+        lines.append(f'skill_id = &"{sid}"')
+        lines.append(f"priority = {prio}")
+        lines.append(f"enabled = {str(en).lower()}")
+        lines.append("")
+    lines.append("[resource]")
+    lines.append('script = ExtResource("1_profile")')
+    lines.append(f"monster_id = {int(monster_id)}")
+    if sub_refs:
+        lines.append(f"entries = [{', '.join(sub_refs)}]")
+    else:
+        lines.append("entries = []")
+    lines.append("")
+    new_text = "\n".join(lines)
+    if path.exists():
+        old = path.read_text(encoding="utf-8", errors="ignore")
+        if old == new_text:
+            return False
+    path.write_text(new_text, encoding="utf-8")
+    return True
+
+
+def _sync_enemy_skill_priority_tres_files(repo_root: Path, enemies_db: dict) -> int:
+    raw = enemies_db.get("enemy_skill_priorities")
+    if not isinstance(raw, dict):
+        return 0
+    updated = 0
+    for mid_str, lst in raw.items():
+        try:
+            mid = int(mid_str)
+        except Exception:
+            continue
+        if mid <= 0:
+            continue
+        if not isinstance(lst, list):
+            lst = []
+        if _write_enemy_skill_priority_profile_tres(repo_root, mid, lst):
+            updated += 1
+    return updated
+
+
+def _ensure_enemy_stats_skill_priority_profile_ref(stats_path: Path, monster_id: int) -> bool:
+    if monster_id <= 0:
+        return False
+    desired_path = _enemy_skill_priority_res_path(monster_id)
+    text = stats_path.read_text(encoding="utf-8", errors="ignore")
+    original = text
+
+    m_prof = re.search(
+        r"^skill_priority_profile\s*=\s*ExtResource\(\"([^\"]+)\"\)\s*$",
+        text,
+        flags=re.MULTILINE,
+    )
+    if m_prof:
+        ext_id = m_prof.group(1)
+        ext_block = re.search(
+            rf'^\[ext_resource[^\]]*id="{re.escape(ext_id)}"[^\]]*\]\s*$',
+            text,
+            flags=re.MULTILINE,
+        )
+        if ext_block and desired_path in ext_block.group(0):
+            return False
+        text = re.sub(r"^skill_priority_profile\s*=\s*ExtResource\(\"[^\"]+\"\)\s*\n?", "", text, count=1, flags=re.MULTILINE)
+        if ext_block:
+            text = re.sub(
+                rf'^\[ext_resource[^\]]*id="{re.escape(ext_id)}"[^\]]*\]\s*\n?',
+                "",
+                text,
+                count=1,
+                flags=re.MULTILINE,
+            )
+    else:
+        text = re.sub(r"^skill_priority_profile\s*=\s*ExtResource\(\"[^\"]+\"\)\s*\n?", "", text, count=1, flags=re.MULTILINE)
+
+    new_ext = f'[ext_resource type="Resource" path="{desired_path}" id="{_AI_SKILL_PRIO_EXT_ID}"]'
+    text = re.sub(
+        rf"^\[ext_resource[^\]]*id=\"{re.escape(_AI_SKILL_PRIO_EXT_ID)}\"[^\]]*\]\s*\n?",
+        "",
+        text,
+        flags=re.MULTILINE,
+    )
+    ext_matches = list(re.finditer(r"^\[ext_resource .*\]$", text, flags=re.MULTILINE))
+    if ext_matches:
+        ins_at = ext_matches[-1].end()
+        text = text[:ins_at] + "\n" + new_ext + text[ins_at:]
+    else:
+        text = new_ext + "\n" + text
+
+    line_prof = f'skill_priority_profile = ExtResource("{_AI_SKILL_PRIO_EXT_ID}")'
+    anchor_pat = r"^(monster_id\s*=\s*.*)$"
+    m_anchor = re.search(anchor_pat, text, flags=re.MULTILINE)
+    if m_anchor:
+        pos = m_anchor.end()
+        insert = "\n" + line_prof
+        text = text[:pos] + insert + text[pos:]
+    else:
+        text = text + "\n" + line_prof + "\n"
+
+    if text != original:
+        stats_path.write_text(text, encoding="utf-8")
+        return True
+    return False
+
+
 def _sync_world_drop_config_tres(repo_root: Path, item_db: dict) -> bool:
     raw = item_db.get("world_constants")
     if not isinstance(raw, dict):
@@ -741,6 +887,7 @@ def main() -> int:
     enemy_rows_from_excel = _load_rows_from_excel(repo_root / "tables" / "enemies" / "monster_base.xlsx", "monster_level")
 
     updated = 0
+    updated += _sync_enemy_skill_priority_tres_files(repo_root, enemies_db)
 
     ## 与怪物一致：优先用合并后的 characters_db（与 Luban 导出一致），避免仅读 Excel 时与 JSON 脱节导致 .tres 缺字段。
     ## LevelBaseStatsEntry 脚本默认 speed=300、energy_max=0；子资源若缺显式行，运行时会出现移速过快、蓝量 0/0。
@@ -812,6 +959,10 @@ def main() -> int:
                 "shield_type",
                 "shield_priority",
             ],
+        ):
+            updated += 1
+        if _ensure_enemy_stats_skill_priority_profile_ref(
+            stats_path, _safe_int(base_row.get("monster_id", 0), 0)
         ):
             updated += 1
 

@@ -14,6 +14,8 @@ enum MovementType {
 @export_group("怪物映射")
 ## 怪物唯一ID（来自 monster_base.xlsx）
 @export var monster_id: int = 0
+## 敌人技能优先级 AI（由 `enemy_skill_priority.xlsx` 导表生成 `resources/stats/enemies/ai/{monster_id}_skill_priority.tres` 并同步到本资源）
+@export var skill_priority_profile: EnemySkillPriorityProfile
 ## 怪物等级（与 monster_id 组成联合索引）
 @export var monster_level: int = 1
 ## 怪物对应场景路径（来自 monster_base.xlsx）

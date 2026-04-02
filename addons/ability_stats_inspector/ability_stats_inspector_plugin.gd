@@ -1,50 +1,16 @@
 @tool
 extends EditorInspectorPlugin
 
-## 与 [AbilityStats] 中「通用参数」分组字段一致；仅改检视器行标题，序列化键仍为英文。
-
-const _ABILITY_STATS_SCRIPT: Script = preload("res://src/framework/abilities/ability_stats.gd")
-
-const _CN_LABELS: Dictionary = {
-	"cooldown": "冷却时间（秒）",
-	"windup_duration": "前摇时长（秒）",
-	"active_duration": "生效/伤害时长（秒）",
-	"recovery_duration": "后摇时长（秒）",
-	"can_move_during_recovery": "后摇期间可移动",
-	"energy_cost": "能量消耗",
-	"sustained_energy_drain_per_second": "持续技每秒耗能",
-	"sustained_energy_drain_per_basic_attack": "持续技每次普攻额外耗能",
-	"tracking_range": "追踪范围",
-	"ability_range": "施法距离",
-	"range_authority": "射程语义（cast=表定 / hitbox=触发盒）",
-}
+## 曾为 [AbilityStats] 的「通用参数」列提供中文标题（[code]_parse_property[/code] + [code]add_property_editor[/code]）。
+## Godot 4.6：在嵌套子资源（如 [code]level_stats[/code] 内联 [AbilityStats]）时，[method _can_handle] 无论用 [code]get_script() == preload[/code]、[code]is AbilityStats[/code] 或 [code]get_script().resource_path[/code] 均可能触发检视器重入，导致 **Stack overflow** 与 **Stack underflow**。
+## 因此本插件**不再拦截** AbilityStats 检视；技能根/等级 .tres 走引擎默认检视器（字段名为英文）。若未来小版本修复，可再恢复下方逻辑。
 
 
-func _can_handle(object: Object) -> bool:
-	return object != null and object.get_script() == _ABILITY_STATS_SCRIPT
+func _can_handle(_object: Object) -> bool:
+	return false
 
 
-func _parse_property(
-	object: Object,
-	type: Variant.Type,
-	name: String,
-	hint_type: PropertyHint,
-	hint_string: String,
-	usage_flags: PropertyUsageFlags,
-	wide: bool
-) -> bool:
-	if not _CN_LABELS.has(name):
-		return false
-	var editor: EditorProperty = EditorInspector.instantiate_property_editor(
-		object,
-		type,
-		name,
-		hint_type,
-		hint_string,
-		int(usage_flags),
-		wide
-	)
-	if editor == null:
-		return false
-	add_property_editor(name, editor, false, String(_CN_LABELS[name]))
-	return true
+# --- 以下保留作日后恢复参考（当前不可启用）---
+# const _ABILITY_STATS_SCRIPT_PATH := "res://src/framework/abilities/ability_stats.gd"
+# const _CN_LABELS: Dictionary = { ... }
+# func _parse_property(...) -> bool: ...

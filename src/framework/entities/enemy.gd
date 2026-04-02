@@ -43,7 +43,17 @@ func _ready() -> void:
 	var lod: Node = _EnemyLODControllerScript.new()
 	lod.name = "EnemyLODController"
 	add_child(lod)
+	_apply_skill_priority_profile_from_stats()
 	call_deferred("_connect_cc_component")
+
+
+func _apply_skill_priority_profile_from_stats() -> void:
+	var ac := get_component(AbilityController) as AbilityController
+	if ac == null:
+		return
+	var es := enemy_stats
+	if es != null and es.skill_priority_profile != null:
+		ac.enemy_skill_priority_profile = es.skill_priority_profile
 
 
 ## 配置敌人碰撞层与传感器掩码。

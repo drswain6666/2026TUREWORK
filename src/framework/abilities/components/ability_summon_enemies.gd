@@ -1,5 +1,5 @@
 ## 召唤敌人：在施法者周围环内找可站立点并实例化 [EnemyStats] 配置的场景。
-## [br]参数来自 [member AbilityStats.parameters]：[code]summon_monster_id[/code]、[code]summon_count[/code]（可选）、[code]summon_monster_level[/code]（可选，默认 1）。
+## [br]参数来自 [member AbilityStats.parameters]：[code]summon_monster_id[/code]、[code]summon_count[/code]（可选）、[code]summon_monster_level[/code]（可选，默认 1）、[code]summon_distance_min[/code] / [code]summon_distance_max[/code]（可选；[code]0[/code] 分别表示内圈约 [code]28[/code]、外圈为技能射程）。兼容旧键 [code]summon_distance[/code]（[code]>0[/code] 且 min/max 均未配置时视为固定半径）。
 class_name AbilitySummonEnemies
 extends AbilityComponent
 
@@ -34,12 +34,30 @@ func _activate(context: AbilityContext) -> void:
 		return
 	var spawn_root: Node = _resolve_spawn_root(caster)
 	var range_px: float = maxf(32.0, ability.stats.ability_range)
+	var dist_lo: float = float(params.get("summon_distance_min", 0.0))
+	var dist_hi: float = float(params.get("summon_distance_max", 0.0))
+	var legacy_ring: float = float(params.get("summon_distance", 0.0))
+	if dist_lo <= 0.0 and dist_hi <= 0.0 and legacy_ring > 0.0:
+		dist_lo = legacy_ring
+		dist_hi = legacy_ring
+	else:
+		if dist_lo <= 0.0:
+			dist_lo = 28.0
+		if dist_hi <= 0.0:
+			dist_hi = range_px
+	dist_lo = clampf(dist_lo, 1.0, range_px)
+	dist_hi = clampf(dist_hi, dist_lo, range_px)
 	var nav_map: RID = _get_navigation_map_rid(caster)
 	var flying: bool = int(estats.movement_type) == int(EnemyStats.MovementType.FLYING)
 	var serial_base: int = Time.get_ticks_msec()
 	for i: int in count:
 		var pos: Vector2 = _find_spawn_position(
-			caster.global_position, range_px, nav_map, flying, caster.get_world_2d().direct_space_state
+			caster.global_position,
+			dist_lo,
+			dist_hi,
+			nav_map,
+			flying,
+			caster.get_world_2d().direct_space_state
 		)
 		if pos == Vector2.INF:
 			continue
@@ -104,7 +122,8 @@ func _find_enemy_stats_by_id(monster_id: int) -> EnemyStats:
 
 func _find_spawn_position(
 	center: Vector2,
-	range_px: float,
+	dist_min: float,
+	dist_max: float,
 	nav_map: RID,
 	skip_nav_snap: bool,
 	space: PhysicsDirectSpaceState2D
@@ -113,7 +132,7 @@ func _find_spawn_position(
 		return Vector2.INF
 	for _t: int in _MAX_PLACE_TRIES:
 		var ang: float = randf() * TAU
-		var dist: float = randf_range(28.0, range_px)
+		var dist: float = randf_range(dist_min, dist_max)
 		var raw: Vector2 = center + Vector2(cos(ang), sin(ang)) * dist
 		var pos: Vector2 = raw
 		if not skip_nav_snap and nav_map.is_valid():

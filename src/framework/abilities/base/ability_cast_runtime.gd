@@ -6,6 +6,7 @@ class_name AbilityCastRuntime
 extends RefCounted
 
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
+const EnemySkillSelectorScript = preload("res://src/framework/entities/enemy_ai/enemy_skill_selector.gd")
 
 
 static func trigger_ability_by_idx(controller: AbilityController, idx: int) -> void:
@@ -155,31 +156,17 @@ static func try_trigger_auto_skills(
 	if should_defer_enemy_skill_request(controller):
 		return
 
-	for ability in [controller.slot_1, controller.slot_2, controller.slot_3, controller.slot_4]:
-		if ability == null:
-			continue
-		if controller.cooldowns.get(ability, 0.0) > 0.0:
-			continue
-		if ability.is_casting:
-			continue
-		if controller._is_passive_ability(ability):
-			continue
-		if ability.stats:
-			if (
-				controller.get_skill_level(ability.stats.skill_id) <= 0
-				and not controller._is_basic_attack_ability(ability)
-			):
-				continue
-			if ability.stats.is_sustained_skill_type():
-				continue
-
-		var context := AbilityContext.new(controller.entity, ability)
-		if not preferred_targets.is_empty():
-			context.targets.assign(preferred_targets)
-		if not validate_prefilled_targets_for_cast(controller, ability, context):
-			continue
-		controller.trigger_ability(ability, context)
+	var ability: Ability = EnemySkillSelectorScript.select_next_skill(controller, preferred_targets)
+	if ability == null:
 		return
+	var context: AbilityContext = EnemySkillSelectorScript.build_enemy_auto_cast_context(
+		controller,
+		ability,
+		preferred_targets
+	)
+	if not validate_prefilled_targets_for_cast(controller, ability, context):
+		return
+	controller.trigger_ability(ability, context)
 
 
 static func try_consume_energy_for_ability(controller: AbilityController, ability: Ability) -> bool:

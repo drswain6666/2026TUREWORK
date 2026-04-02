@@ -1,14 +1,15 @@
 ## 敌人待机状态
 ##
-## 保持静止并持续查询普攻目标；检测到有效目标后切换到追击态。
+## 探测目标且存在可施放的优先级技能时锁定技能并切入追击态。
 class_name EnemyIdleState
 extends State
 
-## 组件缓存
+const _EnemySkillAI = preload("res://src/framework/entities/enemy_ai/enemy_skill_ai_runtime.gd")
+
 var _ability_controller: AbilityController = null
 var _mover: MoverComponent = null
 
-## 进入待机时停止移动并缓存能力控制器。
+
 func enter() -> void:
 	if entity:
 		entity.play_anim("idle")
@@ -17,17 +18,21 @@ func enter() -> void:
 			_mover.stop()
 		_ability_controller = entity.get_component(AbilityController) as AbilityController
 
-## 待机循环：当存在可攻击目标时进入追击。
+
 func physics_update(_delta: float) -> void:
-	if not entity or entity.is_dead: return
+	if not entity or entity.is_dead:
+		return
 
 	if _ability_controller == null:
 		_ability_controller = entity.get_component(AbilityController) as AbilityController
 	if _ability_controller == null:
 		return
 
-	# 通过 AbilityController 获取普攻的首选目标
-	# 这会自动调用 Ability 里的 TargetNearest/TargetSearcher 组件
-	var target: Node = _ability_controller.get_basic_attack_target()
-	if target and is_instance_valid(target):
-		fsm.change_state("chase")
+	var probe: Node = _EnemySkillAI.get_probe_target(_ability_controller)
+	if probe == null or not is_instance_valid(probe):
+		return
+
+	if _EnemySkillAI.select_and_lock(_ability_controller, [probe]) == null:
+		return
+
+	fsm.change_state("chase")

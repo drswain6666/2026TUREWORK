@@ -103,6 +103,145 @@ def _parse_enemy_all_levels(text: str) -> dict[int, dict]:
     return out
 
 
+## 与 sync_stats_json_to_tres._write_enemy_skill_priority_profile_tres 产出的子资源格式一致
+_ENTRY_BLOCK_RE = re.compile(
+    r'\[sub_resource type="Resource" id="Entry_\d+"\]\s*\n'
+    r'script = ExtResource\("2_entry"\)\s*\n'
+    r'skill_id = &"([^"]+)"\s*\n'
+    r'priority = ([-\d.]+)\s*\n'
+    r'enabled = (true|false)\s*',
+    re.MULTILINE,
+)
+
+
+def _parse_enemy_skill_priority_profile_tres(text: str) -> tuple[int, list[dict[str, object]]]:
+    mid = _safe_int(_pick(text, r"monster_id\s*=\s*([-\d.]+)", "0"), 0)
+    entries: list[dict[str, object]] = []
+    for m in _ENTRY_BLOCK_RE.finditer(text):
+        sid = str(m.group(1)).strip()
+        if sid == "":
+            continue
+        entries.append(
+            {
+                "skill_id": sid,
+                "priority": _safe_int(m.group(2), 0),
+                "enabled": m.group(3) == "true",
+            }
+        )
+    return mid, entries
+
+
+def _enemy_skill_priority_rows_from_excel(ws, cols: dict[str, int]) -> list[tuple[int, str, int, bool]]:
+    need = ("monster_id", "skill_id", "priority", "enabled")
+    if not all(k in cols for k in need):
+        return []
+    out: list[tuple[int, str, int, bool]] = []
+    for row in range(5, ws.max_row + 1):
+        mid_raw = ws.cell(row=row, column=cols["monster_id"]).value
+        if mid_raw is None or str(mid_raw).strip() == "":
+            continue
+        mid = _safe_int(mid_raw, 0)
+        if mid <= 0:
+            continue
+        sk = ws.cell(row=row, column=cols["skill_id"]).value
+        if sk is None or str(sk).strip() == "":
+            continue
+        pr = _safe_int(ws.cell(row=row, column=cols["priority"]).value, 0)
+        en_cell = ws.cell(row=row, column=cols["enabled"]).value
+        if isinstance(en_cell, str):
+            en = str(en_cell).strip().lower() in ("1", "true", "yes", "y")
+        else:
+            en = bool(en_cell)
+        out.append((mid, str(sk).strip(), pr, en))
+    out.sort(key=lambda t: (t[0], t[1]))
+    return out
+
+
+def _sync_enemy_skill_priority_ai_tres_to_excel(repo_root: Path) -> int:
+    """将 resources/stats/enemies/ai/{{monster_id}}_skill_priority.tres 回写到 enemy_skill_priority.xlsx（与怪物 .tres 数值回写同一入口）。"""
+    ai_dir = repo_root / "resources" / "stats" / "enemies" / "ai"
+    excel_path = repo_root / "tables" / "enemies" / "enemy_skill_priority.xlsx"
+    if not excel_path.exists():
+        return 0
+
+    parsed_by_mid: dict[int, list[dict[str, object]]] = {}
+    if ai_dir.is_dir():
+        for p in sorted(ai_dir.glob("*_skill_priority.tres")):
+            m = re.match(r"^(\d+)_skill_priority\.tres$", p.name)
+            if not m:
+                continue
+            mid_from_name = int(m.group(1))
+            text = p.read_text(encoding="utf-8", errors="ignore")
+            mid_tres, entries = _parse_enemy_skill_priority_profile_tres(text)
+            mid = mid_tres if mid_tres > 0 else mid_from_name
+            if mid != mid_from_name:
+                print(
+                    f"[WARN] enemy skill priority tres monster_id mismatch file={p.name} "
+                    f"tres_monster_id={mid_tres} using_filename={mid_from_name}"
+                )
+                mid = mid_from_name
+            parsed_by_mid[mid] = entries
+
+    wb = load_workbook(excel_path)
+    ws = wb.active
+    cols = _header_map(ws)
+    need_cols = ("monster_id", "skill_id", "priority", "enabled")
+    if not all(k in cols for k in need_cols):
+        wb.close()
+        return 0
+
+    rebuilt: list[tuple[int, str, int, bool]] = []
+    for row in range(5, ws.max_row + 1):
+        mid_raw = ws.cell(row=row, column=cols["monster_id"]).value
+        if mid_raw is None or str(mid_raw).strip() == "":
+            continue
+        mid = _safe_int(mid_raw, 0)
+        if mid in parsed_by_mid:
+            continue
+        sk = ws.cell(row=row, column=cols["skill_id"]).value
+        if sk is None or str(sk).strip() == "":
+            continue
+        pr = _safe_int(ws.cell(row=row, column=cols["priority"]).value, 0)
+        en_cell = ws.cell(row=row, column=cols["enabled"]).value
+        if isinstance(en_cell, str):
+            en = str(en_cell).strip().lower() in ("1", "true", "yes", "y")
+        else:
+            en = bool(en_cell)
+        rebuilt.append((mid, str(sk).strip(), pr, en))
+
+    for mid in sorted(parsed_by_mid.keys()):
+        for e in parsed_by_mid[mid]:
+            rebuilt.append(
+                (
+                    mid,
+                    str(e["skill_id"]).strip(),
+                    int(e["priority"]) if isinstance(e["priority"], (int, float)) else _safe_int(e["priority"], 0),
+                    bool(e["enabled"]),
+                )
+            )
+
+    rebuilt.sort(key=lambda t: (t[0], t[1]))
+    before = _enemy_skill_priority_rows_from_excel(ws, cols)
+    if before == rebuilt:
+        wb.close()
+        return 0
+
+    for row in range(5, ws.max_row + 1):
+        for col in cols.values():
+            ws.cell(row=row, column=col, value=None)
+
+    r = 5
+    for mid, sid, pr, en in rebuilt:
+        ws.cell(row=r, column=cols["monster_id"], value=mid)
+        ws.cell(row=r, column=cols["skill_id"], value=sid)
+        ws.cell(row=r, column=cols["priority"], value=int(pr))
+        ws.cell(row=r, column=cols["enabled"], value=en)
+        r += 1
+
+    wb.save(excel_path)
+    return len(rebuilt)
+
+
 def _sync_level_rows_from_tres_with_append(
     excel_path: Path,
     path_col: str,
@@ -471,9 +610,10 @@ def main() -> int:
         _parse_enemy_all_levels,
     )
     l_updated = _sync_level_wave_from_tres(levels_dir / "level_base.xlsx", levels_dir / "level_wave.xlsx")
+    esp_updated = _sync_enemy_skill_priority_ai_tres_to_excel(repo_root)
     print(
         f"[DONE] synced stats .tres to excel: profession_rows={p_updated}, exp_rows={e_updated}, "
-        f"monster_rows={m_updated}, level_wave_rows={l_updated}"
+        f"monster_rows={m_updated}, level_wave_rows={l_updated}, enemy_skill_priority_rows={esp_updated}"
     )
     return 0
 

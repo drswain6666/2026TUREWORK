@@ -15,6 +15,10 @@ def _load_json_or_default(path: Path, default):
     return _load_json(path)
 
 
+def _dump_json_utf8(obj: dict) -> str:
+    return json.dumps(obj, ensure_ascii=False, indent=2) + "\n"
+
+
 def _to_keyed(rows: list[dict], key_field: str) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for row in rows:
@@ -57,6 +61,36 @@ def _fix_level_map_scene_paths(rows: list[dict]) -> list[dict]:
     return out
 
 
+def _group_enemy_skill_priorities(rows: list[dict], all_monster_ids: set[str]) -> dict[str, list[dict]]:
+    grouped: dict[str, list[dict]] = {}
+    for row in rows:
+        row = _sanitize_row(row)
+        try:
+            mid = str(int(row.get("monster_id", 0)))
+        except Exception:
+            continue
+        if mid == "0":
+            continue
+        skill_id = str(row.get("skill_id", "")).strip()
+        if skill_id == "":
+            continue
+        try:
+            prio = int(row.get("priority", 0))
+        except Exception:
+            prio = 0
+        enabled = row.get("enabled", True)
+        if isinstance(enabled, str):
+            enabled = str(enabled).strip().lower() in ("1", "true", "yes", "y")
+        grouped.setdefault(mid, []).append(
+            {"skill_id": skill_id, "priority": prio, "enabled": bool(enabled)}
+        )
+    for mid in all_monster_ids:
+        grouped.setdefault(mid, [])
+    for mid, lst in grouped.items():
+        lst.sort(key=lambda x: int(x.get("priority", 0)), reverse=True)
+    return grouped
+
+
 def _pick_default_config_row(rows: list, key_field: str = "config_key") -> dict:
     clean_rows: list[dict] = [_sanitize_row(r) for r in rows]
     for row in clean_rows:
@@ -82,6 +116,7 @@ def main() -> int:
 
     profession_rows = _load_json(generated_dir / "tb_profession_base.json")
     monster_rows = _load_json(generated_dir / "tb_monster_base.json")
+    enemy_skill_priority_rows = _load_json_or_default(generated_dir / "tb_enemy_skill_priority.json", [])
     level_exp_rows = _load_json_or_default(generated_dir / "tb_character_level_exp.json", [])
     level_base_rows = _load_json(generated_dir / "tb_level_base.json")
     level_wave_rows = _load_json(generated_dir / "tb_level_wave.json")
@@ -93,6 +128,16 @@ def main() -> int:
     generated_at = datetime.now(timezone.utc).isoformat()
     clean_profession_rows = [_sanitize_row(r) for r in profession_rows]
     clean_monster_rows = [_sanitize_row(r) for r in monster_rows]
+    all_monster_ids: set[str] = set()
+    for r in clean_monster_rows:
+        try:
+            mid = int(r.get("monster_id", 0))
+            if mid > 0:
+                all_monster_ids.add(str(mid))
+        except Exception:
+            continue
+    clean_enemy_skill_rows = [_sanitize_row(r) for r in enemy_skill_priority_rows]
+    enemy_skill_priorities = _group_enemy_skill_priorities(clean_enemy_skill_rows, all_monster_ids)
     clean_level_exp_rows = [_sanitize_row(r) for r in level_exp_rows]
     clean_level_base_rows = _fix_level_map_scene_paths([_sanitize_row(r) for r in level_base_rows])
     clean_level_wave_rows = [_sanitize_row(r) for r in level_wave_rows]
@@ -113,6 +158,7 @@ def main() -> int:
         "generated_at": generated_at,
         "monsters": _to_keyed(clean_monster_rows, "monster_id"),
         "monsters_by_level": _to_composite_keyed(clean_monster_rows, "monster_id", "monster_level"),
+        "enemy_skill_priorities": enemy_skill_priorities,
     }
     levels_obj = {
         "schema_version": "1.0.0",
@@ -125,9 +171,9 @@ def main() -> int:
     }
 
     config_dir.mkdir(parents=True, exist_ok=True)
-    characters_output_path.write_text(json.dumps(characters_obj, ensure_ascii=False, indent=2), encoding="utf-8")
-    enemies_output_path.write_text(json.dumps(enemies_obj, ensure_ascii=False, indent=2), encoding="utf-8")
-    levels_output_path.write_text(json.dumps(levels_obj, ensure_ascii=False, indent=2), encoding="utf-8")
+    characters_output_path.write_text(_dump_json_utf8(characters_obj), encoding="utf-8")
+    enemies_output_path.write_text(_dump_json_utf8(enemies_obj), encoding="utf-8")
+    levels_output_path.write_text(_dump_json_utf8(levels_obj), encoding="utf-8")
     if legacy_output_path.exists():
         legacy_output_path.unlink()
 

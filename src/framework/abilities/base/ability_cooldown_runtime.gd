@@ -19,9 +19,11 @@ static func process(controller: AbilityController, delta: float) -> void:
 		ability.current_cooldown = remaining
 
 	if controller.basic_attack and is_instance_valid(controller.basic_attack):
-		var basic_lock_remaining: float = get_basic_attack_lock_remaining(controller)
-		controller.cooldowns[controller.basic_attack] = basic_lock_remaining
-		controller.basic_attack.current_cooldown = basic_lock_remaining
+		var ba: Ability = controller.basic_attack
+		if ba.stats != null and ba.stats.is_basic_attack_skill():
+			var basic_lock_remaining: float = get_basic_attack_lock_remaining(controller)
+			controller.cooldowns[ba] = basic_lock_remaining
+			ba.current_cooldown = basic_lock_remaining
 
 	if not needs_cooldown_display_process(controller):
 		controller.set_process(false)
@@ -53,7 +55,12 @@ static func apply_cooldown(controller: AbilityController, ability: Ability) -> v
 	if not ability:
 		return
 
-	if controller._is_basic_attack_ability(ability):
+	# 仅 stats 为 basic_attack 的普攻槽走锁；active_skill 误挂在 basic_attack 上时仍写技能 CD。
+	if (
+		ability == controller.basic_attack
+		and ability.stats != null
+		and ability.stats.is_basic_attack_skill()
+	):
 		controller.cooldowns[ability] = 0.0
 		ability.current_cooldown = 0.0
 		controller._cooldown_end_msec.erase(ability)

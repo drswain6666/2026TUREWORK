@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://biw5jtfjtac2i" path="res://src/framework/stats/entity/enemy_stats.gd" id="1_stats"]
 [ext_resource type="Script" uid="uid://cqdj42xirpshm" path="res://src/framework/stats/entity/level_base_stats_entry.gd" id="2_level_entry"]
+[ext_resource type="Resource" uid="uid://db5n5gysubori" path="res://resources/stats/enemies/ai/40001_skill_priority.tres" id="ai_skill_prio"]
 
 [sub_resource type="Resource" id="LevelEntry_1"]
 script = ExtResource("2_level_entry")
@@ -65,6 +66,7 @@ speed = 50
 [resource]
 script = ExtResource("1_stats")
 monster_id = 40001
+skill_priority_profile = ExtResource("ai_skill_prio")
 enemy_scene_path = "res://src/content/entities/enemies/skeleton/skeleton.tscn"
 monster_display_name = "骷髅"
 exp_reward = 35

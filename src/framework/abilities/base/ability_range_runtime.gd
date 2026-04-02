@@ -5,6 +5,8 @@
 class_name AbilityRangeRuntime
 extends RefCounted
 
+const _EnemySkillSelectorScript: Script = preload("res://src/framework/entities/enemy_ai/enemy_skill_selector.gd")
+
 
 static func sync_sensor_range(controller: AbilityController) -> void:
 	if not controller.entity:
@@ -17,7 +19,10 @@ static func sync_sensor_range(controller: AbilityController) -> void:
 			controller.entity._setup_collision_identity()
 
 	if sensor:
-		sensor.set_radius(get_basic_attack_tracking_range(controller))
+		var radius: float = get_basic_attack_tracking_range(controller)
+		if controller.entity is Enemy:
+			radius = maxf(radius, _EnemySkillSelectorScript.get_max_tracking_range(controller))
+		sensor.set_radius(radius)
 
 
 static func get_basic_attack_range(controller: AbilityController) -> float:
@@ -157,10 +162,21 @@ static func is_basic_attack_target_within_hitbox_footprint(
 	controller: AbilityController,
 	target: Node2D
 ) -> bool:
-	if controller.basic_attack == null or target == null or not is_instance_valid(target):
+	if controller.basic_attack == null:
+		return false
+	return is_ability_target_within_hitbox_footprint(controller, controller.basic_attack, target)
+
+
+## 指定技能的近战 footprint 判定；无 [HitboxSpawner] 时视为 true（回退圆形射程）。
+static func is_ability_target_within_hitbox_footprint(
+	controller: AbilityController,
+	ability: Ability,
+	target: Node2D
+) -> bool:
+	if ability == null or target == null or not is_instance_valid(target):
 		return false
 
-	var sp: HitboxSpawner = controller.basic_attack.find_first_hitbox_spawner_in_subtree()
+	var sp: HitboxSpawner = ability.find_first_hitbox_spawner_in_subtree()
 	if sp == null:
 		return true
 
