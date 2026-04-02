@@ -365,6 +365,10 @@ func try_trigger_auto_skills(preferred_targets: Array[Node] = []) -> void:
 	AbilityCastRuntimeScript.try_trigger_auto_skills(self, preferred_targets)
 
 
+func should_defer_enemy_skill_request() -> bool:
+	return AbilityCastRuntimeScript.should_defer_enemy_skill_request(self)
+
+
 func trigger_ability(ability: Ability, injected_context: AbilityContext = null) -> void:
 	AbilityCastRuntimeScript.trigger_ability(self, ability, injected_context)
 

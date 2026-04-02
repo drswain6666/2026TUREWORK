@@ -14,7 +14,7 @@ static func initialize_skill_progression(
 	controller.available_skill_points = maxi(0, initial_skill_points)
 	controller.upgrade_cost_constant = maxi(0, upgrade_cost)
 	build_skill_states(controller)
-	ProgressionEventBus.skill_points_changed.emit(controller.entity, controller.available_skill_points)
+	ProgressionEventBus.emit_skill_points_changed(controller.entity, controller.available_skill_points)
 	recompute_upgrade_states(controller, true)
 
 
@@ -22,7 +22,7 @@ static func grant_skill_points(controller: AbilityController, points: int) -> vo
 	if points <= 0:
 		return
 	controller.available_skill_points = maxi(0, controller.available_skill_points + points)
-	ProgressionEventBus.skill_points_changed.emit(controller.entity, controller.available_skill_points)
+	ProgressionEventBus.emit_skill_points_changed(controller.entity, controller.available_skill_points)
 	recompute_upgrade_states(controller, true)
 
 
@@ -44,8 +44,8 @@ static func try_upgrade_skill(controller: AbilityController, skill_id: StringNam
 	state["current_level"] = new_level
 	controller._skill_states[skill_id] = state
 	controller.apply_skill_level_stats(skill_id, new_level)
-	ProgressionEventBus.skill_level_changed.emit(controller.entity, skill_id, old_level, new_level)
-	ProgressionEventBus.skill_points_changed.emit(controller.entity, controller.available_skill_points)
+	ProgressionEventBus.emit_skill_level_changed(controller.entity, skill_id, old_level, new_level)
+	ProgressionEventBus.emit_skill_points_changed(controller.entity, controller.available_skill_points)
 	recompute_upgrade_states(controller, true)
 	controller.register_embedded_passive_hooks()
 	return true
@@ -150,7 +150,7 @@ static func recompute_upgrade_states(controller: AbilityController, should_emit:
 		controller._skill_states[skill_id] = state
 		any_can_upgrade = any_can_upgrade or can_upgrade
 		if should_emit:
-			ProgressionEventBus.skill_upgrade_state_changed.emit(
+			ProgressionEventBus.emit_skill_upgrade_state_changed(
 				controller.entity,
 				skill_id,
 				can_upgrade,
@@ -159,7 +159,7 @@ static func recompute_upgrade_states(controller: AbilityController, should_emit:
 			)
 	if controller.global_can_upgrade != any_can_upgrade:
 		controller.global_can_upgrade = any_can_upgrade
-		ProgressionEventBus.global_skill_upgrade_state_changed.emit(
+		ProgressionEventBus.emit_global_skill_upgrade_state_changed(
 			controller.entity,
 			controller.global_can_upgrade
 		)

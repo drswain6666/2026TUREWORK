@@ -21,6 +21,9 @@ const WALL_CHASE_DIR_SMOOTH_SPEED: float = 10.0
 var _chase_dir_smoothed: Vector2 = Vector2.ZERO
 ## 常用组件缓存
 var _ability_controller: AbilityController = null
+# #region agent log
+var _dbg_t: int = 0
+# #endregion
 var _pathfinding: PathfindingComponent = null
 var _mover: MoverComponent = null
 
@@ -69,10 +72,25 @@ func physics_update(delta: float) -> void:
 	if dist_sq <= attack_range * attack_range:
 		# 进攻击态前先对准目标，避免上一帧寻路方向与玩家方位不一致导致连续数次挥空朝向
 		Enemy.face_toward_target(entity, target)
+		# #region agent log
+		var _dbg_now: int = Time.get_ticks_msec()
+		if _dbg_now - _dbg_t > 1000:
+			_dbg_t = _dbg_now
+			var _fp: bool = _ability_controller.is_basic_attack_target_within_hitbox_footprint(target)
+			var _df: bool = _ability_controller.should_defer_enemy_skill_request()
+			var _ba_n: String = "NULL"
+			if _ability_controller.basic_attack:
+				_ba_n = String(_ability_controller.basic_attack.name)
+			var _lf: FileAccess = FileAccess.open("debug-94e28a.log", FileAccess.READ_WRITE)
+			if not _lf: _lf = FileAccess.open("debug-94e28a.log", FileAccess.WRITE)
+			if _lf: _lf.seek_end(); _lf.store_line(JSON.stringify({"s":"94e28a","t":_dbg_now,"loc":"chase:in_range","hyp":"ABCD","ar":attack_range,"dist":sqrt(dist_sq),"fp":_fp,"defer":_df,"ba":_ba_n})); _lf.close()
+		# #endregion
 		# 扇形等形状：径向进圆不等于落在判定多边形内，须与 HitboxSpawner footprint 一致再切攻击
 		if _ability_controller.is_basic_attack_target_within_hitbox_footprint(target):
-			fsm.change_state("attack")
-			return
+			# 任意技能施法轴未结束前（含普攻后摇）勿切入攻击态，避免反复进 attack 而 trigger 因 is_casting 早退、只绕圈不出手。
+			if not _ability_controller.should_defer_enemy_skill_request():
+				fsm.change_state("attack")
+				return
 		# 仍在射程圆内但未进 footprint 时继续下面寻路微移，避免原地卡住
 
 	# 2. 寻路/移动逻辑：追击该目标

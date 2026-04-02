@@ -117,6 +117,19 @@ func get_authoritative_reach_pixels() -> float:
 	return 0.0
 
 
+## 与 [method is_world_point_in_melee_shape] 一致：footprint 在「施法者 [param caster] 的 global_transform」下变换本地形状；
+## 未缩放时 [method get_authoritative_reach_pixels] 与之一致；缩放后须乘世界缩放，否则 AI 距离圆大于真实 footprint，会表现为贴脸绕圈不进攻击。
+func get_authoritative_reach_world_pixels(caster: Node2D) -> float:
+	var base: float = get_authoritative_reach_pixels()
+	if caster == null:
+		return base
+	var sc: Vector2 = caster.global_transform.get_scale()
+	var factor: float = maxf(absf(sc.x), absf(sc.y))
+	if factor < 1e-4:
+		return base
+	return base * factor
+
+
 ## 判断世界坐标是否落在与 [method spawn_hitbox]（施法者子挂点路径）一致的几何 footprint 内。
 ## [param facing_dir] 为施法者「指向该点」的平面朝向（通常 [code](目标 - 施法者).normalized()[/code]），与施法前 [method AbilityTargetSearcher.apply_facing_to_primary_target] 对齐，避免预填目标校验仍用旧 [member Entity.facing_direction]。
 func is_world_point_in_melee_shape_with_facing(

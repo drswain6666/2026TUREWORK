@@ -26,3 +26,56 @@ signal global_skill_upgrade_state_changed(entity: Node, can_upgrade_any: bool)
 ## 角色属性变化（用于调试面板等）
 @warning_ignore("unused_signal")
 signal character_stat_changed(stat_type: int, old_value: float, new_value: float)
+
+
+func emit_progression_initialized(entity: Node, current_level: int, max_level: int, current_exp: int, required_exp: int) -> void:
+	if entity == null:
+		push_warning("[ProgressionEventBus] progression_initialized ignored: entity is null")
+		return
+	progression_initialized.emit(entity, current_level, max_level, current_exp, required_exp)
+
+
+func emit_experience_changed(entity: Node, current_exp: int, required_exp: int, fill_ratio: float) -> void:
+	if entity == null:
+		push_warning("[ProgressionEventBus] experience_changed ignored: entity is null")
+		return
+	experience_changed.emit(entity, current_exp, required_exp, fill_ratio)
+
+
+func emit_level_up(entity: Node, old_level: int, new_level: int) -> void:
+	if entity == null:
+		push_warning("[ProgressionEventBus] level_up ignored: entity is null")
+		return
+	level_up.emit(entity, old_level, new_level)
+
+
+func emit_skill_points_changed(entity: Node, available_points: int) -> void:
+	if entity == null:
+		push_warning("[ProgressionEventBus] skill_points_changed ignored: entity is null")
+		return
+	skill_points_changed.emit(entity, available_points)
+
+
+func emit_skill_level_changed(entity: Node, skill_id: StringName, old_level: int, new_level: int) -> void:
+	if entity == null or skill_id.is_empty():
+		push_warning("[ProgressionEventBus] skill_level_changed ignored: invalid payload")
+		return
+	skill_level_changed.emit(entity, skill_id, old_level, new_level)
+
+
+func emit_skill_upgrade_state_changed(entity: Node, skill_id: StringName, can_upgrade: bool, current_level: int, max_level: int) -> void:
+	if entity == null or skill_id.is_empty():
+		push_warning("[ProgressionEventBus] skill_upgrade_state_changed ignored: invalid payload")
+		return
+	skill_upgrade_state_changed.emit(entity, skill_id, can_upgrade, current_level, max_level)
+
+
+func emit_global_skill_upgrade_state_changed(entity: Node, can_upgrade_any: bool) -> void:
+	if entity == null:
+		push_warning("[ProgressionEventBus] global_skill_upgrade_state_changed ignored: entity is null")
+		return
+	global_skill_upgrade_state_changed.emit(entity, can_upgrade_any)
+
+
+func emit_character_stat_changed(stat_type: int, old_value: float, new_value: float) -> void:
+	character_stat_changed.emit(stat_type, old_value, new_value)

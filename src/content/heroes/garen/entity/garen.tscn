@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://658v4co7jd07"]
+[gd_scene format=3 uid="uid://bgw3c17t84k2x"]
 
 [ext_resource type="Script" uid="uid://bilqk6gyqjpt8" path="res://src/content/heroes/garen/entity/garen.gd" id="1_7omxl"]
 [ext_resource type="Shader" uid="uid://d36k77idc43f0" path="res://src/framework/shaders/entity.gdshader" id="2_hp4bs"]

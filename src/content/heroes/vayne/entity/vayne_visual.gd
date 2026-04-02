@@ -52,8 +52,16 @@ func _handle_movement_visuals(_delta: float) -> void:
 	if command_receiver and (state_name == "attack" or state_name == "chase"):
 		var target: Node = command_receiver.get_target_entity()
 		if target and is_instance_valid(target):
-			var from_pos: Vector2 = entity.get_physics_position() if entity.has_method("get_physics_position") else entity.global_position
-			var to_pos: Vector2 = target.get_physics_position() if target.has_method("get_physics_position") else target.global_position
+			var from_pos: Vector2 = Vector2.ZERO
+			if entity.has_method("get_physics_position"):
+				from_pos = entity.get_physics_position()
+			elif entity is Node2D:
+				from_pos = (entity as Node2D).global_position
+			var to_pos: Vector2 = Vector2.ZERO
+			if target.has_method("get_physics_position"):
+				to_pos = target.get_physics_position()
+			elif target is Node2D:
+				to_pos = (target as Node2D).global_position
 			var direction: Vector2 = (to_pos - from_pos).normalized()
 			if direction.length() > 0.01:
 				facing_x = direction.x

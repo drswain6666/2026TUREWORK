@@ -113,4 +113,4 @@ static func _emit_enemy_slain(entity: Entity) -> void:
 		if ac and ac.basic_attack and ac.basic_attack.stats:
 			var basic_id: StringName = ac.basic_attack.stats.skill_id
 			killed_by_basic = not basic_id.is_empty() and entity._last_damage_skill_id == basic_id
-	CombatEventBus.enemy_slain.emit(entity, entity._last_damage_source, killed_by_basic)
+	CombatEventBus.emit_enemy_slain(entity, entity._last_damage_source, killed_by_basic)

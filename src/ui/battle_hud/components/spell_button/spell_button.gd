@@ -434,7 +434,7 @@ func _on_pressed() -> void:
 		_show_energy_block_hint()
 		return
 
-	CombatEventBus.play_cast_ability.emit(ability)
+	CombatEventBus.emit_play_cast_ability(ability)
 	_play_cast_feedback()
 
 

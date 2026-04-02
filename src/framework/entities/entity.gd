@@ -249,7 +249,7 @@ func _ready() -> void:
 		remove_meta("spawn_level_override")
 	_initialize_progression(spawn_level_override)
 	if is_in_group("character"):
-		CombatEventBus.character_ready.emit(self)
+		CombatEventBus.emit_character_ready(self)
 
 ## 定义实体的物理身份标识
 func _setup_collision_identity() -> void:

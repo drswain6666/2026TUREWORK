@@ -83,7 +83,7 @@ func _process_right_click(pos: Vector2, target: Node) -> void:
 		var dropped: DroppedItemEntity = _find_dropped_item_at_position(pos)
 		if dropped:
 			_spawn_click_vfx(pos, move_icon)
-			InventoryEventBus.player_item_pickup_requested.emit(dropped.item_id, dropped.stack_count, dropped)
+			InventoryEventBus.emit_player_item_pickup_requested(dropped.item_id, dropped.stack_count, dropped)
 		else:
 			var move_pos: Vector2 = _snap_ground_click_position(pos)
 			_spawn_click_vfx(pos, move_icon)
@@ -114,10 +114,10 @@ func _process_left_click(pos: Vector2, target: Node) -> void:
 	else:
 		# 普通左键点击：选中目标查看信息
 		if target and target.is_in_group("enemy"):
-			CombatEventBus.entity_selected.emit(target)
+			CombatEventBus.emit_entity_selected(target)
 		else:
 			# 点击空白处取消选中
-			CombatEventBus.entity_deselected.emit()
+			CombatEventBus.emit_entity_deselected()
 	
 	_update_cursor()
 

@@ -114,6 +114,9 @@ static func compute_ability_range_no_cache(controller: AbilityController, abilit
 	if ability.stats and ability.stats.uses_hitbox_range_authority():
 		var sp: HitboxSpawner = ability.find_first_hitbox_spawner_in_subtree()
 		if sp:
+			var caster_node: Node2D = controller.entity as Node2D
+			if caster_node:
+				return sp.get_authoritative_reach_world_pixels(caster_node) + ext
 			return sp.get_authoritative_reach_pixels() + ext
 		push_warning(
 			"AbilityController: skill_id=%s range_authority=hitbox but no HitboxSpawner was found; falling back to ability_range."

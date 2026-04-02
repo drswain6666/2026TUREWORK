@@ -13,16 +13,16 @@ const PlaySceneFlowRouterScript = preload("res://src/content/scenes/play_scene/p
 @export var perf_default_hero_id: String = "xiaopao"
 
 
-func _default_hero_id_for_direct_start() -> String:
+func default_hero_id_for_direct_start() -> String:
 	return perf_default_hero_id
 
 
-func _apply_configured_map_scene_if_needed() -> void:
+func apply_configured_map_scene_if_needed() -> void:
 	pass
 
 
-func _begin_level() -> void:
-	_level_ended = false
+func begin_level() -> void:
+	set_level_ended(false)
 	PlaySceneFlowRouterScript.notify_level_started()
 	var harness: Node = get_node_or_null("EnemyPerfHarness")
 	if harness != null and harness.has_method("on_perf_level_started"):

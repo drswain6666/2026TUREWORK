@@ -41,3 +41,70 @@ signal entity_deselected()
 @warning_ignore("unused_signal")
 signal enemy_slain(victim: Node, killer: Node, killed_by_basic_attack: bool)
 
+
+func emit_play_cast_ability(ability: Ability) -> void:
+	if ability == null:
+		push_warning("[CombatEventBus] play_cast_ability ignored: ability is null")
+		return
+	play_cast_ability.emit(ability)
+
+
+func emit_request_upgrade_skill(entity: Node, skill_id: StringName) -> void:
+	if entity == null or skill_id.is_empty():
+		push_warning("[CombatEventBus] request_upgrade_skill ignored: invalid entity or skill_id")
+		return
+	request_upgrade_skill.emit(entity, skill_id)
+
+
+func emit_character_ready(character: Node) -> void:
+	if character == null:
+		push_warning("[CombatEventBus] character_ready ignored: character is null")
+		return
+	character_ready.emit(character)
+
+
+func emit_character_health_changed(current_health: float, max_health: float) -> void:
+	if max_health < 0.0:
+		push_warning("[CombatEventBus] character_health_changed ignored: max_health < 0")
+		return
+	character_health_changed.emit(current_health, max_health)
+
+
+func emit_character_energy_changed(entity: Node, current_energy: float, max_energy: float) -> void:
+	if entity == null:
+		push_warning("[CombatEventBus] character_energy_changed ignored: entity is null")
+		return
+	character_energy_changed.emit(entity, current_energy, max_energy)
+
+
+func emit_character_energy_empty() -> void:
+	character_energy_empty.emit()
+
+
+func emit_character_energy_full() -> void:
+	character_energy_full.emit()
+
+
+func emit_screen_shake(strength: float, duration: float) -> void:
+	if duration <= 0.0 or strength <= 0.0:
+		return
+	screen_shake.emit(strength, duration)
+
+
+func emit_entity_selected(entity: Node) -> void:
+	if entity == null:
+		push_warning("[CombatEventBus] entity_selected ignored: entity is null")
+		return
+	entity_selected.emit(entity)
+
+
+func emit_entity_deselected() -> void:
+	entity_deselected.emit()
+
+
+func emit_enemy_slain(victim: Node, killer: Node, killed_by_basic_attack: bool) -> void:
+	if victim == null or killer == null:
+		push_warning("[CombatEventBus] enemy_slain ignored: victim or killer is null")
+		return
+	enemy_slain.emit(victim, killer, killed_by_basic_attack)
+

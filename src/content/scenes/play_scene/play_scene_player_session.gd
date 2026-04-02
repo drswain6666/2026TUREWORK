@@ -6,24 +6,26 @@ extends RefCounted
 
 
 static func show_hero_select(scene: PlayScene) -> void:
-	scene._hero_select_ui = scene.hero_select_scene.instantiate()
+	var hero_select_ui: Control = scene.hero_select_scene.instantiate()
+	scene.set_hero_select_ui(hero_select_ui)
 
 	var hud_node: Node = scene.get_node_or_null("BattleHUD")
 	if hud_node:
-		hud_node.add_child(scene._hero_select_ui)
+		hud_node.add_child(hero_select_ui)
 	else:
-		scene.add_child(scene._hero_select_ui)
+		scene.add_child(hero_select_ui)
 
-	if scene._hero_select_ui.has_signal("hero_selected"):
-		scene._hero_select_ui.hero_selected.connect(scene._on_hero_selected)
+	if hero_select_ui.has_signal("hero_selected"):
+		hero_select_ui.hero_selected.connect(scene.on_hero_selected)
 
 	scene.get_tree().paused = true
 
 
 static func handle_hero_selected(scene: PlayScene, hero_id: String) -> void:
-	if scene._hero_select_ui:
-		scene._hero_select_ui.queue_free()
-		scene._hero_select_ui = null
+	var hero_select_ui: Control = scene.get_hero_select_ui()
+	if hero_select_ui:
+		hero_select_ui.queue_free()
+		scene.set_hero_select_ui(null)
 
 	scene.get_tree().paused = false
 	spawn_hero(scene, hero_id)
@@ -32,35 +34,33 @@ static func handle_hero_selected(scene: PlayScene, hero_id: String) -> void:
 static func spawn_hero(scene: PlayScene, hero_id: String) -> void:
 	var hero_scene_to_use: PackedScene = PlaySceneContentRouter.resolve_hero_scene(
 		hero_id,
-		scene.DEFAULT_HERO_ID
+		scene.get_default_hero_id()
 	)
 	if hero_scene_to_use == null:
 		push_warning("[PlayScene] Failed to resolve hero scene: %s" % hero_id)
 		return
 
-	scene._current_character = hero_scene_to_use.instantiate()
-	scene._current_character.name = "character"
+	var current_character: Node = hero_scene_to_use.instantiate()
+	scene.set_current_character(current_character)
+	current_character.name = "character"
 
-	if scene._current_character is Node2D:
-		scene._current_character.global_position = scene.character_spawn_position
+	if current_character is Node2D:
+		current_character.global_position = scene.character_spawn_position
 
-	var entity_parent: Node = scene._get_entity_parent()
-	entity_parent.add_child(scene._current_character)
+	scene.add_character_to_scene(current_character)
 
-	var camera: Node = scene.get_node_or_null("Camera2D")
-	if camera and "follow_target" in camera and scene._current_character is Node2D:
-		camera.follow_target = scene._current_character
+	if current_character is Node2D:
+		scene.set_camera_follow_target(current_character as Node2D)
 
-	if scene._current_character.has_signal("died"):
-		if not scene._current_character.died.is_connected(scene.handle_game_over):
-			scene._current_character.died.connect(scene.handle_game_over)
-	scene._begin_level()
+	scene.bind_character_died_signal(current_character)
+	scene.begin_level()
 
 
 static func reset_character_for_new_wave(scene: PlayScene) -> void:
-	if not scene._current_character:
+	var current_character: Node = scene.get_current_character()
+	if not current_character:
 		return
-	if scene._current_character is Node2D:
-		(scene._current_character as Node2D).global_position = scene.character_spawn_position
-	if scene._current_character.has_method("revive"):
-		scene._current_character.revive()
+	if current_character is Node2D:
+		(current_character as Node2D).global_position = scene.character_spawn_position
+	if current_character.has_method("revive"):
+		current_character.revive()

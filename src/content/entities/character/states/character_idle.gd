@@ -30,7 +30,10 @@ func enter() -> void:
 func physics_update(_delta: float) -> void:
 	# 防御性检查：确保组件已初始化
 	if not _command_receiver:
-		_command_receiver = entity.get_component(CommandReceiverComponent) if entity else null
+		if entity:
+			_command_receiver = entity.get_component(CommandReceiverComponent)
+		else:
+			_command_receiver = null
 	if not _command_receiver:
 		return
 	if _ability_controller == null and entity:

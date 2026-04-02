@@ -4,6 +4,7 @@
 ## [br]格子与数量、冷却在此维护；药水效果见 [ConsumableEffectApplier]。
 extends Node
 
+const ItemCatalogScript = preload("res://src/core/item_catalog.gd")
 const _INVENTORY_EQUIPMENT_SYNC_SCRIPT: Script = preload("res://src/framework/items/inventory_equipment_sync.gd")
 
 const HOTBAR_SIZE: int = 6
@@ -49,7 +50,7 @@ func _process(delta: float) -> void:
 
 	if not has_cd:
 		if had_cd:
-			InventoryEventBus.player_inventory_cooldown_tick.emit()
+			InventoryEventBus.emit_player_inventory_cooldown_tick()
 		_cooldown_ui_accum = 0.0
 		set_process(false)
 		return
@@ -57,7 +58,7 @@ func _process(delta: float) -> void:
 	_cooldown_ui_accum += delta
 	if _cooldown_ui_accum >= COOLDOWN_UI_EMIT_INTERVAL:
 		_cooldown_ui_accum = 0.0
-		InventoryEventBus.player_inventory_cooldown_tick.emit()
+		InventoryEventBus.emit_player_inventory_cooldown_tick()
 
 
 func set_owner_entity(entity: Node) -> void:
@@ -93,7 +94,7 @@ func get_slot_cooldown_max_for_slot(slot_index: int) -> float:
 		return 0.0
 	var id: StringName = get_slot_item_id(slot_index)
 	if not id.is_empty():
-		var c: ConsumableData = ItemRepository.get_consumable_data(id) as ConsumableData
+		var c: ConsumableData = ItemCatalogScript.get_consumable_data(id)
 		if c != null:
 			return maxf(0.0, c.use_cooldown)
 	if _slot_cooldown[slot_index] > 0.0:
@@ -105,7 +106,7 @@ func get_slot_cooldown_max_for_slot(slot_index: int) -> float:
 func add_item(item_id: StringName, amount: int) -> int:
 	if item_id.is_empty() or amount <= 0:
 		return amount
-	var base: ItemData = ItemRepository.get_item_data(item_id) as ItemData
+	var base: ItemData = ItemCatalogScript.get_item_data(item_id)
 	if base == null:
 		push_warning("[PlayerInventory] 未知 item_id: %s" % String(item_id))
 		return amount
@@ -122,17 +123,17 @@ func add_item(item_id: StringName, amount: int) -> int:
 		_slot_item_id[empty_idx] = item_id
 		_slot_count[empty_idx] = put
 		left -= put
-		InventoryEventBus.player_item_added.emit(item_id, put, empty_idx)
+		InventoryEventBus.emit_player_item_added(item_id, put, empty_idx)
 	if left < amount:
 		_sync_equipment_modifiers_to_owner()
-		InventoryEventBus.player_inventory_changed.emit()
+		InventoryEventBus.emit_player_inventory_changed()
 	return left
 
 
 func clear() -> void:
 	_reset_arrays()
 	_sync_equipment_modifiers_to_owner()
-	InventoryEventBus.player_inventory_changed.emit()
+	InventoryEventBus.emit_player_inventory_changed()
 
 
 func get_debug_dump() -> String:
@@ -153,10 +154,10 @@ func try_use_slot(slot_index: int) -> bool:
 	var iid: StringName = _slot_item_id[slot_index]
 	if iid.is_empty():
 		return false
-	var base: ItemData = ItemRepository.get_item_data(iid) as ItemData
+	var base: ItemData = ItemCatalogScript.get_item_data(iid)
 	if base == null or base.item_type != ItemData.ItemType.CONSUMABLE:
 		return false
-	var cons: ConsumableData = ItemRepository.get_consumable_data(iid) as ConsumableData
+	var cons: ConsumableData = ItemCatalogScript.get_consumable_data(iid)
 	if cons == null:
 		return false
 	if _slot_cooldown[slot_index] > 0.0:
@@ -175,9 +176,9 @@ func try_use_slot(slot_index: int) -> bool:
 	_slot_cooldown_max[slot_index] = cd
 	if cd > 0.0:
 		_ensure_process_for_cooldown()
-	InventoryEventBus.player_item_used.emit(iid, slot_index)
+	InventoryEventBus.emit_player_item_used(iid, slot_index)
 	_sync_equipment_modifiers_to_owner()
-	InventoryEventBus.player_inventory_changed.emit()
+	InventoryEventBus.emit_player_inventory_changed()
 	return true
 
 
@@ -200,7 +201,7 @@ func swap_slots(a: int, b: int) -> void:
 	_slot_cooldown[b] = t_cd
 	_slot_cooldown_max[b] = t_cd_max
 	_sync_equipment_modifiers_to_owner()
-	InventoryEventBus.player_inventory_changed.emit()
+	InventoryEventBus.emit_player_inventory_changed()
 
 
 ## 从 from 合并到 to；尽可能移动堆叠。返回是否发生变更。
@@ -223,12 +224,12 @@ func try_merge_or_move(from_idx: int, to_idx: int) -> bool:
 		_slot_cooldown[from_idx] = 0.0
 		_slot_cooldown_max[from_idx] = 0.0
 		_sync_equipment_modifiers_to_owner()
-		InventoryEventBus.player_inventory_changed.emit()
+		InventoryEventBus.emit_player_inventory_changed()
 		return true
 	if from_id != to_id:
 		swap_slots(from_idx, to_idx)
 		return true
-	var base: ItemData = ItemRepository.get_item_data(from_id) as ItemData
+	var base: ItemData = ItemCatalogScript.get_item_data(from_id)
 	if base == null:
 		swap_slots(from_idx, to_idx)
 		return true
@@ -249,7 +250,7 @@ func try_merge_or_move(from_idx: int, to_idx: int) -> bool:
 		_slot_cooldown[from_idx] = 0.0
 		_slot_cooldown_max[from_idx] = 0.0
 	_sync_equipment_modifiers_to_owner()
-	InventoryEventBus.player_inventory_changed.emit()
+	InventoryEventBus.emit_player_inventory_changed()
 	return true
 
 
@@ -265,9 +266,9 @@ func discard_slot(slot_index: int, world_position: Vector2) -> void:
 	_slot_count[slot_index] = 0
 	_slot_cooldown[slot_index] = 0.0
 	_slot_cooldown_max[slot_index] = 0.0
-	InventoryEventBus.player_item_dropped.emit(iid, ct, world_position)
+	InventoryEventBus.emit_player_item_dropped(iid, ct, world_position)
 	_sync_equipment_modifiers_to_owner()
-	InventoryEventBus.player_inventory_changed.emit()
+	InventoryEventBus.emit_player_inventory_changed()
 
 
 func _reset_arrays() -> void:
@@ -301,7 +302,7 @@ func _merge_into_existing_stacks(item_id: StringName, amount: int, max_stack: in
 		var add: int = mini(room, left)
 		_slot_count[idx] += add
 		left -= add
-		InventoryEventBus.player_item_added.emit(item_id, add, idx)
+		InventoryEventBus.emit_player_item_added(item_id, add, idx)
 	return left
 
 

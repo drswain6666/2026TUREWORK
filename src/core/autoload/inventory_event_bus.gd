@@ -22,3 +22,39 @@ signal player_item_dropped(item_id: StringName, count: int, world_position: Vect
 ## 请求拾取地面掉落物（由 [PlayerInputController] 发出，[PlaySceneWorldItems] 调度）
 @warning_ignore("unused_signal")
 signal player_item_pickup_requested(item_id: StringName, count: int, source: Node2D)
+
+
+func emit_player_inventory_changed() -> void:
+	player_inventory_changed.emit()
+
+
+func emit_player_inventory_cooldown_tick() -> void:
+	player_inventory_cooldown_tick.emit()
+
+
+func emit_player_item_added(item_id: StringName, count: int, slot_index: int) -> void:
+	if item_id.is_empty() or count <= 0 or slot_index < 0:
+		push_warning("[InventoryEventBus] player_item_added ignored: invalid payload")
+		return
+	player_item_added.emit(item_id, count, slot_index)
+
+
+func emit_player_item_used(item_id: StringName, slot_index: int) -> void:
+	if item_id.is_empty() or slot_index < 0:
+		push_warning("[InventoryEventBus] player_item_used ignored: invalid payload")
+		return
+	player_item_used.emit(item_id, slot_index)
+
+
+func emit_player_item_dropped(item_id: StringName, count: int, world_position: Vector2) -> void:
+	if item_id.is_empty() or count <= 0:
+		push_warning("[InventoryEventBus] player_item_dropped ignored: invalid payload")
+		return
+	player_item_dropped.emit(item_id, count, world_position)
+
+
+func emit_player_item_pickup_requested(item_id: StringName, count: int, source: Node2D) -> void:
+	if item_id.is_empty() or count <= 0 or source == null:
+		push_warning("[InventoryEventBus] player_item_pickup_requested ignored: invalid payload")
+		return
+	player_item_pickup_requested.emit(item_id, count, source)

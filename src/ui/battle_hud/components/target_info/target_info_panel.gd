@@ -101,7 +101,7 @@ func _on_stat_changed(_type: int, _old: float, _new: float) -> void:
 
 ## 目标死亡后主动触发取消选中流程。
 func _on_target_died() -> void:
-	CombatEventBus.entity_deselected.emit()
+	CombatEventBus.emit_entity_deselected()
 
 
 ## 更新完整显示（名称、血条、属性）。

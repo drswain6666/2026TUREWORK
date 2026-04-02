@@ -67,7 +67,7 @@ static func apply_level(
 		stat_container.set_base_stat(StatType.Type.CRIT_RATE, stats_entry.crit_rate)
 		stat_container.set_base_stat(StatType.Type.CRIT_DAMAGE, stats_entry.crit_damage)
 		stat_container.set_base_stat(StatType.Type.ATTACK_RANGE_POINTS, stats_entry.attack_range_points)
-		ProgressionEventBus.character_stat_changed.emit(StatType.Type.MAX_HEALTH, 0.0, stats_entry.max_health)
+		ProgressionEventBus.emit_character_stat_changed(StatType.Type.MAX_HEALTH, 0.0, stats_entry.max_health)
 	if hp:
 		hp.max_health = maxf(1.0, stats_entry.max_health)
 		if preserve_current_vitals:

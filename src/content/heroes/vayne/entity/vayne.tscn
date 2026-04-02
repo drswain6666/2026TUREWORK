@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://cxatvbp4snomm"]
 
-[ext_resource type="Script" uid="uid://doeaje6o724vp" path="res://src/content/heroes/xiaopao/entity/xiaopao.gd" id="1_7omxl"]
+[ext_resource type="Script" uid="uid://bq9f4r2u8m1ks" path="res://src/content/heroes/vayne/entity/vayne.gd" id="1_7omxl"]
 [ext_resource type="Shader" uid="uid://d36k77idc43f0" path="res://src/framework/shaders/entity.gdshader" id="2_hp4bs"]
-[ext_resource type="Script" uid="uid://xwap6gk02xf1" path="res://src/content/heroes/xiaopao/entity/xiaopao_visual.gd" id="2_visual"]
+[ext_resource type="Script" uid="uid://c2p7t8w1n4d6y" path="res://src/content/heroes/vayne/entity/vayne_visual.gd" id="2_visual"]
 [ext_resource type="Script" uid="uid://dml80icbdg7ls" path="res://src/framework/abilities/base/ability_controller.gd" id="3_u4c7w"]
 [ext_resource type="Script" uid="uid://bpuvnxlh6vwu6" path="res://src/content/vfx/footstep_effect.gd" id="12_dk1vr"]
 [ext_resource type="Resource" uid="uid://dofocxlu4j7u4" path="res://resources/stats/characters/30002.tres" id="14_stats_res"]

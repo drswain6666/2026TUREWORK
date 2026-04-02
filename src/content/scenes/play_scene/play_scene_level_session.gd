@@ -9,10 +9,11 @@ const PlaySceneFlowRouterScript = preload("res://src/content/scenes/play_scene/p
 
 
 static func begin_level(scene: PlayScene) -> void:
-	scene._level_ended = false
-	if scene._level_manager:
+	scene.set_level_ended(false)
+	var level_manager: Node = scene.get_level_manager()
+	if level_manager:
 		bind_level_manager_signals(scene)
-		var started: bool = scene._level_manager.start_level()
+		var started: bool = level_manager.start_level()
 		if not started:
 			push_warning("[PlayScene] Failed to start level manager")
 	else:
@@ -21,9 +22,10 @@ static func begin_level(scene: PlayScene) -> void:
 
 
 static func handle_level_fail(scene: PlayScene, _character: Entity) -> void:
-	scene._level_ended = true
-	if scene._battle_hud:
-		scene._battle_hud.show_result_text("Defeat")
+	scene.set_level_ended(true)
+	var battle_hud: BattleHUD = scene.get_battle_hud()
+	if battle_hud:
+		battle_hud.show_result_text("Defeat")
 	var tween: Tween = scene.fade_in_overlay()
 	if tween:
 		await tween.finished
@@ -31,11 +33,12 @@ static func handle_level_fail(scene: PlayScene, _character: Entity) -> void:
 
 
 static func handle_level_win(scene: PlayScene) -> void:
-	if scene._level_ended:
+	if scene.is_level_ended():
 		return
-	scene._level_ended = true
-	if scene._battle_hud:
-		scene._battle_hud.show_result_text("Victory")
+	scene.set_level_ended(true)
+	var battle_hud: BattleHUD = scene.get_battle_hud()
+	if battle_hud:
+		battle_hud.show_result_text("Victory")
 	var tween: Tween = scene.fade_in_overlay()
 	if tween:
 		await tween.finished
@@ -47,22 +50,24 @@ static func notify_level_result(_scene: PlayScene, is_win: bool) -> void:
 
 
 static func bind_level_manager_signals(scene: PlayScene) -> void:
-	if not scene._level_manager:
+	var level_manager: Node = scene.get_level_manager()
+	if not level_manager:
 		return
-	if not scene._level_manager.wave_timer_updated.is_connected(scene._on_wave_timer_updated):
-		scene._level_manager.wave_timer_updated.connect(scene._on_wave_timer_updated)
-	if not scene._level_manager.next_wave_confirmation_requested.is_connected(scene._on_next_wave_confirmation_requested):
-		scene._level_manager.next_wave_confirmation_requested.connect(scene._on_next_wave_confirmation_requested)
-	if not scene._level_manager.all_waves_finished.is_connected(scene._on_all_waves_finished):
-		scene._level_manager.all_waves_finished.connect(scene._on_all_waves_finished)
+	if not level_manager.wave_timer_updated.is_connected(scene.on_wave_timer_updated):
+		level_manager.wave_timer_updated.connect(scene.on_wave_timer_updated)
+	if not level_manager.next_wave_confirmation_requested.is_connected(scene.on_next_wave_confirmation_requested):
+		level_manager.next_wave_confirmation_requested.connect(scene.on_next_wave_confirmation_requested)
+	if not level_manager.all_waves_finished.is_connected(scene.on_all_waves_finished):
+		level_manager.all_waves_finished.connect(scene.on_all_waves_finished)
 
 
 static func apply_configured_map_scene_if_needed(scene: PlayScene) -> void:
-	if not scene._level_manager:
+	var level_manager: Node = scene.get_level_manager()
+	if not level_manager:
 		return
-	if not ("level_config" in scene._level_manager):
+	if not ("level_config" in level_manager):
 		return
-	var level_cfg: Resource = scene._level_manager.level_config
+	var level_cfg: Resource = level_manager.level_config
 	if not level_cfg:
 		return
 	if not ("map_scene" in level_cfg):

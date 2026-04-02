@@ -37,7 +37,7 @@ func _setup_collision_identity() -> void:
 
 
 func _on_health_changed_bus_sync(curr: float, m: float) -> void:
-	CombatEventBus.character_health_changed.emit(curr, m)
+	CombatEventBus.emit_character_health_changed(curr, m)
 
 
 func _exit_tree() -> void:

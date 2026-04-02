@@ -382,7 +382,6 @@ script = ExtResource("25_cc_comp")
 script = ExtResource("5_d7bxq")
 basic_attack = NodePath("SkeletonStash")
 slot_1 = NodePath("EnemySpeedBoostAbility")
-slot_2 = NodePath("SkeletonStash")
 metadata/_custom_type_script = "uid://cp6ya7fsfvppx"
 
 [node name="EnemySpeedBoostAbility" parent="Components/AbilityController" unique_id=2053883077 instance=ExtResource("7_death_passive")]

@@ -48,21 +48,21 @@ static func initialize(entity: Entity, level_override: int = -1) -> void:
 	if ac and ac.has_method("initialize_skill_progression"):
 		ac.initialize_skill_progression(initial_skill_points, upgrade_cost_constant)
 
-	ProgressionEventBus.progression_initialized.emit(
+	ProgressionEventBus.emit_progression_initialized(
 		entity,
 		entity.current_level,
 		entity.max_level,
 		entity.current_exp,
 		entity.required_exp
 	)
-	ProgressionEventBus.experience_changed.emit(
+	ProgressionEventBus.emit_experience_changed(
 		entity,
 		entity.current_exp,
 		entity.required_exp,
 		entity.get_exp_fill_ratio()
 	)
 	if ac == null:
-		ProgressionEventBus.skill_points_changed.emit(entity, initial_skill_points)
+		ProgressionEventBus.emit_skill_points_changed(entity, initial_skill_points)
 
 
 static func add_experience(entity: Entity, amount: int) -> void:
@@ -70,7 +70,7 @@ static func add_experience(entity: Entity, amount: int) -> void:
 		return
 
 	entity.current_exp = maxi(0, entity.current_exp + amount)
-	ProgressionEventBus.experience_changed.emit(
+	ProgressionEventBus.emit_experience_changed(
 		entity,
 		entity.current_exp,
 		entity.required_exp,
@@ -93,8 +93,8 @@ static func add_experience(entity: Entity, amount: int) -> void:
 			entity.current_level,
 			entity.max_level
 		)
-		ProgressionEventBus.level_up.emit(entity, old_level, entity.current_level)
-		ProgressionEventBus.experience_changed.emit(
+		ProgressionEventBus.emit_level_up(entity, old_level, entity.current_level)
+		ProgressionEventBus.emit_experience_changed(
 			entity,
 			entity.current_exp,
 			entity.required_exp,
@@ -103,7 +103,7 @@ static func add_experience(entity: Entity, amount: int) -> void:
 		if entity.current_level >= entity.max_level:
 			entity.current_exp = 0
 			entity.required_exp = 0
-			ProgressionEventBus.experience_changed.emit(
+			ProgressionEventBus.emit_experience_changed(
 				entity,
 				entity.current_exp,
 				entity.required_exp,

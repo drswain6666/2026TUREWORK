@@ -12,14 +12,11 @@ const PlaySceneBootstrapScript = preload("res://src/content/scenes/play_scene/pl
 @export var hero_select_scene: PackedScene
 @export var character_spawn_position: Vector2 = Vector2.ZERO
 
-var _current_character: Node = null
-var _hero_select_ui: Control = null
+var _session_state: PlaySceneSessionState = PlaySceneSessionState.new()
 var _screen_transition: ColorRect = null
 var _battle_hud: BattleHUD = null
 var _level_manager: Node = null
 var _entity_layer: Node2D = null
-var _level_ended: bool = false
-var _world_items: PlaySceneWorldItems = null
 
 const DEFAULT_HERO_ID: String = "garen"
 
@@ -29,12 +26,102 @@ func _ready() -> void:
 
 
 func _static_analysis_anchor() -> void:
-	var _hero_select_ref: Control = _hero_select_ui
-	var _world_items_ref: PlaySceneWorldItems = _world_items
+	var _session_ref: PlaySceneSessionState = _session_state
+	var _hero_select_ref: Control = _session_state.hero_select_ui
+	var _world_items_ref: PlaySceneWorldItems = _session_state.world_items
+
+
+func get_session_state() -> PlaySceneSessionState:
+	return _session_state
+
+
+func set_battle_hud(hud: BattleHUD) -> void:
+	_battle_hud = hud
+
+
+func get_battle_hud() -> BattleHUD:
+	return _battle_hud
+
+
+func set_screen_transition(transition: ColorRect) -> void:
+	_screen_transition = transition
+
+
+func get_screen_transition() -> ColorRect:
+	return _screen_transition
+
+
+func set_level_manager(level_manager: Node) -> void:
+	_level_manager = level_manager
+
+
+func get_level_manager() -> Node:
+	return _level_manager
+
+
+func set_entity_layer(entity_layer: Node2D) -> void:
+	_entity_layer = entity_layer
+
+
+func set_current_character(character: Node) -> void:
+	_session_state.current_character = character
+
+
+func get_current_character() -> Node:
+	return _session_state.current_character
+
+
+func set_hero_select_ui(hero_select_ui: Control) -> void:
+	_session_state.hero_select_ui = hero_select_ui
+
+
+func get_hero_select_ui() -> Control:
+	return _session_state.hero_select_ui
+
+
+func set_level_ended(level_ended: bool) -> void:
+	_session_state.level_ended = level_ended
+
+
+func is_level_ended() -> bool:
+	return _session_state.level_ended
+
+
+func set_world_items(world_items: PlaySceneWorldItems) -> void:
+	_session_state.world_items = world_items
+
+
+func get_world_items() -> PlaySceneWorldItems:
+	return _session_state.world_items
+
+
+func get_default_hero_id() -> String:
+	return DEFAULT_HERO_ID
+
+
+func add_character_to_scene(character: Node) -> void:
+	_get_entity_parent().add_child(character)
+
+
+func bind_character_died_signal(character: Node) -> void:
+	if character == null or not character.has_signal("died"):
+		return
+	if not character.died.is_connected(handle_game_over):
+		character.died.connect(handle_game_over)
+
+
+func set_camera_follow_target(target: Node2D) -> void:
+	var camera: Node = get_node_or_null("Camera2D")
+	if camera and "follow_target" in camera:
+		camera.follow_target = target
+
+
+func default_hero_id_for_direct_start() -> String:
+	return DEFAULT_HERO_ID
 
 
 func _default_hero_id_for_direct_start() -> String:
-	return DEFAULT_HERO_ID
+	return default_hero_id_for_direct_start()
 
 
 func get_entity_layer_for_world_items() -> Node2D:
@@ -42,65 +129,116 @@ func get_entity_layer_for_world_items() -> Node2D:
 
 
 func get_current_character_for_world_items() -> Node:
-	return _current_character
+	return get_current_character()
 
 
-func _show_hero_select() -> void:
+func show_hero_select() -> void:
 	PlayScenePlayerSessionScript.show_hero_select(self)
 
 
-func _on_hero_selected(hero_id: String) -> void:
+func _show_hero_select() -> void:
+	show_hero_select()
+
+
+func on_hero_selected(hero_id: String) -> void:
 	PlayScenePlayerSessionScript.handle_hero_selected(self, hero_id)
 
 
-func _spawn_hero(hero_id: String) -> void:
+func _on_hero_selected(hero_id: String) -> void:
+	on_hero_selected(hero_id)
+
+
+func spawn_hero(hero_id: String) -> void:
 	PlayScenePlayerSessionScript.spawn_hero(self, hero_id)
 
 
+func _spawn_hero(hero_id: String) -> void:
+	spawn_hero(hero_id)
+
+
 func handle_game_over(character: Entity) -> void:
-	if _level_ended:
+	if is_level_ended():
 		return
-	_handle_level_fail(character)
+	handle_level_fail(character)
 
 
-func _begin_level() -> void:
+func begin_level() -> void:
 	PlaySceneLevelSessionScript.begin_level(self)
 
 
-func _handle_level_fail(character: Entity) -> void:
+func _begin_level() -> void:
+	begin_level()
+
+
+func handle_level_fail(character: Entity) -> void:
 	await PlaySceneLevelSessionScript.handle_level_fail(self, character)
 
 
-func _handle_level_win() -> void:
+func _handle_level_fail(character: Entity) -> void:
+	await handle_level_fail(character)
+
+
+func handle_level_win() -> void:
 	await PlaySceneLevelSessionScript.handle_level_win(self)
 
 
-func _notify_level_result(is_win: bool) -> void:
+func _handle_level_win() -> void:
+	await handle_level_win()
+
+
+func notify_level_result(is_win: bool) -> void:
 	PlaySceneLevelSessionScript.notify_level_result(self, is_win)
 
 
-func _bind_level_manager_signals() -> void:
+func _notify_level_result(is_win: bool) -> void:
+	notify_level_result(is_win)
+
+
+func bind_level_manager_signals() -> void:
 	PlaySceneLevelSessionScript.bind_level_manager_signals(self)
 
 
+func _bind_level_manager_signals() -> void:
+	bind_level_manager_signals()
+
+
+func on_wave_timer_updated(_wave_index: int, remaining_seconds: float) -> void:
+	var battle_hud: BattleHUD = get_battle_hud()
+	if battle_hud:
+		battle_hud.set_level_time_remaining(remaining_seconds)
+
+
 func _on_wave_timer_updated(_wave_index: int, remaining_seconds: float) -> void:
-	if _battle_hud:
-		_battle_hud.set_level_time_remaining(remaining_seconds)
+	on_wave_timer_updated(_wave_index, remaining_seconds)
+
+
+func on_next_wave_confirmation_requested(next_wave_index: int) -> void:
+	var battle_hud: BattleHUD = get_battle_hud()
+	if battle_hud:
+		battle_hud.show_next_wave_confirm(next_wave_index)
 
 
 func _on_next_wave_confirmation_requested(next_wave_index: int) -> void:
-	if _battle_hud:
-		_battle_hud.show_next_wave_confirm(next_wave_index)
+	on_next_wave_confirmation_requested(next_wave_index)
+
+
+func on_next_wave_confirmed() -> void:
+	reset_character_for_new_wave()
+	var level_manager: Node = get_level_manager()
+	if level_manager and level_manager.get_state() == EnemyLevelManager.ManagerState.WAITING_CONFIRM:
+		level_manager.confirm_start_next_wave()
 
 
 func _on_next_wave_confirmed() -> void:
-	_reset_character_for_new_wave()
-	if _level_manager and _level_manager.get_state() == EnemyLevelManager.ManagerState.WAITING_CONFIRM:
-		_level_manager.confirm_start_next_wave()
+	on_next_wave_confirmed()
+
+
+func on_all_waves_finished() -> void:
+	handle_level_win()
 
 
 func _on_all_waves_finished() -> void:
-	_handle_level_win()
+	on_all_waves_finished()
 
 
 func _get_entity_parent() -> Node:
@@ -109,25 +247,35 @@ func _get_entity_parent() -> Node:
 	return self
 
 
-func _reset_character_for_new_wave() -> void:
+func reset_character_for_new_wave() -> void:
 	PlayScenePlayerSessionScript.reset_character_for_new_wave(self)
 
 
-func _apply_configured_map_scene_if_needed() -> void:
+func _reset_character_for_new_wave() -> void:
+	reset_character_for_new_wave()
+
+
+func apply_configured_map_scene_if_needed() -> void:
 	PlaySceneLevelSessionScript.apply_configured_map_scene_if_needed(self)
 
 
+func _apply_configured_map_scene_if_needed() -> void:
+	apply_configured_map_scene_if_needed()
+
+
 func fade_out_overlay() -> Tween:
-	if not _screen_transition:
+	var screen_transition: ColorRect = get_screen_transition()
+	if not screen_transition:
 		return null
 	var tween: Tween = create_tween()
-	tween.tween_property(_screen_transition, "color:a", 0.0, 1.0).set_trans(Tween.TRANS_LINEAR).set_ease(Tween.EASE_OUT)
+	tween.tween_property(screen_transition, "color:a", 0.0, 1.0).set_trans(Tween.TRANS_LINEAR).set_ease(Tween.EASE_OUT)
 	return tween
 
 
 func fade_in_overlay() -> Tween:
-	if not _screen_transition:
+	var screen_transition: ColorRect = get_screen_transition()
+	if not screen_transition:
 		return null
 	var tween: Tween = create_tween()
-	tween.tween_property(_screen_transition, "color:a", 1.0, 1.0).set_trans(Tween.TRANS_LINEAR).set_ease(Tween.EASE_IN)
+	tween.tween_property(screen_transition, "color:a", 1.0, 1.0).set_trans(Tween.TRANS_LINEAR).set_ease(Tween.EASE_IN)
 	return tween
