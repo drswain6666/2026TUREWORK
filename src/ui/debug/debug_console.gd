@@ -2,7 +2,7 @@
 ## [br]反引号键（[code]debug_toggle[/code]）开关。快捷含「升1级」「获取物品」「测试场景」「性能测试」「召唤怪物」等。
 extends CanvasLayer
 
-const PERF_PLAY_SCENE: PackedScene = preload("res://src/content/scenes/play_scene/perf_play_scene.tscn")
+const PERF_PLAY_SCENE_PATH: String = "res://src/content/scenes/play_scene/perf_play_scene.tscn"
 const ENEMIES_DB_PATH: String = "res://resources/luban_json/enemies_db.json"
 const _SUMMON_RANGE_PX: float = 120.0
 const _SUMMON_BODY_RADIUS: float = 18.0
@@ -29,6 +29,7 @@ const _SUMMON_MAX_TRIES: int = 40
 var _item_pick_built: bool = false
 var _summon_options_built: bool = false
 var _perf_tier_built: bool = false
+var _perf_play_scene: PackedScene = null
 
 ## 右侧「获取物品」面板条目（展示为 配置名*数量，名称来自 [ItemData.item_name]）
 const ITEM_PICK_ENTRIES: Array[Dictionary] = [
@@ -38,6 +39,12 @@ const ITEM_PICK_ENTRIES: Array[Dictionary] = [
 	{"id": &"2101", "count": 1},
 	{"id": &"2102", "count": 1},
 ]
+
+
+func _get_perf_play_scene() -> PackedScene:
+	if _perf_play_scene == null:
+		_perf_play_scene = load(PERF_PLAY_SCENE_PATH) as PackedScene
+	return _perf_play_scene
 
 
 func _ready() -> void:
@@ -464,7 +471,8 @@ func _find_player_entity() -> Entity:
 
 
 func _go_test_play_scene() -> void:
-	if PERF_PLAY_SCENE == null:
+	var perf_scene: PackedScene = _get_perf_play_scene()
+	if perf_scene == null:
 		_log("未加载测试场景")
 		return
 	var tree: SceneTree = get_tree()
@@ -473,7 +481,7 @@ func _go_test_play_scene() -> void:
 	tree.paused = false
 	visible = false
 	_close_all_side_panels()
-	tree.change_scene_to_packed(PERF_PLAY_SCENE)
+	tree.change_scene_to_packed(perf_scene)
 
 
 func _debug_level_up_one() -> void:

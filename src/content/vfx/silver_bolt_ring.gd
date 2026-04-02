@@ -29,14 +29,15 @@ extends Node2D
 
 var _time: float = 0.0
 var _base_scale: Vector2 = Vector2.ZERO
+var _additive_material: CanvasItemMaterial = null
 
 
 func _ready() -> void:
 	_base_scale = scale
 	if use_additive_blend:
-		var mat := CanvasItemMaterial.new()
-		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		material = mat
+		_additive_material = CanvasItemMaterial.new()
+		_additive_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		material = _additive_material
 	modulate = tint_color
 	queue_redraw()
 

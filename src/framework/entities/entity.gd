@@ -1,4 +1,4 @@
-## 实体基类 (Entity Base)
+﻿## 实体基类 (Entity Base)
 ##
 ## 游戏中所有活动对象（英雄、怪物、NPC）的父类。
 ## [br]处理核心数据、状态管理及通用生命周期。
@@ -39,13 +39,9 @@ const VISUAL_MOVE_SPEED_THRESHOLD: float = 10.0
 const ShieldComponentScript = preload("res://src/framework/components/shield_component.gd")
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
 const AbilityControllerScript = preload("res://src/framework/abilities/base/ability_controller.gd")
-const _EntityProgressionResolverScript = preload("res://src/framework/entities/entity_progression_resolver.gd")
-const _EntityProgressionApplierScript = preload("res://src/framework/entities/entity_progression_applier.gd")
-const _EntityCollisionLifecycleScript = preload("res://src/framework/entities/entity_collision_lifecycle.gd")
-const _EntityDamageApplierScript = preload("res://src/framework/entities/entity_damage_applier.gd")
-const _EntityKillRewardScript = preload("res://src/framework/entities/entity_kill_reward.gd")
-const _EntityCorpseCleanupScript = preload("res://src/framework/entities/entity_corpse_cleanup.gd")
 const _EntityKnockbackMotionScript = preload("res://src/framework/entities/entity_knockback_motion.gd")
+const _EntityProgressionRuntimeScript = preload("res://src/framework/entities/entity_progression_runtime.gd")
+const _EntityLifecycleRuntimeScript = preload("res://src/framework/entities/entity_lifecycle_runtime.gd")
 
 ## 默认击退阻力（决定推力衰减速度）
 const DEFAULT_KNOCKBACK_DRAG: float = 12.0
@@ -193,6 +189,7 @@ signal shield_changed(current_shield: float, max_shield: float)
 signal energy_changed(current_energy: float, max_energy: float)
 @warning_ignore("unused_signal")
 signal damaged(amount: float, damage_data: DamageData) # 由 EntityDamageApplier 等外部 emit，非本脚本内转发
+@warning_ignore("unused_signal")
 signal died(entity: Node)
 signal animation_requested(anim_name: String, is_high_priority: bool) # 旧的动画请求，建议逐渐弃用
 signal fsm_state_changed(new_state: String, old_state: String) # 转发 FSM 信号，供 Visual 层使用
@@ -200,6 +197,10 @@ signal fsm_state_changed(new_state: String, old_state: String) # 转发 FSM 信�
 signal visual_event(event_name: String) # 由 EntityVisual 等外部 emit
 @warning_ignore("unused_signal")
 signal attack_landed(target: Node) # 由 Hitbox 等外部 emit
+
+
+func _static_analysis_anchor() -> void:
+	var _lifecycle_refs: Array[Variant] = [_last_damage_source, _last_damage_skill_id, died]
 
 func _ready() -> void:
 	# MOBA 2D 设置：启用 Top-Down 模式（不考虑重力）
@@ -391,57 +392,11 @@ func initialize_progression_from_entity(level_override: int = -1) -> void:
 
 
 func _initialize_progression(level_override: int = -1) -> void:
-	if stats == null or not ("profession_id" in stats):
-		return
-	var profession_id: StringName = stats.profession_id
-	if profession_id.is_empty():
-		return
-	var entries: Array[LevelBaseStatsEntry] = _EntityProgressionResolverScript.get_level_entries(stats)
-	if entries.is_empty():
-		return
-	current_level = _EntityProgressionResolverScript.resolve_initial_level(entries)
-	max_level = _EntityProgressionResolverScript.resolve_max_level(entries)
-	if level_override < 1 and ("level" in stats):
-		level_override = maxi(1, int(stats.level))
-	if level_override >= 1:
-		current_level = clampi(level_override, 1, max_level)
-	current_exp = 0
-	required_exp = _EntityProgressionResolverScript.get_required_exp(stats, current_level, current_level, max_level)
-	var initial_skill_points: int = 0
-	var upgrade_cost_constant: int = 1
-	var skill_repo = _get_skill_repository()
-	if skill_repo:
-		initial_skill_points = skill_repo.get_initial_skill_points()
-		upgrade_cost_constant = skill_repo.get_upgrade_cost_constant()
-	_EntityProgressionApplierScript.apply_level(self, stats, current_level, false)
-	var ac = get_component(AbilityControllerScript)
-	if ac and ac.has_method("initialize_skill_progression"):
-		ac.initialize_skill_progression(initial_skill_points, upgrade_cost_constant)
-	ProgressionEventBus.progression_initialized.emit(self, current_level, max_level, current_exp, required_exp)
-	ProgressionEventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
-	if ac == null:
-		ProgressionEventBus.skill_points_changed.emit(self, initial_skill_points)
+	_EntityProgressionRuntimeScript.initialize(self, level_override)
 
 
 func add_experience(amount: int) -> void:
-	if amount <= 0 or current_level >= max_level:
-		return
-	current_exp = maxi(0, current_exp + amount)
-	ProgressionEventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
-	while current_level < max_level and required_exp > 0 and current_exp >= required_exp:
-		var old_level := current_level
-		current_exp = maxi(0, current_exp - required_exp) if CARRY_OVERFLOW_EXP else 0
-		current_level = mini(max_level, current_level + 1)
-		_EntityProgressionApplierScript.apply_level(self, stats, current_level, true)
-		_grant_level_skill_points()
-		required_exp = _EntityProgressionResolverScript.get_required_exp(stats, current_level, current_level, max_level)
-		ProgressionEventBus.level_up.emit(self, old_level, current_level)
-		ProgressionEventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
-		if current_level >= max_level:
-			current_exp = 0
-			required_exp = 0
-			ProgressionEventBus.experience_changed.emit(self, current_exp, required_exp, get_exp_fill_ratio())
-			break
+	_EntityProgressionRuntimeScript.add_experience(self, amount)
 
 
 func try_upgrade_skill(skill_id: StringName) -> bool:
@@ -489,21 +444,6 @@ func get_global_can_upgrade() -> bool:
 		return bool(ac.global_can_upgrade)
 	return false
 
-
-func _grant_level_skill_points() -> void:
-	var gain: int = 0
-	var skill_repo: Node = _get_skill_repository()
-	if skill_repo:
-		gain = skill_repo.get_skill_points_per_level()
-	if gain <= 0:
-		return
-	var ac: Node = get_component(AbilityControllerScript)
-	if ac and ac.has_method("grant_skill_points"):
-		ac.grant_skill_points(gain)
-
-
-func _get_skill_repository() -> Node:
-	return SkillRepository
 
 
 ## 飞行敌人击退时不应与世界墙交互（掩码本就不含 WORLD；若仍用「仅世界」击退掩码会与飞行逻辑冲突）。
@@ -598,103 +538,24 @@ func _on_component_tree_changed(_node: Node) -> void:
 	_descendants_flat_valid = false
 
 func apply_damage(damage: float, damage_data: DamageData = null) -> void:
-	if damage_data and is_instance_valid(damage_data.source_node):
-		_last_damage_source = damage_data.source_node
-	if damage_data and not damage_data.source_skill_id.is_empty():
-		_last_damage_skill_id = damage_data.source_skill_id
-	_EntityDamageApplierScript.apply_damage(self, damage, damage_data)
+	_EntityLifecycleRuntimeScript.apply_damage(self, damage, damage_data)
+
 
 func heal(amount: float) -> void:
-	var comp = get_component(HealthComponent)
-	if is_dead or not comp:
-		return
-	comp.heal(amount)
+	_EntityLifecycleRuntimeScript.heal(self, amount)
+
 
 func die(entity_ref: Node = self) -> void:
-	# 已经在 health_component 中判定过了，这里执行实体的清理/表现逻辑
-	if is_dead and entity_ref == self: return 
-	
-	is_dead = true
-	died.emit(self)
-	if is_in_group("enemy") and is_instance_valid(_last_damage_source):
-		var killed_by_basic: bool = false
-		if _last_damage_source.has_method("get_component"):
-			var ac: AbilityController = _last_damage_source.get_component(AbilityControllerScript) as AbilityController
-			if ac and ac.basic_attack and ac.basic_attack.stats:
-				var basic_id: StringName = ac.basic_attack.stats.skill_id
-				killed_by_basic = not basic_id.is_empty() and _last_damage_skill_id == basic_id
-		CombatEventBus.enemy_slain.emit(self, _last_damage_source, killed_by_basic)
-	_EntityKillRewardScript.try_grant_from_enemy_death(stats, _last_damage_source)
-	play_anim("die", true)
-	
-	# 清除所有可驱散的 Buff
-	var buff_comp = get_component(BuffComponent)
-	if buff_comp:
-		buff_comp.dispel(-1)
-
-	var energy_comp = get_component(EnergyComponentScript)
-	if energy_comp:
-		energy_comp.on_owner_died()
-	var hp_comp_die = get_component(HealthComponent)
-	if hp_comp_die and hp_comp_die.has_method("on_owner_died"):
-		hp_comp_die.on_owner_died()
-	var ability_controller = get_component(AbilityControllerScript)
-	if ability_controller and ability_controller.has_method("on_owner_died"):
-		ability_controller.on_owner_died()
-	
-	# MOBA 核心机制：死亡瞬间立即剥离物理/交互层，防止尸体挡路
-	_EntityCollisionLifecycleScript.disable_for_death(self)
-	
-	if should_cleanup_on_death:
-		_cleanup_corpse()
+	_EntityLifecycleRuntimeScript.die(self, entity_ref)
 
 
 ## 复活逻辑：恢复状态并重新开启物理层
 func revive() -> void:
-	is_dead = false
-	is_acting = false
-	knockback_velocity = Vector2.ZERO
-	stun_timer = 0.0
-	modulate.a = 1.0 # 恢复透明度（防止残影）
-	
-	# 恢复血量
-	var hp_comp = get_component(HealthComponent)
-	if hp_comp:
-		hp_comp.current_health = stats.max_health if stats else 100.0
-		hp_comp.health_changed.emit(hp_comp.current_health, hp_comp.max_health)
-		if hp_comp.has_method("on_owner_revived"):
-			hp_comp.on_owner_revived()
+	_EntityLifecycleRuntimeScript.revive(self)
 
-	var shield_comp = get_component(ShieldComponentScript)
-	if shield_comp:
-		shield_comp.reset_to_initial()
-	var energy_comp = get_component(EnergyComponentScript)
-	if energy_comp:
-		energy_comp.on_owner_revived()
-	
-	# 恢复物理层与碰撞
-	_setup_collision_identity()
-	_EntityCollisionLifecycleScript.restore_after_revive(self)
-	
-	# 重置状态机
-	var fsm_comp = get_component(FiniteStateMachine)
-	if fsm_comp:
-		fsm_comp.change_state("idle")
-	
-	# 重新激活被动技能
-	var ac = get_component(AbilityController)
-	if ac:
-		if ac.has_method("on_owner_died"):
-			ac.on_owner_died()
-		ac.activate_passive()
-		if ac.has_method("register_embedded_passive_hooks"):
-			ac.call_deferred("register_embedded_passive_hooks")
-	
-	# 播放初始动画
-	play_anim("idle")
 
 func _cleanup_corpse() -> void:
-	_EntityCorpseCleanupScript.schedule(self)
+	_EntityLifecycleRuntimeScript.cleanup_corpse(self)
 
 func play_anim(anim_name: String, is_high_priority: bool = false) -> void:
 	if is_high_priority:

@@ -13,13 +13,13 @@ enum CursorType {
 const CURSOR_TYPE_NONE: int = -1
 
 ## 默认光标纹理（资源位于 `assets/ui/cursor/PNG/`，与 StoneCursorWenrexa 包编号一致）
-@export var default_cursor: Texture2D = preload("res://assets/ui/cursor/PNG/01.png")
+@export_file("*.png") var default_cursor_path: String = "res://assets/ui/cursor/PNG/01.png"
 
 ## 攻击光标纹理
-@export var attack_cursor: Texture2D = preload("res://assets/ui/cursor/PNG/05.png")
+@export_file("*.png") var attack_cursor_path: String = "res://assets/ui/cursor/PNG/05.png"
 
 ## 选择光标纹理
-@export var select_cursor: Texture2D = preload("res://assets/ui/cursor/PNG/15.png")
+@export_file("*.png") var select_cursor_path: String = "res://assets/ui/cursor/PNG/15.png"
 
 ## 当前显示的光标类型
 var current_type: int = CURSOR_TYPE_NONE
@@ -29,8 +29,17 @@ var system_type: int = CursorType.DEFAULT
 
 ## 悬停级光标类型（临时覆盖）
 var hover_type: int = CURSOR_TYPE_NONE
+var _default_cursor: Texture2D = null
+var _attack_cursor: Texture2D = null
+var _select_cursor: Texture2D = null
+
+
+func _static_analysis_anchor() -> void:
+	var _cursor_cache_refs: Array[Texture2D] = [_default_cursor, _attack_cursor, _select_cursor]
 
 func _ready() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	# 设置默认光标
 	reset_to_default()
 
@@ -77,7 +86,16 @@ func _refresh_cursor() -> void:
 
 func _get_texture_for_type(type: int) -> Texture2D:
 	match type:
-		CursorType.DEFAULT: return default_cursor
-		CursorType.ATTACK: return attack_cursor
-		CursorType.SELECT: return select_cursor
+		CursorType.DEFAULT: return _get_or_load_cursor_texture(default_cursor_path, "_default_cursor")
+		CursorType.ATTACK: return _get_or_load_cursor_texture(attack_cursor_path, "_attack_cursor")
+		CursorType.SELECT: return _get_or_load_cursor_texture(select_cursor_path, "_select_cursor")
 	return null
+
+
+func _get_or_load_cursor_texture(path: String, slot_name: String) -> Texture2D:
+	var cached: Texture2D = get(slot_name) as Texture2D
+	if cached != null or path.is_empty():
+		return cached
+	cached = load(path) as Texture2D
+	set(slot_name, cached)
+	return cached

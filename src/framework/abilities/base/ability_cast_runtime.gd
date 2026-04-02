@@ -1,0 +1,248 @@
+## Ability cast helpers.
+##
+## Keeps cast-adjacent support logic outside the main controller while the
+## main trigger flow is still being decomposed.
+class_name AbilityCastRuntime
+extends RefCounted
+
+const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
+
+
+static func trigger_ability_by_idx(controller: AbilityController, idx: int) -> void:
+	if idx < 0 or idx >= controller.abilities.size():
+		push_warning("[AbilityController] Ability index %d out of range!" % idx)
+		return
+
+	var ability: Ability = controller.abilities[idx]
+	controller.trigger_ability(ability)
+
+
+static func trigger_ability_by_slot(controller: AbilityController, slot: AbilityController.Slot) -> void:
+	var ability: Ability = controller.get_ability_by_slot(slot)
+	if ability:
+		controller.trigger_ability(ability)
+
+
+static func trigger_ability(
+	controller: AbilityController,
+	ability: Ability,
+	injected_context: AbilityContext = null
+) -> void:
+	if ability == null:
+		push_warning("[AbilityController] Ability is null!")
+		return
+
+	if injected_context == null:
+		controller._cancel_pending_approach_cast()
+
+	if controller._is_basic_attack_ability(ability) and controller._get_basic_attack_lock_remaining() > 0.0:
+		return
+
+	if ability.stats:
+		var current_skill_level: int = controller.get_skill_level(ability.stats.skill_id)
+		if current_skill_level <= 0 and not controller._is_basic_attack_ability(ability):
+			controller._emit_cast_failed(AbilityController.CastFailReason.SKILL_NOT_ACTIVATED, ability, 0, true)
+			return
+
+	if controller._is_passive_ability(ability):
+		return
+
+	if controller._try_handle_sustained_skill_trigger(ability, injected_context):
+		return
+
+	if controller.cooldowns.get(ability, 0.0) > 0.0:
+		controller._emit_cast_failed(AbilityController.CastFailReason.COOLDOWN, ability, 0, false)
+		return
+
+	if ability.is_casting:
+		return
+
+	if controller._active_ability and controller._active_ability != ability and controller._active_ability.is_casting:
+		var active_is_basic_attack: bool = controller._is_basic_attack_ability(controller._active_ability)
+		if active_is_basic_attack:
+			controller._active_ability.interrupt(true)
+		else:
+			if controller._active_ability.is_in_windup_or_active():
+				return
+			if controller._active_ability.is_in_recovery():
+				controller._active_ability.interrupt(true)
+
+	if injected_context == null and controller._try_start_approach_ground_cast(ability):
+		return
+
+	var context: AbilityContext = build_cast_context(controller, ability, injected_context)
+	if context == null:
+		return
+
+	if not controller._try_consume_energy_for_ability(ability):
+		controller._emit_cast_failed(AbilityController.CastFailReason.ENERGY_NOT_ENOUGH, ability, 0, false)
+		return
+
+	controller._active_ability = ability
+	var finished_cb: Callable = controller._on_ability_finished.bind(ability)
+	if ability.ability_finished.is_connected(finished_cb):
+		ability.ability_finished.disconnect(finished_cb)
+	ability.ability_finished.connect(finished_cb, CONNECT_ONE_SHOT)
+	ability.activate(controller.entity, context)
+	if not is_instance_valid(ability):
+		return
+	if not ability.is_casting and ability.ability_finished.is_connected(finished_cb):
+		ability.ability_finished.disconnect(finished_cb)
+		controller._on_ability_finished(ability)
+
+
+static func validate_prefilled_targets_for_cast(
+	_controller: AbilityController,
+	ability: Ability,
+	context: AbilityContext
+) -> bool:
+	var searcher: AbilityTargetSearcher = ability.get_target_searcher()
+	if searcher == null or not searcher.requires_target or not context.has_targets():
+		return true
+	return searcher.are_prefilled_targets_in_cast_range(context)
+
+
+static func build_cast_context(
+	controller: AbilityController,
+	ability: Ability,
+	injected_context: AbilityContext
+) -> AbilityContext:
+	if injected_context != null:
+		injected_context.caster = controller.entity
+		injected_context.ability = ability
+		if not validate_prefilled_targets_for_cast(controller, ability, injected_context):
+			if controller.entity is Enemy:
+				return null
+			controller._emit_cast_failed(AbilityController.CastFailReason.TARGET_OUT_OF_RANGE, ability, 0, true)
+			return null
+		return injected_context
+
+	var context := AbilityContext.new(controller.entity, ability)
+	var searcher: AbilityTargetSearcher = ability.get_target_searcher()
+	if searcher == null or not searcher.requires_target:
+		return context
+	if searcher.has_target_out_of_range(context):
+		controller._emit_cast_failed(AbilityController.CastFailReason.TARGET_OUT_OF_RANGE, ability, 0, true)
+		return null
+	var found: Array = searcher.search_targets(context)
+	if found.is_empty():
+		controller._emit_cast_failed(AbilityController.CastFailReason.NO_TARGET, ability, searcher.target_type, false)
+		return null
+	context.targets.assign(found)
+	return context
+
+
+static func try_trigger_auto_skills(
+	controller: AbilityController,
+	preferred_targets: Array[Node] = []
+) -> void:
+	if controller.entity == null or not is_instance_valid(controller.entity):
+		return
+	if not controller.entity is Enemy:
+		return
+	if controller.entity.get("is_dead") != null and controller.entity.is_dead:
+		return
+
+	for ability in [controller.slot_1, controller.slot_2, controller.slot_3, controller.slot_4]:
+		if ability == null:
+			continue
+		if controller.cooldowns.get(ability, 0.0) > 0.0:
+			continue
+		if ability.is_casting:
+			continue
+		if controller._is_passive_ability(ability):
+			continue
+		if ability.stats:
+			if controller.get_skill_level(ability.stats.skill_id) <= 0:
+				continue
+			if ability.stats.is_sustained_skill_type():
+				continue
+
+		var context := AbilityContext.new(controller.entity, ability)
+		if not preferred_targets.is_empty():
+			context.targets.assign(preferred_targets)
+		if not validate_prefilled_targets_for_cast(controller, ability, context):
+			continue
+		controller.trigger_ability(ability, context)
+		return
+
+
+static func try_consume_energy_for_ability(controller: AbilityController, ability: Ability) -> bool:
+	if controller.entity == null or ability == null:
+		return true
+	if not controller.entity.has_method("get_component"):
+		return true
+
+	var energy_comp: Node = controller.entity.get_component(EnergyComponentScript)
+	if energy_comp == null:
+		return true
+
+	if ability == controller.basic_attack:
+		energy_comp.set_reference_cost(0.0)
+		return true
+
+	var energy_cost: float = 0.0
+	if ability.stats:
+		energy_cost = float(ability.stats.energy_cost)
+
+	energy_comp.set_reference_cost(energy_cost)
+	return energy_comp.try_consume(energy_cost)
+
+
+static func is_in_locked_cast_phase(controller: AbilityController) -> bool:
+	return (
+		controller._active_ability != null
+		and controller._active_ability.is_casting
+		and controller._active_ability.is_in_windup_or_active()
+	)
+
+
+static func can_move_now(controller: AbilityController) -> bool:
+	if controller._active_ability == null or not controller._active_ability.is_casting:
+		return true
+	if controller._active_ability.is_in_windup_or_active():
+		return false
+	if controller._active_ability.is_in_recovery():
+		return controller._active_ability.can_move_during_recovery()
+	return true
+
+
+static func try_interrupt_recovery_for_move(controller: AbilityController) -> bool:
+	if controller._active_ability == null or not controller._active_ability.is_casting:
+		return true
+
+	if controller._is_basic_attack_ability(controller._active_ability):
+		if controller._active_ability.get_current_phase() == Ability.CastPhase.ACTIVE:
+			return false
+		if controller._active_ability.is_in_windup_or_active():
+			return false
+		return controller._active_ability.can_move_during_recovery()
+
+	if controller._active_ability.is_in_windup_or_active():
+		return false
+	if controller._active_ability.is_in_recovery():
+		if not controller._active_ability.can_move_during_recovery():
+			return false
+		controller._active_ability.interrupt(true)
+	return true
+
+
+static func emit_cast_failed(
+	controller: AbilityController,
+	reason: int,
+	ability: Ability,
+	hint: int,
+	debounce: bool
+) -> void:
+	if debounce:
+		var now: int = Time.get_ticks_msec()
+		match reason:
+			AbilityController.CastFailReason.TARGET_OUT_OF_RANGE:
+				if now - controller._last_out_of_range_warning_time < controller._warning_debounce_ms:
+					return
+				controller._last_out_of_range_warning_time = now
+			AbilityController.CastFailReason.SKILL_NOT_ACTIVATED:
+				if now - controller._last_not_activated_warning_time < controller._warning_debounce_ms:
+					return
+				controller._last_not_activated_warning_time = now
+	controller.cast_failed.emit(reason, ability, hint)

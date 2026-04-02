@@ -1,0 +1,208 @@
+## Ability range helpers.
+##
+## Keeps sensor synchronization, basic-attack range cache, and target lookup
+## outside the main controller.
+class_name AbilityRangeRuntime
+extends RefCounted
+
+
+static func sync_sensor_range(controller: AbilityController) -> void:
+	if not controller.entity:
+		return
+
+	var sensor: SensorComponent = controller.entity.get_component(SensorComponent) as SensorComponent
+	if sensor == null:
+		sensor = controller.entity.create_sensor()
+		if controller.entity.has_method("_setup_collision_identity"):
+			controller.entity._setup_collision_identity()
+
+	if sensor:
+		sensor.set_radius(get_basic_attack_tracking_range(controller))
+
+
+static func get_basic_attack_range(controller: AbilityController) -> float:
+	return get_ability_range(controller, controller.basic_attack)
+
+
+static func get_basic_attack_range_extension_pixels(controller: AbilityController) -> float:
+	if controller.entity == null or not controller.entity.has_method("get_stat"):
+		return 0.0
+	return (
+		maxf(0.0, float(controller.entity.get_stat(StatType.Type.ATTACK_RANGE_POINTS)))
+		* controller.ATTACK_RANGE_PIXELS_PER_POINT
+	)
+
+
+static func invalidate_basic_attack_range_cache(controller: AbilityController) -> void:
+	controller._basic_attack_range_cache_valid = false
+
+
+static func schedule_sensor_range_sync_deferred(controller: AbilityController) -> void:
+	if not controller.is_inside_tree() or controller._sensor_range_sync_deferred_pending:
+		return
+	controller._sensor_range_sync_deferred_pending = true
+	controller.call_deferred("_flush_deferred_sensor_range_sync")
+
+
+static func flush_deferred_sensor_range_sync(controller: AbilityController) -> void:
+	controller._sensor_range_sync_deferred_pending = false
+	sync_sensor_range(controller)
+
+
+static func bind_stat_container_for_range_cache(controller: AbilityController) -> void:
+	if controller.entity == null or not controller.entity.has_method("get_component"):
+		return
+
+	var sc: StatContainer = controller.entity.get_component(StatContainer) as StatContainer
+	if sc == null:
+		return
+
+	if sc.stat_changed.is_connected(controller._on_stat_container_stat_changed_for_range):
+		controller._range_cache_stat_container = sc
+		controller._stat_range_cache_bound = true
+		return
+
+	sc.stat_changed.connect(controller._on_stat_container_stat_changed_for_range)
+	controller._range_cache_stat_container = sc
+	controller._stat_range_cache_bound = true
+
+
+static func unbind_stat_container_for_range_cache(controller: AbilityController) -> void:
+	if not controller._stat_range_cache_bound:
+		return
+
+	controller._stat_range_cache_bound = false
+	var sc: StatContainer = controller._range_cache_stat_container
+	controller._range_cache_stat_container = null
+	if sc != null and is_instance_valid(sc) and sc.stat_changed.is_connected(controller._on_stat_container_stat_changed_for_range):
+		sc.stat_changed.disconnect(controller._on_stat_container_stat_changed_for_range)
+
+
+static func on_stat_container_stat_changed_for_range(
+	controller: AbilityController,
+	stat_type: int,
+	_old_value: float,
+	_new_value: float
+) -> void:
+	if stat_type == StatType.Type.ATTACK_RANGE_POINTS:
+		invalidate_basic_attack_range_cache(controller)
+		schedule_sensor_range_sync_deferred(controller)
+
+
+static func recompute_basic_attack_range_cache(controller: AbilityController) -> void:
+	if controller.basic_attack == null:
+		controller._cached_basic_attack_range = 100.0
+		controller._cached_basic_attack_tracking_range = 300.0 + get_basic_attack_range_extension_pixels(controller)
+	else:
+		controller._cached_basic_attack_range = compute_ability_range_no_cache(controller, controller.basic_attack)
+		controller._cached_basic_attack_tracking_range = compute_basic_attack_tracking_range_no_cache(controller)
+	controller._basic_attack_range_cache_valid = true
+
+
+static func compute_ability_range_no_cache(controller: AbilityController, ability: Ability) -> float:
+	if not ability:
+		return 100.0
+
+	var range_comp: AbilityRange = ability.get_range_component()
+	if range_comp:
+		return range_comp.get_range()
+
+	var ext: float = 0.0
+	if controller._is_basic_attack_ability(ability):
+		ext = get_basic_attack_range_extension_pixels(controller)
+
+	if ability.stats and ability.stats.uses_hitbox_range_authority():
+		var sp: HitboxSpawner = ability.find_first_hitbox_spawner_in_subtree()
+		if sp:
+			return sp.get_authoritative_reach_pixels() + ext
+		push_warning(
+			"AbilityController: skill_id=%s range_authority=hitbox but no HitboxSpawner was found; falling back to ability_range."
+			% String(ability.stats.skill_id)
+		)
+
+	var base_range: float = 100.0
+	if ability.stats:
+		base_range = ability.stats.ability_range
+	return base_range + ext
+
+
+static func compute_basic_attack_tracking_range_no_cache(controller: AbilityController) -> float:
+	var base_tr: float = 300.0
+	if controller.basic_attack and controller.basic_attack.stats:
+		base_tr = controller.basic_attack.stats.tracking_range
+	return base_tr + get_basic_attack_range_extension_pixels(controller)
+
+
+static func is_basic_attack_skill(controller: AbilityController, ability: Ability) -> bool:
+	return controller._is_basic_attack_ability(ability)
+
+
+static func get_basic_attack_tracking_range(controller: AbilityController) -> float:
+	if not controller._basic_attack_range_cache_valid:
+		recompute_basic_attack_range_cache(controller)
+	return controller._cached_basic_attack_tracking_range
+
+
+static func get_basic_attack_target(controller: AbilityController) -> Node:
+	var targets: Array = get_ability_targets(controller, controller.basic_attack)
+	if targets.size() > 0 and targets[0] is CharacterBody2D:
+		return targets[0] as Node
+	return null
+
+
+static func is_basic_attack_target_within_hitbox_footprint(
+	controller: AbilityController,
+	target: Node2D
+) -> bool:
+	if controller.basic_attack == null or target == null or not is_instance_valid(target):
+		return false
+
+	var sp: HitboxSpawner = controller.basic_attack.find_first_hitbox_spawner_in_subtree()
+	if sp == null:
+		return true
+
+	var caster_ent: Entity = controller.entity as Entity
+	if caster_ent == null:
+		return true
+
+	var world_point: Vector2 = (
+		target.get_physics_position()
+		if target is Entity
+		else target.global_position
+	)
+	return sp.is_world_point_in_melee_shape(caster_ent, world_point)
+
+
+static func get_ability_range(controller: AbilityController, ability: Ability) -> float:
+	if not ability:
+		return 100.0
+	if ability == controller.basic_attack:
+		if not controller._basic_attack_range_cache_valid:
+			recompute_basic_attack_range_cache(controller)
+		return controller._cached_basic_attack_range
+	return compute_ability_range_no_cache(controller, ability)
+
+
+static func get_ability_targets(controller: AbilityController, ability: Ability) -> Array:
+	if not ability:
+		return []
+
+	var searcher: AbilityTargetSearcher = ability.get_target_searcher()
+	if searcher:
+		var context := AbilityContext.new(controller.entity, ability)
+		return searcher.search_targets(context)
+
+	var sensor: SensorComponent = controller.entity.get_component(SensorComponent) as SensorComponent
+	if sensor:
+		var target: CharacterBody2D = sensor.get_nearest_enemy()
+		if target:
+			return [target]
+	return []
+
+
+static func get_caster_physics_position(controller: AbilityController) -> Vector2:
+	if controller.entity == null:
+		return Vector2.ZERO
+	if controller.entity is Entity:
+		return (controller.entity as Entity).get_physics_position()
+	return (controller.entity as Node2D).global_position

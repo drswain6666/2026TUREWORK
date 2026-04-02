@@ -27,7 +27,8 @@ func reload() -> void:
 		push_warning("[BuffRepository] Buff 目录不存在: %s" % BUFF_RESOURCE_DIR)
 		return
 	_scan_dir_recursive(BUFF_RESOURCE_DIR)
-	call_deferred("_prewarm_buff_vfx_scenes_async")
+	if DisplayServer.get_name() != "headless":
+		call_deferred("_prewarm_buff_vfx_scenes_async")
 
 
 ## 是否存在指定 buff_id。
@@ -81,7 +82,7 @@ func _index_buff_resource(path: String) -> void:
 
 ## 首次 [method PackedScene.instantiate] 粒子/材质常会触发着色器编译导致卡顿；启动后异步预热所有 Buff 配置的 VFX 场景。
 func _prewarm_buff_vfx_scenes_async() -> void:
-	if not is_inside_tree():
+	if not is_inside_tree() or DisplayServer.get_name() == "headless":
 		return
 	var to_warm: Array[PackedScene] = []
 	for buff_id in _buff_cache:

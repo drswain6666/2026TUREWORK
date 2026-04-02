@@ -76,7 +76,7 @@ func _refresh() -> void:
 
 func _free_shadow_visual() -> void:
 	if _shadow_sprite != null and is_instance_valid(_shadow_sprite):
-		_shadow_sprite.queue_free()
+		_dispose_shadow_sprite(_shadow_sprite)
 	_shadow_sprite = null
 
 
@@ -87,9 +87,17 @@ func _remove_shadow_sprites_immediate() -> void:
 		if c is Sprite2D and str(c.name) == "ShadowSprite":
 			stale.append(c)
 	for n in stale:
-		if n.get_parent() == self:
-			remove_child(n)
-		n.free()
+		_dispose_shadow_sprite(n)
+
+
+func _dispose_shadow_sprite(node: Node) -> void:
+	if node == null or not is_instance_valid(node):
+		return
+	if node is Sprite2D:
+		(node as Sprite2D).texture = null
+	if node.get_parent() == self:
+		remove_child(node)
+	node.free()
 
 
 func _setup_shadow_deferred() -> void:
