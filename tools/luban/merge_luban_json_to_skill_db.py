@@ -53,6 +53,19 @@ def _normalize_skill_type(raw: str) -> str:
     return "active_skill"
 
 
+def _normalize_range_authority(raw) -> str:
+    if raw is None:
+        return "cast"
+    if isinstance(raw, (int, float)) and abs(float(raw)) < 1e-9:
+        return "cast"
+    value = str(raw).strip().lower()
+    if value in ("", "0", "0.0"):
+        return "cast"
+    if value in {"cast", "hitbox"}:
+        return value
+    return "cast"
+
+
 def _derive_level_stats_res_path(base_stats_res_path: str, skill_id: str, level: int) -> str:
     import re
 
@@ -120,6 +133,7 @@ def main() -> int:
             "sustained_energy_drain_per_basic_attack": s2,
             "tracking_range": float(base_row.get("tracking_range", 0.0)),
             "ability_range": float(base_row.get("ability_range", 0.0)),
+            "range_authority": _normalize_range_authority(base_row.get("range_authority", "cast")),
             "icon_path": str(base_row.get("icon_path", "")),
             "stats_path": str(base_row.get("stats_path", "")),
             "ability_scene_path": str(base_row.get("ability_scene_path", "")),

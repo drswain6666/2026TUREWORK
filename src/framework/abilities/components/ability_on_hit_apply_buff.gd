@@ -14,7 +14,7 @@
 ## [br][br]
 ## [b]配置步骤：[/b]
 ## [br]1. 将此组件添加为 Ability 的子节点
-## [br]2. 设置 [member buff_data] 指向要施加的 BuffData
+## [br]2. 设置 [member buff_id]（须与 [BuffRepository] 索引一致）
 ## [br]3. 设置 [member target_type] 选择施加给谁
 ## [br][br]
 ## [b]注意事项：[/b]
@@ -24,9 +24,8 @@
 class_name AbilityOnHitApplyBuff
 extends AbilityComponent
 
-## 要施加的 Buff 配置。
-## [br]必须配置，否则命中时不会有任何效果。
-@export var buff_data: BuffData
+## 要施加的 Buff ID（从 [BuffRepository] 读取 [BuffData]）。
+@export var buff_id: StringName = &""
 
 ## 目标类型枚举
 enum TargetType {
@@ -74,8 +73,8 @@ func _find_parent_ability() -> Ability:
 
 ## 技能命中回调
 func _on_ability_hit(hit_target: Node, context: AbilityContext) -> void:
-	if not buff_data:
-		push_warning("[AbilityOnHitApplyBuff] 未配置 buff_data")
+	var resolved: BuffData = _resolve_buff_data()
+	if resolved == null:
 		return
 	
 	var buff_target: Node = null
@@ -102,7 +101,21 @@ func _on_ability_hit(hit_target: Node, context: AbilityContext) -> void:
 		return
 	
 	# 施加 Buff
-	buff_comp.apply_buff(buff_data, source)
+	buff_comp.apply_buff(resolved, source)
+
+
+func _resolve_buff_data() -> BuffData:
+	if buff_id.is_empty():
+		push_warning("[AbilityOnHitApplyBuff] 未配置 buff_id")
+		return null
+	if not is_instance_valid(BuffRepository):
+		push_warning("[AbilityOnHitApplyBuff] 未找到 BuffRepository 自动加载")
+		return null
+	var data: BuffData = BuffRepository.get_buff_data(buff_id)
+	if data:
+		return data
+	push_warning("[AbilityOnHitApplyBuff] BuffRepository 找不到 buff_id: %s" % buff_id)
+	return null
 
 
 ## 组件激活时缓存上下文（可选，用于其他逻辑）

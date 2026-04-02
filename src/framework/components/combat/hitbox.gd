@@ -39,6 +39,9 @@ var damage_source_skill_id: StringName = &""
 ## 脉冲爆炸挂在世界层时父链上无施法者 [Entity]，由此注入，供伤害计算与 [member DamageData.source_node]。
 var logical_damage_caster: Entity = null
 
+## 非空时：成功结算命中后向该技能发出 [signal Ability.ability_hit]（与 [ProjectileManifest] 行为对齐，供 [AbilityOnHitApplyBuff] 等使用）。
+var logical_source_ability: Ability = null
+
 ## 为 false 时不连接 [signal Area2D.area_entered]，仅由 [method apply_overlapping_hurtboxes_now] 结算（瞬时爆炸/脉冲 AOE，避免与手动扫重叠双通道重复出伤）。须在入树 [method Node._ready] 前由 [HitboxSpawner] 写入。
 var use_area_entered_for_hits: bool = true
 
@@ -191,6 +194,21 @@ func _deliver_hit_to_hurtbox(hurtbox: Hurtbox) -> void:
 	# 6. 通知施法者攻击命中（用于消耗型Buff等机制）
 	if caster:
 		_notify_attack_landed(caster, hurtbox.entity)
+
+	_notify_ability_hit_if_any(hurtbox)
+
+
+func _notify_ability_hit_if_any(hurtbox: Hurtbox) -> void:
+	var ab: Ability = logical_source_ability
+	if ab == null or not is_instance_valid(ab):
+		return
+	var ctx: AbilityContext = ab.get_cast_context()
+	if ctx == null:
+		return
+	var victim: Node = hurtbox.entity
+	if victim == null or not is_instance_valid(victim):
+		return
+	ab.ability_hit.emit(victim, ctx)
 
 
 ## 未配置时加载系统默认受击效果（避免每个技能/敌人都拖 standard_hit）

@@ -39,3 +39,5 @@ recovery_duration = 0.0
 can_move_during_recovery = true
 
 sustained_energy_drain_per_basic_attack = 0.0
+
+range_authority = &"cast"

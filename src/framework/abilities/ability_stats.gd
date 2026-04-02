@@ -14,6 +14,11 @@ const SKILL_TYPE_ACTIVE_SKILL: StringName = &"active_skill"
 const SKILL_TYPE_PASSIVE_SKILL: StringName = &"passive_skill"
 const SKILL_TYPE_SUSTAINED_SKILL: StringName = &"sustained_skill"
 
+## 施法/索敌距离以表定 [member ability_range]（及普攻射程点等）为准：指向性、走位施法、炸弹落点等。
+const RANGE_AUTHORITY_CAST: StringName = &"cast"
+## 施法/索敌距离以技能场景内 [HitboxSpawner] 几何推导为准（近战触发盒为主）；[member ability_range] 仍可填作 UI/参考，不参与距离判定。
+const RANGE_AUTHORITY_HITBOX: StringName = &"hitbox"
+
 var _inspector_growth_mode: bool = false
 
 @export_storage var inspector_growth_mode: bool:
@@ -61,6 +66,8 @@ var _inspector_growth_mode: bool = false
 @export var tracking_range: float = 300.0
 ## 攻击范围：统一定义技能的有效释放距离，决定了角色何时停下并开始施放技能。
 @export var ability_range: float = 100.0
+## 射程语义：[member RANGE_AUTHORITY_CAST] 时距离判定用本资源 [member ability_range]（及 [AbilityRange] 组件内的普攻加成逻辑）；[member RANGE_AUTHORITY_HITBOX] 时距离判定由场景中 [HitboxSpawner] 的 [method HitboxSpawner.get_authoritative_reach_pixels] 推导，避免表与触发盒漂移。
+@export var range_authority: StringName = RANGE_AUTHORITY_CAST
 
 @export_group("伤害配置")
 ## 伤害计算策略
@@ -145,6 +152,7 @@ func _validate_property(property: Dictionary) -> void:
 		"sustained_energy_drain_per_basic_attack",
 		"tracking_range",
 		"ability_range",
+		"range_authority",
 		"damage_strategy",
 		"parameters",
 	]
@@ -218,6 +226,11 @@ func is_passive_skill_type() -> bool:
 
 func is_sustained_skill_type() -> bool:
 	return get_skill_type() == SKILL_TYPE_SUSTAINED_SKILL
+
+
+## 是否以 Hitbox 几何作为 gameplay 施法/索敌距离（与 [member RANGE_AUTHORITY_CAST] 相对）。
+func uses_hitbox_range_authority() -> bool:
+	return range_authority == RANGE_AUTHORITY_HITBOX
 
 
 func get_clamped_windup_duration() -> float:

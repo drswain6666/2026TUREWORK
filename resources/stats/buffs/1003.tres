@@ -1,22 +1,21 @@
 [gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://dn3gg7h8si3n1"]
-
 [ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1256.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_effect_base"]
+[ext_resource type="Script" uid="uid://cv4046td28hqk" path="res://src/framework/buffs/effects/duration_vfx_effect.gd" id="6_effect_vfx"]
 [ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3_stat_effect"]
 [ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/modifier/stat_modifier.gd" id="4_modifier"]
-[ext_resource type="Script" uid="uid://cv4046td28hqk" path="res://src/framework/buffs/effects/duration_vfx_effect.gd" id="6_effect_vfx"]
 
-[sub_resource type="Resource" id="mod_defense"]
+[sub_resource type="Resource" id="sb_m0_0"]
 script = ExtResource("4_modifier")
 stat_type = 5
-value = 50.0
+value = 50
 
-[sub_resource type="Resource" id="effect_stats"]
+[sub_resource type="Resource" id="sb_e0"]
 script = ExtResource("3_stat_effect")
-modifiers = Array[ExtResource("4_modifier")]([SubResource("mod_defense")])
+modifiers = Array[ExtResource("4_modifier")]([SubResource("sb_m0_0")])
 
-[sub_resource type="Resource" id="effect_duration_vfx"]
+[sub_resource type="Resource" id="sb_e1"]
 script = ExtResource("6_effect_vfx")
 
 [resource]
@@ -27,8 +26,9 @@ description = "防御力+50"
 icon = ExtResource("0_icon")
 icon_path = "res://assets/icon/Separated Files/64x64/fc1256.png"
 duration = 10
-effects = Array[ExtResource("2_effect_base")]([SubResource("effect_stats"), SubResource("effect_duration_vfx")])
+effects = Array[ExtResource("2_effect_base")]([SubResource("sb_e0"), SubResource("sb_e1")])
 vfx_scene = "res://src/content/vfx/courage_vfx.tscn"
+vfx_scene_path = "res://src/content/vfx/courage_vfx.tscn"
 vfx_offset = Vector2(0, 12)
 float_text_content = "勇气"
 

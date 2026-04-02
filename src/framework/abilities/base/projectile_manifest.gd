@@ -117,8 +117,7 @@ func _on_hitbox_hit(_hurtbox: Hurtbox) -> void:
 		projectile_hit.emit(_hurtbox.entity)
 		# 应用命中 Buff（如果配置了）
 		_apply_hit_buff(_hurtbox.entity)
-		# 通知技能命中（用于 AbilityOnHitApplyBuff 等组件）
-		_notify_ability_hit(_hurtbox.entity)
+		# ability_hit 由 [Hitbox] 在 [method Hitbox._deliver_hit_to_hurtbox] 内统一发出，避免与近战共用逻辑时双次触发
 	
 	# 如果有简单音效配置，直接播放
 	if hit_sound != null:
@@ -158,9 +157,3 @@ func _can_apply_hit_buff() -> bool:
 	if ability_controller == null:
 		return false
 	return ability_controller.get_skill_level(hit_buff_required_skill_id) >= maxi(1, hit_buff_required_skill_level)
-
-
-## 通知技能命中（触发 Ability.ability_hit 信号）
-func _notify_ability_hit(target: Node) -> void:
-	if context and context.ability:
-		context.ability.ability_hit.emit(target, context)

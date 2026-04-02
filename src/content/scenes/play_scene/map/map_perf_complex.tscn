@@ -226,12 +226,6 @@ source_geometry_mode = 1
 cell_size = 4.0
 agent_radius = 12.0
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_perf_v"]
-size = Vector2(44, 260)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_perf_h"]
-size = Vector2(260, 44)
-
 [node name="Map" type="Node2D" unique_id=1129037782]
 
 [node name="Grass2" type="TileMapLayer" parent="." unique_id=122549330]
@@ -262,23 +256,3 @@ tile_set = SubResource("TileSet_st5yg")
 [node name="NavigationRegion2D" type="NavigationRegion2D" parent="." unique_id=1121814981]
 navigation_polygon = SubResource("NavigationPolygon_2vojf")
 script = ExtResource("6_navgd")
-
-[node name="PerfObstacles" type="Node2D" parent="." unique_id=989100001]
-
-[node name="VerticalBar" type="StaticBody2D" parent="PerfObstacles" unique_id=989100002]
-position = Vector2(-140, 20)
-collision_mask = 0
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="PerfObstacles/VerticalBar" unique_id=989100003]
-shape = SubResource("RectangleShape2D_perf_v")
-
-[node name="HorizontalBar" type="StaticBody2D" parent="PerfObstacles" unique_id=989100004]
-position = Vector2(30, -200)
-collision_mask = 0
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="PerfObstacles/HorizontalBar" unique_id=989100005]
-shape = SubResource("RectangleShape2D_perf_h")
-
-[node name="S3SuggestedStand" type="Marker2D" parent="PerfObstacles" unique_id=989100006]
-position = Vector2(200, 100)
-gizmo_extents = 16.0

@@ -190,6 +190,7 @@ def parse_tres_skill(path: Path) -> dict | None:
         ),
         "tracking_range": float(_pick(text, r"tracking_range\s*=\s*([-\d.]+)", "300")),
         "ability_range": float(_pick(text, r"ability_range\s*=\s*([-\d.]+)", "100")),
+        "range_authority": _pick(text, r'range_authority\s*=\s*&"([^"]+)"', "cast"),
         "parameters_json": _parse_parameters_json(text),
         "damage_strategy_json": dmg_json,
         "inspector_growth_mode": _pick(text, r"inspector_growth_mode\s*=\s*(true|false)", "false").lower() == "true",
@@ -272,6 +273,13 @@ def main() -> int:
     _ensure_column(ws, col_map, "recovery_duration", "float", "后摇时长（秒）。")
     _ensure_column(ws, col_map, "can_move_during_recovery", "bool", "后摇期间是否可移动。")
     _ensure_column(ws, col_map, "energy_cost", "float", "技能能量消耗。")
+    _ensure_column(
+        ws,
+        col_map,
+        "range_authority",
+        "string",
+        "施法距离语义：cast=表定 ability_range；hitbox=HitboxSpawner 几何（近战触发盒为准）。",
+    )
 
     row_by_stats_path: dict[str, int] = {}
     row_by_skill_level: dict[tuple[str, int], int] = {}
@@ -303,6 +311,7 @@ def main() -> int:
         "energy_cost",
         "tracking_range",
         "ability_range",
+        "range_authority",
         "parameters_json",
         "damage_strategy_json",
     ]

@@ -5,7 +5,7 @@
 ## [br][br]
 ## [b]核心职责：[/b]
 ## [br]• 管理技能冷却时间
-## [br]• 提供 hitbox_toggle 供动画控制（Manifest 由 Spawner/表现层自行管理）
+## [br]• 提供 [member hitbox_toggle]（运行时/动画轨道用，非检视器配置项；Manifest 由 Spawner/表现层自行管理）
 ## [br]• 激活所有子 [AbilityComponent] 组件
 ## [br][br]
 ## [b]使用方式：[/b]
@@ -28,11 +28,8 @@ enum CastPhase {
 ## 技能数值配置资源
 @export var stats: AbilityStats
 
-## 敌人 AI：追击态可自动尝试释放（需 [AbilityController.try_trigger_auto_skills]）；敌人槽位技能默认需在成长里视为已解锁。
-@export var auto_trigger_for_ai: bool = false
-
-## 伤害判定开关：用于 AnimationPlayer 精确控制 Hitbox 的开启与关闭（可配合 Slash 下 HitboxToggle 组件）
-@export var hitbox_toggle: bool = false:
+## 伤害判定开关：由施法时间轴与 AnimationPlayer 轨道驱动；[HitboxSpawner] 监听 [signal hitbox_toggle_changed]。
+var hitbox_toggle: bool = false:
 	set(v):
 		if hitbox_toggle != v:
 			hitbox_toggle = v
@@ -63,6 +60,23 @@ func get_range_component() -> AbilityRange:
 		if child is AbilityRange:
 			return child
 	return null
+
+
+## 在技能子树中查找第一个 [HitboxSpawner]（深度优先）。
+func find_first_hitbox_spawner_in_subtree() -> HitboxSpawner:
+	return _find_first_hitbox_spawner_in_subtree(self)
+
+
+func _find_first_hitbox_spawner_in_subtree(node: Node) -> HitboxSpawner:
+	for child in node.get_children():
+		if child is HitboxSpawner:
+			return child as HitboxSpawner
+	for child in node.get_children():
+		var nested: HitboxSpawner = _find_first_hitbox_spawner_in_subtree(child)
+		if nested != null:
+			return nested
+	return null
+
 
 ## 获取该技能定义的目标搜索组件（含子树；支持 [AbilityComponentGroup] 等中间包装节点）
 func get_target_searcher() -> AbilityTargetSearcher:
@@ -270,6 +284,11 @@ func can_move_during_recovery() -> bool:
 
 func get_current_phase() -> CastPhase:
 	return _current_phase
+
+
+## 当前施法流程中缓存的上下文（未在施法或已 [method finish] 时为 null）。供近战命中等路径触发 [signal ability_hit] 时使用。
+func get_cast_context() -> AbilityContext:
+	return _cached_context
 
 
 func _set_phase(new_phase: CastPhase) -> void:

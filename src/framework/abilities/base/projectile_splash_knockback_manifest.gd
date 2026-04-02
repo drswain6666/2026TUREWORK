@@ -49,7 +49,6 @@ func _on_hitbox_hit(hurtbox: Hurtbox) -> void:
 	if hurtbox.entity:
 		projectile_hit.emit(hurtbox.entity)
 		_apply_hit_buff(hurtbox.entity)
-		_notify_ability_hit(hurtbox.entity)
 
 	if hit_sound != null:
 		AudioController.play(hit_sound, global_position)

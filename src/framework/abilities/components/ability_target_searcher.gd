@@ -96,9 +96,20 @@ func has_valid_target(context: AbilityContext) -> bool:
 	return targets.size() > 0
 
 
+## 当 [member AbilityContext.targets] 已由外部预填（如敌人 AI [method AbilityController.try_trigger_auto_skills]）时，
+## 校验其中每个目标是否均在 [method _get_ability_range] 内；用于防止追击途中无视 [AbilityStats.ability_range] 反复空放技能。
+func are_prefilled_targets_in_cast_range(context: AbilityContext) -> bool:
+	if context == null or context.targets.is_empty():
+		return false
+	for t: Variant in context.targets:
+		if not _is_target_in_range(t, context):
+			return false
+	return true
+
+
 ## 检查是否有目标但超出范围
 ## [br]用于区分"没有目标"和"目标超出范围"两种情况
-## [br]注意：仅用于玩家，敌人AI不进行此检查
+## [br]注意：仅用于玩家侧「搜索目标」路径；敌人 AI 使用预填目标时由 [method AbilityController._validate_prefilled_targets_for_cast] + [method are_prefilled_targets_in_cast_range] 校验距离。
 ## [br][br]
 ## @param context 技能上下文
 ## @return 如果有目标但超出范围返回 true，否则返回 false
@@ -163,8 +174,16 @@ func _get_ability_range(context: AbilityContext) -> float:
 		if rv > 0.0:
 			return rv
 	
-	# 优先级2: AbilityStats
+	# 优先级2: AbilityStats（无 AbilityRange 子节点时）
 	if context.ability.stats:
+		if context.ability.stats.uses_hitbox_range_authority():
+			var sp: HitboxSpawner = context.ability.find_first_hitbox_spawner_in_subtree()
+			if sp:
+				return sp.get_authoritative_reach_pixels() + ext
+			push_warning(
+				"AbilityTargetSearcher: skill_id=%s range_authority=hitbox 但未找到 HitboxSpawner，已回退 ability_range。"
+				% String(context.ability.stats.skill_id)
+			)
 		var rv_stats: float = context.ability.stats.ability_range
 		if rv_stats > 0.0:
 			return rv_stats + ext
@@ -208,9 +227,26 @@ func _is_target_in_range(target: Variant, context: AbilityContext) -> bool:
 		caster_pos = context.caster.get_physics_position()
 	else:
 		caster_pos = context.caster.global_position
-	
-	var ability_range = _get_ability_range(context)
-	var distance = caster_pos.distance_to(target_pos)
+
+	var ability: Ability = context.ability
+	if (
+		ability != null
+		and ability.stats != null
+		and ability.stats.uses_hitbox_range_authority()
+		and context.caster is Entity
+	):
+		var sp: HitboxSpawner = ability.find_first_hitbox_spawner_in_subtree()
+		if sp:
+			var caster_ent: Entity = context.caster as Entity
+			var to_target: Vector2 = target_pos - caster_pos
+			if to_target.length_squared() <= 1e-6:
+				return sp.is_world_point_in_melee_shape(caster_ent, target_pos)
+			return sp.is_world_point_in_melee_shape_with_facing(
+				caster_ent, target_pos, to_target.normalized()
+			)
+
+	var ability_range: float = _get_ability_range(context)
+	var distance: float = caster_pos.distance_to(target_pos)
 	return distance <= ability_range
 
 

@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1_ab"]
 [ext_resource type="Resource" uid="uid://x0grbnesykym" path="res://resources/stats/abilities/xiaopao/21112.tres" id="2_st"]
 [ext_resource type="Script" uid="uid://c3kv0ogvkmhqh" path="res://src/framework/abilities/components/ability_sustained_toggle.gd" id="3_stg"]
-[ext_resource type="Resource" uid="uid://dkgw3l41yfc3v" path="res://resources/stats/buffs/1014.tres" id="4_bf"]
 [ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="5_ps"]
 [ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_magic.tres" id="6_snd"]
 
@@ -14,7 +13,6 @@ stats = ExtResource("2_st")
 [node name="AbilitySustainedToggle" type="Node" parent="." unique_id=1864581939]
 script = ExtResource("3_stg")
 buff_id = &"1014"
-buff_data = ExtResource("4_bf")
 
 [node name="AbilityPlaySound" type="Node" parent="." unique_id=1503606206]
 script = ExtResource("5_ps")

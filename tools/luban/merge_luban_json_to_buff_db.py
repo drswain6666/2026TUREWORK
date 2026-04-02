@@ -99,6 +99,7 @@ def main() -> int:
             "float_text_animation": str(base["float_text_animation"]),
             "float_text_color": _normalize_float_text_color(base.get("float_text_color", "")),
             "vfx_scene": str(base["vfx_scene"]),
+            "vfx_scene_path": str(base.get("vfx_scene", "")),
             "vfx_offset": {
                 "x": float(base["vfx_offset_x"]),
                 "y": float(base["vfx_offset_y"]),

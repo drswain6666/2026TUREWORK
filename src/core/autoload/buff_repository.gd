@@ -10,6 +10,9 @@ const BUFF_RESOURCE_DIR: String = "res://resources/stats/buffs"
 ## key=buff_id, value=BuffData
 var _buff_cache: Dictionary = {}
 
+## 已预热过的 VFX 场景（resource_path 或实例 id 字符串），避免重复实例化。
+var _prewarmed_vfx_keys: Dictionary = {}
+
 
 func _ready() -> void:
 	reload()
@@ -18,11 +21,13 @@ func _ready() -> void:
 ## 重建 Buff 索引（清缓存 -> 扫描目录 -> 入库）。
 func reload() -> void:
 	_buff_cache.clear()
+	_prewarmed_vfx_keys.clear()
 	var dir := DirAccess.open(BUFF_RESOURCE_DIR)
 	if dir == null:
 		push_warning("[BuffRepository] Buff 目录不存在: %s" % BUFF_RESOURCE_DIR)
 		return
 	_scan_dir_recursive(BUFF_RESOURCE_DIR)
+	call_deferred("_prewarm_buff_vfx_scenes_async")
 
 
 ## 是否存在指定 buff_id。
@@ -72,3 +77,54 @@ func _index_buff_resource(path: String) -> void:
 		push_warning("[BuffRepository] 重复 buff_id: %s (path=%s)" % [String(buff_data.buff_id), path])
 		return
 	_buff_cache[buff_data.buff_id] = buff_data
+
+
+## 首次 [method PackedScene.instantiate] 粒子/材质常会触发着色器编译导致卡顿；启动后异步预热所有 Buff 配置的 VFX 场景。
+func _prewarm_buff_vfx_scenes_async() -> void:
+	if not is_inside_tree():
+		return
+	var to_warm: Array[PackedScene] = []
+	for buff_id in _buff_cache:
+		var data: BuffData = _buff_cache[buff_id] as BuffData
+		if data == null:
+			continue
+		var packed: PackedScene = data.resolve_duration_vfx_packed_scene()
+		if packed == null:
+			continue
+		var key: String = packed.resource_path
+		if key.is_empty():
+			key = "embedded:%d" % packed.get_instance_id()
+		if _prewarmed_vfx_keys.has(key):
+			continue
+		_prewarmed_vfx_keys[key] = true
+		to_warm.append(packed)
+
+	if to_warm.is_empty():
+		return
+	var holders: Array[Node] = []
+	for packed: PackedScene in to_warm:
+		var root: Node = packed.instantiate()
+		if root == null:
+			continue
+		add_child(root)
+		root.visible = false
+		_prewarm_particles_under(root)
+		holders.append(root)
+	# 同一批进树、共用两帧让 GPU 完成粒子/材质与纹理上传，避免逐个 await 拖长启动
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for h: Node in holders:
+		if is_instance_valid(h):
+			h.queue_free()
+
+
+func _prewarm_particles_under(n: Node) -> void:
+	if n is GPUParticles2D:
+		var gpu: GPUParticles2D = n as GPUParticles2D
+		gpu.emitting = true
+		gpu.restart()
+	elif n is CPUParticles2D:
+		var cpu: CPUParticles2D = n as CPUParticles2D
+		cpu.emitting = true
+	for c: Node in n.get_children():
+		_prewarm_particles_under(c)

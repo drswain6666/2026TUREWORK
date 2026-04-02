@@ -1,19 +1,18 @@
 [gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://d0xtp4k65xmde"]
-
 [ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1234.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_base_effect"]
 [ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3_sme"]
 [ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/modifier/stat_modifier.gd" id="4_mod"]
 
-[sub_resource type="Resource" id="modifier_energy_regen"]
+[sub_resource type="Resource" id="sb_m0_0"]
 script = ExtResource("4_mod")
 stat_type = 10
-value = 5.0
+value = 5
 
-[sub_resource type="Resource" id="effect_stat"]
+[sub_resource type="Resource" id="sb_e0"]
 script = ExtResource("3_sme")
-modifiers = Array[ExtResource("4_mod")]([SubResource("modifier_energy_regen")])
+modifiers = Array[ExtResource("4_mod")]([SubResource("sb_m0_0")])
 
 [resource]
 script = ExtResource("1_buff_data")
@@ -23,7 +22,7 @@ description = "提升能量恢复速度"
 icon = ExtResource("0_icon")
 icon_path = "res://assets/icon/Separated Files/64x64/fc1234.png"
 duration = 10
-effects = Array[ExtResource("2_base_effect")]([SubResource("effect_stat")])
+effects = Array[ExtResource("2_base_effect")]([SubResource("sb_e0")])
 float_text_content = "法力涌现"
 
 buff_type = 0
@@ -49,3 +48,5 @@ vfx_scale = Vector2(1, 1)
 sfx_apply = ""
 
 sfx_remove = ""
+
+vfx_scene_path = ""

@@ -107,6 +107,63 @@ func copy_shape_settings_from(other: HitboxSpawner) -> void:
 	queue_redraw()
 
 
+## 从本 Spawner 本地形状推导「施法者身上该节点原点」到判定最远点的近似距离，供 [member AbilityStats.RANGE_AUTHORITY_HITBOX] 与 AI/索敌共用。
+func get_authoritative_reach_pixels() -> float:
+	match shape_type:
+		ShapeType.SECTOR, ShapeType.CIRCLE:
+			return center_offset.length() + radius
+		ShapeType.RECTANGLE:
+			return center_offset.length() + Vector2(rect_size.x * 0.5, rect_size.y * 0.5).length()
+	return 0.0
+
+
+## 判断世界坐标是否落在与 [method spawn_hitbox]（施法者子挂点路径）一致的几何 footprint 内。
+## [param facing_dir] 为施法者「指向该点」的平面朝向（通常 [code](目标 - 施法者).normalized()[/code]），与施法前 [method AbilityTargetSearcher.apply_facing_to_primary_target] 对齐，避免预填目标校验仍用旧 [member Entity.facing_direction]。
+func is_world_point_in_melee_shape_with_facing(
+	caster: Entity, world_point: Vector2, facing_dir: Vector2
+) -> bool:
+	if caster == null:
+		return false
+	if get_parent() is Node2D:
+		return true
+	var hit_pos: Vector2 = center_offset + position
+	var hit_rot: float = _forward_angle_from_facing_dir(facing_dir)
+	var to_world: Transform2D = caster.global_transform * Transform2D(hit_rot, hit_pos)
+	var local_pt: Vector2 = to_world.affine_inverse() * world_point
+	return _is_point_in_shape_local(local_pt)
+
+
+## 使用施法者当前 [member Entity.facing_direction] 的 [method is_world_point_in_melee_shape_with_facing] 便捷封装。
+func is_world_point_in_melee_shape(caster: Entity, world_point: Vector2) -> bool:
+	if caster == null:
+		return false
+	return is_world_point_in_melee_shape_with_facing(caster, world_point, caster.facing_direction)
+
+
+## 与 [_generate_points] 同一本地空间下的形状包含判定（不含施法者全局变换，调用方已变到 Hitbox 本地）。
+func _is_point_in_shape_local(local_pt: Vector2) -> bool:
+	var rot_rad: float = deg_to_rad(rotation_offset_deg)
+	match shape_type:
+		ShapeType.CIRCLE:
+			return local_pt.distance_squared_to(center_offset) <= radius * radius
+		ShapeType.SECTOR:
+			var rel: Vector2 = local_pt - center_offset
+			var r2: float = rel.length_squared()
+			if r2 > radius * radius:
+				return false
+			if r2 <= 1e-6:
+				return true
+			var forward: Vector2 = Vector2.RIGHT.rotated(rot_rad)
+			var half_span: float = deg_to_rad(sector_angle * 0.5)
+			return absf(forward.angle_to(rel)) <= half_span + 1e-4
+		ShapeType.RECTANGLE:
+			var half_w: float = rect_size.x * 0.5
+			var half_h: float = rect_size.y * 0.5
+			var q: Vector2 = (local_pt - center_offset).rotated(-rot_rad)
+			return absf(q.x) <= half_w + 1e-4 and absf(q.y) <= half_h + 1e-4
+	return true
+
+
 ## 生成的 Hitbox 引用
 var spawned_hitbox: Hitbox
 
@@ -259,17 +316,23 @@ func _sync_active_hitbox_transform(caster: Entity) -> void:
 	active_hitbox.rotation = _resolve_hitbox_forward_angle_rad(caster)
 
 
-func _resolve_hitbox_forward_angle_rad(caster: Entity) -> float:
-	if not caster or caster.facing_direction.length() <= 0.01:
+func _forward_angle_from_facing_dir(facing_dir: Vector2) -> float:
+	if facing_dir.length() <= 0.01:
 		return deg_to_rad(rotation_offset_deg)
 	var base_angle: float
 	if snap_hitbox_to_cardinal_facing:
-		var sx := signf(caster.facing_direction.x)
+		var sx := signf(facing_dir.x)
 		var horiz: Vector2 = Vector2.RIGHT if absf(sx) < 0.0001 else Vector2(sx, 0.0)
 		base_angle = horiz.angle()
 	else:
-		base_angle = caster.facing_direction.angle()
+		base_angle = facing_dir.angle()
 	return base_angle + deg_to_rad(rotation_offset_deg)
+
+
+func _resolve_hitbox_forward_angle_rad(caster: Entity) -> float:
+	if not caster:
+		return deg_to_rad(rotation_offset_deg)
+	return _forward_angle_from_facing_dir(caster.facing_direction)
 
 
 ## 内部方法：递归向上寻找负责施法的实体
@@ -335,6 +398,7 @@ func _refresh_hitbox_data(hitbox: Hitbox):
 	
 	# 同步其他属性（击退、打击效果等）
 	hitbox.knockback_force = _resolve_hitbox_knockback(ability)
+	hitbox.logical_source_ability = ability
 	# hit_effect_data 保持原值，不在这里修改
 
 ## 核心方法：执行生成过程
@@ -429,6 +493,8 @@ func spawn_hitbox(
 	else:
 		hitbox.damage_amount = damage_fallback
 		hitbox.damage_strategy = null
+
+	hitbox.logical_source_ability = ability
 	
 	# 阵营逻辑映射
 	match target_team_mode:

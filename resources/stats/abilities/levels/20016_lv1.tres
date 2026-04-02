@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://bt0q7rjq62thi"]
 
-[ext_resource type="Texture2D" uid="uid://cngs14gp2sdvj" path="res://assets/icon/Separated Files/64x64/fc1264.png" id="0_icon"]
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1264.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
 [ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
 [ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]
@@ -26,8 +26,23 @@ windup_duration = 0.1
 active_duration = 0.1
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {
-"knockback_force": 100.0,
-"summon_count": 1,
-"summon_monster_id": 0,
-"summon_monster_level": 1
+"knockback_force": 300.0,
 }
+
+recovery_duration = 0.0
+
+can_move_during_recovery = true
+
+energy_cost = 0.0
+
+sustained_energy_drain_per_second = 0.0
+
+sustained_energy_drain_per_basic_attack = 0.0
+
+tracking_range = 300.0
+
+ability_range = 0.0
+
+inspector_growth_mode = false
+
+range_authority = &"cast"

@@ -13,13 +13,19 @@ var _vfx_node: Node2D = null
 func apply(context: BuffContext) -> void:
 	if not context or not context.target:
 		return
-	if not context.buff_data or not context.buff_data.vfx_scene:
+	if not context.buff_data:
+		return
+	var packed: PackedScene = context.buff_data.resolve_duration_vfx_packed_scene()
+	if packed == null:
+		var p: String = context.buff_data.vfx_scene_path.strip_edges()
+		if not p.is_empty():
+			push_warning("[DurationVFXEffect] VFX 场景路径无效或不存在: %s" % p)
 		return
 	if not context.target is Node2D:
 		return
 
 	var target_node: Node2D = context.target as Node2D
-	_vfx_node = context.buff_data.vfx_scene.instantiate() as Node2D
+	_vfx_node = packed.instantiate() as Node2D
 	if not _vfx_node:
 		return
 

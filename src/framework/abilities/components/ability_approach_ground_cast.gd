@@ -7,17 +7,13 @@ class_name AbilityApproachGroundCast
 extends Node
 
 
-## 与 [AbilityTargetSearcher._get_ability_range] 优先级一致。
+## 地面瞄准「走到可施放距离」专用：始终使用表定 [member AbilityStats.ability_range]（及普攻射程点），**不受** [member AbilityStats.range_authority] 影响。
+## [br]避免 [member AbilityStats.RANGE_AUTHORITY_HITBOX] 的近战推导距离误用于炸弹/落点类走位。
 ## [param caster] 施法实体；普攻时用于叠加 [StatType.Type.ATTACK_RANGE_POINTS] 折算距离。
 static func get_cast_range_for(ability: Ability, caster: Node = null) -> float:
 	if ability == null:
 		return 999999.0
 	var ext: float = _basic_attack_range_extension_pixels(ability, caster)
-	var range_comp: AbilityRange = ability.get_range_component()
-	if range_comp:
-		var rv: float = range_comp.get_range()
-		if rv > 0.0:
-			return rv
 	if ability.stats and ability.stats.ability_range > 0.0:
 		return ability.stats.ability_range + ext
 	return 999999.0

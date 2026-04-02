@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="7_ps"]
 [ext_resource type="Resource" path="res://resources/audio/configs/skill_cast_magic.tres" id="8_snd"]
 [ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="9_hbsp"]
+[ext_resource type="Script" uid="uid://bddfcf0a7ueh1" path="res://src/framework/abilities/components/ability_approach_ground_cast.gd" id="10_approach"]
 
 [node name="ExplosiveCharge" type="Node" unique_id=985763553]
 script = ExtResource("1_ab")
@@ -17,6 +18,9 @@ stats = ExtResource("2_st")
 
 [node name="AbilityTargetCursor" type="Node" parent="." unique_id=2103296604]
 script = ExtResource("3_cur")
+
+[node name="AbilityApproachGroundCast" type="Node" parent="." unique_id=2103296605]
+script = ExtResource("10_approach")
 
 [node name="AbilitySpawnManifest" type="Node" parent="." unique_id=1242995557]
 script = ExtResource("4_sp")

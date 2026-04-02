@@ -115,7 +115,8 @@ func handle_reapply() -> bool:
 	match buff_data.stack_behavior:
 		BuffData.StackBehavior.REFRESH:
 			refresh()
-			# 刷新时重新应用效果（重置 ConsumeOnHitEffect 等）
+			# 先移除再应用，避免 DurationVFX 等重复挂载节点；DoT 计时器也会按 apply 重置。
+			_remove_effects()
 			_apply_effects()
 			return true
 		BuffData.StackBehavior.EXTEND:

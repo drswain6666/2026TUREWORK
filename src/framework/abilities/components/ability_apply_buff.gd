@@ -13,7 +13,7 @@
 ## [br][br]
 ## [b]配置步骤：[/b]
 ## [br]1. 将此组件添加为 Ability 的子节点
-## [br]2. 设置 [member buff_data] 指向要施加的 BuffData 资源
+## [br]2. 设置 [member buff_id]（须与 [BuffRepository] 索引一致）
 ## [br]3. 设置 [member target_type] 选择目标类型
 ## [br][br]
 ## [b]注意事项：[/b]
@@ -29,13 +29,8 @@ enum TargetType {
 	TARGET,  ## 对技能目标应用 Buff（从 context.targets 获取）
 }
 
-## 要施加的 Buff ID（优先从 BuffRepository 读取）。
-## [br]留空时回退使用 [member buff_data]。
+## 要施加的 Buff ID（从 [BuffRepository] 读取 [BuffData]）。
 @export var buff_id: StringName = &""
-
-## 要施加的 Buff 数据资源（兼容旧配置）。
-## [br]当 [member buff_id] 为空时使用。
-@export var buff_data: BuffData
 
 ## Buff 应用的目标类型。
 ## [br]• [code]SELF[/code]: 给施法者自己加 Buff
@@ -53,8 +48,7 @@ var _ability: Ability = null
 
 func _activate(context: AbilityContext) -> void:
 	var resolved_buff_data := _resolve_buff_data()
-	if not resolved_buff_data:
-		push_warning("[AbilityApplyBuff] 未找到有效 Buff 配置")
+	if resolved_buff_data == null:
 		return
 	
 	var target: Node = null
@@ -124,13 +118,14 @@ func _on_buff_removed(removed_buff_id: StringName) -> void:
 
 
 func _resolve_buff_data() -> BuffData:
-	if not buff_id.is_empty():
-		if not is_instance_valid(BuffRepository):
-			push_warning("[AbilityApplyBuff] 未找到 BuffRepository 自动加载")
-			return null
-		var data: BuffData = BuffRepository.get_buff_data(buff_id)
-		if data:
-			return data
-		push_warning("[AbilityApplyBuff] BuffRepository 找不到 buff_id: %s" % buff_id)
+	if buff_id.is_empty():
+		push_warning("[AbilityApplyBuff] 未配置 buff_id")
 		return null
-	return buff_data
+	if not is_instance_valid(BuffRepository):
+		push_warning("[AbilityApplyBuff] 未找到 BuffRepository 自动加载")
+		return null
+	var data: BuffData = BuffRepository.get_buff_data(buff_id)
+	if data:
+		return data
+	push_warning("[AbilityApplyBuff] BuffRepository 找不到 buff_id: %s" % buff_id)
+	return null

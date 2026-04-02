@@ -9,6 +9,7 @@ _luban_dir = Path(__file__).resolve().parent
 if str(_luban_dir) not in sys.path:
     sys.path.insert(0, str(_luban_dir))
 
+from sync_buff_effects_to_tres import merge_buff_effects_into_tres_text
 from tres_texture_icon_sync import sync_texture_icon_in_tres
 
 
@@ -125,6 +126,7 @@ def _sync_one_tres(tres_path: Path, buff: dict) -> bool:
 
     vfx_scene = str(buff.get("vfx_scene", ""))
     updated = _replace_line(updated, "vfx_scene", f"\"{_escape_gd_string(vfx_scene)}\"")
+    updated = _replace_line(updated, "vfx_scene_path", f"\"{_escape_gd_string(vfx_scene)}\"")
 
     vfx_offset = buff.get("vfx_offset", {})
     if isinstance(vfx_offset, dict):
@@ -158,6 +160,8 @@ def _sync_one_tres(tres_path: Path, buff: dict) -> bool:
         "sfx_remove",
         f"\"{_escape_gd_string(str(buff.get('sfx_remove', '')))}\"",
     )
+
+    updated, _effects_changed = merge_buff_effects_into_tres_text(updated, buff)
 
     if updated != original:
         tres_path.write_text(updated, encoding="utf-8")

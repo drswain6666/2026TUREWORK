@@ -181,34 +181,36 @@ func _show_hurt_effect(damage_data: DamageData = null) -> void:
 		tween.tween_property(self, "position", original_pos - shake_offset * 0.5, shake_dur * 0.33)
 		tween.tween_property(self, "position", original_pos, shake_dur * 0.33)
 
-	# 3. 定向粒子噴出 (Directional Hit Particles)
-	# 检查是否需要生成覆盖型的专用特效粒子
-	if effect and effect.override_particles and effect.hit_particle_scene:
-		var scene_instance: Node = effect.hit_particle_scene.instantiate()
-		if scene_instance is Node2D:
-			add_child(scene_instance)
-			scene_instance.global_position = global_position
-			if scene_instance.has_method("restart"): scene_instance.restart()
-			# 自动清理：用 WeakRef 避免定时器 lambda 捕获已释放的 Node
-			var particle_wr: WeakRef = weakref(scene_instance)
-			get_tree().create_timer(2.0).timeout.connect(_queue_free_if_weakref_valid.bind(particle_wr), CONNECT_ONE_SHOT)
-	else:
-		# 播放通用受击粒子
-		var particles: CPUParticles2D = NodeUtils.get_child_of_type(self, CPUParticles2D, true)
-		if particles is CPUParticles2D:
-			if damage_data and damage_data.direction.length() > 0.1:
-				var hit_dir: Vector2 = damage_data.direction
-				hit_dir.x *= sign(scale.x)
-				particles.direction = hit_dir
-			else:
-				var backward: Vector2 = -entity.facing_direction if entity else Vector2.UP
-				backward.x *= sign(scale.x)
-				particles.direction = backward
-				
-			if particles.has_method("restart"):
-				particles.restart()
-			else:
-				particles.emitting = true
+	# 3. 定向粒子噴出 (Directional Hit Particles)；DoT 等在 DamageData 上置 suppress_hit_particles 跳过
+	var skip_hit_particles: bool = damage_data != null and damage_data.suppress_hit_particles
+	if not skip_hit_particles:
+		# 检查是否需要生成覆盖型的专用特效粒子
+		if effect and effect.override_particles and effect.hit_particle_scene:
+			var scene_instance: Node = effect.hit_particle_scene.instantiate()
+			if scene_instance is Node2D:
+				add_child(scene_instance)
+				scene_instance.global_position = global_position
+				if scene_instance.has_method("restart"): scene_instance.restart()
+				# 自动清理：用 WeakRef 避免定时器 lambda 捕获已释放的 Node
+				var particle_wr: WeakRef = weakref(scene_instance)
+				get_tree().create_timer(2.0).timeout.connect(_queue_free_if_weakref_valid.bind(particle_wr), CONNECT_ONE_SHOT)
+		else:
+			# 播放通用受击粒子
+			var particles: CPUParticles2D = NodeUtils.get_child_of_type(self, CPUParticles2D, true)
+			if particles is CPUParticles2D:
+				if damage_data and damage_data.direction.length() > 0.1:
+					var hit_dir: Vector2 = damage_data.direction
+					hit_dir.x *= sign(scale.x)
+					particles.direction = hit_dir
+				else:
+					var backward: Vector2 = -entity.facing_direction if entity else Vector2.UP
+					backward.x *= sign(scale.x)
+					particles.direction = backward
+					
+				if particles.has_method("restart"):
+					particles.restart()
+				else:
+					particles.emitting = true
 
 ## 公共视觉接口，供外部（如技能表现层）调用，避免直接耦合节点名
 func get_weapon_node() -> Node2D:

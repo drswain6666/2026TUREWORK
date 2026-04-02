@@ -29,6 +29,7 @@ active_duration = 0.1
 recovery_duration = 0.1
 tracking_range = 1000.0
 ability_range = 40.0
+range_authority = &"hitbox"
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {
 "knockback_force": 0.0,

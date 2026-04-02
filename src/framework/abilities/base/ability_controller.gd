@@ -78,6 +78,10 @@ var _pending_approach_ability: Ability = null
 var _pending_aim_point: Vector2 = Vector2.ZERO
 var _pending_stand_point: Vector2 = Vector2.ZERO
 var _approach_command_hooks_bound: bool = false
+## 与 [member CharacterMoveState] 到达判定（距目标约 15px）及导航误差对齐，避免「已走到却仍判超距」导致不施法。
+const _APPROACH_CAST_RANGE_SLACK_PX: float = 32.0
+## 判定当前 [PlayerCommand] 仍为本次走近下发的移动指令（用于取消时是否 [method CommandReceiverComponent.clear_command]）。
+const _APPROACH_MOVE_MATCH_EPS_PX: float = 28.0
 
 @export_group("键位配置")
 
@@ -283,12 +287,8 @@ func _build_skill_states() -> void:
 			max_skill_level = current_skill_level
 		else:
 			current_skill_level = 0
-		# 敌人 AI 自动施法槽：开局视为已解锁（不走英雄加点）；在 Entity._ready 内调用，可用 [method Entity.is_class] 判断
-		if (
-			current_skill_level <= 0
-			and entity is Enemy
-			and ability.auto_trigger_for_ai
-		):
+		# 敌人槽位技能：开局视为已解锁（不走英雄加点）；在 Entity._ready 内调用
+		if current_skill_level <= 0 and entity is Enemy:
 			current_skill_level = maxi(1, init_level)
 		_skill_states[skill_id] = {
 			"current_level": current_skill_level,
@@ -558,12 +558,21 @@ func _compute_ability_range_no_cache(ability: Ability) -> float:
 	var range_comp = ability.get_range_component()
 	if range_comp:
 		return range_comp.get_range()
+	var ext: float = 0.0
+	if _is_basic_attack_ability(ability):
+		ext = get_basic_attack_range_extension_pixels()
+	if ability.stats and ability.stats.uses_hitbox_range_authority():
+		var sp: HitboxSpawner = ability.find_first_hitbox_spawner_in_subtree()
+		if sp:
+			return sp.get_authoritative_reach_pixels() + ext
+		push_warning(
+			"AbilityController: skill_id=%s range_authority=hitbox 但未找到 HitboxSpawner，已回退 ability_range。"
+			% String(ability.stats.skill_id)
+		)
 	var base_range: float = 100.0
 	if ability.stats:
 		base_range = ability.stats.ability_range
-	if _is_basic_attack_ability(ability):
-		base_range += get_basic_attack_range_extension_pixels()
-	return base_range
+	return base_range + ext
 
 
 func _compute_basic_attack_tracking_range_no_cache() -> float:
@@ -589,6 +598,25 @@ func get_basic_attack_target() -> Node:
 	if targets.size() > 0 and (targets[0] is CharacterBody2D):
 		return targets[0] as Node
 	return null
+
+
+## 普攻目标是否落在首个 [HitboxSpawner] 与当前朝向一致的多边形内（扇形/矩形等）。
+## 无 Spawner 时回退 true，保持原圆形射程逻辑。
+func is_basic_attack_target_within_hitbox_footprint(target: Node2D) -> bool:
+	if basic_attack == null or target == null or not is_instance_valid(target):
+		return false
+	var sp: HitboxSpawner = basic_attack.find_first_hitbox_spawner_in_subtree()
+	if sp == null:
+		return true
+	var caster_ent: Entity = entity as Entity
+	if caster_ent == null:
+		return true
+	var wp: Vector2 = (
+		target.get_physics_position()
+		if target is Entity
+		else target.global_position
+	)
+	return sp.is_world_point_in_melee_shape(caster_ent, wp)
 
 
 ## 获取指定技能的范围
@@ -673,14 +701,24 @@ func trigger_ability_by_slot(slot: Slot) -> void:
 		trigger_ability(ability)
 
 
-## 敌人 AI：按槽位顺序尝试释放首个 [member Ability.auto_trigger_for_ai] 且冷却就绪的技能（每调用最多触发一个）。
+## 预填 [param context.targets] 时仍须满足技能施法距离（[AbilityStats.ability_range] / [AbilityRange]），否则敌人会在追击途中反复空放技能。
+func _validate_prefilled_targets_for_cast(ability: Ability, context: AbilityContext) -> bool:
+	var searcher := ability.get_target_searcher()
+	if searcher == null or not searcher.requires_target or not context.has_targets():
+		return true
+	return searcher.are_prefilled_targets_in_cast_range(context)
+
+
+## 敌人 AI：按槽位顺序尝试释放首个冷却就绪的技能（每调用最多触发一个）；仅对 [Enemy] 生效。
 func try_trigger_auto_skills(preferred_targets: Array[Node] = []) -> void:
 	if entity == null or not is_instance_valid(entity):
+		return
+	if not entity is Enemy:
 		return
 	if entity.get("is_dead") != null and entity.is_dead:
 		return
 	for ab in [slot_1, slot_2, slot_3, slot_4]:
-		if ab == null or not ab.auto_trigger_for_ai:
+		if ab == null:
 			continue
 		if cooldowns.get(ab, 0.0) > 0.0:
 			continue
@@ -696,6 +734,9 @@ func try_trigger_auto_skills(preferred_targets: Array[Node] = []) -> void:
 		var ctx := AbilityContext.new(entity, ab)
 		if not preferred_targets.is_empty():
 			ctx.targets.assign(preferred_targets)
+		# 预填目标超距时 trigger_ability 对敌人静默 return；若此处仍无条件 return 会饿死后续槽位（如自 buff / 远程）。
+		if not _validate_prefilled_targets_for_cast(ab, ctx):
+			continue
 		trigger_ability(ab, ctx)
 		return
 
@@ -704,6 +745,9 @@ func trigger_ability(ability: Ability, injected_context: AbilityContext = null) 
 	if ability == null:
 		push_warning("[AbilityController] Ability is null!")
 		return
+	# 任意新的手动施法（非走近完成回调）先取消「先走再放」；并清除仍为本次走近的移动指令。
+	if injected_context == null:
+		_cancel_pending_approach_cast()
 
 	if _is_basic_attack_ability(ability) and _get_basic_attack_lock_remaining() > 0.0:
 		return
@@ -744,9 +788,6 @@ func trigger_ability(ability: Ability, injected_context: AbilityContext = null) 
 			if _active_ability.is_in_recovery():
 				_active_ability.interrupt(true)
 
-	if injected_context == null and _pending_approach_ability != null and _pending_approach_ability != ability:
-		_cancel_pending_approach_cast()
-
 	if injected_context == null and _try_start_approach_ground_cast(ability):
 		return
 
@@ -755,6 +796,11 @@ func trigger_ability(ability: Ability, injected_context: AbilityContext = null) 
 		context = injected_context
 		context.caster = entity
 		context.ability = ability
+		if not _validate_prefilled_targets_for_cast(ability, context):
+			if entity is Enemy:
+				return
+			_emit_cast_failed(CastFailReason.TARGET_OUT_OF_RANGE, ability, 0, true)
+			return
 	else:
 		context = AbilityContext.new(entity, ability)
 		var searcher := ability.get_target_searcher()
@@ -1146,6 +1192,11 @@ func _try_handle_sustained_skill_trigger(ability: Ability, injected_context: Abi
 	if injected_context != null:
 		injected_context.caster = entity
 		injected_context.ability = ability
+		if not _validate_prefilled_targets_for_cast(ability, injected_context):
+			if entity is Enemy:
+				return true
+			_emit_cast_failed(CastFailReason.TARGET_OUT_OF_RANGE, ability, 0, true)
+			return true
 	else:
 		var ctx := AbilityContext.new(entity, ability)
 		var searcher := ability.get_target_searcher()
@@ -1242,9 +1293,22 @@ func _disconnect_approach_command_hooks() -> void:
 
 
 func _cancel_pending_approach_cast() -> void:
+	if _pending_approach_ability == null:
+		return
+	var stand: Vector2 = _pending_stand_point
 	_pending_approach_ability = null
 	_pending_aim_point = Vector2.ZERO
 	_pending_stand_point = Vector2.ZERO
+	if entity == null or not is_instance_valid(entity):
+		return
+	var cr: CommandReceiverComponent = entity.get_component(CommandReceiverComponent) as CommandReceiverComponent
+	if cr == null or cr.current_command == null:
+		return
+	var cmd: PlayerCommand = cr.current_command
+	if cmd.type != PlayerCommand.Type.MOVE_TO_POS:
+		return
+	if cmd.target_position.distance_to(stand) <= _APPROACH_MOVE_MATCH_EPS_PX:
+		cr.clear_command()
 
 
 func _try_start_approach_ground_cast(ability: Ability) -> bool:
@@ -1285,7 +1349,7 @@ func _on_approach_command_changed(new_cmd: PlayerCommand) -> void:
 	if new_cmd.type != PlayerCommand.Type.MOVE_TO_POS:
 		_cancel_pending_approach_cast()
 		return
-	if new_cmd.target_position.distance_to(_pending_stand_point) > 15.0:
+	if new_cmd.target_position.distance_to(_pending_stand_point) > _APPROACH_MOVE_MATCH_EPS_PX:
 		_cancel_pending_approach_cast()
 
 
@@ -1293,13 +1357,14 @@ func _on_approach_command_completed(old_cmd: PlayerCommand) -> void:
 	if _pending_approach_ability == null:
 		return
 	if old_cmd == null or old_cmd.type != PlayerCommand.Type.MOVE_TO_POS:
+		_cancel_pending_approach_cast()
 		return
 	var ab: Ability = _pending_approach_ability
 	var P: Vector2 = _pending_aim_point
 	_cancel_pending_approach_cast()
 	var R: float = AbilityApproachGroundCast.get_cast_range_for(ab, entity)
 	var caster_pos: Vector2 = _get_caster_physics_position()
-	if caster_pos.distance_to(P) > R + 8.0:
+	if caster_pos.distance_to(P) > R + _APPROACH_CAST_RANGE_SLACK_PX:
 		push_warning("[AbilityController] 走近施法后仍超出范围，已取消施放")
 		return
 	var ctx := AbilityContext.new(entity, ab)

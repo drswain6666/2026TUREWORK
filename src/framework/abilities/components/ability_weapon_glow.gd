@@ -102,9 +102,9 @@ func _find_and_track_buff(caster: Node) -> void:
 	if ability:
 		for child in ability.get_children():
 			if child is AbilityApplyBuff:
-				var apply_buff_comp = child as AbilityApplyBuff
-				if apply_buff_comp.buff_data:
-					_buff_id = apply_buff_comp.buff_data.buff_id
+				var apply_buff_comp := child as AbilityApplyBuff
+				if not apply_buff_comp.buff_id.is_empty():
+					_buff_id = apply_buff_comp.buff_id
 					break
 	
 	# 如果找到了buff_id，查找对应的Buff实例

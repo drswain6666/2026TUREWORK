@@ -34,9 +34,19 @@ func _basic_attack_range_extension_pixels(ability: Ability) -> float:
 ## [br]未配置时返回 0。
 func get_range() -> float:
 	var ability: Ability = NodeUtils.get_first_parent_of_type(self, Ability) as Ability
-	if ability and ability.stats:
-		return ability.stats.ability_range + _basic_attack_range_extension_pixels(ability)
-	return 0.0
+	if ability == null or ability.stats == null:
+		return 0.0
+	var ext: float = _basic_attack_range_extension_pixels(ability)
+	if ability.stats.uses_hitbox_range_authority():
+		var sp: HitboxSpawner = ability.find_first_hitbox_spawner_in_subtree()
+		if sp:
+			return sp.get_authoritative_reach_pixels() + ext
+		push_warning(
+			"AbilityRange: skill_id=%s 配置为 range_authority=hitbox 但未找到 HitboxSpawner，已回退 ability_range。"
+			% String(ability.stats.skill_id)
+		)
+		return ability.stats.ability_range + ext
+	return ability.stats.ability_range + ext
 
 
 ## 获取技能的追踪范围。

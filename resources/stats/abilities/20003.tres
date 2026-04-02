@@ -54,4 +54,6 @@ sustained_energy_drain_per_basic_attack = 0.0
 
 tracking_range = 300.0
 
-ability_range = 100.0
+ability_range = 170.0
+
+range_authority = &"cast"

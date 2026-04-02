@@ -33,7 +33,7 @@ description = "击退最近的敌人"
 cooldown = 2.0
 energy_cost = 90.0
 tracking_range = 0.0
-ability_range = 200.0
+ability_range = 0.0
 damage_strategy = SubResource("DamageCalculationStrategy_condemn")
 parameters = {}
 max_level = 5
@@ -56,3 +56,5 @@ can_move_during_recovery = true
 sustained_energy_drain_per_second = 0.0
 
 sustained_energy_drain_per_basic_attack = 0.0
+
+range_authority = &"cast"

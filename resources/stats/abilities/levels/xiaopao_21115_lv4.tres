@@ -25,7 +25,7 @@ icon = ExtResource("0_icon")
 description = "对单体造成巨额伤害，扇形击退并眩晕周围敌人。"
 cooldown = 2.0
 energy_cost = 13.0
-ability_range = 300.0
+ability_range = 170.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {}
 "高级属性/战斗通用/击退力度" = 0.0
@@ -58,6 +58,8 @@ sustained_energy_drain_per_second = 0.0
 
 sustained_energy_drain_per_basic_attack = 0.0
 
-tracking_range = 300.0
+tracking_range = 170.0
 
 inspector_growth_mode = false
+
+range_authority = &"cast"

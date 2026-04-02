@@ -1,11 +1,10 @@
 [gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://cyqe56nyc8e5r"]
-
 [ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1234.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_base_effect"]
 [ext_resource type="Script" uid="uid://uaub0bmxx5sj" path="res://src/framework/buffs/effects/cleanse_debuff_effect.gd" id="3_cleanse"]
 
-[sub_resource type="Resource" id="effect_cleanse"]
+[sub_resource type="Resource" id="sb_e0"]
 script = ExtResource("3_cleanse")
 
 [resource]
@@ -19,7 +18,7 @@ buff_type = 2
 duration = 0.1
 stack_behavior = 4
 is_dispellable = false
-effects = Array[ExtResource("2_base_effect")]([SubResource("effect_cleanse")])
+effects = Array[ExtResource("2_base_effect")]([SubResource("sb_e0")])
 show_float_text = false
 
 max_stacks = 1
@@ -39,3 +38,5 @@ vfx_scale = Vector2(1, 1)
 sfx_apply = ""
 
 sfx_remove = ""
+
+vfx_scene_path = ""

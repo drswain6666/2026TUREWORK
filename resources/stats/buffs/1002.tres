@@ -1,31 +1,36 @@
 [gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://b67qqg77vvjng"]
-
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc2165.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="1_mvpnl"]
+[ext_resource type="Script" uid="uid://cv4046td28hqk" path="res://src/framework/buffs/effects/duration_vfx_effect.gd" id="4_vfx_effect"]
 [ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="2_effect"]
 [ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/modifier/stat_modifier.gd" id="3_modifier"]
 
-[sub_resource type="Resource" id="modifier_speed"]
+[sub_resource type="Resource" id="sb_m0_0"]
 script = ExtResource("3_modifier")
 stat_type = 4
 layer = 1
 value = -0.3
 
-[sub_resource type="Resource" id="effect_slow"]
+[sub_resource type="Resource" id="sb_e0"]
 script = ExtResource("2_effect")
-modifiers = Array[ExtResource("3_modifier")]([SubResource("modifier_speed")])
+modifiers = Array[ExtResource("3_modifier")]([SubResource("sb_m0_0")])
+
+[sub_resource type="Resource" id="sb_e1"]
+script = ExtResource("4_vfx_effect")
 
 [resource]
 script = ExtResource("1_buff_data")
 buff_id = &"1002"
 buff_name = "减速"
+icon = ExtResource("0_icon")
 description = "移动速度降低30%"
 buff_type = 1
 duration = 3
-effects = Array[ExtResource("1_mvpnl")]([SubResource("effect_slow")])
+effects = Array[ExtResource("1_mvpnl")]([SubResource("sb_e0"), SubResource("sb_e1")])
 float_text_content = "减速"
 
-icon_path = ""
+icon_path = "res://assets/icon/Separated Files/64x64/fc2165.png"
 
 max_stacks = 1
 
@@ -39,9 +44,11 @@ float_text_animation = ""
 
 float_text_color = Color(-1, -1, -1, -1)
 
-vfx_scene = ""
+vfx_scene = "res://src/content/vfx/slow_debuff_arrows.tscn"
 
-vfx_offset = Vector2(0, 0)
+vfx_scene_path = "res://src/content/vfx/slow_debuff_arrows.tscn"
+
+vfx_offset = Vector2(0, -14)
 
 vfx_scale = Vector2(1, 1)
 

@@ -413,7 +413,10 @@ def parse_tres_buff(path: Path) -> dict | None:
         "float_text_content": pick(r'float_text_content\s*=\s*"([^"]*)"'),
         "float_text_animation": pick(r'float_text_animation\s*=\s*"([^"]*)"'),
         "float_text_color": _pick_color_expr(text),
-        "vfx_scene": pick(r'vfx_scene\s*=\s*"([^"]*)"'),
+        "vfx_scene": (
+            pick(r'vfx_scene\s*=\s*"([^"]*)"')
+            or pick(r'vfx_scene_path\s*=\s*"([^"]*)"')
+        ),
         "vfx_offset_x": vfx_offset_x,
         "vfx_offset_y": vfx_offset_y,
         "vfx_scale_x": vfx_scale_x,

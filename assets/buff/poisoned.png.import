@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dhs47u87dk73x"
-path="res://.godot/imported/fb1015.png-4617ae299dfa160af1174769b824de92.ctex"
+uid="uid://diw7nakwujlgm"
+path="res://.godot/imported/poisoned.png-e789c412da7acdb020f297ca9d5bbeab.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/icon/Separated Files/32x32/fb1015.png"
-dest_files=["res://.godot/imported/fb1015.png-4617ae299dfa160af1174769b824de92.ctex"]
+source_file="res://assets/buff/poisoned.png"
+dest_files=["res://.godot/imported/poisoned.png-e789c412da7acdb020f297ca9d5bbeab.ctex"]
 
 [params]
 

@@ -12,6 +12,8 @@ var element_type: String = ""    # 属性（火、冰等）
 var hit_effect: HitEffectData    # 打击表现配置
 ## 造成此次伤害的技能的 [member AbilityStats.skill_id]（若可解析）；用于击杀归因等。
 var source_skill_id: StringName = &""
+## 为 true 时 [EntityVisual] 等表现层不播放受击爆发粒子（DoT/中毒等由结算方置位；闪白/抖动仍可保留）。
+var suppress_hit_particles: bool = false
 
 func _init(_amount: float = 0.0, _source: Node = null, _damage_type: DamageType.Type = DamageType.Type.PHYSICAL, _knockback: float = 0.0, _direction: Vector2 = Vector2.ZERO, _hit_effect: HitEffectData = null) -> void:
 	self.amount = _amount

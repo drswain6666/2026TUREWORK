@@ -11,7 +11,6 @@
 [node name="EnemySummonAbility" type="Node" unique_id=1033223031]
 script = ExtResource("1_ab")
 stats = ExtResource("2_stats")
-auto_trigger_for_ai = true
 
 [node name="AbilityAnimationRunner" type="Node" parent="." unique_id=857031212]
 script = ExtResource("4_anim")

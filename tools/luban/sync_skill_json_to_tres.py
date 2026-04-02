@@ -80,6 +80,19 @@ def _normalize_skill_type(raw: str) -> str:
     return "active_skill"
 
 
+def _normalize_range_authority(raw) -> str:
+    if raw is None:
+        return "cast"
+    if isinstance(raw, (int, float)) and abs(float(raw)) < 1e-9:
+        return "cast"
+    value = str(raw).strip().lower()
+    if value in ("", "0", "0.0"):
+        return "cast"
+    if value in {"cast", "hitbox"}:
+        return value
+    return "cast"
+
+
 def _as_bool(raw, default: bool = False) -> bool:
     if isinstance(raw, bool):
         return raw
@@ -267,6 +280,8 @@ def _sync_one_stats_tres(stats_path: Path, row: dict, inspector_growth_mode: boo
     updated = _remove_line(updated, "sustained_open_min_energy")
     updated = _replace_line(updated, "tracking_range", str(float(row.get("tracking_range", 0.0))))
     updated = _replace_line(updated, "ability_range", str(float(row.get("ability_range", 0.0))))
+    ra = _normalize_range_authority(row.get("range_authority", "cast"))
+    updated = _replace_line(updated, "range_authority", f"&\"{_escape_gd_string(ra)}\"")
     updated = _replace_line(updated, "inspector_growth_mode", "true" if inspector_growth_mode else "false")
     updated = sync_texture_icon_in_tres(updated, str(row.get("icon_path", "")))
     updated = _apply_damage_and_params_from_excel_json(updated, row_for_params)

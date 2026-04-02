@@ -16,7 +16,7 @@ windup_duration = 0.15
 active_duration = 0.1
 recovery_duration = 0.25
 tracking_range = 1200.0
-ability_range = 400.0
+ability_range = 0.0
 parameters = {}
 level_stats = {1: ExtResource("lvl_sync_1")}
 
@@ -35,3 +35,5 @@ energy_cost = 0.0
 sustained_energy_drain_per_second = 0.0
 
 sustained_energy_drain_per_basic_attack = 0.0
+
+range_authority = &"cast"

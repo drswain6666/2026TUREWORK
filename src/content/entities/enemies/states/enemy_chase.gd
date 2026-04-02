@@ -69,8 +69,11 @@ func physics_update(delta: float) -> void:
 	if dist_sq <= attack_range * attack_range:
 		# 进攻击态前先对准目标，避免上一帧寻路方向与玩家方位不一致导致连续数次挥空朝向
 		Enemy.face_toward_target(entity, target)
-		fsm.change_state("attack")
-		return
+		# 扇形等形状：径向进圆不等于落在判定多边形内，须与 HitboxSpawner footprint 一致再切攻击
+		if _ability_controller.is_basic_attack_target_within_hitbox_footprint(target):
+			fsm.change_state("attack")
+			return
+		# 仍在射程圆内但未进 footprint 时继续下面寻路微移，避免原地卡住
 
 	# 2. 寻路/移动逻辑：追击该目标
 	if _pathfinding:

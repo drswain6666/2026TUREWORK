@@ -25,8 +25,8 @@ icon = ExtResource("0_icon")
 description = "投掷手雷造成范围伤害；被动：普攻击杀触发周围 AOE。"
 cooldown = 2.0
 energy_cost = 11.0
-tracking_range = 200.0
-ability_range = 200.0
+tracking_range = 170.0
+ability_range = 170.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 parameters = {}
 "高级属性/战斗通用/击退力度" = 0.0
@@ -60,3 +60,5 @@ sustained_energy_drain_per_second = 0.0
 sustained_energy_drain_per_basic_attack = 0.0
 
 inspector_growth_mode = false
+
+range_authority = &"cast"

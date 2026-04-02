@@ -102,6 +102,10 @@ enum StackBehavior {
 ## 特效场景（应用时生成）。
 @export var vfx_scene: PackedScene
 
+## 导表写入的 VFX 场景路径（`res://...tscn`）。
+## [br]`.tres` 中 [member vfx_scene] 常为字符串，运行时未必映射为 [PackedScene]；[DurationVFXEffect] 会优先用本路径 [method ResourceLoader.load]。
+@export var vfx_scene_path: String = ""
+
 ## 特效相对目标的偏移（同一 Buff 给不同角色可配不同偏移）。
 @export var vfx_offset: Vector2 = Vector2.ZERO
 
@@ -126,6 +130,19 @@ enum StackBehavior {
 
 ## 自定义飘字颜色（留空使用默认颜色）
 @export var float_text_color: Color = Color(-1, -1, -1, -1)
+
+
+## 解析持续型 Buff VFX 用的 [PackedScene]（与 [DurationVFXEffect] 一致）。
+func resolve_duration_vfx_packed_scene() -> PackedScene:
+	if vfx_scene != null:
+		return vfx_scene
+	var path: String = vfx_scene_path.strip_edges()
+	if path.is_empty():
+		return null
+	if not ResourceLoader.exists(path):
+		return null
+	var loaded: Resource = load(path)
+	return loaded as PackedScene
 
 
 ## 获取飘字显示文本

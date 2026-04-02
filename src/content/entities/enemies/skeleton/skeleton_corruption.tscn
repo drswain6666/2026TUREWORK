@@ -42,7 +42,7 @@ shader_parameter/recolor_enabled = true
 shader_parameter/recolor_hue_shift = 0.28
 shader_parameter/recolor_saturation_mul = 1.15
 shader_parameter/recolor_value_mul = 0.95
-shader_parameter/recolor_tint = Color(0.75, 1, 0.82, 1)
+shader_parameter/recolor_tint = Color(0.3019608, 1, 0.49803922, 1)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_a1c0t"]
 atlas = ExtResource("18_j4od4")
@@ -377,9 +377,8 @@ friction = 300.0
 [node name="CCComponent" type="Node" parent="Components" unique_id=277001001]
 script = ExtResource("25_cc_comp")
 
-[node name="AbilityController" type="Node" parent="Components" unique_id=1930373327 node_paths=PackedStringArray("passive_ability")]
+[node name="AbilityController" type="Node" parent="Components" unique_id=1930373327]
 script = ExtResource("5_d7bxq")
-passive_ability = NodePath("")
 metadata/_custom_type_script = "uid://cp6ya7fsfvppx"
 
 [node name="SkeletonStash" parent="Components/AbilityController" unique_id=1867471565 instance=ExtResource("6_lm2m6")]

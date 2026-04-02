@@ -43,7 +43,7 @@ shader_parameter/recolor_enabled = true
 shader_parameter/recolor_hue_shift = 0.12
 shader_parameter/recolor_saturation_mul = 1.3
 shader_parameter/recolor_value_mul = 1.12
-shader_parameter/recolor_tint = Color(1, 0.92, 0.65, 1)
+shader_parameter/recolor_tint = Color(1, 0.85882354, 0.3882353, 1)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_a1c0t"]
 atlas = ExtResource("18_j4od4")
@@ -378,9 +378,8 @@ friction = 300.0
 [node name="CCComponent" type="Node" parent="Components" unique_id=947913564]
 script = ExtResource("25_cc_comp")
 
-[node name="AbilityController" type="Node" parent="Components" unique_id=538972690 node_paths=PackedStringArray("passive_ability")]
+[node name="AbilityController" type="Node" parent="Components" unique_id=538972690]
 script = ExtResource("5_d7bxq")
-passive_ability = NodePath("")
 metadata/_custom_type_script = "uid://cp6ya7fsfvppx"
 
 [node name="FireballAbility" parent="Components/AbilityController" unique_id=845863747 instance=ExtResource("6_lm2m6")]

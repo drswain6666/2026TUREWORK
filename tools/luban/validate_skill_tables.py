@@ -29,6 +29,7 @@ REQUIRED_BASE_COLUMNS = [
     "energy_cost",
     "tracking_range",
     "ability_range",
+    "range_authority",
     "stats_path",
     "ability_scene_path",
     "damage_strategy_json",
@@ -59,6 +60,8 @@ VALID_SKILL_TYPES = {
     "sustained_skill",
 }
 
+VALID_RANGE_AUTHORITIES = frozenset({"cast", "hitbox"})
+
 
 def _header_map(ws) -> dict[str, int]:
     return {
@@ -79,6 +82,18 @@ def _as_str(value: Any) -> str:
     if value is None:
         return ""
     return str(value).strip()
+
+
+def _normalize_range_authority_cell(value: Any) -> str:
+    """Excel 可能把空列或误填写成数字 0；与导表脚本一致，默认视为 cast。"""
+    if value is None:
+        return "cast"
+    if isinstance(value, (int, float)) and abs(float(value)) < 1e-9:
+        return "cast"
+    s = str(value).strip().lower()
+    if s in ("", "0", "0.0"):
+        return "cast"
+    return s
 
 
 def _parse_bool(value: Any) -> bool:
@@ -258,6 +273,19 @@ def validate_skill_base(base_path: Path) -> tuple[set[str], dict[str, str], list
             )
         else:
             skill_type_by_id[skill_id] = skill_type
+        ra = _normalize_range_authority_cell(ws.cell(row=row, column=cols["range_authority"]).value)
+        if ra not in VALID_RANGE_AUTHORITIES:
+            _err(
+                errors,
+                "skill_base.xlsx",
+                row,
+                "range_authority",
+                f"invalid value: {ra!r} (allowed: cast, hitbox)",
+                skill_id=skill_id,
+                value=ws.cell(row=row, column=cols["range_authority"]).value,
+                col_index=cols["range_authority"],
+                hint="cast=表定 ability_range；hitbox=HitboxSpawner 几何推导",
+            )
         if _as_str(ws.cell(row=row, column=cols["stats_path"]).value) == "":
             _err(
                 errors,

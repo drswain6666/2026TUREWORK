@@ -282,6 +282,10 @@ func _show_buff_float_text(buff_data: BuffData) -> void:
 	if buff_data.buff_type == BuffData.BuffType.HIDDEN:
 		return
 	
+	# 玩家实体不显示减益飘字（状态由 Buff 条等 UI 表现）
+	if buff_data.buff_type == BuffData.BuffType.DEBUFF and is_instance_valid(_owner) and _owner.is_in_group("character"):
+		return
+	
 	# 获取实体位置
 	if not is_instance_valid(_owner):
 		return

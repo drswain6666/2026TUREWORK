@@ -13,6 +13,7 @@
     <var name="energy_cost" type="float" />
     <var name="tracking_range" type="float" />
     <var name="ability_range" type="float" />
+    <var name="range_authority" type="string" />
     <var name="icon_path" type="string" />
     <var name="stats_path" type="string" />
     <var name="ability_scene_path" type="string" />

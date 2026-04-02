@@ -6,7 +6,7 @@
 ## [b]功能特性：[/b]
 ## [br]• 可配置伤害间隔和伤害量
 ## [br]• 支持堆叠层数倍增
-## [br]• DoT 伤害无击退和打击特效
+## [br]• DoT 无击退；无 HitEffectData，并置 [member DamageData.suppress_hit_particles] 以跳过受击爆发粒子
 ## [br][br]
 ## [b]配置示例（中毒）：[/b]
 ## [codeblock]
@@ -18,7 +18,7 @@
 ## [b]伤害特点：[/b]
 ## [br]• 无方向（direction = Vector2.ZERO）
 ## [br]• 无击退（knockback_force = 0）
-## [br]• 无打击特效（hit_effect = null）
+## [br]• hit_effect = null 且 suppress_hit_particles = true（闪白/抖动仍可由 EntityVisual 默认处理）
 ## @tutorial(Buff系统指南): res://学习报告/系统指南/Buff系统指南.md
 class_name DamageOverTimeEffect
 extends BuffEffect
@@ -78,6 +78,7 @@ func _deal_damage(context: BuffContext) -> void:
 	damage_data.direction = Vector2.ZERO
 	damage_data.knockback_force = 0.0
 	damage_data.hit_effect = null
+	damage_data.suppress_hit_particles = true
 	
 	target.apply_damage(final_damage, damage_data)
 

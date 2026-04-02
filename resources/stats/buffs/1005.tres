@@ -1,12 +1,14 @@
 [gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://cpv21qmllv0ap"]
-
 [ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1264.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_effect_base"]
 [ext_resource type="Script" uid="uid://bb6wyx33gwukq" path="res://src/framework/buffs/effects/heal_over_time_effect.gd" id="3_hot_effect"]
 
-[sub_resource type="Resource" id="hot_effect"]
+[sub_resource type="Resource" id="sb_e0"]
 script = ExtResource("3_hot_effect")
+heal_per_tick = 5
+tick_interval = 2
+scale_with_stacks = false
 
 [resource]
 script = ExtResource("1_buff_data")
@@ -18,7 +20,7 @@ icon_path = "res://assets/icon/Separated Files/64x64/fc1264.png"
 buff_type = 2
 duration = -1
 is_dispellable = false
-effects = Array[ExtResource("2_effect_base")]([SubResource("hot_effect")])
+effects = Array[ExtResource("2_effect_base")]([SubResource("sb_e0")])
 float_text_content = "坚韧"
 
 max_stacks = 1
@@ -40,3 +42,5 @@ vfx_scale = Vector2(1, 1)
 sfx_apply = ""
 
 sfx_remove = ""
+
+vfx_scene_path = ""

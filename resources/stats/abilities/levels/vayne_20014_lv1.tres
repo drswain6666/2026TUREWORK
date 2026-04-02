@@ -12,7 +12,7 @@ description = "击退最近的敌人"
 cooldown = 2.0
 energy_cost = 90.0
 tracking_range = 0.0
-ability_range = 200.0
+ability_range = 0.0
 parameters = {}
 "高级属性/战斗通用/击退力度" = 80.0
 "高级属性/范围与速度/通用半径" = 50.0
@@ -45,3 +45,5 @@ sustained_energy_drain_per_second = 0.0
 sustained_energy_drain_per_basic_attack = 0.0
 
 inspector_growth_mode = false
+
+range_authority = &"cast"

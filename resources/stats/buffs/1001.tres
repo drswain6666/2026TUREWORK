@@ -1,23 +1,31 @@
 [gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://11b1ujvlsaya"]
-
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc673.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_base_effect"]
 [ext_resource type="Script" uid="uid://bwti6folwghnm" path="res://src/framework/buffs/effects/damage_over_time_effect.gd" id="3_dot_effect"]
+[ext_resource type="Script" uid="uid://cv4046td28hqk" path="res://src/framework/buffs/effects/duration_vfx_effect.gd" id="4_vfx_effect"]
 
-[sub_resource type="Resource" id="effect_poison"]
+[sub_resource type="Resource" id="sb_e0"]
 script = ExtResource("3_dot_effect")
+damage_per_tick = 5
+tick_interval = 1
+scale_with_stacks = true
+
+[sub_resource type="Resource" id="sb_e1"]
+script = ExtResource("4_vfx_effect")
 
 [resource]
 script = ExtResource("1_buff_data")
 buff_id = &"1001"
 buff_name = "中毒"
+icon = ExtResource("0_icon")
 description = "每秒受到5点伤害"
 buff_type = 1
 duration = 3
-effects = Array[ExtResource("2_base_effect")]([SubResource("effect_poison")])
+effects = Array[ExtResource("2_base_effect")]([SubResource("sb_e0"), SubResource("sb_e1")])
 float_text_content = "中毒"
 
-icon_path = ""
+icon_path = "res://assets/icon/Separated Files/64x64/fc673.png"
 
 max_stacks = 1
 
@@ -31,9 +39,11 @@ float_text_animation = ""
 
 float_text_color = Color(-1, -1, -1, -1)
 
-vfx_scene = ""
+vfx_scene = "res://src/content/vfx/poison_debuff_particles.tscn"
 
-vfx_offset = Vector2(0, 0)
+vfx_scene_path = "res://src/content/vfx/poison_debuff_particles.tscn"
+
+vfx_offset = Vector2(0, -20)
 
 vfx_scale = Vector2(1, 1)
 
