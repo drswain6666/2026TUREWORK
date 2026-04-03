@@ -142,6 +142,9 @@
 | `upgrade_cost_constant` | int | 每次升级消耗技能点相关常量。 |
 | `initial_skill_points` | int | 开局可用技能点。 |
 | `skill_points_per_level` | int | 英雄每升一级给多少技能点。 |
+| `attribute_select_unlock_level` | int | 达到该**玩家等级**后才弹出属性 3 选 1；`0` 表示始终可触发（以程序为准）。 |
+
+**属性随机池**不在本目录，见 **`../attribute/README.md`**（`attribute_pool.xlsx`，与技能表共用 `gen_skill.bat` 导出）。
 
 ---
 
@@ -176,5 +179,5 @@
 
 ## 导表与迁移
 
-- 改 `tables/abilities/*.xlsx` 后：`tools/luban/gen_skill.bat` 或统一 `run_all_export.bat`。
+- 改 `tables/abilities/*.xlsx` 或 **`tables/attribute/*.xlsx`** 后：`tools/luban/gen_skill.bat` 或统一 `run_all_export.bat`。
 - 从旧版表结构迁移：`python tools/luban/migrate_skill_base_layout.py`（若脚本仍会生成备份文件，确认无误后可自行删除备份）。

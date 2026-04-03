@@ -26,6 +26,17 @@ static func grant_skill_points(controller: AbilityController, points: int) -> vo
 	recompute_upgrade_states(controller, true)
 
 
+static func try_spend_skill_points(controller: AbilityController, amount: int) -> bool:
+	if amount <= 0:
+		return true
+	if controller.available_skill_points < amount:
+		return false
+	controller.available_skill_points = maxi(0, controller.available_skill_points - amount)
+	ProgressionEventBus.emit_skill_points_changed(controller.entity, controller.available_skill_points)
+	recompute_upgrade_states(controller, true)
+	return true
+
+
 static func try_upgrade_skill(controller: AbilityController, skill_id: StringName) -> bool:
 	if skill_id.is_empty() or not controller._skill_states.has(skill_id):
 		return false
@@ -141,11 +152,23 @@ static func build_skill_states(controller: AbilityController) -> void:
 static func recompute_upgrade_states(controller: AbilityController, should_emit: bool) -> void:
 	var any_can_upgrade: bool = false
 	var need_cost: int = maxi(0, controller.upgrade_cost_constant)
+	var skill_repo: Node = controller._get_skill_repository()
+	var owner_id: String = ""
+	if controller.entity != null and controller.entity.stats != null:
+		owner_id = String(controller.entity.stats.profession_id)
 	for skill_id in controller._skill_states.keys():
 		var state: Dictionary = controller._skill_states[skill_id]
 		var current_skill_level: int = int(state.get("current_level", 0))
 		var skill_max_level: int = int(state.get("max_level", 1))
-		var can_upgrade: bool = current_skill_level < skill_max_level and controller.available_skill_points >= need_cost
+		var min_learn: int = 0
+		if skill_repo != null and skill_repo.has_method("get_skill_min_learn_level"):
+			min_learn = skill_repo.get_skill_min_learn_level(owner_id, skill_id)
+		var level_ok: bool = min_learn <= 0 or controller.entity == null or controller.entity.current_level >= min_learn
+		var can_upgrade: bool = (
+			current_skill_level < skill_max_level
+			and controller.available_skill_points >= need_cost
+			and level_ok
+		)
 		state["can_upgrade"] = can_upgrade
 		controller._skill_states[skill_id] = state
 		any_can_upgrade = any_can_upgrade or can_upgrade

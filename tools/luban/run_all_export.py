@@ -37,7 +37,7 @@ SYSTEM_RULES = [
     },
     {
         "name": "skill",
-        "excel_prefixes": ["tables/abilities/"],
+        "excel_prefixes": ["tables/abilities/", "tables/attribute/"],
         "command": ["cmd", "/c", "tools\\luban\\gen_skill.bat"],
     },
     {

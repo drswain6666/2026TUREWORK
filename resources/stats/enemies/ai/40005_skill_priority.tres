@@ -9,7 +9,13 @@ skill_id = &"20002"
 priority = 100
 enabled = true
 
+[sub_resource type="Resource" id="Entry_1"]
+script = ExtResource("2_entry")
+skill_id = &"20002"
+priority = 100
+enabled = true
+
 [resource]
 script = ExtResource("1_profile")
 monster_id = 40005
-entries = [SubResource("Entry_0")]
+entries = [SubResource("Entry_0"), SubResource("Entry_1")]

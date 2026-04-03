@@ -6,8 +6,10 @@
 [ext_resource type="PackedScene" uid="uid://bxm4n8k2p0q1r" path="res://src/ui/battle_hud/bottom_main_hud/bottom_main_hud.tscn" id="5_bottom_main"]
 [ext_resource type="PackedScene" uid="uid://orl8u3sphcw4" path="res://src/ui/battle_hud/components/buff_bar/buff_bar.tscn" id="6_buff_bar"]
 [ext_resource type="PackedScene" uid="uid://bsa3idlfo5o1" path="res://src/ui/common_components/shadow_text_button/shadow_text_button.tscn" id="7_shadow_text_button"]
-[ext_resource type="PackedScene" path="res://src/ui/battle_hud/components/inventory/item_tooltip/item_tooltip.tscn" id="10_item_tooltip"]
+[ext_resource type="PackedScene" uid="uid://d3og0ovfds1vc" path="res://src/ui/battle_hud/components/inventory/item_tooltip/item_tooltip.tscn" id="10_item_tooltip"]
 [ext_resource type="PackedScene" uid="uid://djnjxcynifwk8" path="res://src/ui/battle_hud/components/inventory_bag_window/inventory_bag_window.tscn" id="11_inv_bag"]
+[ext_resource type="PackedScene" uid="uid://blitbjreh3yhc" path="res://src/ui/attribute_select/attribute_select_ui.tscn" id="12_attr_select"]
+[ext_resource type="PackedScene" uid="uid://cotumtq7hvu4g" path="res://src/ui/battle_hud/components/corruption_panel/corruption_panel.tscn" id="13_corruption"]
 
 [node name="BattleHUD" type="CanvasLayer" unique_id=1642506468 node_paths=PackedStringArray("fps_label", "spell_bar", "inventory_panel", "inventory_bag_window", "item_tooltip_panel", "screen_transition", "timer_label", "exp_bar", "level_inline_label", "exp_text_label", "stats_panel", "player_vitals_panel", "upgrade_hint_label", "next_wave_panel", "next_wave_label", "next_wave_button")]
 layer = 100
@@ -29,6 +31,9 @@ next_wave_panel = NodePath("Control/NextWavePanel")
 next_wave_label = NodePath("Control/NextWavePanel/PanelContainer/VBoxContainer/NextWaveLabel")
 next_wave_button = NodePath("Control/NextWavePanel/PanelContainer/VBoxContainer/StartNextWaveButton")
 
+[node name="AttributeSelectUI" parent="." unique_id=1175021608 instance=ExtResource("12_attr_select")]
+visible = false
+
 [node name="Control" type="Control" parent="." unique_id=1430830075]
 layout_mode = 3
 anchors_preset = 15
@@ -41,10 +46,10 @@ theme = ExtResource("2_pixel_theme")
 
 [node name="UpgradeHintLabel" type="Label" parent="Control" unique_id=641217694]
 layout_mode = 0
-offset_left = 599.0
-offset_top = 753.0
-offset_right = 1827.0
-offset_bottom = 809.0
+offset_left = 576.0
+offset_top = 768.0
+offset_right = 1804.0
+offset_bottom = 824.0
 theme_type_variation = &"Label_36"
 text = "升级！+1"
 horizontal_alignment = 1
@@ -57,10 +62,10 @@ anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 0.0
 anchor_bottom = 0.0
-offset_left = 549.0
-offset_top = 870.0
-offset_right = 1447.0
-offset_bottom = 1065.0
+offset_left = 382.0
+offset_top = 871.0
+offset_right = 1594.0
+offset_bottom = 1078.0
 grow_horizontal = 1
 grow_vertical = 1
 
@@ -74,6 +79,7 @@ theme_type_variation = &"Label_36"
 text = "FPS: 60"
 
 [node name="TimerLabel" type="Label" parent="Control" unique_id=79192600]
+visible = false
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -83,11 +89,19 @@ offset_top = 26.0
 offset_right = 132.0
 offset_bottom = 72.0
 grow_horizontal = 2
-theme_type_variation = &"Label_28"
+theme_type_variation = &"Label_36"
 text = "Time: 0"
 horizontal_alignment = 1
 
+[node name="CorruptionPanel" parent="Control" unique_id=2000936411 instance=ExtResource("13_corruption")]
+layout_mode = 1
+offset_left = -1196.0
+offset_top = 72.0
+offset_right = -816.0
+offset_bottom = 152.0
+
 [node name="TargetInfoPanel" parent="Control" unique_id=1363696829 instance=ExtResource("4_target_panel")]
+visible = false
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -105,28 +119,15 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -431.0
-offset_top = -266.0
-offset_right = -231.0
-offset_bottom = -210.0
+offset_left = -606.0
+offset_top = -264.0
+offset_right = -406.0
+offset_bottom = -208.0
 grow_horizontal = 2
 grow_vertical = 0
 
-[node name="PauseBtn" parent="Control" unique_id=884061478 instance=ExtResource("7_shadow_text_button")]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -159.0
-offset_top = 20.0
-offset_right = -19.0
-offset_bottom = 70.0
-grow_horizontal = 0
-display_text = "Pause"
-shadow_offset = Vector2(3, 3)
-text_theme_type_variation = &"Label_20"
-
 [node name="InventoryBagWindow" parent="Control" unique_id=2000000011 instance=ExtResource("11_inv_bag")]
+visible = false
 layout_mode = 0
 offset_right = 8.0
 offset_bottom = 8.0
@@ -198,5 +199,3 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 0)
-
-[connection signal="pressed" from="Control/PauseBtn" to="." method="_on_pause_btn_pressed"]

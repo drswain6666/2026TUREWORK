@@ -7,8 +7,12 @@ extends RefCounted
 
 static func begin_level(scene: PlayScene) -> void:
 	scene.set_level_ended(false)
+	var progression: LevelProgressionRuntime = LevelProgressionRuntime.new()
+	scene.get_session_state().level_progression = progression
 	var level_manager: Node = scene.get_level_manager()
 	if level_manager:
+		if level_manager.has_method("set_level_progression"):
+			level_manager.set_level_progression(progression)
 		bind_level_manager_signals(scene)
 		var started: bool = level_manager.start_level()
 		if not started:

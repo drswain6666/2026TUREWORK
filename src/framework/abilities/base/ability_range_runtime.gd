@@ -40,6 +40,7 @@ static func get_basic_attack_range_extension_pixels(controller: AbilityControlle
 
 static func invalidate_basic_attack_range_cache(controller: AbilityController) -> void:
 	controller._basic_attack_range_cache_valid = false
+	controller.invalidate_ability_target_cache()
 
 
 static func schedule_sensor_range_sync_deferred(controller: AbilityController) -> void:
@@ -151,6 +152,18 @@ static func get_basic_attack_tracking_range(controller: AbilityController) -> fl
 	return controller._cached_basic_attack_tracking_range
 
 
+static func _should_cache_enemy_targets(controller: AbilityController) -> bool:
+	return controller.entity is Enemy
+
+
+static func _begin_enemy_target_cache_frame(controller: AbilityController) -> void:
+	var frame: int = Engine.get_physics_frames()
+	if controller._ability_target_cache_physics_frame == frame:
+		return
+	controller._ability_target_cache_physics_frame = frame
+	controller._ability_target_cache.clear()
+
+
 static func get_basic_attack_target(controller: AbilityController) -> Node:
 	var targets: Array = get_ability_targets(controller, controller.basic_attack)
 	if targets.size() > 0 and targets[0] is CharacterBody2D:
@@ -206,17 +219,29 @@ static func get_ability_targets(controller: AbilityController, ability: Ability)
 	if not ability:
 		return []
 
+	var use_enemy_cache: bool = _should_cache_enemy_targets(controller)
+	var cache_key: int = 0
+	if use_enemy_cache:
+		_begin_enemy_target_cache_frame(controller)
+		cache_key = ability.get_instance_id()
+		if controller._ability_target_cache.has(cache_key):
+			return controller._ability_target_cache[cache_key] as Array
+
+	var targets: Array = []
 	var searcher: AbilityTargetSearcher = ability.get_target_searcher()
 	if searcher:
 		var context := AbilityContext.new(controller.entity, ability)
-		return searcher.search_targets(context)
+		targets = searcher.search_targets(context)
+	else:
+		var sensor: SensorComponent = controller.entity.get_component(SensorComponent) as SensorComponent
+		if sensor:
+			var target: CharacterBody2D = sensor.get_nearest_enemy()
+			if target:
+				targets = [target]
 
-	var sensor: SensorComponent = controller.entity.get_component(SensorComponent) as SensorComponent
-	if sensor:
-		var target: CharacterBody2D = sensor.get_nearest_enemy()
-		if target:
-			return [target]
-	return []
+	if use_enemy_cache:
+		controller._ability_target_cache[cache_key] = targets
+	return targets
 
 
 static func get_caster_physics_position(controller: AbilityController) -> Vector2:

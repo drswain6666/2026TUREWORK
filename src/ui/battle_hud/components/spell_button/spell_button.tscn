@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dy72ixgmeu7pt" path="res://src/ui/battle_hud/components/spell_button/spell_button.gd" id="2_7lo0i"]
 [ext_resource type="Texture2D" uid="uid://xf06roos7xwv" path="res://assets/ui/pixel_quest_ui_vol3/Panels/Panels/F_UI_Panel_A.png" id="2_iot7v"]
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="3_pixel_theme"]
+[ext_resource type="PackedScene" uid="uid://brr8e8tplesch" path="res://src/ui/battle_hud/components/attribute_upgrade_button/attribute_upgrade_button.tscn" id="4_attr_upgrade_btn"]
 
 [sub_resource type="Shader" id="Shader_passive_ring"]
 code = "shader_type canvas_item;
@@ -161,7 +162,7 @@ text = "0"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="UpgradeButton" type="Button" parent="." unique_id=120070611]
+[node name="UpgradeButton" parent="." unique_id=120070611 instance=ExtResource("4_attr_upgrade_btn")]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -174,8 +175,7 @@ offset_right = 28.0
 offset_bottom = -74.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_type_variation = &"ButtonMiniAccent"
-text = "▲"
+attribute_entry_enabled = false
 
 [node name="LevelDotsLabel" type="Label" parent="." unique_id=448210632]
 layout_mode = 1

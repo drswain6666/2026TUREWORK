@@ -45,6 +45,8 @@ func _setup_collision_identity() -> void:
 		CombatEventBus.play_cast_ability.connect(_handle_ability)
 	if not CombatEventBus.request_upgrade_skill.is_connected(_handle_upgrade_skill):
 		CombatEventBus.request_upgrade_skill.connect(_handle_upgrade_skill)
+	if not CombatEventBus.request_attribute_select.is_connected(_handle_request_attribute_select):
+		CombatEventBus.request_attribute_select.connect(_handle_request_attribute_select)
 	
 	# 连接生命值变化到全局信号
 	if not health_changed.is_connected(_on_health_changed_bus_sync):
@@ -62,6 +64,8 @@ func _exit_tree() -> void:
 		CombatEventBus.play_cast_ability.disconnect(_handle_ability)
 	if CombatEventBus.request_upgrade_skill.is_connected(_handle_upgrade_skill):
 		CombatEventBus.request_upgrade_skill.disconnect(_handle_upgrade_skill)
+	if CombatEventBus.request_attribute_select.is_connected(_handle_request_attribute_select):
+		CombatEventBus.request_attribute_select.disconnect(_handle_request_attribute_select)
 	if health_changed.is_connected(_on_health_changed_bus_sync):
 		health_changed.disconnect(_on_health_changed_bus_sync)
 
@@ -74,3 +78,9 @@ func _handle_upgrade_skill(target_entity: Node, skill_id: StringName) -> void:
 	if target_entity != self:
 		return
 	try_upgrade_skill(skill_id)
+
+
+func _handle_request_attribute_select(target_entity: Node) -> void:
+	if target_entity != self:
+		return
+	AttributeProgressionRuntime.try_open_attribute_select(self)

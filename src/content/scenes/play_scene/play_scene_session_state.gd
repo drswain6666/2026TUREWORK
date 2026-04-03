@@ -9,3 +9,4 @@ var current_character: Node = null
 var hero_select_ui: Control = null
 var level_ended: bool = false
 var world_items: PlaySceneWorldItems = null
+var level_progression: LevelProgressionRuntime = null

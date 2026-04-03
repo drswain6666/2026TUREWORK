@@ -11,6 +11,7 @@ var enemy_stats: EnemyStats:
 var character: Node2D
 ## 避免 [method _physics_process] 每帧 [method get_component](FiniteStateMachine)
 var _fsm_cached: FiniteStateMachine = null
+var _enemy_body_collision_enabled: bool = true
 
 ## 限频更新寻路目标，避免每帧重算路径造成性能尖峰
 var _last_path_update_time: float = 0.0
@@ -57,24 +58,28 @@ func _apply_skill_priority_profile_from_stats() -> void:
 
 
 ## 配置敌人碰撞层与传感器掩码。
+func set_enemy_body_collision_enabled(enabled: bool) -> void:
+	if _enemy_body_collision_enabled == enabled:
+		return
+	_enemy_body_collision_enabled = enabled
+	_refresh_enemy_collision_mask()
+
+
+func _refresh_enemy_collision_mask() -> void:
+	var flying: bool = enemy_stats != null and int(enemy_stats.movement_type) == int(EnemyStats.MovementType.FLYING)
+	var mask_layers: Array[int] = [CollisionConfig.LAYER_CHARACTER]
+	if not flying:
+		mask_layers.append(CollisionConfig.LAYER_WORLD)
+	if _enemy_body_collision_enabled:
+		mask_layers.append(CollisionConfig.LAYER_ENEMY)
+	collision_mask = CollisionConfig.mask(mask_layers)
+
+
 func _setup_collision_identity() -> void:
 	# 怪物身份：第 4 格
 	collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
 	
-	var flying: bool = enemy_stats != null and int(enemy_stats.movement_type) == int(EnemyStats.MovementType.FLYING)
-	if flying:
-		# 飞行：不碰撞地形，仍与单位碰撞以防完全重叠
-		collision_mask = CollisionConfig.mask([
-			CollisionConfig.LAYER_ENEMY,
-			CollisionConfig.LAYER_CHARACTER
-		])
-	else:
-		# 地面：被墙阻挡，且被其他怪物阻挡防止堆叠，可被角色阻挡
-		collision_mask = CollisionConfig.mask([
-			CollisionConfig.LAYER_WORLD,
-			CollisionConfig.LAYER_ENEMY,
-			CollisionConfig.LAYER_CHARACTER
-		])
+	_refresh_enemy_collision_mask()
 	
 	# 怪物的传感器视力：看英雄(2)
 	var sensor = get_component(SensorComponent)

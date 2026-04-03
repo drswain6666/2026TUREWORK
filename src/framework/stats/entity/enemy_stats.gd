@@ -29,3 +29,5 @@ enum MovementType {
 @export_group("奖励")
 ## 击杀奖励经验（用于成长系统）
 @export var exp_reward: int = 0
+## 存活时贡献的地图感染度（场上求和）
+@export var corruption_value: float = 0.0

@@ -78,6 +78,7 @@ MONSTER_LEVEL_STAT_COLUMNS: list[str] = [
     "health_regen_per_second",
     "attack_range_points",
     "exp_reward",
+    "corruption_value",
 ]
 
 
@@ -192,17 +193,17 @@ def main() -> int:
     errors.extend(e)
     level_wave_rows, e = _collect_rows(
         cfg_levels / "level_wave.xlsx",
-        ["level_id", "wave_id", "wave_index", "timeline_mode"],
+        ["level_id", "wave_id", "priority", "pool_id", "draw_count"],
     )
     errors.extend(e)
-    level_batch_rows, e = _collect_rows(
-        cfg_levels / "level_batch.xlsx",
-        ["wave_id", "batch_id", "batch_order", "batch_mode"],
+    level_pool_rows, e = _collect_rows(
+        cfg_levels / "level_monster_pool_entry.xlsx",
+        ["pool_id", "entry_id", "weight", "group_id"],
     )
     errors.extend(e)
     level_group_rows, e = _collect_rows(
         cfg_levels / "level_monster_group.xlsx",
-        ["batch_id", "group_id", "monster_id", "spawn_count"],
+        ["group_id", "entry_id", "monster_id", "spawn_count"],
     )
     errors.extend(e)
     level_spawn_rows, e = _collect_rows(
@@ -306,48 +307,89 @@ def main() -> int:
             _err(errors, "level_base.xlsx", rid, "level_id", str(ex))
 
     wave_ids: set[int] = set()
-    wave_level_links: dict[int, int] = {}
+    wave_pool_links: dict[int, tuple[int, int]] = {}
     for row in level_wave_rows:
         rid = row["__row"]
         try:
             lid = _as_int(row.get("level_id"))
             wid = _as_int(row.get("wave_id"))
+            pool_id = _as_int(row.get("pool_id"))
             if lid not in level_ids:
                 _err(errors, "level_wave.xlsx", rid, "level_id", "not found in level_base.xlsx")
             if wid in wave_ids:
                 _err(errors, "level_wave.xlsx", rid, "wave_id", "duplicate wave_id")
+            if pool_id <= 0:
+                _err(errors, "level_wave.xlsx", rid, "pool_id", "must be > 0")
             wave_ids.add(wid)
-            wave_level_links[wid] = lid
+            wave_pool_links[wid] = (pool_id, rid)
         except Exception as ex:
             _err(errors, "level_wave.xlsx", rid, "wave_id", str(ex))
 
-    batch_ids: set[int] = set()
-    batch_wave_links: dict[int, int] = {}
-    for row in level_batch_rows:
+    pool_ids: set[int] = set()
+    pool_entry_keys: set[tuple[int, int]] = set()
+    for row in level_pool_rows:
         rid = row["__row"]
         try:
-            wid = _as_int(row.get("wave_id"))
-            bid = _as_int(row.get("batch_id"))
-            if wid not in wave_ids:
-                _err(errors, "level_batch.xlsx", rid, "wave_id", "not found in level_wave.xlsx")
-            if bid in batch_ids:
-                _err(errors, "level_batch.xlsx", rid, "batch_id", "duplicate batch_id")
-            batch_ids.add(bid)
-            batch_wave_links[bid] = wid
+            pid = _as_int(row.get("pool_id"))
+            eid = _as_int(row.get("entry_id"))
+            gid = _as_int(row.get("group_id"))
+            if pid <= 0:
+                _err(errors, "level_monster_pool_entry.xlsx", rid, "pool_id", "must be > 0")
+            if eid <= 0:
+                _err(errors, "level_monster_pool_entry.xlsx", rid, "entry_id", "must be > 0")
+            if _as_int(row.get("weight", 0)) <= 0:
+                _err(errors, "level_monster_pool_entry.xlsx", rid, "weight", "must be > 0")
+            if gid <= 0:
+                _err(errors, "level_monster_pool_entry.xlsx", rid, "group_id", "must be > 0")
+            key = (pid, eid)
+            if key in pool_entry_keys:
+                _err(errors, "level_monster_pool_entry.xlsx", rid, "entry_id", "duplicate pool_id+entry_id")
+            pool_entry_keys.add(key)
+            pool_ids.add(pid)
         except Exception as ex:
-            _err(errors, "level_batch.xlsx", rid, "batch_id", str(ex))
+            _err(errors, "level_monster_pool_entry.xlsx", rid, "pool_id", str(ex))
 
+    for wid, pair in wave_pool_links.items():
+        pid, rid = pair
+        if pid not in pool_ids:
+            _err(
+                errors,
+                "level_wave.xlsx",
+                rid,
+                "pool_id",
+                "wave_id=%d pool_id=%d not found in pool_entry table" % (wid, pid),
+            )
+
+    group_ids: set[int] = set()
+    group_entry_keys: set[tuple[int, int]] = set()
     for row in level_group_rows:
         rid = row["__row"]
         try:
-            bid = _as_int(row.get("batch_id"))
+            gid = _as_int(row.get("group_id"))
+            eid = _as_int(row.get("entry_id"))
             mid = _as_int(row.get("monster_id"))
-            if bid not in batch_ids:
-                _err(errors, "level_monster_group.xlsx", rid, "batch_id", "not found in level_batch.xlsx")
+            if gid <= 0:
+                _err(errors, "level_monster_group.xlsx", rid, "group_id", "must be > 0")
+            if eid <= 0:
+                _err(errors, "level_monster_group.xlsx", rid, "entry_id", "must be > 0")
+            gkey = (gid, eid)
+            if gkey in group_entry_keys:
+                _err(errors, "level_monster_group.xlsx", rid, "entry_id", "duplicate group_id+entry_id")
+            group_entry_keys.add(gkey)
+            group_ids.add(gid)
             if mid not in monster_ids:
                 _err(errors, "level_monster_group.xlsx", rid, "monster_id", "not found in monster_base.xlsx")
         except Exception as ex:
             _err(errors, "level_monster_group.xlsx", rid, "group_id", str(ex))
+
+    for row in level_pool_rows:
+        rid = row["__row"]
+        try:
+            gid = _as_int(row.get("group_id"))
+            if gid not in group_ids:
+                _err(errors, "level_monster_pool_entry.xlsx", rid, "group_id", "not found in level_monster_group.xlsx")
+        except Exception as ex:
+            _err(errors, "level_monster_pool_entry.xlsx", rid, "group_id", str(ex))
 
     for row in level_spawn_rows:
         rid = row["__row"]

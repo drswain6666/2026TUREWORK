@@ -5,12 +5,10 @@ extends PanelContainer
 const StatContainerScript = preload("res://src/framework/components/stat_container.gd")
 
 @export var ad_value_label: Label
-@export var ap_value_label: Label
 @export var armor_value_label: Label
-@export var mr_value_label: Label
 @export var attack_speed_value_label: Label
-@export var haste_value_label: Label
 @export var crit_value_label: Label
+@export var crit_damage_value_label: Label
 @export var move_speed_value_label: Label
 
 ## 当前角色及其属性容器引用（角色变化时重绑）
@@ -66,27 +64,20 @@ func _refresh_all() -> void:
 	var attack_speed: float = _character.get_stat(StatType.Type.ATTACK_SPEED)
 	var armor: float = _character.get_stat(StatType.Type.DEFENSE)
 	var crit_rate: float = _character.get_stat(StatType.Type.CRIT_RATE)
+	var crit_damage: float = _character.get_stat(StatType.Type.CRIT_DAMAGE)
 	var move_speed: float = _character.get_stat(StatType.Type.MOVE_SPEED)
-
-	# 当前项目暂无 AP/MR/急速独立属性，先用稳定占位，后续可平滑接入。
-	var ap: float = 0.0
-	var mr: float = armor
-	var haste: int = 0
 
 	if ad_value_label:
 		ad_value_label.text = str(int(round(ad)))
-	if ap_value_label:
-		ap_value_label.text = str(int(round(ap)))
 	if armor_value_label:
 		armor_value_label.text = str(int(round(armor)))
-	if mr_value_label:
-		mr_value_label.text = str(int(round(mr)))
 	if attack_speed_value_label:
 		attack_speed_value_label.text = "%.2f" % attack_speed
-	if haste_value_label:
-		haste_value_label.text = str(haste)
 	if crit_value_label:
 		crit_value_label.text = "%d%%" % int(round(crit_rate * 100.0))
+	if crit_damage_value_label:
+		# CRIT_DAMAGE 为倍率，1.5 表示 150% 暴击伤害
+		crit_damage_value_label.text = "%d%%" % int(round(crit_damage * 100.0))
 	if move_speed_value_label:
 		move_speed_value_label.text = str(int(round(move_speed)))
 

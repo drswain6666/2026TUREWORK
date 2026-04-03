@@ -43,6 +43,7 @@ const EVENT_ARG_COUNT_THREE: int = 3
 
 func _ready() -> void:
 	set_process(false)
+	call_deferred("_deferred_setup_stat_listener")
 
 
 func _process(delta: float) -> void:
@@ -259,6 +260,50 @@ func _get_regen_from_stat_container() -> float:
 		if stat_container:
 			return float(stat_container.get_stat(StatType.Type.ENERGY_REGEN))
 	return _base_regen_per_second
+
+
+func _deferred_setup_stat_listener() -> void:
+	var parent_node := get_parent()
+	if parent_node and parent_node.has_method("get_component"):
+		var sc: Node = parent_node.get_component(StatContainer)
+		if sc and sc.has_signal("stat_changed") and not sc.stat_changed.is_connected(_on_container_stat_changed):
+			sc.stat_changed.connect(_on_container_stat_changed)
+
+
+func _exit_tree() -> void:
+	var parent_node := get_parent()
+	if parent_node and parent_node.has_method("get_component"):
+		var sc: Node = parent_node.get_component(StatContainer)
+		if sc and sc.has_signal("stat_changed") and sc.stat_changed.is_connected(_on_container_stat_changed):
+			sc.stat_changed.disconnect(_on_container_stat_changed)
+
+
+func _on_container_stat_changed(stat_type: int, _old_value: float, _new_value: float) -> void:
+	if stat_type == StatType.Type.MAX_ENERGY:
+		_sync_max_energy_from_stat_container()
+
+
+func _sync_max_energy_from_stat_container() -> void:
+	var parent_node := get_parent()
+	if parent_node == null or not parent_node.has_method("get_stat"):
+		return
+	var stat_max: float = float(parent_node.get_stat(StatType.Type.MAX_ENERGY))
+	if stat_max < 0.0:
+		return
+	if is_equal_approx(_max_energy, stat_max):
+		return
+	_max_energy = stat_max
+	_current_energy = clampf(_current_energy, 0.0, _max_energy)
+	# 与 HealthComponent 相同：暂停期间发 energy_changed 时底栏可能不刷新，延到帧末。
+	call_deferred("_deferred_emit_energy_sync_after_max")
+
+
+func _deferred_emit_energy_sync_after_max() -> void:
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+	_emit_energy_changed_if_needed(true)
+	_refresh_cast_state(true)
+	_refresh_process_state()
 
 
 func _refresh_cast_state(force_emit: bool = false) -> void:

@@ -10,6 +10,7 @@ const AbilityCooldownRuntimeScript = preload("res://src/framework/abilities/base
 
 static func on_owner_died(controller: AbilityController) -> void:
 	clear_enemy_skill_lock(controller)
+	invalidate_ability_target_cache(controller)
 	controller._cancel_pending_approach_cast()
 	AbilityCooldownRuntimeScript.on_owner_died(controller)
 
@@ -24,3 +25,8 @@ static func set_enemy_skill_lock(controller: AbilityController, ability: Ability
 
 static func clear_enemy_skill_lock(controller: AbilityController) -> void:
 	controller._enemy_skill_lock = null
+
+
+static func invalidate_ability_target_cache(controller: AbilityController) -> void:
+	controller._ability_target_cache_physics_frame = -1
+	controller._ability_target_cache.clear()

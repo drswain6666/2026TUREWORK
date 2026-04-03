@@ -185,8 +185,32 @@ func _deferred_setup_stat_listener() -> void:
 
 
 func _on_container_stat_changed(stat_type: int, _old_value: float, _new_value: float) -> void:
+	if stat_type == _StatTypeScript.Type.MAX_HEALTH:
+		_sync_max_health_from_stat_container()
 	if stat_type == _StatTypeScript.Type.HEALTH_REGEN or stat_type == _StatTypeScript.Type.MAX_HEALTH:
 		_refresh_passive_regen_process_state()
+
+
+func _sync_max_health_from_stat_container() -> void:
+	var owner_entity := get_parent()
+	if owner_entity == null or not owner_entity.has_method("get_stat"):
+		return
+	var stat_max: float = float(owner_entity.get_stat(_StatTypeScript.Type.MAX_HEALTH))
+	if stat_max <= 0.0:
+		return
+	if is_equal_approx(max_health, stat_max):
+		return
+	max_health = stat_max
+	current_health = current_health
+	# 属性三选一等逻辑在 get_tree().paused == true 时应用修饰器；此时可暂停 UI 可能收不到信号。
+	# 延到本帧末尾再发，通常在 _close 解除暂停之后，底栏血条能收到 health_changed。
+	call_deferred("_deferred_emit_health_changed_sync")
+
+
+func _deferred_emit_health_changed_sync() -> void:
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
+	health_changed.emit(current_health, max_health)
 
 
 func _refresh_passive_regen_process_state() -> void:

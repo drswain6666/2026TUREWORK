@@ -27,15 +27,30 @@
     <var name="slot_name" type="string" />
     <var name="skill_id" type="string" />
     <var name="skill_scene_path" type="string" />
+    <var name="min_learn_level" type="int" />
   </bean>
 
   <bean name="SkillProgressionConstantsRow">
     <var name="upgrade_cost_constant" type="int" />
     <var name="initial_skill_points" type="int" />
     <var name="skill_points_per_level" type="int" />
+    <var name="attribute_select_unlock_level" type="int" />
   </bean>
 
-  <table name="TbSkillBase" value="SkillBaseRow" input="skill_base.xlsx" output="tb_skill_base" mode="list" />
-  <table name="TbSkillBindings" value="SkillBindingRow" input="skill_bindings.xlsx" output="tb_skill_bindings" mode="list" />
-  <table name="TbSkillProgressionConstants" value="SkillProgressionConstantsRow" input="skill_progression_constants.xlsx" output="tb_skill_progression_constants" mode="list" />
+  <bean name="AttributePoolRow">
+    <var name="entry_id" type="string" />
+    <var name="character_id" type="string" />
+    <var name="level_range_min" type="int" />
+    <var name="level_range_max" type="int" />
+    <var name="stat_type" type="string" />
+    <var name="modify_layer" type="string" />
+    <var name="quality" type="string" />
+    <var name="value" type="float" />
+    <var name="weight" type="int" />
+  </bean>
+
+  <table name="TbSkillBase" value="SkillBaseRow" input="abilities/skill_base.xlsx" output="tb_skill_base" mode="list" />
+  <table name="TbSkillBindings" value="SkillBindingRow" input="abilities/skill_bindings.xlsx" output="tb_skill_bindings" mode="list" />
+  <table name="TbSkillProgressionConstants" value="SkillProgressionConstantsRow" input="abilities/skill_progression_constants.xlsx" output="tb_skill_progression_constants" mode="list" />
+  <table name="TbAttributePool" value="AttributePoolRow" input="attribute/attribute_pool.xlsx" output="tb_attribute_pool" mode="list" />
 </module>

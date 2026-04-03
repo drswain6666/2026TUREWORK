@@ -1,6 +1,6 @@
 [
   {
-    "monster_id": 40001,
+    "monster_id": 40005,
     "skill_id": "20002",
     "priority": 100,
     "enabled": true

@@ -2,6 +2,7 @@
   {
     "upgrade_cost_constant": 1,
     "initial_skill_points": 1,
-    "skill_points_per_level": 1
+    "skill_points_per_level": 1,
+    "attribute_select_unlock_level": 2
   }
 ]

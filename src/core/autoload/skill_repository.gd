@@ -18,6 +18,10 @@ func _ready() -> void:
 	reload()
 
 
+func get_catalog_resource() -> Resource:
+	return _catalog
+
+
 func reload() -> void:
 	_skill_rows.clear()
 	_bindings.clear()
@@ -92,6 +96,10 @@ func _load_catalog_bindings() -> void:
 		var er: Resource = entry as Resource
 		if er.get_script() != _BINDING_SCRIPT:
 			continue
+		var mln: Variant = er.get("min_learn_level")
+		var mln_i: int = 0
+		if mln != null:
+			mln_i = int(mln)
 		_bindings.append(
 			{
 				"owner_id": String(er.get("owner_id")),
@@ -99,6 +107,7 @@ func _load_catalog_bindings() -> void:
 				"skill_id": String(er.get("skill_id")),
 				"skill_scene_path": String(er.get("skill_scene_path")),
 				"owner_scene_path": String(er.get("owner_scene_path")),
+				"min_learn_level": maxi(0, mln_i),
 			}
 		)
 
@@ -189,4 +198,29 @@ func get_upgrade_cost_constant() -> int:
 	if _catalog and _catalog.get_script() == _CATALOG_SCRIPT:
 		return maxi(0, int(_catalog.get("upgrade_cost_constant")))
 	return 1
+
+
+func get_attribute_select_unlock_level() -> int:
+	if _catalog and _catalog.get_script() == _CATALOG_SCRIPT:
+		var v: Variant = _catalog.get("attribute_select_unlock_level")
+		if v == null:
+			return 0
+		return maxi(0, int(v))
+	return 0
+
+
+func get_skill_min_learn_level(owner_id: String, skill_id: StringName) -> int:
+	var oid: String = owner_id.strip_edges()
+	var sid: String = String(skill_id)
+	var best: int = 0
+	for item in _bindings:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var row: Dictionary = item
+		if String(row.get("owner_id", "")) != oid:
+			continue
+		if String(row.get("skill_id", "")) != sid:
+			continue
+		best = maxi(best, int(row.get("min_learn_level", 0)))
+	return best
 

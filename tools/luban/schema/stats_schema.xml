@@ -55,6 +55,7 @@
     <var name="health_regen_per_second" type="float" />
     <var name="attack_range_points" type="float" />
     <var name="exp_reward" type="int" />
+    <var name="corruption_value" type="float" />
   </bean>
 
   <bean name="LevelBaseRow">
@@ -73,29 +74,32 @@
     <var name="global_safe_zone_radius" type="float" />
     <var name="global_face_adjust_range" type="float" />
     <var name="global_spawn_timeout_seconds" type="float" />
+    <var name="spawn_interval_seconds" type="float" />
+    <var name="auto_complete_after_seconds" type="float" />
   </bean>
 
   <bean name="LevelWaveRow">
     <var name="level_id" type="int" />
     <var name="wave_id" type="int" />
-    <var name="wave_index" type="int" />
-    <var name="survival_duration_seconds" type="float" />
-    <var name="timeline_mode" type="string" />
-    <var name="fixed_interval_seconds" type="float" />
-    <var name="fixed_interval_spawn_count" type="int" />
+    <var name="priority" type="int" />
+    <var name="progress_min" type="float" />
+    <var name="progress_max" type="float" />
+    <var name="corruption_min" type="float" />
+    <var name="corruption_max" type="float" />
+    <var name="pool_id" type="int" />
+    <var name="draw_count" type="int" />
   </bean>
 
-  <bean name="LevelBatchRow">
-    <var name="wave_id" type="int" />
-    <var name="batch_id" type="int" />
-    <var name="batch_order" type="int" />
-    <var name="batch_mode" type="string" />
-    <var name="trigger_time_seconds" type="float" />
+  <bean name="LevelMonsterPoolEntryRow">
+    <var name="pool_id" type="int" />
+    <var name="entry_id" type="int" />
+    <var name="weight" type="int" />
+    <var name="group_id" type="int" />
   </bean>
 
   <bean name="LevelMonsterGroupRow">
-    <var name="batch_id" type="int" />
     <var name="group_id" type="int" />
+    <var name="entry_id" type="int" />
     <var name="monster_id" type="int" />
     <var name="monster_level" type="int" />
     <var name="spawn_count" type="int" />
@@ -135,7 +139,7 @@
   <table name="TbCharacterGameplayConstants" value="CharacterGameplayConstantsRow" input="characters/character_gameplay_constants.xlsx" output="tb_character_gameplay_constants" mode="list" />
   <table name="TbLevelBase" value="LevelBaseRow" input="levels/level_base.xlsx" output="tb_level_base" index="level_id" mode="map" />
   <table name="TbLevelWave" value="LevelWaveRow" input="levels/level_wave.xlsx" output="tb_level_wave" mode="list" />
-  <table name="TbLevelBatch" value="LevelBatchRow" input="levels/level_batch.xlsx" output="tb_level_batch" mode="list" />
+  <table name="TbLevelMonsterPoolEntry" value="LevelMonsterPoolEntryRow" input="levels/level_monster_pool_entry.xlsx" output="tb_level_monster_pool_entry" mode="list" />
   <table name="TbLevelMonsterGroup" value="LevelMonsterGroupRow" input="levels/level_monster_group.xlsx" output="tb_level_monster_group" mode="list" />
   <table name="TbLevelSpawnPoint" value="LevelSpawnPointRow" input="levels/level_spawn_point.xlsx" output="tb_level_spawn_point" mode="list" />
 </module>

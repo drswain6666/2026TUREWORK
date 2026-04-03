@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://uyhcydjwhmhy"]
+
+[ext_resource type="Script" uid="uid://cwj2gkxv25j6u" path="res://src/ui/attribute_select/attribute_option_card.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
+
+[node name="AttributeOptionCard" type="PanelContainer" unique_id=1651626520 node_paths=PackedStringArray("quality_label", "desc_label", "pick_button")]
+custom_minimum_size = Vector2(352, 400)
+theme = ExtResource("2_pixel_theme")
+theme_type_variation = &"PanelPopup"
+script = ExtResource("1_script")
+quality_label = NodePath("Padding/VBox/Header/QualityLabel")
+desc_label = NodePath("Padding/VBox/DescWrap/DescLabel")
+pick_button = NodePath("Padding/VBox/PickButton")
+
+[node name="Padding" type="MarginContainer" parent="." unique_id=570845145]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="Padding" unique_id=1263838926]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="VBoxContainer" parent="Padding/VBox" unique_id=204778842]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="QualityLabel" type="Label" parent="Padding/VBox/Header" unique_id=697717919]
+layout_mode = 2
+theme_type_variation = &"Label_36"
+text = "普通"
+horizontal_alignment = 1
+
+[node name="DescWrap" type="MarginContainer" parent="Padding/VBox" unique_id=274576839]
+custom_minimum_size = Vector2(0, 116)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_right = 6
+
+[node name="DescLabel" type="Label" parent="Padding/VBox/DescWrap" unique_id=1733795361]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Label_28"
+text = "属性说明"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="PickButton" type="Button" parent="Padding/VBox" unique_id=1745319188]
+custom_minimum_size = Vector2(196, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"ButtonAccent"
+text = "选择"

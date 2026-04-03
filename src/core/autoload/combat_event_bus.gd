@@ -7,6 +7,9 @@ signal play_cast_ability(ability: Ability)
 ## 请求升级技能（来自技能栏 UI）
 @warning_ignore("unused_signal")
 signal request_upgrade_skill(entity: Node, skill_id: StringName)
+## 请求打开 3 选 1 属性界面（来自 HUD 头像区）
+@warning_ignore("unused_signal")
+signal request_attribute_select(entity: Node)
 
 ## 角色准备就绪
 @warning_ignore("unused_signal")
@@ -54,6 +57,13 @@ func emit_request_upgrade_skill(entity: Node, skill_id: StringName) -> void:
 		push_warning("[CombatEventBus] request_upgrade_skill ignored: invalid entity or skill_id")
 		return
 	request_upgrade_skill.emit(entity, skill_id)
+
+
+func emit_request_attribute_select(entity: Node) -> void:
+	if entity == null:
+		push_warning("[CombatEventBus] request_attribute_select ignored: entity is null")
+		return
+	request_attribute_select.emit(entity)
 
 
 func emit_character_ready(character: Node) -> void:

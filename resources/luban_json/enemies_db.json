@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-03T02:18:08.475760+00:00",
+  "generated_at": "2026-04-03T08:58:27.848327+00:00",
   "monsters": {
     "40001": {
       "monster_id": 40001,
@@ -29,7 +29,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 35
+      "exp_reward": 35,
+      "corruption_value": 1
     },
     "40002": {
       "monster_id": 40002,
@@ -58,7 +59,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40100": {
       "monster_id": 40100,
@@ -87,7 +89,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 35
+      "exp_reward": 35,
+      "corruption_value": 1
     },
     "40003": {
       "monster_id": 40003,
@@ -116,7 +119,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 50
+      "exp_reward": 50,
+      "corruption_value": 1
     },
     "40004": {
       "monster_id": 40004,
@@ -145,7 +149,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40005": {
       "monster_id": 40005,
@@ -174,7 +179,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 40
+      "exp_reward": 40,
+      "corruption_value": 1
     },
     "40006": {
       "monster_id": 40006,
@@ -203,7 +209,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 60
+      "exp_reward": 60,
+      "corruption_value": 1
     },
     "40007": {
       "monster_id": 40007,
@@ -232,7 +239,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40008": {
       "monster_id": 40008,
@@ -261,7 +269,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 20
+      "exp_reward": 20,
+      "corruption_value": 1
     }
   },
   "monsters_by_level": {
@@ -292,7 +301,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 35
+      "exp_reward": 35,
+      "corruption_value": 1
     },
     "40001:2": {
       "monster_id": 40001,
@@ -321,7 +331,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 35
+      "exp_reward": 35,
+      "corruption_value": 1
     },
     "40001:3": {
       "monster_id": 40001,
@@ -350,7 +361,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 35
+      "exp_reward": 35,
+      "corruption_value": 1
     },
     "40001:4": {
       "monster_id": 40001,
@@ -379,7 +391,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 35
+      "exp_reward": 35,
+      "corruption_value": 1
     },
     "40001:5": {
       "monster_id": 40001,
@@ -408,7 +421,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 35
+      "exp_reward": 35,
+      "corruption_value": 1
     },
     "40001:6": {
       "monster_id": 40001,
@@ -437,7 +451,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 35
+      "exp_reward": 35,
+      "corruption_value": 1
     },
     "40001:7": {
       "monster_id": 40001,
@@ -466,7 +481,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 35
+      "exp_reward": 35,
+      "corruption_value": 1
     },
     "40001:8": {
       "monster_id": 40001,
@@ -495,7 +511,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 35
+      "exp_reward": 35,
+      "corruption_value": 1
     },
     "40001:9": {
       "monster_id": 40001,
@@ -524,7 +541,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 35
+      "exp_reward": 35,
+      "corruption_value": 1
     },
     "40001:10": {
       "monster_id": 40001,
@@ -553,7 +571,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 35
+      "exp_reward": 35,
+      "corruption_value": 1
     },
     "40002:1": {
       "monster_id": 40002,
@@ -582,7 +601,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40002:2": {
       "monster_id": 40002,
@@ -611,7 +631,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40002:3": {
       "monster_id": 40002,
@@ -640,7 +661,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40002:4": {
       "monster_id": 40002,
@@ -669,7 +691,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40002:5": {
       "monster_id": 40002,
@@ -698,7 +721,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40002:6": {
       "monster_id": 40002,
@@ -727,7 +751,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40002:7": {
       "monster_id": 40002,
@@ -756,7 +781,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40002:8": {
       "monster_id": 40002,
@@ -785,7 +811,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40002:9": {
       "monster_id": 40002,
@@ -814,7 +841,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40002:10": {
       "monster_id": 40002,
@@ -843,7 +871,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40100:1": {
       "monster_id": 40100,
@@ -872,7 +901,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 35
+      "exp_reward": 35,
+      "corruption_value": 1
     },
     "40003:1": {
       "monster_id": 40003,
@@ -901,7 +931,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 50
+      "exp_reward": 50,
+      "corruption_value": 1
     },
     "40003:2": {
       "monster_id": 40003,
@@ -930,7 +961,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 50
+      "exp_reward": 50,
+      "corruption_value": 1
     },
     "40003:3": {
       "monster_id": 40003,
@@ -959,7 +991,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 50
+      "exp_reward": 50,
+      "corruption_value": 1
     },
     "40003:4": {
       "monster_id": 40003,
@@ -988,7 +1021,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 50
+      "exp_reward": 50,
+      "corruption_value": 1
     },
     "40003:5": {
       "monster_id": 40003,
@@ -1017,7 +1051,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 50
+      "exp_reward": 50,
+      "corruption_value": 1
     },
     "40003:6": {
       "monster_id": 40003,
@@ -1046,7 +1081,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 50
+      "exp_reward": 50,
+      "corruption_value": 1
     },
     "40003:7": {
       "monster_id": 40003,
@@ -1075,7 +1111,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 50
+      "exp_reward": 50,
+      "corruption_value": 1
     },
     "40003:8": {
       "monster_id": 40003,
@@ -1104,7 +1141,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 50
+      "exp_reward": 50,
+      "corruption_value": 1
     },
     "40003:9": {
       "monster_id": 40003,
@@ -1133,7 +1171,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 50
+      "exp_reward": 50,
+      "corruption_value": 1
     },
     "40003:10": {
       "monster_id": 40003,
@@ -1162,7 +1201,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 50
+      "exp_reward": 50,
+      "corruption_value": 1
     },
     "40004:1": {
       "monster_id": 40004,
@@ -1191,7 +1231,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40004:2": {
       "monster_id": 40004,
@@ -1220,7 +1261,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40004:3": {
       "monster_id": 40004,
@@ -1249,7 +1291,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40004:4": {
       "monster_id": 40004,
@@ -1278,7 +1321,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40004:5": {
       "monster_id": 40004,
@@ -1307,7 +1351,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40004:6": {
       "monster_id": 40004,
@@ -1336,7 +1381,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40004:7": {
       "monster_id": 40004,
@@ -1365,7 +1411,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40004:8": {
       "monster_id": 40004,
@@ -1394,7 +1441,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40004:9": {
       "monster_id": 40004,
@@ -1423,7 +1471,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40004:10": {
       "monster_id": 40004,
@@ -1452,7 +1501,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40005:1": {
       "monster_id": 40005,
@@ -1481,7 +1531,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 40
+      "exp_reward": 40,
+      "corruption_value": 1
     },
     "40005:2": {
       "monster_id": 40005,
@@ -1510,7 +1561,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 40
+      "exp_reward": 40,
+      "corruption_value": 1
     },
     "40005:3": {
       "monster_id": 40005,
@@ -1539,7 +1591,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 40
+      "exp_reward": 40,
+      "corruption_value": 1
     },
     "40005:4": {
       "monster_id": 40005,
@@ -1568,7 +1621,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 40
+      "exp_reward": 40,
+      "corruption_value": 1
     },
     "40005:5": {
       "monster_id": 40005,
@@ -1597,7 +1651,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 40
+      "exp_reward": 40,
+      "corruption_value": 1
     },
     "40005:6": {
       "monster_id": 40005,
@@ -1626,7 +1681,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 40
+      "exp_reward": 40,
+      "corruption_value": 1
     },
     "40005:7": {
       "monster_id": 40005,
@@ -1655,7 +1711,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 40
+      "exp_reward": 40,
+      "corruption_value": 1
     },
     "40005:8": {
       "monster_id": 40005,
@@ -1684,7 +1741,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 40
+      "exp_reward": 40,
+      "corruption_value": 1
     },
     "40005:9": {
       "monster_id": 40005,
@@ -1713,7 +1771,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 40
+      "exp_reward": 40,
+      "corruption_value": 1
     },
     "40005:10": {
       "monster_id": 40005,
@@ -1742,7 +1801,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 40
+      "exp_reward": 40,
+      "corruption_value": 1
     },
     "40006:1": {
       "monster_id": 40006,
@@ -1771,7 +1831,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 60
+      "exp_reward": 60,
+      "corruption_value": 1
     },
     "40006:2": {
       "monster_id": 40006,
@@ -1800,7 +1861,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 60
+      "exp_reward": 60,
+      "corruption_value": 1
     },
     "40006:3": {
       "monster_id": 40006,
@@ -1829,7 +1891,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 60
+      "exp_reward": 60,
+      "corruption_value": 1
     },
     "40006:4": {
       "monster_id": 40006,
@@ -1858,7 +1921,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 60
+      "exp_reward": 60,
+      "corruption_value": 1
     },
     "40006:5": {
       "monster_id": 40006,
@@ -1887,7 +1951,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 60
+      "exp_reward": 60,
+      "corruption_value": 1
     },
     "40006:6": {
       "monster_id": 40006,
@@ -1916,7 +1981,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 60
+      "exp_reward": 60,
+      "corruption_value": 1
     },
     "40006:7": {
       "monster_id": 40006,
@@ -1945,7 +2011,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 60
+      "exp_reward": 60,
+      "corruption_value": 1
     },
     "40006:8": {
       "monster_id": 40006,
@@ -1974,7 +2041,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 60
+      "exp_reward": 60,
+      "corruption_value": 1
     },
     "40006:9": {
       "monster_id": 40006,
@@ -2003,7 +2071,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 60
+      "exp_reward": 60,
+      "corruption_value": 1
     },
     "40006:10": {
       "monster_id": 40006,
@@ -2032,7 +2101,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 60
+      "exp_reward": 60,
+      "corruption_value": 1
     },
     "40007:1": {
       "monster_id": 40007,
@@ -2061,7 +2131,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40007:2": {
       "monster_id": 40007,
@@ -2090,7 +2161,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40007:3": {
       "monster_id": 40007,
@@ -2119,7 +2191,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40007:4": {
       "monster_id": 40007,
@@ -2148,7 +2221,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40007:5": {
       "monster_id": 40007,
@@ -2177,7 +2251,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40007:6": {
       "monster_id": 40007,
@@ -2206,7 +2281,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40007:7": {
       "monster_id": 40007,
@@ -2235,7 +2311,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40007:8": {
       "monster_id": 40007,
@@ -2264,7 +2341,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40007:9": {
       "monster_id": 40007,
@@ -2293,7 +2371,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40007:10": {
       "monster_id": 40007,
@@ -2322,7 +2401,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 55
+      "exp_reward": 55,
+      "corruption_value": 1
     },
     "40008:1": {
       "monster_id": 40008,
@@ -2351,7 +2431,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 20
+      "exp_reward": 20,
+      "corruption_value": 1
     },
     "40008:2": {
       "monster_id": 40008,
@@ -2380,7 +2461,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 20
+      "exp_reward": 20,
+      "corruption_value": 1
     },
     "40008:3": {
       "monster_id": 40008,
@@ -2409,7 +2491,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 20
+      "exp_reward": 20,
+      "corruption_value": 1
     },
     "40008:4": {
       "monster_id": 40008,
@@ -2438,7 +2521,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 20
+      "exp_reward": 20,
+      "corruption_value": 1
     },
     "40008:5": {
       "monster_id": 40008,
@@ -2467,7 +2551,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 20
+      "exp_reward": 20,
+      "corruption_value": 1
     },
     "40008:6": {
       "monster_id": 40008,
@@ -2496,7 +2581,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 20
+      "exp_reward": 20,
+      "corruption_value": 1
     },
     "40008:7": {
       "monster_id": 40008,
@@ -2525,7 +2611,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 20
+      "exp_reward": 20,
+      "corruption_value": 1
     },
     "40008:8": {
       "monster_id": 40008,
@@ -2554,7 +2641,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 20
+      "exp_reward": 20,
+      "corruption_value": 1
     },
     "40008:9": {
       "monster_id": 40008,
@@ -2583,7 +2671,8 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 20
+      "exp_reward": 20,
+      "corruption_value": 1
     },
     "40008:10": {
       "monster_id": 40008,
@@ -2612,11 +2701,17 @@
       "energy_regen_per_second": 0,
       "health_regen_per_second": 0,
       "attack_range_points": 0,
-      "exp_reward": 20
+      "exp_reward": 20,
+      "corruption_value": 1
     }
   },
   "enemy_skill_priorities": {
-    "40001": [
+    "40005": [
+      {
+        "skill_id": "20002",
+        "priority": 100,
+        "enabled": true
+      },
       {
         "skill_id": "20002",
         "priority": 100,
@@ -2640,13 +2735,6 @@
     "40004": [
       {
         "skill_id": "20001",
-        "priority": 100,
-        "enabled": true
-      }
-    ],
-    "40005": [
-      {
-        "skill_id": "20002",
         "priority": 100,
         "enabled": true
       }
@@ -2682,6 +2770,7 @@
         "enabled": true
       }
     ],
+    "40001": [],
     "40100": []
   }
 }

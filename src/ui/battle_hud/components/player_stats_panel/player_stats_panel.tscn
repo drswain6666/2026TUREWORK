@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dj3x8bboajaxb" path="res://src/ui/battle_hud/components/player_stats_panel/player_stats_panel.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
 
-[node name="PlayerStatsPanel" type="PanelContainer" unique_id=806641755 node_paths=PackedStringArray("ad_value_label", "ap_value_label", "armor_value_label", "mr_value_label", "attack_speed_value_label", "haste_value_label", "crit_value_label", "move_speed_value_label")]
+[node name="PlayerStatsPanel" type="PanelContainer" unique_id=806641755 node_paths=PackedStringArray("ad_value_label", "armor_value_label", "attack_speed_value_label", "crit_value_label", "crit_damage_value_label", "move_speed_value_label")]
 clip_contents = true
 custom_minimum_size = Vector2(250, 108)
 mouse_filter = 2
@@ -11,12 +11,10 @@ theme = ExtResource("2_pixel_theme")
 theme_type_variation = &"PanelPrimary"
 script = ExtResource("1_script")
 ad_value_label = NodePath("Margin/Grid/ADValue")
-ap_value_label = NodePath("Margin/Grid/APValue")
 armor_value_label = NodePath("Margin/Grid/ArmorValue")
-mr_value_label = NodePath("Margin/Grid/MRValue")
 attack_speed_value_label = NodePath("Margin/Grid/AttackSpeedValue")
-haste_value_label = NodePath("Margin/Grid/HasteValue")
 crit_value_label = NodePath("Margin/Grid/CritValue")
+crit_damage_value_label = NodePath("Margin/Grid/CritDamageValue")
 move_speed_value_label = NodePath("Margin/Grid/MoveSpeedValue")
 
 [node name="Margin" type="MarginContainer" parent="." unique_id=1023299227]
@@ -30,8 +28,8 @@ theme_override_constants/margin_bottom = 6
 
 [node name="Grid" type="GridContainer" parent="Margin" unique_id=18872847]
 layout_mode = 2
-theme_override_constants/h_separation = 5
-theme_override_constants/v_separation = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 30
 columns = 4
 
 [node name="ADKey" type="Label" parent="Margin/Grid" unique_id=454814549]
@@ -40,19 +38,6 @@ theme_type_variation = &"Label_28"
 text = "攻击力"
 
 [node name="ADValue" type="Label" parent="Margin/Grid" unique_id=134566004]
-custom_minimum_size = Vector2(56, 0)
-layout_mode = 2
-theme_type_variation = &"Label_28"
-text = "0"
-horizontal_alignment = 1
-clip_text = true
-
-[node name="APKey" type="Label" parent="Margin/Grid" unique_id=1166869985]
-layout_mode = 2
-theme_type_variation = &"Label_28"
-text = "法强"
-
-[node name="APValue" type="Label" parent="Margin/Grid" unique_id=129422016]
 custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"Label_28"
@@ -73,19 +58,6 @@ text = "0"
 horizontal_alignment = 1
 clip_text = true
 
-[node name="MRKey" type="Label" parent="Margin/Grid" unique_id=1393419903]
-layout_mode = 2
-theme_type_variation = &"Label_28"
-text = "魔抗"
-
-[node name="MRValue" type="Label" parent="Margin/Grid" unique_id=653039257]
-custom_minimum_size = Vector2(56, 0)
-layout_mode = 2
-theme_type_variation = &"Label_28"
-text = "0"
-horizontal_alignment = 1
-clip_text = true
-
 [node name="ASKey" type="Label" parent="Margin/Grid" unique_id=1309450591]
 layout_mode = 2
 theme_type_variation = &"Label_28"
@@ -99,19 +71,6 @@ text = "1.00"
 horizontal_alignment = 1
 clip_text = true
 
-[node name="HasteKey" type="Label" parent="Margin/Grid" unique_id=1894254363]
-layout_mode = 2
-theme_type_variation = &"Label_28"
-text = "急速"
-
-[node name="HasteValue" type="Label" parent="Margin/Grid" unique_id=2038853116]
-custom_minimum_size = Vector2(56, 0)
-layout_mode = 2
-theme_type_variation = &"Label_28"
-text = "0"
-horizontal_alignment = 1
-clip_text = true
-
 [node name="CritKey" type="Label" parent="Margin/Grid" unique_id=2139693181]
 layout_mode = 2
 theme_type_variation = &"Label_28"
@@ -122,6 +81,19 @@ custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 theme_type_variation = &"Label_28"
 text = "0%"
+horizontal_alignment = 1
+clip_text = true
+
+[node name="CritDamageKey" type="Label" parent="Margin/Grid" unique_id=2139693182]
+layout_mode = 2
+theme_type_variation = &"Label_28"
+text = "暴伤"
+
+[node name="CritDamageValue" type="Label" parent="Margin/Grid" unique_id=2000238136]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"Label_28"
+text = "150%"
 horizontal_alignment = 1
 clip_text = true
 

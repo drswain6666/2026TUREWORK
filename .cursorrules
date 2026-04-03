@@ -41,7 +41,7 @@
 *   **`tables/` 与 `.xlsx` 检索（重要）**：`tables/` 下配置表多为 **Excel 二进制**，IDE/工作区的**文本索引、代码搜索、部分文件列举**可能**不返回或未完整列出** `.xlsx`。因此：
     - **不得**仅凭「在工作区里搜不到 / glob 未列出 `.xlsx`」就断定「仓库没有表文件」。
     - 需要确认有哪些表、某路径是否存在时，应在仓库根用**终端**列举，例如 PowerShell：`Get-ChildItem -LiteralPath tables -Recurse -Filter *.xlsx`，或：`python -c "from pathlib import Path; [print(p) for p in sorted(Path('tables').rglob('*.xlsx'))]"`。
-    - 与**系统目录**、表名含义交叉核对：`run_all_export.py` 中 `SYSTEM_RULES` 的 `excel_prefixes`（`tables/buffs/`、`tables/abilities/`、`tables/characters/`、`tables/enemies/`、`tables/levels/`、`tables/items/`）以及各子目录下 **`README.md`**。
+    - 与**系统目录**、表名含义交叉核对：`run_all_export.py` 中 `SYSTEM_RULES` 的 `excel_prefixes`（`tables/buffs/`、`tables/abilities/`、`tables/attribute/`、`tables/characters/`、`tables/enemies/`、`tables/levels/`、`tables/items/`）以及各子目录下 **`README.md`**。
 
 ## 9. 架构层级 (Project Layering)
 *   **Core (`src/core/`)**: 全局单例、自动加载、流程入口；不向上层索要具体玩法实例引用。
@@ -72,7 +72,7 @@
 *   **导表（Excel → Luban → JSON / `.tres`）**:
     - **统一入口**：`tools/luban/run_all_export.bat`，或 Godot 菜单 **`Luban/导表生成`**（与 `addons/excel_update` 注册一致）。
     - **编排逻辑**：读取 `git status`，按变更文件路径匹配系统并执行对应批处理（如 `gen.bat`、`gen_skill.bat`、`gen_stats.bat`、`gen_item.bat`）；一次可跑多个系统。
-    - **路径与系统对应**（与 `run_all_export.py` 一致）：`tables/buffs/` → buff；`tables/abilities/` → skill；`tables/characters/`、`tables/enemies/`、`tables/levels/` → stats；`tables/items/` → items。
+    - **路径与系统对应**（与 `run_all_export.py` 一致）：`tables/buffs/` → buff；`tables/abilities/`、`tables/attribute/` → skill（同 `gen_skill.bat`）；`tables/characters/`、`tables/enemies/`、`tables/levels/` → stats；`tables/items/` → items。
     - **质量门禁**：改表后应跑通对应导表；可选用 `tools/luban/validate_stats_tables.py` 等校验脚本；图标等资源路径预检见 `tools/luban/luban_asset_paths.py`。
     - **细节与安装**：`tools/luban/README.md`。
 

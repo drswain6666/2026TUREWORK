@@ -120,7 +120,9 @@ def main() -> int:
     level_exp_rows = _load_json_or_default(generated_dir / "tb_character_level_exp.json", [])
     level_base_rows = _load_json(generated_dir / "tb_level_base.json")
     level_wave_rows = _load_json(generated_dir / "tb_level_wave.json")
-    level_batch_rows = _load_json(generated_dir / "tb_level_batch.json")
+    level_pool_entry_rows = _load_json_or_default(
+        generated_dir / "tb_level_monster_pool_entry.json", []
+    )
     level_monster_group_rows = _load_json(generated_dir / "tb_level_monster_group.json")
     level_spawn_point_rows = _load_json(generated_dir / "tb_level_spawn_point.json")
     gameplay_const_rows = _load_json_or_default(generated_dir / "tb_character_gameplay_constants.json", [])
@@ -141,7 +143,7 @@ def main() -> int:
     clean_level_exp_rows = [_sanitize_row(r) for r in level_exp_rows]
     clean_level_base_rows = _fix_level_map_scene_paths([_sanitize_row(r) for r in level_base_rows])
     clean_level_wave_rows = [_sanitize_row(r) for r in level_wave_rows]
-    clean_level_batch_rows = [_sanitize_row(r) for r in level_batch_rows]
+    clean_level_pool_entry_rows = [_sanitize_row(r) for r in level_pool_entry_rows]
     clean_level_monster_group_rows = [_sanitize_row(r) for r in level_monster_group_rows]
     clean_level_spawn_point_rows = [_sanitize_row(r) for r in level_spawn_point_rows]
 
@@ -165,7 +167,7 @@ def main() -> int:
         "generated_at": generated_at,
         "levels": _to_keyed(clean_level_base_rows, "level_id"),
         "level_waves": clean_level_wave_rows,
-        "level_batches": clean_level_batch_rows,
+        "level_monster_pool_entries": clean_level_pool_entry_rows,
         "level_monster_groups": clean_level_monster_group_rows,
         "level_spawn_points": clean_level_spawn_point_rows,
     }

@@ -1,4 +1,4 @@
-﻿## 实体基类 (Entity Base)
+## 实体基类 (Entity Base)
 ##
 ## 游戏中所有活动对象（英雄、怪物、NPC）的父类。
 ## [br]处理核心数据、状态管理及通用生命周期。
@@ -316,6 +316,13 @@ func try_upgrade_skill(skill_id: StringName) -> bool:
 	if ac == null or not ac.has_method("try_upgrade_skill"):
 		return false
 	return ac.try_upgrade_skill(skill_id)
+
+
+func try_spend_skill_points(amount: int) -> bool:
+	var ac = get_component(AbilityControllerScript)
+	if ac == null or not ac.has_method("try_spend_skill_points"):
+		return false
+	return ac.try_spend_skill_points(amount)
 
 
 func get_all_skill_states() -> Dictionary:

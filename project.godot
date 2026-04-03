@@ -34,6 +34,7 @@ BuffRepository="*res://src/core/autoload/buff_repository.gd"
 ItemRepository="*res://src/core/autoload/item_repository.gd"
 CharacterRepository="*res://src/core/autoload/character_repository.gd"
 SkillRepository="*res://src/core/autoload/skill_repository.gd"
+AttributePoolRepository="*res://src/core/autoload/attribute_pool_repository.gd"
 DebugConsoleHost="*res://src/core/autoload/debug_console_host.gd"
 
 [display]

@@ -123,3 +123,10 @@ static func get_skill_points_per_level() -> int:
 	if repository == null:
 		return 0
 	return repository.get_skill_points_per_level()
+
+
+static func get_attribute_select_unlock_level() -> int:
+	var repository: Node = get_skill_repository()
+	if repository == null:
+		return 0
+	return repository.get_attribute_select_unlock_level()

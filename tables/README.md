@@ -10,7 +10,8 @@
 | 子目录 | 系统 | 导表入口 |
 |--------|------|----------|
 | [buffs/](buffs/README.md) | Buff | `tools/luban/gen.bat` |
-| [abilities/](abilities/README.md) | 技能 | `tools/luban/gen_skill.bat` |
+| [abilities/](abilities/README.md) | 技能主表 | `tools/luban/gen_skill.bat` |
+| [attribute/](attribute/README.md) | 属性 3 选 1 池（与技能同管线） | `tools/luban/gen_skill.bat` |
 | [characters/](characters/README.md) | 角色/职业数值 | `tools/luban/gen_stats.bat` |
 | [enemies/](enemies/README.md) | 敌人 | `tools/luban/gen_stats.bat` |
 | [levels/](levels/README.md) | 关卡 | `tools/luban/gen_stats.bat` |

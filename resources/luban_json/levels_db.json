@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-03T02:18:08.475760+00:00",
+  "generated_at": "2026-04-03T08:58:27.848327+00:00",
   "levels": {
     "50001": {
       "level_id": 50001,
-      "level_name": "demo_10_levels",
+      "level_name": "monster_spawn_test_all",
       "level_config_path": "res://resources/stats/levels/50001.tres",
       "map_scene": "res://src/content/scenes/play_scene/map/map_root.tscn",
       "x_min": -500,
@@ -17,137 +17,331 @@
       "global_min_monster_spacing": 48,
       "global_safe_zone_radius": 110,
       "global_face_adjust_range": 160,
-      "global_spawn_timeout_seconds": 0.06
+      "global_spawn_timeout_seconds": 0.06,
+      "spawn_interval_seconds": 2,
+      "auto_complete_after_seconds": 0
+    },
+    "50002": {
+      "level_id": 50002,
+      "level_name": "level_v2_corruption_bands",
+      "level_config_path": "res://resources/stats/levels/50002.tres",
+      "map_scene": "res://src/content/scenes/play_scene/map/map_root.tscn",
+      "x_min": -500,
+      "x_max": 500,
+      "y_min": -500,
+      "y_max": 500,
+      "global_screen_hard_limit": 120,
+      "global_spawn_warning_seconds": 1.2,
+      "global_min_face_distance": 320,
+      "global_min_monster_spacing": 48,
+      "global_safe_zone_radius": 110,
+      "global_face_adjust_range": 160,
+      "global_spawn_timeout_seconds": 0.06,
+      "spawn_interval_seconds": 2.5,
+      "auto_complete_after_seconds": 0
+    },
+    "50003": {
+      "level_id": 50003,
+      "level_name": "level_v2_progress_bands",
+      "level_config_path": "res://resources/stats/levels/50003.tres",
+      "map_scene": "res://src/content/scenes/play_scene/map/map_root.tscn",
+      "x_min": -500,
+      "x_max": 500,
+      "y_min": -500,
+      "y_max": 500,
+      "global_screen_hard_limit": 120,
+      "global_spawn_warning_seconds": 1.2,
+      "global_min_face_distance": 320,
+      "global_min_monster_spacing": 48,
+      "global_safe_zone_radius": 110,
+      "global_face_adjust_range": 160,
+      "global_spawn_timeout_seconds": 0.06,
+      "spawn_interval_seconds": 2.5,
+      "auto_complete_after_seconds": 0
     }
   },
   "level_waves": [
     {
       "level_id": 50001,
-      "wave_id": 51001,
-      "wave_index": 1,
-      "survival_duration_seconds": 120,
-      "timeline_mode": "FIXED_INTERVAL",
-      "fixed_interval_seconds": 3,
-      "fixed_interval_spawn_count": -1
+      "wave_id": 52001,
+      "priority": 100,
+      "progress_min": 0,
+      "progress_max": 1000000000.0,
+      "corruption_min": 0,
+      "corruption_max": 1000000000.0,
+      "pool_id": 61000,
+      "draw_count": 3
     },
     {
-      "level_id": 50001,
-      "wave_id": 51002,
-      "wave_index": 2,
-      "survival_duration_seconds": 120,
-      "timeline_mode": "FIXED_INTERVAL",
-      "fixed_interval_seconds": 3,
-      "fixed_interval_spawn_count": -1
+      "level_id": 50002,
+      "wave_id": 52021,
+      "priority": 10,
+      "progress_min": 0,
+      "progress_max": 1000000000.0,
+      "corruption_min": 0,
+      "corruption_max": 50,
+      "pool_id": 61021,
+      "draw_count": 2
     },
     {
-      "level_id": 50001,
-      "wave_id": 51003,
-      "wave_index": 3,
-      "survival_duration_seconds": 120,
-      "timeline_mode": "FIXED_INTERVAL",
-      "fixed_interval_seconds": 5,
-      "fixed_interval_spawn_count": -1
+      "level_id": 50002,
+      "wave_id": 52022,
+      "priority": 20,
+      "progress_min": 0,
+      "progress_max": 1000000000.0,
+      "corruption_min": 50,
+      "corruption_max": 120,
+      "pool_id": 61022,
+      "draw_count": 2
+    },
+    {
+      "level_id": 50002,
+      "wave_id": 52023,
+      "priority": 30,
+      "progress_min": 0,
+      "progress_max": 1000000000.0,
+      "corruption_min": 120,
+      "corruption_max": 1000000000.0,
+      "pool_id": 61023,
+      "draw_count": 3
+    },
+    {
+      "level_id": 50003,
+      "wave_id": 52031,
+      "priority": 10,
+      "progress_min": 0,
+      "progress_max": 60,
+      "corruption_min": 0,
+      "corruption_max": 1000000000.0,
+      "pool_id": 61031,
+      "draw_count": 2
+    },
+    {
+      "level_id": 50003,
+      "wave_id": 52032,
+      "priority": 20,
+      "progress_min": 60,
+      "progress_max": 180,
+      "corruption_min": 0,
+      "corruption_max": 1000000000.0,
+      "pool_id": 61032,
+      "draw_count": 2
+    },
+    {
+      "level_id": 50003,
+      "wave_id": 52033,
+      "priority": 30,
+      "progress_min": 180,
+      "progress_max": 1000000000.0,
+      "corruption_min": 0,
+      "corruption_max": 1000000000.0,
+      "pool_id": 61033,
+      "draw_count": 3
     }
   ],
-  "level_batches": [
+  "level_monster_pool_entries": [
     {
-      "wave_id": 51001,
-      "batch_id": 52001,
-      "batch_order": 1,
-      "batch_mode": "FIXED_INTERVAL",
-      "trigger_time_seconds": 0
+      "pool_id": 61000,
+      "entry_id": 1,
+      "weight": 50,
+      "group_id": 55001
     },
     {
-      "wave_id": 51002,
-      "batch_id": 52002,
-      "batch_order": 1,
-      "batch_mode": "FIXED_INTERVAL",
-      "trigger_time_seconds": 0
+      "pool_id": 61000,
+      "entry_id": 2,
+      "weight": 50,
+      "group_id": 55002
     },
     {
-      "wave_id": 51002,
-      "batch_id": 52102,
-      "batch_order": 2,
-      "batch_mode": "FIXED_INTERVAL",
-      "trigger_time_seconds": 0
+      "pool_id": 61000,
+      "entry_id": 3,
+      "weight": 50,
+      "group_id": 55003
     },
     {
-      "wave_id": 51003,
-      "batch_id": 52003,
-      "batch_order": 1,
-      "batch_mode": "FIXED_INTERVAL",
-      "trigger_time_seconds": 0
+      "pool_id": 61000,
+      "entry_id": 4,
+      "weight": 50,
+      "group_id": 55004
     },
     {
-      "wave_id": 51003,
-      "batch_id": 52103,
-      "batch_order": 2,
-      "batch_mode": "FIXED_INTERVAL",
-      "trigger_time_seconds": 0
+      "pool_id": 61000,
+      "entry_id": 5,
+      "weight": 50,
+      "group_id": 55005
+    },
+    {
+      "pool_id": 61000,
+      "entry_id": 6,
+      "weight": 50,
+      "group_id": 55006
+    },
+    {
+      "pool_id": 61000,
+      "entry_id": 7,
+      "weight": 50,
+      "group_id": 55007
+    },
+    {
+      "pool_id": 61000,
+      "entry_id": 8,
+      "weight": 50,
+      "group_id": 55008
+    },
+    {
+      "pool_id": 61021,
+      "entry_id": 1,
+      "weight": 100,
+      "group_id": 55211
+    },
+    {
+      "pool_id": 61022,
+      "entry_id": 1,
+      "weight": 100,
+      "group_id": 55212
+    },
+    {
+      "pool_id": 61023,
+      "entry_id": 1,
+      "weight": 100,
+      "group_id": 55213
+    },
+    {
+      "pool_id": 61031,
+      "entry_id": 1,
+      "weight": 100,
+      "group_id": 55221
+    },
+    {
+      "pool_id": 61032,
+      "entry_id": 1,
+      "weight": 100,
+      "group_id": 55222
+    },
+    {
+      "pool_id": 61033,
+      "entry_id": 1,
+      "weight": 100,
+      "group_id": 55223
     }
   ],
   "level_monster_groups": [
     {
-      "batch_id": 52001,
-      "group_id": 53001,
+      "group_id": 55001,
+      "entry_id": 1,
       "monster_id": 40001,
       "monster_level": 1,
-      "spawn_count": 1
+      "spawn_count": 2
     },
     {
-      "batch_id": 52001,
-      "group_id": 53003,
-      "monster_id": 40100,
+      "group_id": 55002,
+      "entry_id": 1,
+      "monster_id": 40002,
       "monster_level": 1,
-      "spawn_count": 1
+      "spawn_count": 2
     },
     {
-      "batch_id": 52002,
-      "group_id": 53020,
+      "group_id": 55003,
+      "entry_id": 1,
+      "monster_id": 40003,
+      "monster_level": 1,
+      "spawn_count": 2
+    },
+    {
+      "group_id": 55004,
+      "entry_id": 1,
+      "monster_id": 40004,
+      "monster_level": 1,
+      "spawn_count": 2
+    },
+    {
+      "group_id": 55005,
+      "entry_id": 1,
+      "monster_id": 40005,
+      "monster_level": 1,
+      "spawn_count": 2
+    },
+    {
+      "group_id": 55006,
+      "entry_id": 1,
+      "monster_id": 40006,
+      "monster_level": 1,
+      "spawn_count": 2
+    },
+    {
+      "group_id": 55007,
+      "entry_id": 1,
+      "monster_id": 40007,
+      "monster_level": 1,
+      "spawn_count": 2
+    },
+    {
+      "group_id": 55008,
+      "entry_id": 1,
+      "monster_id": 40008,
+      "monster_level": 1,
+      "spawn_count": 2
+    },
+    {
+      "group_id": 55211,
+      "entry_id": 1,
       "monster_id": 40001,
       "monster_level": 1,
-      "spawn_count": 1
+      "spawn_count": 2
     },
     {
-      "batch_id": 52003,
-      "group_id": 53030,
-      "monster_id": 40001,
+      "group_id": 55212,
+      "entry_id": 1,
+      "monster_id": 40004,
       "monster_level": 1,
-      "spawn_count": 1
+      "spawn_count": 2
     },
     {
-      "batch_id": 52003,
-      "group_id": 53031,
-      "monster_id": 40001,
+      "group_id": 55213,
+      "entry_id": 1,
+      "monster_id": 40008,
       "monster_level": 1,
-      "spawn_count": 1
+      "spawn_count": 2
     },
     {
-      "batch_id": 52102,
-      "group_id": 53102,
-      "monster_id": 40100,
+      "group_id": 55221,
+      "entry_id": 1,
+      "monster_id": 40002,
       "monster_level": 1,
-      "spawn_count": 1
+      "spawn_count": 2
     },
     {
-      "batch_id": 52103,
-      "group_id": 53103,
-      "monster_id": 40100,
+      "group_id": 55222,
+      "entry_id": 1,
+      "monster_id": 40005,
       "monster_level": 1,
-      "spawn_count": 1
+      "spawn_count": 2
+    },
+    {
+      "group_id": 55223,
+      "entry_id": 1,
+      "monster_id": 40007,
+      "monster_level": 1,
+      "spawn_count": 2
     }
   ],
   "level_spawn_points": [
     {
       "level_id": 50001,
-      "point_id": "top",
+      "point_id": "bottom",
       "x": 0,
-      "y": -420
+      "y": 420
     },
     {
       "level_id": 50001,
-      "point_id": "bottom",
-      "x": 0,
+      "point_id": "bottom_left",
+      "x": -420,
+      "y": 420
+    },
+    {
+      "level_id": 50001,
+      "point_id": "bottom_right",
+      "x": 420,
       "y": 420
     },
     {
@@ -164,6 +358,12 @@
     },
     {
       "level_id": 50001,
+      "point_id": "top",
+      "x": 0,
+      "y": -420
+    },
+    {
+      "level_id": 50001,
       "point_id": "top_left",
       "x": -420,
       "y": -420
@@ -175,16 +375,100 @@
       "y": -420
     },
     {
-      "level_id": 50001,
+      "level_id": 50002,
+      "point_id": "bottom",
+      "x": 0,
+      "y": 420
+    },
+    {
+      "level_id": 50002,
       "point_id": "bottom_left",
       "x": -420,
       "y": 420
     },
     {
-      "level_id": 50001,
+      "level_id": 50002,
       "point_id": "bottom_right",
       "x": 420,
       "y": 420
+    },
+    {
+      "level_id": 50002,
+      "point_id": "left",
+      "x": -420,
+      "y": 0
+    },
+    {
+      "level_id": 50002,
+      "point_id": "right",
+      "x": 420,
+      "y": 0
+    },
+    {
+      "level_id": 50002,
+      "point_id": "top",
+      "x": 0,
+      "y": -420
+    },
+    {
+      "level_id": 50002,
+      "point_id": "top_left",
+      "x": -420,
+      "y": -420
+    },
+    {
+      "level_id": 50002,
+      "point_id": "top_right",
+      "x": 420,
+      "y": -420
+    },
+    {
+      "level_id": 50003,
+      "point_id": "bottom",
+      "x": 0,
+      "y": 420
+    },
+    {
+      "level_id": 50003,
+      "point_id": "bottom_left",
+      "x": -420,
+      "y": 420
+    },
+    {
+      "level_id": 50003,
+      "point_id": "bottom_right",
+      "x": 420,
+      "y": 420
+    },
+    {
+      "level_id": 50003,
+      "point_id": "left",
+      "x": -420,
+      "y": 0
+    },
+    {
+      "level_id": 50003,
+      "point_id": "right",
+      "x": 420,
+      "y": 0
+    },
+    {
+      "level_id": 50003,
+      "point_id": "top",
+      "x": 0,
+      "y": -420
+    },
+    {
+      "level_id": 50003,
+      "point_id": "top_left",
+      "x": -420,
+      "y": -420
+    },
+    {
+      "level_id": 50003,
+      "point_id": "top_right",
+      "x": 420,
+      "y": -420
     }
   ]
 }

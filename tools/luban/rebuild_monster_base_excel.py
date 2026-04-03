@@ -41,6 +41,7 @@ _MONSTER_VARS: list[str] = [
     "health_regen_per_second",
     "attack_range_points",
     "exp_reward",
+    "corruption_value",
 ]
 
 _MONSTER_TYPES: list[str] = (

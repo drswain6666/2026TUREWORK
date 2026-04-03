@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://cotumtq7hvu4g"]
+
+[ext_resource type="Script" uid="uid://qjjiawtbokrw" path="res://src/ui/battle_hud/components/corruption_panel/corruption_panel.gd" id="1_script"]
+
+[node name="CorruptionPanel" type="Control" unique_id=1858621134]
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -1980.0
+offset_right = -1600.0
+offset_bottom = 80.0
+grow_horizontal = 0
+script = ExtResource("1_script")
+
+[node name="TitleLabel" type="Label" parent="." unique_id=1204122103]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 388.0
+offset_bottom = 45.0
+theme_type_variation = &"Label_36"
+text = "感染度：0.0"
+horizontal_alignment = 1

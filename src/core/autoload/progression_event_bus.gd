@@ -22,10 +22,22 @@ signal skill_upgrade_state_changed(entity: Node, skill_id: StringName, can_upgra
 ## 全局可升级状态变化
 @warning_ignore("unused_signal")
 signal global_skill_upgrade_state_changed(entity: Node, can_upgrade_any: bool)
+## 请求打开 3 选 1 属性界面（选项为 Array[AttributeOption]）
+@warning_ignore("unused_signal")
+signal attribute_select_requested(entity: Node, options: Array)
+## 玩家确认一条属性选择并已应用（payload 为 [AttributeOption]）
+@warning_ignore("unused_signal")
+signal attribute_selected(entity: Node, option: Variant)
 
 ## 角色属性变化（用于调试面板等）
 @warning_ignore("unused_signal")
 signal character_stat_changed(stat_type: int, old_value: float, new_value: float)
+## 当前关卡地图感染度（场上怪物 corruption_value 之和）
+@warning_ignore("unused_signal")
+signal map_corruption_changed(new_total: float)
+## 关卡进度（由 LevelProgressionRuntime 写入）
+@warning_ignore("unused_signal")
+signal level_progress_changed(new_value: float)
 
 
 func emit_progression_initialized(entity: Node, current_level: int, max_level: int, current_exp: int, required_exp: int) -> void:
@@ -77,5 +89,27 @@ func emit_global_skill_upgrade_state_changed(entity: Node, can_upgrade_any: bool
 	global_skill_upgrade_state_changed.emit(entity, can_upgrade_any)
 
 
+func emit_attribute_select_requested(entity: Node, options: Array) -> void:
+	if entity == null:
+		push_warning("[ProgressionEventBus] attribute_select_requested ignored: entity is null")
+		return
+	attribute_select_requested.emit(entity, options)
+
+
+func emit_attribute_selected(entity: Node, option: Variant) -> void:
+	if entity == null or option == null:
+		push_warning("[ProgressionEventBus] attribute_selected ignored: invalid payload")
+		return
+	attribute_selected.emit(entity, option)
+
+
 func emit_character_stat_changed(stat_type: int, old_value: float, new_value: float) -> void:
 	character_stat_changed.emit(stat_type, old_value, new_value)
+
+
+func emit_map_corruption_changed(new_total: float) -> void:
+	map_corruption_changed.emit(new_total)
+
+
+func emit_level_progress_changed(new_value: float) -> void:
+	level_progress_changed.emit(new_value)

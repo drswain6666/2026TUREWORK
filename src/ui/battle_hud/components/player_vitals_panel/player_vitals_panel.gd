@@ -25,9 +25,12 @@ const _BAR_LAYOUT_MAX_RETRIES: int = 12
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	# 监听角色就绪事件，支持开局延迟生成角色的场景流程
 	if not CombatEventBus.character_ready.is_connected(_on_character_ready):
 		CombatEventBus.character_ready.connect(_on_character_ready)
+	if not ProgressionEventBus.attribute_selected.is_connected(_on_attribute_selected_refresh_vitals):
+		ProgressionEventBus.attribute_selected.connect(_on_attribute_selected_refresh_vitals)
 	# 面板尺寸变化时按新宽度重算填充长度
 	resized.connect(_refresh_bars)
 	var character := get_tree().get_first_node_in_group("character") as Entity
@@ -38,6 +41,8 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if CombatEventBus.character_ready.is_connected(_on_character_ready):
 		CombatEventBus.character_ready.disconnect(_on_character_ready)
+	if ProgressionEventBus.attribute_selected.is_connected(_on_attribute_selected_refresh_vitals):
+		ProgressionEventBus.attribute_selected.disconnect(_on_attribute_selected_refresh_vitals)
 	# 动态连接的实体信号在退出时统一断开，避免悬空回调
 	_disconnect_entity_signals()
 
@@ -63,6 +68,35 @@ func _on_character_ready(character: Node) -> void:
 		_on_health_changed(float(_health_component.current_health), float(_health_component.max_health))
 	if _energy_component:
 		_on_energy_changed(float(_energy_component.get_current_energy()), float(_energy_component.get_max_energy()))
+	_bar_layout_retry_count = 0
+	_refresh_bars()
+	call_deferred("_refresh_bars")
+
+
+## 属性三选一等会改 StatContainer；全树暂停时 health_changed 可能漏到本面板，这里在事件总线上补一次拉取。
+func _on_attribute_selected_refresh_vitals(entity: Node, _option: Variant) -> void:
+	if _character == null or entity != _character:
+		return
+	call_deferred("_sync_display_from_components")
+
+
+func _sync_display_from_components() -> void:
+	if _character == null or not is_instance_valid(_character):
+		return
+	_health_component = _character.get_component(HealthComponentScript)
+	_energy_component = _character.get_component(EnergyComponentScript)
+	if _health_component:
+		var cur_h: float = float(_health_component.current_health)
+		var max_h: float = float(_health_component.max_health)
+		if _character.has_method("get_stat"):
+			max_h = maxf(1.0, float(_character.get_stat(StatType.Type.MAX_HEALTH)))
+		_on_health_changed(cur_h, max_h)
+	if _energy_component:
+		var cur_e: float = float(_energy_component.get_current_energy())
+		var max_e: float = float(_energy_component.get_max_energy())
+		if _character.has_method("get_stat"):
+			max_e = maxf(0.0, float(_character.get_stat(StatType.Type.MAX_ENERGY)))
+		_on_energy_changed(cur_e, max_e)
 	_bar_layout_retry_count = 0
 	_refresh_bars()
 	call_deferred("_refresh_bars")

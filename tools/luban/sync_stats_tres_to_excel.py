@@ -5,6 +5,8 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
+from sync_level_tres_pipeline_v2_to_excel import is_level_config_pipeline_v2, sync_level_pipeline_v2_from_tres
+
 
 def _pick(text: str, pattern: str, default: str = "") -> str:
     m = re.search(pattern, text, re.MULTILINE)
@@ -89,6 +91,7 @@ def _parse_character_all_levels(text: str) -> dict[int, dict]:
 def _parse_enemy_all_levels(text: str) -> dict[int, dict]:
     entry_blocks = _parse_level_entry_blocks(text)
     out: dict[int, dict] = {}
+    cv_root = _safe_float(_pick(text, r"corruption_value\s*=\s*([-\d.]+)", "0"), 0.0)
     if entry_blocks:
         for level, block in entry_blocks.items():
             out[level] = {
@@ -96,6 +99,7 @@ def _parse_enemy_all_levels(text: str) -> dict[int, dict]:
                 "level": level,
                 **_parse_stat_values(block),
                 "exp_reward": int(_safe_float(_pick(text, r"exp_reward\s*=\s*([-\d.]+)", "0"), 0.0)),
+                "corruption_value": cv_root,
             }
         return out
     level = _safe_int(_pick(text, r"monster_level\s*=\s*([-\d.]+)", "1"), 1)
@@ -384,6 +388,7 @@ def _parse_enemy(text: str, target_level: int = 0) -> dict:
         data["level"] = target_level
         data["exp_reward"] = int(_safe_float(_pick(text, r"exp_reward\s*=\s*([-\d.]+)", "0"), 0.0))
         data["monster_display_name"] = _pick(text, r'monster_display_name\s*=\s*"([^"]*)"', "")
+        data["corruption_value"] = _safe_float(_pick(text, r"corruption_value\s*=\s*([-\d.]+)", "0"), 0.0)
         return data
     parsed_level = _safe_int(_pick(text, r"monster_level\s*=\s*([-\d.]+)", ""), 0)
     if parsed_level <= 0:
@@ -394,6 +399,7 @@ def _parse_enemy(text: str, target_level: int = 0) -> dict:
         **_parse_stat_values(text),
         "exp_reward": int(_safe_float(_pick(text, r"exp_reward\s*=\s*([-\d.]+)", "0"), 0.0)),
         "monster_display_name": _pick(text, r'monster_display_name\s*=\s*"([^"]*)"', ""),
+        "corruption_value": _safe_float(_pick(text, r"corruption_value\s*=\s*([-\d.]+)", "0"), 0.0),
     }
 
 
@@ -454,8 +460,13 @@ def _sync_level_wave_from_tres(level_base_excel: Path, level_wave_excel: Path) -
     wb_wave = load_workbook(level_wave_excel)
     ws_wave = wb_wave.active
     wave_cols = _header_map(ws_wave)
+    if "wave_index" not in wave_cols:
+        wb_wave.close()
+        wb_level_base.close()
+        return 0
 
-    cached_wave_data: dict[Path, dict[int, dict]] = {}
+    _SKIP_V2 = object()
+    cached_wave_data: dict[Path, object] = {}
     updated_rows = 0
     has_changes = False
     for row in range(5, ws_wave.max_row + 1):
@@ -466,8 +477,14 @@ def _sync_level_wave_from_tres(level_base_excel: Path, level_wave_excel: Path) -
             continue
         if cfg_path not in cached_wave_data:
             text = cfg_path.read_text(encoding="utf-8", errors="ignore")
-            cached_wave_data[cfg_path] = _parse_level_waves(text)
-        wave_data = cached_wave_data[cfg_path].get(wave_index)
+            if is_level_config_pipeline_v2(text):
+                cached_wave_data[cfg_path] = _SKIP_V2
+            else:
+                cached_wave_data[cfg_path] = _parse_level_waves(text)
+        if cached_wave_data[cfg_path] is _SKIP_V2:
+            continue
+        wave_map: dict[int, dict] = cached_wave_data[cfg_path]  # type: ignore[assignment]
+        wave_data = wave_map.get(wave_index)
         if not wave_data:
             continue
 
@@ -610,10 +627,12 @@ def main() -> int:
         _parse_enemy_all_levels,
     )
     l_updated = _sync_level_wave_from_tres(levels_dir / "level_base.xlsx", levels_dir / "level_wave.xlsx")
+    lv2_touches = sync_level_pipeline_v2_from_tres(repo_root)
     esp_updated = _sync_enemy_skill_priority_ai_tres_to_excel(repo_root)
     print(
         f"[DONE] synced stats .tres to excel: profession_rows={p_updated}, exp_rows={e_updated}, "
-        f"monster_rows={m_updated}, level_wave_rows={l_updated}, enemy_skill_priority_rows={esp_updated}"
+        f"monster_rows={m_updated}, level_wave_rows={l_updated}, "
+        f"level_pipeline_v2_touches={lv2_touches}, enemy_skill_priority_rows={esp_updated}"
     )
     return 0
 

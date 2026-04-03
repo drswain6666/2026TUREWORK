@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://brr8e8tplesch"]
+
+[ext_resource type="Script" uid="uid://cuhhx1is0rnnv" path="res://src/ui/battle_hud/components/attribute_upgrade_button/attribute_upgrade_button.gd" id="1_script"]
+
+[node name="AttributeUpgradeButton" type="Button" unique_id=1225838727]
+custom_minimum_size = Vector2(60, 30)
+theme_type_variation = &"ButtonMiniAccent"
+text = "▲"
+script = ExtResource("1_script")

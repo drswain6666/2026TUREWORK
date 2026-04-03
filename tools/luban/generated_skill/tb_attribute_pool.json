@@ -1,0 +1,101 @@
+[
+  {
+    "entry_id": "ap_c1",
+    "character_id": "",
+    "level_range_min": 1,
+    "level_range_max": -1,
+    "stat_type": "ATTACK_POWER",
+    "modify_layer": "FLAT_ADD",
+    "quality": "COMMON",
+    "value": 8,
+    "weight": 50
+  },
+  {
+    "entry_id": "ap_c2",
+    "character_id": "",
+    "level_range_min": 1,
+    "level_range_max": -1,
+    "stat_type": "ATTACK_POWER",
+    "modify_layer": "FLAT_ADD",
+    "quality": "RARE",
+    "value": 14,
+    "weight": 20
+  },
+  {
+    "entry_id": "ap_c3",
+    "character_id": "",
+    "level_range_min": 1,
+    "level_range_max": -1,
+    "stat_type": "ATTACK_POWER",
+    "modify_layer": "FLAT_ADD",
+    "quality": "EPIC",
+    "value": 22,
+    "weight": 8
+  },
+  {
+    "entry_id": "hp_c1",
+    "character_id": "",
+    "level_range_min": 1,
+    "level_range_max": -1,
+    "stat_type": "MAX_HEALTH",
+    "modify_layer": "FLAT_ADD",
+    "quality": "COMMON",
+    "value": 80,
+    "weight": 50
+  },
+  {
+    "entry_id": "hp_c2",
+    "character_id": "",
+    "level_range_min": 1,
+    "level_range_max": -1,
+    "stat_type": "MAX_HEALTH",
+    "modify_layer": "FLAT_ADD",
+    "quality": "RARE",
+    "value": 140,
+    "weight": 20
+  },
+  {
+    "entry_id": "def_c1",
+    "character_id": "",
+    "level_range_min": 1,
+    "level_range_max": -1,
+    "stat_type": "DEFENSE",
+    "modify_layer": "FLAT_ADD",
+    "quality": "COMMON",
+    "value": 6,
+    "weight": 40
+  },
+  {
+    "entry_id": "crit_c1",
+    "character_id": "",
+    "level_range_min": 1,
+    "level_range_max": -1,
+    "stat_type": "CRIT_RATE",
+    "modify_layer": "FLAT_ADD",
+    "quality": "COMMON",
+    "value": 0.03,
+    "weight": 30
+  },
+  {
+    "entry_id": "crit_r1",
+    "character_id": "",
+    "level_range_min": 1,
+    "level_range_max": -1,
+    "stat_type": "CRIT_RATE",
+    "modify_layer": "FLAT_ADD",
+    "quality": "RARE",
+    "value": 0.06,
+    "weight": 12
+  },
+  {
+    "entry_id": "spd_c1",
+    "character_id": "",
+    "level_range_min": 1,
+    "level_range_max": -1,
+    "stat_type": "MOVE_SPEED",
+    "modify_layer": "FLAT_ADD",
+    "quality": "COMMON",
+    "value": 15,
+    "weight": 35
+  }
+]

@@ -43,3 +43,5 @@ max_health = 100
 speed = 0
 attack_power = 0
 attack_speed = 0
+
+corruption_value = 1

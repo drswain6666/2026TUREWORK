@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://blitbjreh3yhc"]
+
+[ext_resource type="Script" uid="uid://xhhx581bfgpe" path="res://src/ui/attribute_select/attribute_select_ui.gd" id="1_script"]
+
+[node name="AttributeSelectUI" type="CanvasLayer" unique_id=2025421708 node_paths=PackedStringArray("dimmer", "card_container")]
+layer = 120
+script = ExtResource("1_script")
+dimmer = NodePath("Background")
+card_container = NodePath("Center/Cards")
+
+[node name="Background" type="ColorRect" parent="." unique_id=290041242]
+z_index = -1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=612419686]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Cards" type="HBoxContainer" parent="Center" unique_id=1522316184]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1

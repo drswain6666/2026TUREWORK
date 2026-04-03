@@ -99,6 +99,10 @@ func get_default_hero_id() -> String:
 	return DEFAULT_HERO_ID
 
 
+func get_level_progression() -> LevelProgressionRuntime:
+	return _session_state.level_progression
+
+
 func add_character_to_scene(character: Node) -> void:
 	_get_entity_parent().add_child(character)
 
@@ -225,7 +229,7 @@ func _on_next_wave_confirmation_requested(next_wave_index: int) -> void:
 func on_next_wave_confirmed() -> void:
 	reset_character_for_new_wave()
 	var level_manager: Node = get_level_manager()
-	if level_manager and level_manager.get_state() == EnemyLevelManager.ManagerState.WAITING_CONFIRM:
+	if level_manager and level_manager.has_method("confirm_start_next_wave"):
 		level_manager.confirm_start_next_wave()
 
 

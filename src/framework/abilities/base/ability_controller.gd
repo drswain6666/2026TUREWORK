@@ -82,6 +82,9 @@ var _cached_basic_attack_tracking_range: float = 0.0
 var _stat_range_cache_bound: bool = false
 ## 合并同帧内多次 [method _schedule_sensor_range_sync_deferred]，避免大量单位初始化时排队成百上千次 [method _sync_sensor_range]
 var _sensor_range_sync_deferred_pending: bool = false
+## Cache enemy skill target search results within the current physics frame.
+var _ability_target_cache_physics_frame: int = -1
+var _ability_target_cache: Dictionary = {}
 ## 与 [method _bind_stat_container_for_range_cache] 已连接 [signal StatContainer.stat_changed] 的实例；解绑时直接 disconnect，避免 [method Entity.get_component] 在 [method _exit_tree] 中触发子树展平。
 var _range_cache_stat_container: StatContainer = null
 
@@ -154,6 +157,8 @@ func _static_analysis_anchor() -> void:
 		_cached_basic_attack_tracking_range,
 		_stat_range_cache_bound,
 		_sensor_range_sync_deferred_pending,
+		_ability_target_cache_physics_frame,
+		_ability_target_cache,
 		_range_cache_stat_container,
 		_active_ability,
 		_enemy_skill_lock,
@@ -182,6 +187,10 @@ func initialize_skill_progression(initial_skill_points: int, upgrade_cost: int) 
 
 func grant_skill_points(points: int) -> void:
 	AbilityProgressionRuntimeScript.grant_skill_points(self, points)
+
+
+func try_spend_skill_points(amount: int) -> bool:
+	return AbilityProgressionRuntimeScript.try_spend_skill_points(self, amount)
 
 
 func try_upgrade_skill(skill_id: StringName) -> bool:
@@ -350,6 +359,10 @@ func get_ability_range(ability: Ability) -> float:
 ## 获取指定技能当前可用的目标（由技能自己的搜索组件决定）
 func get_ability_targets(ability: Ability) -> Array:
 	return AbilityRangeRuntimeScript.get_ability_targets(self, ability)
+
+
+func invalidate_ability_target_cache() -> void:
+	AbilitySessionRuntimeScript.invalidate_ability_target_cache(self)
 
 
 func _process(_delta: float) -> void:

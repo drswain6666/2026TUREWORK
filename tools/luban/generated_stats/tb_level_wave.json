@@ -1,29 +1,79 @@
 [
   {
     "level_id": 50001,
-    "wave_id": 51001,
-    "wave_index": 1,
-    "survival_duration_seconds": 120,
-    "timeline_mode": "FIXED_INTERVAL",
-    "fixed_interval_seconds": 3,
-    "fixed_interval_spawn_count": -1
+    "wave_id": 52001,
+    "priority": 100,
+    "progress_min": 0,
+    "progress_max": 1E+09,
+    "corruption_min": 0,
+    "corruption_max": 1E+09,
+    "pool_id": 61000,
+    "draw_count": 3
   },
   {
-    "level_id": 50001,
-    "wave_id": 51002,
-    "wave_index": 2,
-    "survival_duration_seconds": 120,
-    "timeline_mode": "FIXED_INTERVAL",
-    "fixed_interval_seconds": 3,
-    "fixed_interval_spawn_count": -1
+    "level_id": 50002,
+    "wave_id": 52021,
+    "priority": 10,
+    "progress_min": 0,
+    "progress_max": 1E+09,
+    "corruption_min": 0,
+    "corruption_max": 50,
+    "pool_id": 61021,
+    "draw_count": 2
   },
   {
-    "level_id": 50001,
-    "wave_id": 51003,
-    "wave_index": 3,
-    "survival_duration_seconds": 120,
-    "timeline_mode": "FIXED_INTERVAL",
-    "fixed_interval_seconds": 5,
-    "fixed_interval_spawn_count": -1
+    "level_id": 50002,
+    "wave_id": 52022,
+    "priority": 20,
+    "progress_min": 0,
+    "progress_max": 1E+09,
+    "corruption_min": 50,
+    "corruption_max": 120,
+    "pool_id": 61022,
+    "draw_count": 2
+  },
+  {
+    "level_id": 50002,
+    "wave_id": 52023,
+    "priority": 30,
+    "progress_min": 0,
+    "progress_max": 1E+09,
+    "corruption_min": 120,
+    "corruption_max": 1E+09,
+    "pool_id": 61023,
+    "draw_count": 3
+  },
+  {
+    "level_id": 50003,
+    "wave_id": 52031,
+    "priority": 10,
+    "progress_min": 0,
+    "progress_max": 60,
+    "corruption_min": 0,
+    "corruption_max": 1E+09,
+    "pool_id": 61031,
+    "draw_count": 2
+  },
+  {
+    "level_id": 50003,
+    "wave_id": 52032,
+    "priority": 20,
+    "progress_min": 60,
+    "progress_max": 180,
+    "corruption_min": 0,
+    "corruption_max": 1E+09,
+    "pool_id": 61032,
+    "draw_count": 2
+  },
+  {
+    "level_id": 50003,
+    "wave_id": 52033,
+    "priority": 30,
+    "progress_min": 180,
+    "progress_max": 1E+09,
+    "corruption_min": 0,
+    "corruption_max": 1E+09,
+    "pool_id": 61033,
+    "draw_count": 3
   }
 ]

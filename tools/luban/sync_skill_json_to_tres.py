@@ -379,11 +379,13 @@ def _build_skill_runtime_catalog_text(
     initial_skill_points = 1
     skill_points_per_level = 1
     upgrade_cost_constant = 1
+    attribute_select_unlock_level = 0
     if progression_rows:
         first = progression_rows[0]
         initial_skill_points = int(first.get("initial_skill_points", initial_skill_points))
         skill_points_per_level = int(first.get("skill_points_per_level", skill_points_per_level))
         upgrade_cost_constant = int(first.get("upgrade_cost_constant", upgrade_cost_constant))
+        attribute_select_unlock_level = int(first.get("attribute_select_unlock_level", 0))
 
     lines: list[str] = [
         '[gd_resource type="Resource" script_class="SkillRuntimeCatalog" format=3]',
@@ -415,6 +417,7 @@ def _build_skill_runtime_catalog_text(
         lines.append(f'slot_name = "{_escape_gd_string(str(row.get("slot_name", "")))}"')
         lines.append(f'skill_id = "{_escape_gd_string(str(row.get("skill_id", "")))}"')
         lines.append(f'skill_scene_path = "{_escape_gd_string(str(row.get("skill_scene_path", "")))}"')
+        lines.append(f"min_learn_level = {int(row.get('min_learn_level', 0))}")
         lines.append("")
 
     skill_entries_rhs = ", ".join(f'SubResource("{sub_id}")' for sub_id in skill_subresource_ids)
@@ -424,6 +427,8 @@ def _build_skill_runtime_catalog_text(
     lines.append(f"initial_skill_points = {initial_skill_points}")
     lines.append(f"skill_points_per_level = {skill_points_per_level}")
     lines.append(f"upgrade_cost_constant = {upgrade_cost_constant}")
+    lines.append(f"attribute_select_unlock_level = {attribute_select_unlock_level}")
+    lines.append(f"attribute_pool_db_path = \"res://resources/luban_json/attribute_pool_db.json\"")
     lines.append(f"skill_entries = [{skill_entries_rhs}]")
     lines.append(f"slot_bindings = [{bindings_rhs}]")
     lines.append("")

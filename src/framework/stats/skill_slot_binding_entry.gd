@@ -7,3 +7,4 @@ extends Resource
 @export var slot_name: String = ""
 @export var skill_id: String = ""
 @export var skill_scene_path: String = ""
+@export var min_learn_level: int = 0

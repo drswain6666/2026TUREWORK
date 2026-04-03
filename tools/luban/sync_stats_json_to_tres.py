@@ -2,9 +2,16 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
 from openpyxl import load_workbook
+
+_TOOLS_LUBAN_DIR = Path(__file__).resolve().parent
+if str(_TOOLS_LUBAN_DIR) not in sys.path:
+    sys.path.insert(0, str(_TOOLS_LUBAN_DIR))
+
+from sync_level_tres_pipeline_v2 import _write_level_tres_pipeline_v2
 
 
 def _load_json(path: Path) -> dict:
@@ -329,6 +336,7 @@ def _sync_stats_tres(path: Path, row: dict, extra_int_fields: list[str] | None =
         "energy_regen_per_second",
         "health_regen_per_second",
         "attack_range_points",
+        "corruption_value",
     ]
     for key in float_fields:
         if key in row:
@@ -366,7 +374,8 @@ def _sync_level_config(path: Path, row: dict, wave_count: int) -> bool:
     original = path.read_text(encoding="utf-8", errors="ignore")
     updated = original
     updated = _replace_line(updated, "level_name", f"\"{str(row.get('level_name', ''))}\"")
-    updated = _replace_line(updated, "total_waves", str(wave_count))
+    if "total_waves" in updated:
+        updated = re.sub(r"^total_waves\s*=.*\n?", "", updated, flags=re.MULTILINE)
     map_scene_path = str(row.get("map_scene", "")).strip()
     if map_scene_path.startswith("res://"):
         map_scene_ref_match = re.search(r'map_scene\s*=\s*ExtResource\("([^"]+)"\)', updated)
@@ -388,6 +397,10 @@ def _sync_level_config(path: Path, row: dict, wave_count: int) -> bool:
     ]:
         updated = _replace_line(updated, key, _fmt_float(row.get(key, 0.0)))
     updated = _replace_line(updated, "global_screen_hard_limit", str(int(row.get("global_screen_hard_limit", 60))))
+    if "spawn_interval_seconds" in row:
+        updated = _replace_line(updated, "spawn_interval_seconds", _fmt_float(row.get("spawn_interval_seconds", 5.0)))
+    if "auto_complete_after_seconds" in row:
+        updated = _replace_line(updated, "auto_complete_after_seconds", _fmt_float(row.get("auto_complete_after_seconds", 0.0)))
     if updated != original:
         path.write_text(updated, encoding="utf-8")
         return True
@@ -1033,12 +1046,12 @@ def main() -> int:
             updated += 1
 
     level_waves = levels_db.get("level_waves", [])
-    level_batches = levels_db.get("level_batches", [])
+    level_pool_entries = levels_db.get("level_monster_pool_entries", [])
     level_groups = levels_db.get("level_monster_groups", [])
-    wave_count_by_level: dict[str, int] = {}
-    for item in level_waves:
-        level_id = str(item.get("level_id", ""))
-        wave_count_by_level[level_id] = wave_count_by_level.get(level_id, 0) + 1
+    level_spawn_points = levels_db.get("level_spawn_points", [])
+    use_level_pipeline_v2: bool = bool(level_pool_entries) or (
+        bool(level_waves) and "priority" in level_waves[0]
+    )
 
     for level_id, row in levels_db.get("levels", {}).items():
         cfg_path_text = str(row.get("level_config_path", ""))
@@ -1047,15 +1060,34 @@ def main() -> int:
         cfg_path = repo_root / cfg_path_text.replace("res://", "")
         level_id_int = int(level_id)
         level_wave_rows = [w for w in level_waves if int(w.get("level_id", 0)) == level_id_int]
+        if use_level_pipeline_v2:
+            pool_ids = {int(w.get("pool_id", 0)) for w in level_wave_rows}
+            pool_ids.discard(0)
+            level_pool_rows = [p for p in level_pool_entries if int(p.get("pool_id", 0)) in pool_ids]
+            group_ids = {int(p.get("group_id", 0)) for p in level_pool_rows}
+            group_ids.discard(0)
+            level_group_rows = [g for g in level_groups if int(g.get("group_id", 0)) in group_ids]
+            spawn_rows = [s for s in level_spawn_points if int(s.get("level_id", 0)) == level_id_int]
+            if _write_level_tres_pipeline_v2(
+                cfg_path, row, level_wave_rows, level_pool_rows, level_group_rows, spawn_rows
+            ):
+                updated += 1
+            continue
+
+        level_batches = levels_db.get("level_batches", [])
+        wave_count_by_level: dict[str, int] = {}
+        for item in level_waves:
+            lid = str(item.get("level_id", ""))
+            wave_count_by_level[lid] = wave_count_by_level.get(lid, 0) + 1
         wave_ids = {int(w.get("wave_id", 0)) for w in level_wave_rows}
         level_batch_rows = [b for b in level_batches if int(b.get("wave_id", 0)) in wave_ids]
         batch_ids = {int(b.get("batch_id", 0)) for b in level_batch_rows}
-        level_group_rows = [g for g in level_groups if int(g.get("batch_id", 0)) in batch_ids]
+        level_group_rows_legacy = [g for g in level_groups if int(g.get("batch_id", 0)) in batch_ids]
 
         if cfg_path.exists():
             if _sync_level_config(cfg_path, row, wave_count_by_level.get(level_id, 0)):
                 updated += 1
-            if _sync_level_detail_config(cfg_path, level_wave_rows, level_batch_rows, level_group_rows):
+            if _sync_level_detail_config(cfg_path, level_wave_rows, level_batch_rows, level_group_rows_legacy):
                 updated += 1
 
     print(f"[DONE] synced stats .tres from excel/json. updated={updated}")

@@ -42,12 +42,14 @@ REQUIRED_BINDING_COLUMNS = [
     "slot_name",
     "skill_id",
     "skill_scene_path",
+    "min_learn_level",
 ]
 
 REQUIRED_CONSTANTS_COLUMNS = [
     "upgrade_cost_constant",
     "initial_skill_points",
     "skill_points_per_level",
+    "attribute_select_unlock_level",
 ]
 
 VALID_SLOT_NAMES = {"basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4"}
@@ -61,6 +63,38 @@ VALID_SKILL_TYPES = {
 }
 
 VALID_RANGE_AUTHORITIES = frozenset({"cast", "hitbox"})
+
+REQUIRED_ATTRIBUTE_POOL_COLUMNS = [
+    "entry_id",
+    "character_id",
+    "level_range_min",
+    "level_range_max",
+    "stat_type",
+    "modify_layer",
+    "quality",
+    "value",
+    "weight",
+]
+
+VALID_ATTRIBUTE_STAT_TYPES = {
+    "MAX_HEALTH",
+    "CURRENT_HEALTH",
+    "MAX_ENERGY",
+    "CURRENT_ENERGY",
+    "MOVE_SPEED",
+    "ATTACK_POWER",
+    "ATTACK_SPEED",
+    "DEFENSE",
+    "CRIT_RATE",
+    "CRIT_DAMAGE",
+    "ENERGY_REGEN",
+    "ABILITY_RANGE_BONUS",
+    "HEALTH_REGEN",
+    "ATTACK_RANGE_POINTS",
+}
+
+VALID_ATTRIBUTE_QUALITIES = frozenset({"COMMON", "RARE", "EPIC", "LEGENDARY"})
+VALID_MODIFY_LAYERS = frozenset({"FLAT_ADD", "PERCENT_ADD", "PERCENT_MULT", "FINAL_ADD"})
 
 
 def _header_map(ws) -> dict[str, int]:
@@ -533,11 +567,74 @@ def validate_skill_progression_constants(constants_path: Path) -> list[str]:
     return errors
 
 
+def validate_attribute_pool(pool_path: Path) -> list[str]:
+    if not pool_path.exists():
+        return []
+    wb = load_workbook(pool_path)
+    ws = wb.active
+    cols = _header_map(ws)
+    errors: list[str] = []
+
+    for key in REQUIRED_ATTRIBUTE_POOL_COLUMNS:
+        if key not in cols:
+            errors.append(f"[ERROR] attribute_pool.xlsx missing column: {key}")
+    if errors:
+        return errors
+
+    seen_ids: set[str] = set()
+    for row in range(5, ws.max_row + 1):
+        if _is_empty_row(ws, row, cols):
+            continue
+        eid = _as_str(ws.cell(row=row, column=cols["entry_id"]).value)
+        if not eid:
+            _err(errors, "attribute_pool.xlsx", row, "entry_id", "cannot be empty")
+            continue
+        if eid in seen_ids:
+            _err(errors, "attribute_pool.xlsx", row, "entry_id", f"duplicate entry_id: {eid}")
+        seen_ids.add(eid)
+
+        st = _as_str(ws.cell(row=row, column=cols["stat_type"]).value).upper()
+        if st not in VALID_ATTRIBUTE_STAT_TYPES:
+            _err(errors, "attribute_pool.xlsx", row, "stat_type", f"unknown stat_type: {st}")
+
+        layer = _as_str(ws.cell(row=row, column=cols["modify_layer"]).value).upper()
+        if layer not in VALID_MODIFY_LAYERS:
+            _err(errors, "attribute_pool.xlsx", row, "modify_layer", f"invalid modify_layer: {layer}")
+
+        qual = _as_str(ws.cell(row=row, column=cols["quality"]).value).upper()
+        if qual not in VALID_ATTRIBUTE_QUALITIES:
+            _err(errors, "attribute_pool.xlsx", row, "quality", f"invalid quality: {qual}")
+
+        try:
+            _parse_float(ws.cell(row=row, column=cols["value"]).value)
+        except Exception:
+            _err(errors, "attribute_pool.xlsx", row, "value", "must be numeric")
+
+        try:
+            w = int(float(_as_str(ws.cell(row=row, column=cols["weight"]).value)))
+            if w < 0:
+                _err(errors, "attribute_pool.xlsx", row, "weight", "must be >= 0")
+        except Exception:
+            _err(errors, "attribute_pool.xlsx", row, "weight", "must be integer >= 0")
+
+        try:
+            mn = int(float(_as_str(ws.cell(row=row, column=cols["level_range_min"]).value)))
+            mx_raw = ws.cell(row=row, column=cols["level_range_max"]).value
+            mx = int(float(_as_str(mx_raw))) if mx_raw not in (None, "") else -1
+            if mx >= 0 and mn > mx:
+                _err(errors, "attribute_pool.xlsx", row, "level_range_max", "max < min")
+        except Exception:
+            _err(errors, "attribute_pool.xlsx", row, "level_range_min", "level range must be integer")
+
+    return errors
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     base_path = repo_root / "tables" / "abilities" / "skill_base.xlsx"
     bindings_path = repo_root / "tables" / "abilities" / "skill_bindings.xlsx"
     constants_path = repo_root / "tables" / "abilities" / "skill_progression_constants.xlsx"
+    attribute_pool_path = repo_root / "tables" / "attribute" / "attribute_pool.xlsx"
 
     if not base_path.exists():
         print(f"[ERROR] missing file: {base_path.as_posix()}")
@@ -552,7 +649,8 @@ def main() -> int:
     skill_ids, skill_type_by_id, base_errors = validate_skill_base(base_path)
     binding_errors = validate_skill_bindings(bindings_path, skill_ids, skill_type_by_id)
     constants_errors = validate_skill_progression_constants(constants_path)
-    all_errors = [*base_errors, *binding_errors, *constants_errors]
+    pool_errors = validate_attribute_pool(attribute_pool_path)
+    all_errors = [*base_errors, *binding_errors, *constants_errors, *pool_errors]
     if all_errors:
         print("[ERROR] Skill Excel precheck failed. Please fix following issues:")
         print(
@@ -565,7 +663,10 @@ def main() -> int:
         for err in all_errors:
             print(err)
         return 1
-    print("[INFO] Skill Excel precheck passed: skill_base.xlsx / skill_bindings.xlsx / skill_progression_constants.xlsx")
+    print(
+        "[INFO] Skill Excel precheck passed: skill_base / skill_bindings / skill_progression_constants"
+        + (" / attribute_pool.xlsx" if attribute_pool_path.exists() else "")
+    )
     return 0
 
 

@@ -9,6 +9,22 @@
 [ext_resource type="Texture2D" uid="uid://xf06roos7xwv" path="res://assets/ui/pixel_quest_ui_vol3/Panels/Panels/F_UI_Panel_A.png" id="11_tmtuj"]
 [ext_resource type="FontVariation" uid="uid://cv0ka2ag52bmp" path="res://assets/fonts/damage_font.tres" id="13_float_damage_font"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_attribute_option_card"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.12, 0.12, 0.14, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.85, 0.85, 0.88, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_title_banner_panel"]
 texture_margin_left = 8.0
 texture_margin_top = 8.0
@@ -149,6 +165,8 @@ texture_margin_right = 10.0
 texture_margin_bottom = 10.0
 
 [resource]
+AttributeOptionCard/base_type = &"PanelContainer"
+AttributeOptionCard/styles/panel = SubResource("StyleBoxFlat_attribute_option_card")
 BannerPanel/base_type = &"PanelContainer"
 BannerPanel/styles/panel = SubResource("StyleBoxTexture_title_banner_panel")
 BuffIconButton/base_type = &"Button"
@@ -242,9 +260,15 @@ Label_12/fonts/font = ExtResource("2_0f088")
 Label_16/base_type = &"Label"
 Label_16/font_sizes/font_size = 16
 Label_16/fonts/font = ExtResource("2_0f088")
+Label_18/base_type = &"Label"
+Label_18/font_sizes/font_size = 18
+Label_18/fonts/font = ExtResource("2_0f088")
 Label_20/base_type = &"Label"
 Label_20/font_sizes/font_size = 20
 Label_20/fonts/font = ExtResource("2_0f088")
+Label_24/base_type = &"Label"
+Label_24/font_sizes/font_size = 24
+Label_24/fonts/font = ExtResource("2_0f088")
 Label_28/base_type = &"Label"
 Label_28/font_sizes/font_size = 28
 Label_28/fonts/font = ExtResource("2_0f088")

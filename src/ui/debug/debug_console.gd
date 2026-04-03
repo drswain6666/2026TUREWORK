@@ -58,7 +58,7 @@ func _ready() -> void:
 	layer = 200
 	visible = false
 	if command_input:
-		command_input.placeholder_text = "add_item <ID> <数量>"
+		command_input.placeholder_text = "level_cfg 50002 | level_progress 0 | map_corruption 0 | spawn_tick"
 		if not command_input.text_submitted.is_connected(_on_command_submitted):
 			command_input.text_submitted.connect(_on_command_submitted)
 	if execute_button and not execute_button.pressed.is_connected(_on_execute_pressed):
@@ -461,6 +461,73 @@ func _execute_command(raw: String) -> void:
 			_debug_level_up_one()
 		"perf_scene":
 			_go_test_play_scene()
+		"level_progress":
+			if parts.size() < 2:
+				_log("用法: level_progress <数值>  例: level_progress 50")
+				return
+			var pv: float = float(parts[1])
+			var ps_level: PlayScene = _find_play_scene()
+			if ps_level == null:
+				_log("当前场景不是 PlayScene")
+				return
+			var prog_rt: LevelProgressionRuntime = ps_level.get_level_progression()
+			if prog_rt == null:
+				_log("无 LevelProgressionRuntime")
+				return
+			prog_rt.set_progress(pv)
+			_log("关卡进度已设为 %.3f" % pv)
+		"map_corruption", "corruption":
+			if parts.size() < 2:
+				_log("用法: map_corruption <数值>  （同 corruption）")
+				return
+			var cv: float = float(parts[1])
+			var elm_c: EnemyLevelManager = _find_enemy_level_manager()
+			if elm_c == null:
+				_log("找不到 EnemyLevelManager（需在战斗 PlayScene）")
+				return
+			elm_c.debug_set_map_corruption(cv)
+			_log("地图感染度已设为 %.3f" % cv)
+		"spawn_tick":
+			var elm_t: EnemyLevelManager = _find_enemy_level_manager()
+			if elm_t == null:
+				_log("找不到 EnemyLevelManager")
+				return
+			elm_t.debug_force_spawn_tick()
+			_log("已触发一轮刷怪逻辑（与间隔 Timer 相同）")
+		"level_debug":
+			_log_level_pipeline_debug()
+		"level_cfg":
+			if parts.size() < 2:
+				_log("用法: level_cfg <50002|50003|res://.../xxx.tres>  切换关卡配置并 restart 刷怪")
+				return
+			var arg_lc: String = parts[1]
+			var path_lc: String = (
+				arg_lc
+				if arg_lc.begins_with("res://")
+				else "res://resources/stats/levels/%s.tres" % arg_lc
+			)
+			var cfg_swap: LevelConfig = load(path_lc) as LevelConfig
+			if cfg_swap == null:
+				_log("无法加载 LevelConfig: %s" % path_lc)
+				return
+			var elm_swap: EnemyLevelManager = _find_enemy_level_manager()
+			if elm_swap == null:
+				_log("找不到 EnemyLevelManager")
+				return
+			elm_swap.level_config = cfg_swap
+			elm_swap.start_level()
+			_log("已切换并重开: %s (%s)" % [path_lc, cfg_swap.level_name])
+		"spawn_logs":
+			if parts.size() < 2:
+				_log("用法: spawn_logs 0|1")
+				return
+			var on_logs: bool = int(parts[1]) != 0
+			var elm_l: EnemyLevelManager = _find_enemy_level_manager()
+			if elm_l == null:
+				_log("找不到 EnemyLevelManager")
+				return
+			elm_l.debug_spawn_logs = on_logs
+			_log("EnemyLevelManager.debug_spawn_logs = %s" % str(on_logs))
 		_:
 			_log("未知指令: %s" % parts[0])
 
@@ -470,6 +537,68 @@ func _find_player_entity() -> Entity:
 	if n is Entity:
 		return n as Entity
 	return null
+
+
+func _find_play_scene() -> PlayScene:
+	var cs: Node = get_tree().current_scene
+	return cs as PlayScene
+
+
+func _find_enemy_level_manager() -> EnemyLevelManager:
+	var ps: PlayScene = _find_play_scene()
+	if ps == null:
+		return null
+	return ps.get_level_manager() as EnemyLevelManager
+
+
+func _log_level_pipeline_debug() -> void:
+	var ps: PlayScene = _find_play_scene()
+	if ps == null:
+		_log("当前场景不是 PlayScene")
+		return
+	var elm: EnemyLevelManager = _find_enemy_level_manager()
+	if elm == null:
+		_log("无 EnemyLevelManager")
+		return
+	var prog_rt: LevelProgressionRuntime = ps.get_level_progression()
+	var prog: float = prog_rt.get_progress() if prog_rt else 0.0
+	var corr: float = elm.get_map_corruption()
+	_log(
+		"状态: manager_state=%s  wave_id=%d  spawn_timer_left=%.2fs"
+		% [str(elm.get_state()), elm.get_current_wave_index(), elm.get_spawn_timer_time_left()]
+	)
+	_log("进度=%.3f  感染度=%.3f" % [prog, corr])
+	var cfg: LevelConfig = elm.level_config
+	if cfg == null:
+		_log("level_config 为空")
+		return
+	var best: WaveConditionConfig = cfg.select_matching_wave(prog, corr)
+	if best:
+		_log(
+			"当前匹配波次: wave_id=%d prio=%d draw=%d"
+			% [best.wave_id, best.priority, best.draw_count]
+		)
+	else:
+		_log("当前无匹配波次（检查 progress/corruption 区间）")
+	var idx: int = 0
+	for w: WaveConditionConfig in cfg.waves:
+		if w == null:
+			continue
+		idx += 1
+		var ok: bool = w.matches(prog, corr)
+		_log(
+			"  [%d] wave_id=%d prio=%d prog[%.1f,%.1f] corr[%.1f,%.1f] match=%s"
+			% [
+				idx,
+				w.wave_id,
+				w.priority,
+				w.progress_min,
+				w.progress_max,
+				w.corruption_min,
+				w.corruption_max,
+				str(ok),
+			]
+		)
 
 
 func _go_test_play_scene() -> void:

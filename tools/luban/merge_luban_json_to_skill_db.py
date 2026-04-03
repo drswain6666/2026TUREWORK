@@ -84,6 +84,12 @@ def main() -> int:
     base_rows = _load_json(generated_dir / "tb_skill_base.json")
     binding_rows = _load_json(generated_dir / "tb_skill_bindings.json")
     constants_rows = _load_json(generated_dir / "tb_skill_progression_constants.json")
+    attribute_pool_rows: list = []
+    attr_pool_path = generated_dir / "tb_attribute_pool.json"
+    if attr_pool_path.exists():
+        attribute_pool_rows = _load_json(attr_pool_path)
+        if not isinstance(attribute_pool_rows, list):
+            attribute_pool_rows = []
 
     rows_by_skill: dict[str, list[dict]] = {}
     for row in base_rows:
@@ -150,6 +156,7 @@ def main() -> int:
                 "slot_name": str(row.get("slot_name", "")),
                 "skill_id": str(row.get("skill_id", "")),
                 "skill_scene_path": str(row.get("skill_scene_path", "")),
+                "min_learn_level": int(row.get("min_learn_level", 0)),
             }
         )
 
@@ -157,6 +164,7 @@ def main() -> int:
         "upgrade_cost_constant": 1,
         "initial_skill_points": 0,
         "skill_points_per_level": 0,
+        "attribute_select_unlock_level": 0,
     }
     if isinstance(constants_rows, list) and len(constants_rows) > 0 and isinstance(constants_rows[0], dict):
         row = constants_rows[0]
@@ -164,7 +172,26 @@ def main() -> int:
             "upgrade_cost_constant": int(row.get("upgrade_cost_constant", 1)),
             "initial_skill_points": int(row.get("initial_skill_points", 0)),
             "skill_points_per_level": int(row.get("skill_points_per_level", 0)),
+            "attribute_select_unlock_level": int(row.get("attribute_select_unlock_level", 0)),
         }
+
+    attribute_entries: list[dict] = []
+    for row in attribute_pool_rows:
+        if not isinstance(row, dict):
+            continue
+        attribute_entries.append(
+            {
+                "entry_id": str(row.get("entry_id", "")),
+                "character_id": str(row.get("character_id", "")),
+                "level_range_min": int(row.get("level_range_min", 1)),
+                "level_range_max": int(row.get("level_range_max", -1)),
+                "stat_type": str(row.get("stat_type", "")),
+                "modify_layer": str(row.get("modify_layer", "FLAT_ADD")),
+                "quality": str(row.get("quality", "COMMON")),
+                "value": float(row.get("value", 0.0)),
+                "weight": int(row.get("weight", 1)),
+            }
+        )
 
     output_obj = {
         "schema_version": "1.0.0",
@@ -172,8 +199,25 @@ def main() -> int:
         "progression_constants": progression_constants,
         "skills": skills,
         "bindings": bindings,
+        "attribute_pool": attribute_entries,
     }
     output_path.write_text(json.dumps(output_obj, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    pool_db_path = repo_root / "resources" / "luban_json" / "attribute_pool_db.json"
+    pool_db_path.parent.mkdir(parents=True, exist_ok=True)
+    pool_db_path.write_text(
+        json.dumps(
+            {
+                "schema_version": "1.0.0",
+                "generated_at": datetime.now(timezone.utc).isoformat(),
+                "entries": attribute_entries,
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    print(f"[DONE] generated attribute pool db: {pool_db_path.as_posix()}")
     print(f"[DONE] generated skill db: {output_path.as_posix()}")
     return 0
 

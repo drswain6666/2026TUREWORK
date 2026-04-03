@@ -30,8 +30,10 @@ signal next_wave_confirmed()
 ## 屏幕转场遮罩
 @export var screen_transition: ColorRect
 
-## 关卡倒计时标签
+## 关卡倒计时 / 曾用于结果文案的标签（当前玩法不用倒计时，默认隐藏）
 @export var timer_label: Label
+## 为 true 时才显示 TimerLabel 并刷新倒计时；否则保留节点供以后打开
+@export var timer_label_ui_enabled: bool = false
 ## 经验条
 @export var exp_bar: TextureProgressBar
 ## 等级文本（白色）
@@ -86,7 +88,7 @@ func _ready() -> void:
 	if fps_label:
 		fps_label.visible = show_fps
 	if timer_label:
-		timer_label.visible = false
+		timer_label.visible = timer_label_ui_enabled
 	if next_wave_panel:
 		next_wave_panel.visible = false
 	if next_wave_button and not next_wave_button.pressed.is_connected(_on_next_wave_button_pressed):
@@ -181,13 +183,8 @@ func _refresh_hud_process_state() -> void:
 	set_process(need)
 
 
-## 暂停按钮回调
-func _on_pause_btn_pressed() -> void:
-	get_tree().paused = true
-
-
 func set_level_time_remaining(remaining_seconds: float) -> void:
-	if not timer_label:
+	if not timer_label_ui_enabled or not timer_label:
 		return
 	var clamped_seconds: int = maxi(0, ceili(remaining_seconds))
 	timer_label.visible = true
@@ -198,13 +195,15 @@ func set_level_time_remaining(remaining_seconds: float) -> void:
 
 
 func show_result_text(text: String) -> void:
+	_play_result_audio(text)
 	if not timer_label:
+		return
+	if not timer_label_ui_enabled:
 		return
 	timer_label.visible = true
 	if _last_timer_text != text:
 		_last_timer_text = text
 		timer_label.text = text
-	_play_result_audio(text)
 
 
 func show_next_wave_confirm(next_wave_index: int) -> void:
