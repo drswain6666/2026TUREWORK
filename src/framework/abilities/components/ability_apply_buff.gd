@@ -23,7 +23,7 @@
 class_name AbilityApplyBuff
 extends AbilityComponent
 
-const BuffCatalogScript = preload("res://src/core/buff_catalog.gd")
+const GameDataScript = preload("res://src/core/runtime/game_data.gd")
 
 ## 应用目标类型枚举
 enum TargetType {
@@ -123,7 +123,7 @@ func _resolve_buff_data() -> BuffData:
 	if buff_id.is_empty():
 		push_warning("[AbilityApplyBuff] 未配置 buff_id")
 		return null
-	var data: BuffData = BuffCatalogScript.get_buff_data(buff_id)
+	var data: BuffData = GameDataScript.get_buff_data(buff_id)
 	if data:
 		return data
 	push_warning("[AbilityApplyBuff] BuffRepository 找不到 buff_id: %s" % buff_id)

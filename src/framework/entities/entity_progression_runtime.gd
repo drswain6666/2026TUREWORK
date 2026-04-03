@@ -6,7 +6,7 @@ class_name EntityProgressionRuntime
 extends RefCounted
 
 const AbilityControllerScript: Script = preload("res://src/framework/abilities/base/ability_controller.gd")
-const SkillCatalogScript = preload("res://src/core/skill_catalog.gd")
+const GameDataScript = preload("res://src/core/runtime/game_data.gd")
 const _EntityProgressionResolverScript = preload("res://src/framework/entities/entity_progression_resolver.gd")
 const _EntityProgressionApplierScript = preload("res://src/framework/entities/entity_progression_applier.gd")
 
@@ -40,8 +40,8 @@ static func initialize(entity: Entity, level_override: int = -1) -> void:
 	var upgrade_cost_constant: int = 1
 	var skill_repo: Node = _get_skill_repository()
 	if skill_repo:
-		initial_skill_points = SkillCatalogScript.get_initial_skill_points()
-		upgrade_cost_constant = SkillCatalogScript.get_upgrade_cost_constant()
+		initial_skill_points = GameDataScript.get_initial_skill_points()
+		upgrade_cost_constant = GameDataScript.get_upgrade_cost_constant()
 
 	_EntityProgressionApplierScript.apply_level(entity, entity.stats, entity.current_level, false)
 	var ac: Node = entity.get_component(AbilityControllerScript)
@@ -116,7 +116,7 @@ static func _grant_level_skill_points(entity: Entity) -> void:
 	var gain: int = 0
 	var skill_repo: Node = _get_skill_repository()
 	if skill_repo:
-		gain = SkillCatalogScript.get_skill_points_per_level()
+		gain = GameDataScript.get_skill_points_per_level()
 	if gain <= 0:
 		return
 
@@ -126,4 +126,4 @@ static func _grant_level_skill_points(entity: Entity) -> void:
 
 
 static func _get_skill_repository() -> Node:
-	return SkillCatalogScript.get_repository()
+	return GameDataScript.get_skill_repository()

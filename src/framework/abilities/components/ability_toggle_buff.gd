@@ -2,7 +2,7 @@
 class_name AbilityToggleBuff
 extends AbilityComponent
 
-const BuffCatalogScript = preload("res://src/core/buff_catalog.gd")
+const GameDataScript = preload("res://src/core/runtime/game_data.gd")
 
 
 @export var buff_id: StringName = &""
@@ -16,7 +16,7 @@ func _activate(context: AbilityContext) -> void:
 	if buff_id.is_empty():
 		push_warning("[AbilityToggleBuff] 未配置 buff_id")
 		return
-	var data: BuffData = BuffCatalogScript.get_buff_data(buff_id)
+	var data: BuffData = GameDataScript.get_buff_data(buff_id)
 	if data == null:
 		push_warning("[AbilityToggleBuff] BuffRepository 找不到 buff_id: %s" % buff_id)
 		return

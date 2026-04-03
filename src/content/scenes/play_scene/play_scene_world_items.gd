@@ -4,6 +4,7 @@ extends Node
 
 const DROPPED_ITEM_SCENE: PackedScene = preload("res://src/framework/items/dropped_item.tscn")
 const _STANDARD_PICKUP_PORT_SCRIPT: Script = preload("res://src/framework/items/standard_world_item_pickup_port.gd")
+const GameDataScript = preload("res://src/core/runtime/game_data.gd")
 
 ## 使用 [Node] 避免与 [PlayScene] 脚本循环引用；须带 [method get_entity_layer_for_world_items] / [method get_current_character_for_world_items]。
 var _play_scene: Node = null
@@ -50,7 +51,7 @@ func _process(_delta: float) -> void:
 		var cmd: PlayerCommand = cr.current_command
 		match cmd.type:
 			PlayerCommand.Type.MOVE_TO_POS:
-				if cmd.target_position.distance_to(drop.global_position) > GameplayFeel.get_move_target_tolerance():
+				if cmd.target_position.distance_to(drop.global_position) > GameDataScript.get_move_target_tolerance():
 					_clear_pending_pickup()
 					return
 			PlayerCommand.Type.NONE:
@@ -58,7 +59,7 @@ func _process(_delta: float) -> void:
 			_:
 				_clear_pending_pickup()
 				return
-	if ent.get_physics_position().distance_to(drop.global_position) <= GameplayFeel.get_pickup_range():
+	if ent.get_physics_position().distance_to(drop.global_position) <= GameDataScript.get_pickup_range():
 		_do_pickup(drop)
 		_clear_pending_pickup()
 
@@ -87,7 +88,7 @@ func _on_player_item_dropped(item_id: StringName, count: int, _world_position: V
 func _find_scatter_spawn_global(entity_layer: Node2D, origin: Vector2) -> Vector2:
 	var space: PhysicsDirectSpaceState2D = entity_layer.get_world_2d().direct_space_state
 	var shape := CircleShape2D.new()
-	shape.radius = GameplayFeel.get_world_drop_clearance_radius()
+	shape.radius = GameDataScript.get_world_drop_clearance_radius()
 	var params := PhysicsShapeQueryParameters2D.new()
 	params.shape = shape
 	params.collision_mask = CollisionConfig.mask([
@@ -97,9 +98,9 @@ func _find_scatter_spawn_global(entity_layer: Node2D, origin: Vector2) -> Vector
 	])
 	params.collide_with_areas = true
 	params.collide_with_bodies = true
-	var attempts: int = maxi(1, GameplayFeel.get_world_drop_scatter_attempts())
-	var r_min: float = GameplayFeel.get_world_drop_radius_min()
-	var r_max: float = GameplayFeel.get_world_drop_radius_max()
+	var attempts: int = maxi(1, GameDataScript.get_world_drop_scatter_attempts())
+	var r_min: float = GameDataScript.get_world_drop_radius_min()
+	var r_max: float = GameDataScript.get_world_drop_radius_max()
 	if r_max < r_min:
 		var t2: float = r_min
 		r_min = r_max
@@ -124,7 +125,7 @@ func _on_player_item_pickup_requested(_item_id: StringName, _count: int, source:
 	var ent: Entity = _play_scene.get_current_character_for_world_items() as Entity
 	if ent == null:
 		return
-	if ent.get_physics_position().distance_to(drop.global_position) <= GameplayFeel.get_pickup_range():
+	if ent.get_physics_position().distance_to(drop.global_position) <= GameDataScript.get_pickup_range():
 		_do_pickup(drop)
 		return
 	if is_instance_valid(_pending_pickup_source) and _pending_pickup_source != drop:

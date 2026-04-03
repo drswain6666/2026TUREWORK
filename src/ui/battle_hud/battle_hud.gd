@@ -5,7 +5,7 @@
 class_name BattleHUD
 extends CanvasLayer
 
-const InventoryServiceScript = preload("res://src/core/inventory_service.gd")
+const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime.gd")
 
 signal next_wave_confirmed()
 
@@ -387,7 +387,7 @@ func _on_character_ready(character: Node) -> void:
 			break
 	_refresh_upgrade_hint()
 
-	InventoryServiceScript.set_owner_entity(_tracked_character)
+	InventoryRuntimeScript.set_owner_entity(_tracked_character)
 
 	# 连接技能施放失败信号，由此层负责飘字提示
 	var ac: AbilityController = _tracked_character.get_component(AbilityController) as AbilityController

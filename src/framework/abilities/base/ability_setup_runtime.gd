@@ -1,7 +1,7 @@
 class_name AbilitySetupRuntime
 extends RefCounted
 
-const SkillCatalogScript = preload("res://src/core/skill_catalog.gd")
+const GameDataScript = preload("res://src/core/runtime/game_data.gd")
 
 
 static func ready(controller: AbilityController) -> void:
@@ -59,7 +59,7 @@ static func activate_passive(controller: AbilityController) -> void:
 
 
 static func get_skill_repository() -> Node:
-	return SkillCatalogScript.get_repository()
+	return GameDataScript.get_skill_repository()
 
 
 static func resolve_skill_type(

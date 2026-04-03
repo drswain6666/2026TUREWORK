@@ -5,9 +5,6 @@
 class_name PlaySceneLevelSession
 extends RefCounted
 
-const PlaySceneFlowRouterScript = preload("res://src/content/scenes/play_scene/play_scene_flow_router.gd")
-
-
 static func begin_level(scene: PlayScene) -> void:
 	scene.set_level_ended(false)
 	var level_manager: Node = scene.get_level_manager()
@@ -18,7 +15,8 @@ static func begin_level(scene: PlayScene) -> void:
 			push_warning("[PlayScene] Failed to start level manager")
 	else:
 		push_warning("[PlayScene] Missing EnemyLevelManager node")
-	PlaySceneFlowRouterScript.notify_level_started()
+	if is_instance_valid(GameFlow):
+		GameFlow.on_level_started()
 
 
 static func handle_level_fail(scene: PlayScene, _character: Entity) -> void:
@@ -46,7 +44,12 @@ static func handle_level_win(scene: PlayScene) -> void:
 
 
 static func notify_level_result(_scene: PlayScene, is_win: bool) -> void:
-	PlaySceneFlowRouterScript.notify_level_result(is_win)
+	if not is_instance_valid(GameFlow):
+		return
+	if is_win:
+		GameFlow.on_level_win()
+	else:
+		GameFlow.on_level_fail()
 
 
 static func bind_level_manager_signals(scene: PlayScene) -> void:

@@ -2,8 +2,8 @@
 class_name InventoryUI
 extends VBoxContainer
 
-const InventoryServiceScript = preload("res://src/core/inventory_service.gd")
-const ItemCatalogScript = preload("res://src/core/item_catalog.gd")
+const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime.gd")
+const GameDataScript = preload("res://src/core/runtime/game_data.gd")
 
 const HOTBAR_ACTIONS: Array[StringName] = [
 	KeybindManager.ITEM_SLOT_1, KeybindManager.ITEM_SLOT_2, KeybindManager.ITEM_SLOT_3,
@@ -91,7 +91,7 @@ func _input(event: InputEvent) -> void:
 			var mb2 := event as InputEventMouseButton
 			if mb2.button_index == MOUSE_BUTTON_LEFT and not mb2.pressed:
 				if mb2.global_position.distance_to(_drag_start_global) <= drag_start_pixels:
-					InventoryServiceScript.try_use_slot(_pending_drag_slot)
+					InventoryRuntimeScript.try_use_slot(_pending_drag_slot)
 				_pending_drag_slot = -1
 
 
@@ -100,9 +100,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if slot_index_base != 0:
 		return
-	for i: int in range(mini(HOTBAR_ACTIONS.size(), InventoryServiceScript.get_hotbar_size())):
+	for i: int in range(mini(HOTBAR_ACTIONS.size(), InventoryRuntimeScript.get_hotbar_size())):
 		if event.is_action_pressed(HOTBAR_ACTIONS[i]):
-			InventoryServiceScript.try_use_slot(i)
+			InventoryRuntimeScript.try_use_slot(i)
 			get_viewport().set_input_as_handled()
 			return
 
@@ -192,20 +192,20 @@ func _on_inventory_cooldown_tick() -> void:
 func _refresh_all_slots() -> void:
 	for s: TextureButton in _slots:
 		var idx: int = int(s.get("slot_index"))
-		var iid: StringName = InventoryServiceScript.get_slot_item_id(idx)
-		var ct: int = InventoryServiceScript.get_slot_count(idx)
-		var cd_rem: float = InventoryServiceScript.get_slot_cooldown_remaining(idx)
-		var cd_max: float = InventoryServiceScript.get_slot_cooldown_max_for_slot(idx)
+		var iid: StringName = InventoryRuntimeScript.get_slot_item_id(idx)
+		var ct: int = InventoryRuntimeScript.get_slot_count(idx)
+		var cd_rem: float = InventoryRuntimeScript.get_slot_cooldown_remaining(idx)
+		var cd_max: float = InventoryRuntimeScript.get_slot_cooldown_max_for_slot(idx)
 		var hk: String = ""
 		var show_badge: bool = false
-		if idx < InventoryServiceScript.get_hotbar_size():
+		if idx < InventoryRuntimeScript.get_hotbar_size():
 			hk = str(idx + 1)
 			show_badge = _slot_supports_hotkey_use(iid)
 		s.call("apply_slot_state", iid, ct, cd_rem, cd_max, hk, show_badge)
 	if _drag_active or _pending_drag_slot >= 0:
 		return
 	if _hover_slot_for_tooltip >= 0:
-		var hid: StringName = InventoryServiceScript.get_slot_item_id(_hover_slot_for_tooltip)
+		var hid: StringName = InventoryRuntimeScript.get_slot_item_id(_hover_slot_for_tooltip)
 		if hid.is_empty():
 			_hide_item_tooltip()
 		elif item_tooltip and item_tooltip.has_method("show_for_item") and hid != _tooltip_item_id:
@@ -218,12 +218,12 @@ func _refresh_all_slots() -> void:
 func _slot_supports_hotkey_use(item_id: StringName) -> bool:
 	if item_id.is_empty():
 		return false
-	var base: Resource = ItemCatalogScript.get_item_data(item_id) as Resource
+	var base: Resource = GameDataScript.get_item_data(item_id) as Resource
 	if base == null or base.get_script() != ITEM_DATA_SCRIPT:
 		return false
 	if int(base.get("item_type")) != ItemData.ItemType.CONSUMABLE:
 		return false
-	var cons: Resource = ItemCatalogScript.get_consumable_data(item_id) as Resource
+	var cons: Resource = GameDataScript.get_consumable_data(item_id) as Resource
 	if cons == null or cons.get_script() != CONSUMABLE_DATA_SCRIPT:
 		return false
 	return int(cons.get("consumable_type")) == ConsumableData.ConsumableType.POTION
@@ -235,7 +235,7 @@ func _on_slot_gui_input(event: InputEvent, slot_index: int) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
-			if not InventoryServiceScript.get_slot_item_id(slot_index).is_empty():
+			if not InventoryRuntimeScript.get_slot_item_id(slot_index).is_empty():
 				_pending_drag_slot = slot_index
 				_drag_start_global = mb.global_position
 				_hover_slot_for_tooltip = -1
@@ -246,7 +246,7 @@ func _on_slot_mouse_entered(slot_index: int) -> void:
 	if _drag_active or _pending_drag_slot >= 0:
 		return
 	_hover_slot_for_tooltip = slot_index
-	var iid: StringName = InventoryServiceScript.get_slot_item_id(slot_index)
+	var iid: StringName = InventoryRuntimeScript.get_slot_item_id(slot_index)
 	if iid.is_empty():
 		_hide_item_tooltip()
 		return
@@ -284,10 +284,10 @@ func _begin_drag(from_slot: int) -> void:
 	_drag_from_slot = from_slot
 	_pending_drag_slot = -1
 	set_process(true)
-	var iid: StringName = InventoryServiceScript.get_slot_item_id(from_slot)
+	var iid: StringName = InventoryRuntimeScript.get_slot_item_id(from_slot)
 	if drag_ghost:
 		var tex: Texture2D = null
-		var base: ItemData = ItemCatalogScript.get_item_data(iid)
+		var base: ItemData = GameDataScript.get_item_data(iid)
 		if base:
 			if base.icon:
 				tex = base.icon
@@ -310,9 +310,9 @@ func _finish_drag(global_mouse: Vector2) -> void:
 	if target < 0 and peer and peer.visible:
 		target = peer.find_slot_index_under_global_point(global_mouse)
 	if target >= 0 and target != _drag_from_slot:
-		InventoryServiceScript.try_merge_or_move(_drag_from_slot, target)
+		InventoryRuntimeScript.try_merge_or_move(_drag_from_slot, target)
 	elif not is_global_point_in_inventory_bounds(global_mouse):
-		InventoryServiceScript.discard_slot(_drag_from_slot, _viewport_to_world(global_mouse))
+		InventoryRuntimeScript.discard_slot(_drag_from_slot, _viewport_to_world(global_mouse))
 	if drag_ghost:
 		drag_ghost.visible = false
 	_drag_active = false

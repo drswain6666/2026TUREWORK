@@ -6,7 +6,6 @@
 ## - 点击开始后的场景切换入口
 extends Control
 
-const HomeMenuFlowRouterScript = preload("res://src/ui/screens/home_menu/home_menu_flow_router.gd")
 
 ## 主菜单 BGM：音效资源暂缓接入；补充后在此 preload 并恢复 _ready 内 play_bgm。
 const UI_CLICK_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_click.tres")
@@ -53,7 +52,8 @@ func _on_play_btn_pressed() -> void:
 		return
 	_play_ui_click()
 	_is_transitioning = true
-	HomeMenuFlowRouterScript.start_game()
+	if is_instance_valid(GameFlow):
+		GameFlow.start_game_flow()
 
 
 ## 打开设置弹窗；未接入时给出开发期提示。

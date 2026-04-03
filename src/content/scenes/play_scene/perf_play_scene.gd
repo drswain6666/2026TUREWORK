@@ -8,8 +8,6 @@
 ## 亦可临时将 [code]project.godot[/code] → [code]application/run/main_scene[/code] 指向本场景（测完改回主菜单场景）。
 extends PlayScene
 
-const PlaySceneFlowRouterScript = preload("res://src/content/scenes/play_scene/play_scene_flow_router.gd")
-
 @export var perf_default_hero_id: String = "xiaopao"
 
 
@@ -23,7 +21,8 @@ func apply_configured_map_scene_if_needed() -> void:
 
 func begin_level() -> void:
 	set_level_ended(false)
-	PlaySceneFlowRouterScript.notify_level_started()
+	if is_instance_valid(GameFlow):
+		GameFlow.on_level_started()
 	var harness: Node = get_node_or_null("EnemyPerfHarness")
 	if harness != null and harness.has_method("on_perf_level_started"):
 		harness.call_deferred("on_perf_level_started")

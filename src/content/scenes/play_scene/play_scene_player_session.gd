@@ -4,6 +4,8 @@
 class_name PlayScenePlayerSession
 extends RefCounted
 
+const GameDataScript = preload("res://src/core/runtime/game_data.gd")
+
 
 static func show_hero_select(scene: PlayScene) -> void:
 	var hero_select_ui: Control = scene.hero_select_scene.instantiate()
@@ -32,7 +34,7 @@ static func handle_hero_selected(scene: PlayScene, hero_id: String) -> void:
 
 
 static func spawn_hero(scene: PlayScene, hero_id: String) -> void:
-	var hero_scene_to_use: PackedScene = PlaySceneContentRouter.resolve_hero_scene(
+	var hero_scene_to_use: PackedScene = GameDataScript.resolve_hero_scene(
 		hero_id,
 		scene.get_default_hero_id()
 	)

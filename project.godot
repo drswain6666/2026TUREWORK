@@ -20,7 +20,6 @@ buses/default_bus_layout="res://resources/audio/default_bus_layout.tres"
 
 [autoload]
 
-ResourceLocator="*res://src/core/autoload/resource_locator.gd"
 FloatText="*res://src/core/autoload/float_text.gd"
 AudioController="*res://src/core/autoload/audio_controller.tscn"
 AudioSettings="*res://src/core/autoload/audio_settings_service.gd"

@@ -9,7 +9,7 @@
 class_name SpellButton
 extends TextureButton
 
-const SkillCatalogScript = preload("res://src/core/skill_catalog.gd")
+const GameDataScript = preload("res://src/core/runtime/game_data.gd")
 
 signal upgrade_requested(skill_id: StringName)
 
@@ -317,7 +317,7 @@ func set_ability(_ability: Ability) -> void:
 		_is_sustained_skill = false
 
 	if tex == null and not _skill_id.is_empty():
-		var path_s: String = SkillCatalogScript.get_skill_icon_path(_skill_id)
+		var path_s: String = GameDataScript.get_skill_icon_path(_skill_id)
 		if not path_s.is_empty() and ResourceLoader.exists(path_s):
 			tex = load(path_s) as Texture2D
 

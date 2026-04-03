@@ -2,16 +2,16 @@
 class_name StandardWorldItemPickupPort
 extends RefCounted
 
-const InventoryServiceScript = preload("res://src/core/inventory_service.gd")
-const ItemCatalogScript = preload("res://src/core/item_catalog.gd")
+const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime.gd")
+const GameDataScript = preload("res://src/core/runtime/game_data.gd")
 
 
 func try_add_item(item_id: StringName, count: int) -> int:
-	return InventoryServiceScript.add_item(item_id, count)
+	return InventoryRuntimeScript.add_item(item_id, count)
 
 
 func resolve_item_display_name(item_id: StringName) -> String:
-	var item_row: ItemData = ItemCatalogScript.get_item_data(item_id)
+	var item_row: ItemData = GameDataScript.get_item_data(item_id)
 	if item_row != null:
 		return item_row.item_name
 	return ""

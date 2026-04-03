@@ -2,8 +2,7 @@
 class_name InventoryEquipmentSync
 extends RefCounted
 
-const ItemCatalogScript = preload("res://src/core/item_catalog.gd")
-const BuffCatalogScript = preload("res://src/core/buff_catalog.gd")
+const GameDataScript = preload("res://src/core/runtime/game_data.gd")
 
 ## 上次写入 [StatContainer] 的装备修饰器 source_id（[code]inv_equip:item_id:slot[/code]）
 var _applied_equipment_source_ids: Array[String] = []
@@ -49,10 +48,10 @@ func sync_to_owner(
 			var iid: StringName = slot_item_id[idx]
 			if iid.is_empty() or slot_count[idx] <= 0:
 				continue
-			var base: ItemData = ItemCatalogScript.get_item_data(iid)
+			var base: ItemData = GameDataScript.get_item_data(iid)
 			if base == null or base.item_type != ItemData.ItemType.EQUIPMENT:
 				continue
-			var eq: EquipmentData = ItemCatalogScript.get_equipment_data(iid)
+			var eq: EquipmentData = GameDataScript.get_equipment_data(iid)
 			if eq == null:
 				continue
 			var mods: Array[StatModifier] = eq.stat_modifiers
@@ -75,10 +74,10 @@ func sync_to_owner(
 		var iid2: StringName = slot_item_id[idx2]
 		if iid2.is_empty() or slot_count[idx2] <= 0:
 			continue
-		var base2: ItemData = ItemCatalogScript.get_item_data(iid2)
+		var base2: ItemData = GameDataScript.get_item_data(iid2)
 		if base2 == null or base2.item_type != ItemData.ItemType.EQUIPMENT:
 			continue
-		var eq2: EquipmentData = ItemCatalogScript.get_equipment_data(iid2)
+		var eq2: EquipmentData = GameDataScript.get_equipment_data(iid2)
 		if eq2 == null:
 			continue
 		var arr: Array[StringName] = eq2.passive_buff_ids
@@ -109,7 +108,7 @@ func sync_to_owner(
 		for bid: StringName in eq_apply.passive_buff_ids:
 			if bid.is_empty():
 				continue
-			var buff_data: BuffData = BuffCatalogScript.get_buff_data(bid)
+			var buff_data: BuffData = GameDataScript.get_buff_data(bid)
 			if buff_data == null:
 				push_warning("[InventoryEquipmentSync] 装备被动 Buff 未找到: %s (item %s)" % [String(bid), String(eid2)])
 				continue

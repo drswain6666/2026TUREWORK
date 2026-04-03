@@ -1,7 +1,5 @@
-## Thin inventory facade over PlayerInventory.
-##
-## Keeps UI and gameplay callers from depending on the inventory autoload directly.
-class_name InventoryService
+## Unified runtime inventory boundary for gameplay and UI callers.
+class_name InventoryRuntime
 extends RefCounted
 
 

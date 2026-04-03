@@ -4,7 +4,7 @@
 class_name ConsumableEffectApplier
 extends RefCounted
 
-const BuffCatalogScript = preload("res://src/core/buff_catalog.gd")
+const GameDataScript = preload("res://src/core/runtime/game_data.gd")
 
 
 ## 对 [param holder]（须实现 [method Node.get_component]）执行药水：施加 [member ConsumableData.buff_id]。
@@ -15,7 +15,7 @@ static func try_apply_potion_buff(holder: Node, cons: ConsumableData) -> bool:
 	if cons.buff_id.is_empty():
 		push_warning("[ConsumableEffectApplier] 消耗品未配置 buff_id: %s" % String(cons.item_id))
 		return false
-	var buff_data: BuffData = BuffCatalogScript.get_buff_data(cons.buff_id)
+	var buff_data: BuffData = GameDataScript.get_buff_data(cons.buff_id)
 	if buff_data == null:
 		push_warning("[ConsumableEffectApplier] BuffRepository 找不到 buff: %s" % String(cons.buff_id))
 		return false

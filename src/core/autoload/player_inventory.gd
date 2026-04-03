@@ -4,7 +4,7 @@
 ## [br]格子与数量、冷却在此维护；药水效果见 [ConsumableEffectApplier]。
 extends Node
 
-const ItemCatalogScript = preload("res://src/core/item_catalog.gd")
+const GameDataScript = preload("res://src/core/runtime/game_data.gd")
 const _INVENTORY_EQUIPMENT_SYNC_SCRIPT: Script = preload("res://src/framework/items/inventory_equipment_sync.gd")
 
 const HOTBAR_SIZE: int = 6
@@ -94,7 +94,7 @@ func get_slot_cooldown_max_for_slot(slot_index: int) -> float:
 		return 0.0
 	var id: StringName = get_slot_item_id(slot_index)
 	if not id.is_empty():
-		var c: ConsumableData = ItemCatalogScript.get_consumable_data(id)
+		var c: ConsumableData = GameDataScript.get_consumable_data(id)
 		if c != null:
 			return maxf(0.0, c.use_cooldown)
 	if _slot_cooldown[slot_index] > 0.0:
@@ -106,7 +106,7 @@ func get_slot_cooldown_max_for_slot(slot_index: int) -> float:
 func add_item(item_id: StringName, amount: int) -> int:
 	if item_id.is_empty() or amount <= 0:
 		return amount
-	var base: ItemData = ItemCatalogScript.get_item_data(item_id)
+	var base: ItemData = GameDataScript.get_item_data(item_id)
 	if base == null:
 		push_warning("[PlayerInventory] 未知 item_id: %s" % String(item_id))
 		return amount
@@ -154,10 +154,10 @@ func try_use_slot(slot_index: int) -> bool:
 	var iid: StringName = _slot_item_id[slot_index]
 	if iid.is_empty():
 		return false
-	var base: ItemData = ItemCatalogScript.get_item_data(iid)
+	var base: ItemData = GameDataScript.get_item_data(iid)
 	if base == null or base.item_type != ItemData.ItemType.CONSUMABLE:
 		return false
-	var cons: ConsumableData = ItemCatalogScript.get_consumable_data(iid)
+	var cons: ConsumableData = GameDataScript.get_consumable_data(iid)
 	if cons == null:
 		return false
 	if _slot_cooldown[slot_index] > 0.0:
@@ -229,7 +229,7 @@ func try_merge_or_move(from_idx: int, to_idx: int) -> bool:
 	if from_id != to_id:
 		swap_slots(from_idx, to_idx)
 		return true
-	var base: ItemData = ItemCatalogScript.get_item_data(from_id)
+	var base: ItemData = GameDataScript.get_item_data(from_id)
 	if base == null:
 		swap_slots(from_idx, to_idx)
 		return true
