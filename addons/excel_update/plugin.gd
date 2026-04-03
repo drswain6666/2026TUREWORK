@@ -57,12 +57,15 @@ func _run_bat(script_path: String, title: String) -> void:
 
 
 func _build_dialog_message(title: String, exit_code: int, raw_output: String) -> String:
+	var banner := ""
+	if exit_code != 0:
+		banner = "【失败】请先根据下方「原始日志」修复错误；勿在未修复前提交或依赖导表结果。\n\n"
 	var summary := ""
 	var detected_systems := _extract_changed_systems(raw_output)
 	if exit_code == 0:
 		match title:
 			"导表完成":
-				summary = "导表成功，已自动识别并处理变更的配置系统。"
+				summary = "导表成功；stats 类会据合并结果同步 resources/stats 下 .tres（luban_json 为中间产物）。"
 			"回写完成":
 				summary = ".tres 回写成功，已自动识别并处理变更的配置系统。"
 			_:
@@ -88,7 +91,11 @@ func _build_dialog_message(title: String, exit_code: int, raw_output: String) ->
 	var cache_hint := ""
 	if title == "导表完成" and exit_code == 0:
 		cache_hint = "\n提示: 若 Inspector 仍显示旧值，请先保存当前资源并重新打开该 .tres（编辑器可能持有未保存的内存改动）。"
-	return "%s\n%s\n%s\n%s%s\n\n原始日志（可能有编码差异）:\n%s" % [title, status_line, summary, detected_line, cache_hint, raw_text]
+	var skip_hint := ""
+	if exit_code == 0 and (raw_output.find("skip export") >= 0 or raw_output.find("skip .tres sync") >= 0):
+		skip_hint = "\n注意: 日志显示本次未执行导出或未执行回写（常见原因：git 工作区无对应变更）。若你刚改过表或 .tres，请先保存文件并确认变更出现在 git status 中，或直接运行 tools/luban 下对应 gen_*.bat / sync 脚本。"
+	return "%s%s\n%s\n%s\n%s%s%s\n\n原始日志（可能有编码差异）:\n%s" % [
+		banner, title, status_line, summary, detected_line, cache_hint, skip_hint, raw_text]
 
 
 func _show_dialog(message: String) -> void:

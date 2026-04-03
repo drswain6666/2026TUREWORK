@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://biw5jtfjtac2i" path="res://src/framework/stats/entity/enemy_stats.gd" id="1_stats"]
 [ext_resource type="Script" uid="uid://cqdj42xirpshm" path="res://src/framework/stats/entity/level_base_stats_entry.gd" id="2_level_entry"]
-[ext_resource type="Resource" path="res://resources/stats/enemies/ai/40002_skill_priority.tres" id="ai_skill_prio"]
+[ext_resource type="Resource" uid="uid://dw4ch0eihelhh" path="res://resources/stats/enemies/ai/40002_skill_priority.tres" id="ai_skill_prio"]
 
 [sub_resource type="Resource" id="LevelEntry_1"]
 script = ExtResource("2_level_entry")
@@ -249,11 +249,9 @@ script = ExtResource("1_stats")
 monster_id = 40002
 skill_priority_profile = ExtResource("ai_skill_prio")
 enemy_scene_path = "res://src/content/entities/enemies/demon/demon.tscn"
-movement_type = 0
 monster_level = 1
 monster_display_name = "恶魔"
+movement_type = 1
 exp_reward = 55
 profession_id = &"demon"
 level_entries = Array[ExtResource("2_level_entry")]([SubResource("LevelEntry_1"), SubResource("LevelEntry_2"), SubResource("LevelEntry_3"), SubResource("LevelEntry_4"), SubResource("LevelEntry_5"), SubResource("LevelEntry_6"), SubResource("LevelEntry_7"), SubResource("LevelEntry_8"), SubResource("LevelEntry_9"), SubResource("LevelEntry_10")])
-max_health = 300
-speed = 35

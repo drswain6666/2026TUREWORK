@@ -58,6 +58,17 @@
 - skill 系统：回写 `tables/abilities/skill_base.xlsx`
 - stats 系统：回写 `tables/characters/characters_base.xlsx`、`tables/enemies/monster_base.xlsx`
 
+## 新增配置系统（接入模板）
+
+保持编辑器内仍只有 **`Luban/导表生成`** 与 **`Luban/.tres回写`** 两个入口；新系统通过编排规则接入，避免漏步骤导致 `.tres` 与表脱节。
+
+1. **新建 `tools/luban/gen_<系统>.bat`**（可参考 [`gen_stats.bat`](gen_stats.bat)）：建议固定顺序为  
+   **Excel 预检（validate_*.py）→ Luban 导出 → merge 合并 JSON → `sync_*_json_to_tres.py` → `.tres` 后检（若有）**。  
+   stats 类须在同步后执行 [`validate_stats_tres_level_entries.py`](validate_stats_tres_level_entries.py)，保证每个 `LevelEntry_*` 子资源显式写出与 [`sync_stats_json_to_tres.py`](sync_stats_json_to_tres.py) 一致的字段，避免依赖 [`level_base_stats_entry.gd`](../../src/framework/stats/entity/level_base_stats_entry.gd) 默认值（如移速 300，便于与表数据对比发现漏写）。
+2. **导表编排**：在 [`run_all_export.py`](run_all_export.py) 的 `SYSTEM_RULES` 增加一条：`excel_prefixes`（`tables/<新目录>/`）+ `command`（调用上述 bat）。
+3. **回写编排**：在 [`run_all_tres_sync.py`](run_all_tres_sync.py) 的 `SYSTEM_RULES` 增加一条：`tres_prefixes`（`resources/stats/<新目录>/`）+ `script`（`sync_*_tres_to_excel.py`）。
+4. **文档**：在 `tables/<新目录>/README.md` 与 `学习报告/系统指南/` 下补充流程说明；若扩展 `LevelEntry_*` 字段，须同步修改 `sync_stats_json_to_tres.py` 与 `validate_stats_tres_level_entries.py` 中的字段列表。
+
 ## 系统流程文档
 
 完整流程与表结构变更规范见：

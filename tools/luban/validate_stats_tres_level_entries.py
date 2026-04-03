@@ -25,18 +25,53 @@ def _block_has_assignment(block: str, key: str) -> bool:
     return re.search(rf"^{re.escape(key)}\s*=", block, flags=re.MULTILINE) is not None
 
 
-def _validate_tres(path: Path, *, require_energy: bool) -> list[str]:
+## 须与 [sync_stats_json_to_tres.py] 中 LEVEL_ENTRY_FLOAT_KEYS / LEVEL_ENTRY_INT_KEYS 保持一致；
+## 子资源缺任一行即依赖脚本默认（如 speed=300），导表须显式写出。
+LEVEL_ENTRY_FLOAT_KEYS: list[str] = [
+    "max_health",
+    "speed",
+    "attack_power",
+    "attack_speed",
+    "defense",
+    "crit_rate",
+    "crit_damage",
+    "shield_max",
+    "shield_current",
+    "shield_regen_per_second",
+    "shield_unbroken_recovery_delay",
+    "shield_broken_recovery_delay",
+    "energy_max",
+    "energy_current",
+    "energy_regen_per_second",
+    "health_regen_per_second",
+    "attack_range_points",
+]
+LEVEL_ENTRY_INT_KEYS: list[str] = ["shield_type", "shield_priority"]
+## 与 [sync_stats_json_to_tres._build_level_entry_block] 中 level / required_exp 行一致。
+LEVEL_ENTRY_META_INT_KEYS: list[str] = ["level", "required_exp"]
+
+
+def _validate_tres(path: Path) -> list[str]:
     errs: list[str] = []
     text = path.read_text(encoding="utf-8", errors="ignore")
     blocks = _iter_level_entry_blocks(text)
     if not blocks:
         errs.append(f"[ERROR] {path.as_posix()}: no LevelEntry_* sub_resources found")
         return errs
-    required = ["max_health", "speed"]
-    if require_energy:
-        required.extend(["energy_max", "energy_current"])
     for bi, block in enumerate(blocks, start=1):
-        for key in required:
+        for key in LEVEL_ENTRY_META_INT_KEYS:
+            if not _block_has_assignment(block, key):
+                errs.append(
+                    f"[ERROR] {path.as_posix()}: LevelEntry block #{bi} missing `{key} =` "
+                    f"(avoid relying on level_base_stats_entry.gd defaults)"
+                )
+        for key in LEVEL_ENTRY_FLOAT_KEYS:
+            if not _block_has_assignment(block, key):
+                errs.append(
+                    f"[ERROR] {path.as_posix()}: LevelEntry block #{bi} missing `{key} =` "
+                    f"(avoid relying on level_base_stats_entry.gd defaults)"
+                )
+        for key in LEVEL_ENTRY_INT_KEYS:
             if not _block_has_assignment(block, key):
                 errs.append(
                     f"[ERROR] {path.as_posix()}: LevelEntry block #{bi} missing `{key} =` "
@@ -50,11 +85,11 @@ def main() -> int:
     all_errs: list[str] = []
     char_dir = root / "resources" / "stats" / "characters"
     enemy_dir = root / "resources" / "stats" / "enemies"
-    for d, need_energy in ((char_dir, True), (enemy_dir, False)):
+    for d in (char_dir, enemy_dir):
         if not d.is_dir():
             continue
         for path in sorted(d.glob("*.tres")):
-            all_errs.extend(_validate_tres(path, require_energy=need_energy))
+            all_errs.extend(_validate_tres(path))
     if all_errs:
         for line in all_errs:
             print(line)

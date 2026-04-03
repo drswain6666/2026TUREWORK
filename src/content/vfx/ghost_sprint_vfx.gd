@@ -1,7 +1,9 @@
 extends Node2D
 
+const _GHOST_FADE_SCRIPT: GDScript = preload("res://src/content/vfx/ghost_fade_sprite.gd")
+
 ## 类 MOBA「开大」式残影：按间隔复制宿主 [AnimatedSprite2D] 当前帧到世界坐标并渐隐（思路对齐 [TrailEffect]）。
-## 渐隐不用 [Tween]：Godot 4.x 在部分版本里，由 Tween/Timer 等从引擎侧回调进 GDScript 时可能触发 VM「Stack underflow」（见 godot#59997 等），故在 [method _process] 内手搓插值。
+## 渐隐由 [code]ghost_fade_sprite.gd[/code] 在各自 [method Node._process] 内手搓插值（不用 [Tween]），避免 Buff/VFX 节点被移除后残影无人驱动而永久滞留。
 
 @export_group("触发")
 ## 低于该速度（像素/秒）不产生残影。
@@ -32,25 +34,20 @@ extends Node2D
 @export_group("限流")
 @export var max_simultaneous_ghosts: int = 22
 
-var _host: Node2D
 var _sample_timer: float = 0.0
 var _active_ghosts: int = 0
-## 每条：node、已用时间、总时长、起始/结束 modulate 与 global_scale。
-var _ghost_fade_entries: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	var p: Node = get_parent()
-	if p is Node2D:
-		_host = p as Node2D
 	set_process(true)
 
 
 func _process(delta: float) -> void:
-	if _host == null or not is_instance_valid(_host):
+	var host: Node2D = get_parent() as Node2D
+	if host == null or not is_instance_valid(host):
 		return
 
-	var speed: float = _read_velocity(_host).length()
+	var speed: float = _read_velocity(host).length()
 	var speed_ratio: float = clampf(
 		(speed - min_move_speed) / maxf(max_speed_for_interval - min_move_speed, 1.0),
 		0.0,
@@ -60,16 +57,21 @@ func _process(delta: float) -> void:
 	_sample_timer -= delta
 	if speed >= min_move_speed and _sample_timer <= 0.0:
 		_sample_timer = lerpf(ghost_interval_at_slow, ghost_interval_at_fast, speed_ratio)
-		_spawn_sprite_ghost()
+		# 延到帧末采样：避免早于 [AnimatedSprite2D] / [EnemyVisual] 本帧更新，残影停在上一帧的朝向或动作；
+		# Buff REFRESH 重新挂载后也能与当前父节点一致（不依赖缓存的宿主引用）。
+		call_deferred("_deferred_spawn_sprite_ghost")
 
-	_advance_ghost_fades(delta)
 
-
-func _spawn_sprite_ghost() -> void:
+func _deferred_spawn_sprite_ghost() -> void:
+	var host: Node2D = get_parent() as Node2D
+	if host == null or not is_instance_valid(host):
+		return
+	if _read_velocity(host).length() < min_move_speed:
+		return
 	if _active_ghosts >= max_simultaneous_ghosts:
 		return
 
-	var sprite: AnimatedSprite2D = _resolve_animated_sprite()
+	var sprite: AnimatedSprite2D = _resolve_animated_sprite(host)
 	if sprite == null or sprite.sprite_frames == null:
 		return
 	if not sprite.sprite_frames.has_animation(sprite.animation):
@@ -79,7 +81,7 @@ func _spawn_sprite_ghost() -> void:
 	if tex == null:
 		return
 
-	var ghost := Sprite2D.new()
+	var ghost: Sprite2D = _GHOST_FADE_SCRIPT.new() as Sprite2D
 	ghost.texture = tex
 	ghost.flip_h = sprite.flip_h
 	ghost.centered = sprite.centered
@@ -89,70 +91,37 @@ func _spawn_sprite_ghost() -> void:
 	else:
 		ghost.texture_filter = sprite.texture_filter
 
-	ghost.global_position = sprite.global_position
-	ghost.global_rotation = sprite.global_rotation
-	var gs: Vector2 = sprite.global_scale * ghost_scale_multiplier
-	ghost.global_scale = gs
-
 	ghost.modulate = ghost_modulate
 	if match_host_z_as_relative:
-		ghost.z_as_relative = _host.z_as_relative
+		ghost.z_as_relative = host.z_as_relative
 	else:
 		ghost.z_as_relative = false
-	ghost.z_index = _host.z_index + ghost_z_index_delta
+	ghost.z_index = host.z_index + ghost_z_index_delta
 
-	var parent_node: Node = _host.get_parent()
+	var parent_node: Node = host.get_parent()
 	if parent_node == null:
 		parent_node = get_tree().root
 	parent_node.add_child(ghost)
+	# 入树后再写全局变换。敌人左右朝向在 [EnemyVisual] 里用 Visual.scale.x = ±1 实现，已含在 sprite.global_transform 里。
+	# 切勿再写 [member CanvasItem.global_scale]：其 setter 会按「无镜像」重算，常把负 scale.x 弄丢，导致朝左残影异常。
+	var xf: Transform2D = sprite.global_transform
+	if absf(ghost_scale_multiplier - 1.0) > 0.0001:
+		xf.x *= ghost_scale_multiplier
+		xf.y *= ghost_scale_multiplier
+	ghost.global_transform = xf
 
+	ghost.begin_fade(ghost_lifetime, ghost_scale_end_ratio)
+	ghost.fade_finished.connect(_on_ghost_fade_finished, CONNECT_ONE_SHOT)
 	_active_ghosts += 1
-	var end_mod: Color = ghost_modulate
-	end_mod.a = 0.0
-	var end_scale: Vector2 = gs * ghost_scale_end_ratio
-	var life: float = maxf(ghost_lifetime, 0.001)
-	_ghost_fade_entries.append(
-		{
-			"node": ghost,
-			"elapsed": 0.0,
-			"life": life,
-			"start_mod": ghost.modulate,
-			"end_mod": end_mod,
-			"start_scale": gs,
-			"end_scale": end_scale,
-		}
-	)
 
 
-func _advance_ghost_fades(delta: float) -> void:
-	var i: int = 0
-	while i < _ghost_fade_entries.size():
-		var e: Dictionary = _ghost_fade_entries[i]
-		var sp: Sprite2D = e.get("node") as Sprite2D
-		if sp == null or not is_instance_valid(sp):
-			_ghost_fade_entries.remove_at(i)
-			_active_ghosts = maxi(_active_ghosts - 1, 0)
-			continue
-		var life: float = float(e["life"])
-		e["elapsed"] = float(e["elapsed"]) + delta
-		var t: float = clampf(float(e["elapsed"]) / life, 0.0, 1.0)
-		var sm: Color = e["start_mod"] as Color
-		var em: Color = e["end_mod"] as Color
-		var ss: Vector2 = e["start_scale"] as Vector2
-		var es: Vector2 = e["end_scale"] as Vector2
-		sp.modulate = sm.lerp(em, t)
-		sp.global_scale = ss.lerp(es, t)
-		if t >= 1.0:
-			sp.queue_free()
-			_ghost_fade_entries.remove_at(i)
-			_active_ghosts = maxi(_active_ghosts - 1, 0)
-			continue
-		i += 1
+func _on_ghost_fade_finished() -> void:
+	_active_ghosts = maxi(_active_ghosts - 1, 0)
 
 
-func _resolve_animated_sprite() -> AnimatedSprite2D:
-	if _host is Entity:
-		var visual: EntityVisual = (_host as Entity).get_visual()
+func _resolve_animated_sprite(host: Node2D) -> AnimatedSprite2D:
+	if host is Entity:
+		var visual: EntityVisual = (host as Entity).get_visual()
 		if visual:
 			return visual.get_sprite_node()
 	return null
