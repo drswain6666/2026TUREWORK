@@ -1,19 +1,18 @@
 ﻿## Character stats repository.
 ##
-## Loads hero scene mappings from `CharacterStats` resources and gameplay
-## constants from `global_gameplay_config.tres`. Runtime callers should read
-## these values through `GameData`.
+## Runtime authority is the explicit CharacterRuntimeCatalog plus the
+## referenced CharacterStats resources and gameplay config.
 extends Node
 
-const CHARACTERS_STATS_DIR: String = "res://resources/stats/characters"
+const CHARACTER_CATALOG_PATH: String = "res://resources/stats/characters/character_runtime_catalog.tres"
 const GLOBAL_GAMEPLAY_CONFIG_PATH: String = "res://resources/stats/global_gameplay_config.tres"
+const _CHARACTER_CATALOG_SCRIPT: Script = preload("res://src/framework/stats/character_runtime_catalog.gd")
+const _CHARACTER_ENTRY_SCRIPT: Script = preload("res://src/framework/stats/character_runtime_entry.gd")
 const _GLOBAL_GAMEPLAY_SCRIPT: Script = preload("res://src/framework/stats/global_gameplay_config.gd")
 const _FALLBACK_PICKUP_RANGE: float = 80.0
 const _FALLBACK_MOVE_TARGET_TOLERANCE: float = 56.0
 
-## key=lowercase profession_id, value=character_scene_path
 var _hero_id_to_scene_path: Dictionary = {}
-## Cache PackedScenes so hero selection does not reload them repeatedly.
 var _hero_packed_scene_cache: Dictionary = {}
 var _gameplay_pickup_range: float = _FALLBACK_PICKUP_RANGE
 var _gameplay_move_target_tolerance: float = _FALLBACK_MOVE_TARGET_TOLERANCE
@@ -23,71 +22,36 @@ func _ready() -> void:
 	reload()
 
 
-## Gameplay and UI callers should read this via GameData.
 func get_gameplay_pickup_range() -> float:
 	return _gameplay_pickup_range
 
 
-## Gameplay callers should read this via GameData.
 func get_gameplay_move_target_tolerance() -> float:
 	return _gameplay_move_target_tolerance
 
 
-## Rebuild indexes from character stats and gameplay config resources.
 func reload() -> void:
 	_hero_id_to_scene_path.clear()
 	_hero_packed_scene_cache.clear()
 	_gameplay_pickup_range = _FALLBACK_PICKUP_RANGE
 	_gameplay_move_target_tolerance = _FALLBACK_MOVE_TARGET_TOLERANCE
 
-	if ResourceLoader.exists(GLOBAL_GAMEPLAY_CONFIG_PATH):
-		var cfg_res: Resource = load(GLOBAL_GAMEPLAY_CONFIG_PATH) as Resource
-		if cfg_res and cfg_res.get_script() == _GLOBAL_GAMEPLAY_SCRIPT:
-			var pr: Variant = cfg_res.get("pickup_range")
-			var mt: Variant = cfg_res.get("move_target_tolerance")
-			if typeof(pr) in [TYPE_FLOAT, TYPE_INT]:
-				_gameplay_pickup_range = float(pr)
-			if typeof(mt) in [TYPE_FLOAT, TYPE_INT]:
-				_gameplay_move_target_tolerance = float(mt)
-		else:
-			push_warning("[CharacterRepository] Invalid GlobalGameplayConfig: %s" % GLOBAL_GAMEPLAY_CONFIG_PATH)
-	else:
-		push_warning("[CharacterRepository] Missing gameplay config: %s" % GLOBAL_GAMEPLAY_CONFIG_PATH)
-
-	_scan_characters_dir(CHARACTERS_STATS_DIR)
-
-
-func _scan_characters_dir(path: String) -> void:
-	var dir := DirAccess.open(path)
-	if dir == null:
-		push_warning("[CharacterRepository] Directory not found: %s" % path)
+	if not ResourceLoader.exists(CHARACTER_CATALOG_PATH):
+		push_warning("[CharacterRepository] Missing CharacterRuntimeCatalog: %s" % CHARACTER_CATALOG_PATH)
+		_load_global_gameplay_config(GLOBAL_GAMEPLAY_CONFIG_PATH)
 		return
-	dir.list_dir_begin()
-	var entry_name := dir.get_next()
-	while entry_name != "":
-		if not entry_name.begins_with("."):
-			var full: String = path.path_join(entry_name)
-			if dir.current_is_dir():
-				_scan_characters_dir(full)
-			elif entry_name.ends_with(".tres"):
-				_try_index_character_stats(full)
-		entry_name = dir.get_next()
-	dir.list_dir_end()
 
+	var catalog: Resource = load(CHARACTER_CATALOG_PATH) as Resource
+	if catalog == null or catalog.get_script() != _CHARACTER_CATALOG_SCRIPT:
+		push_warning("[CharacterRepository] Invalid CharacterRuntimeCatalog: %s" % CHARACTER_CATALOG_PATH)
+		_load_global_gameplay_config(GLOBAL_GAMEPLAY_CONFIG_PATH)
+		return
 
-func _try_index_character_stats(res_path: String) -> void:
-	var res: Resource = load(res_path)
-	var ch: CharacterStats = res as CharacterStats
-	if ch == null:
-		return
-	var pname: String = String(ch.profession_id).strip_edges()
-	var scene_path: String = String(ch.character_scene_path).strip_edges()
-	if pname.is_empty() or scene_path.is_empty():
-		push_warning("[CharacterRepository] CharacterStats missing profession_id or character_scene_path: %s" % res_path)
-		return
-	var key: String = pname.to_lower()
-	if not _hero_id_to_scene_path.has(key):
-		_hero_id_to_scene_path[key] = scene_path
+	var gameplay_config_path: String = String(catalog.get("global_gameplay_config_path")).strip_edges()
+	if gameplay_config_path.is_empty():
+		gameplay_config_path = GLOBAL_GAMEPLAY_CONFIG_PATH
+	_load_global_gameplay_config(gameplay_config_path)
+	_load_hero_entries(catalog.get("hero_entries"))
 
 
 func has_hero(hero_id: String) -> bool:
@@ -104,17 +68,82 @@ func get_hero_packed_scene(hero_id: String) -> PackedScene:
 	var key: String = hero_id.strip_edges().to_lower()
 	if _hero_packed_scene_cache.has(key):
 		return _hero_packed_scene_cache[key] as PackedScene
+
 	var path: String = get_hero_scene_path(hero_id)
 	if path.is_empty():
 		return null
 	if not ResourceLoader.exists(path):
 		push_warning("[CharacterRepository] Scene path does not exist: %s (hero=%s)" % [path, hero_id])
 		return null
+
 	var res: Resource = load(path)
 	var scene := res as PackedScene
 	if scene == null:
 		push_warning("[CharacterRepository] Expected PackedScene: %s" % path)
 		return null
+
 	_hero_packed_scene_cache[key] = scene
 	return scene
+
+
+func _load_global_gameplay_config(config_path: String) -> void:
+	if config_path.is_empty() or not ResourceLoader.exists(config_path):
+		push_warning("[CharacterRepository] Missing gameplay config: %s" % config_path)
+		return
+
+	var cfg_res: Resource = load(config_path) as Resource
+	if cfg_res == null or cfg_res.get_script() != _GLOBAL_GAMEPLAY_SCRIPT:
+		push_warning("[CharacterRepository] Invalid GlobalGameplayConfig: %s" % config_path)
+		return
+
+	var pickup_range: Variant = cfg_res.get("pickup_range")
+	var move_target_tolerance: Variant = cfg_res.get("move_target_tolerance")
+	if typeof(pickup_range) in [TYPE_FLOAT, TYPE_INT]:
+		_gameplay_pickup_range = float(pickup_range)
+	if typeof(move_target_tolerance) in [TYPE_FLOAT, TYPE_INT]:
+		_gameplay_move_target_tolerance = float(move_target_tolerance)
+
+
+func _load_hero_entries(raw_entries: Variant) -> void:
+	if not (raw_entries is Array):
+		return
+
+	for entry in raw_entries as Array:
+		if entry == null or not (entry is Resource):
+			continue
+		var er: Resource = entry as Resource
+		if er.get_script() != _CHARACTER_ENTRY_SCRIPT:
+			continue
+
+		var declared_hero_id: String = String(er.get("hero_id")).strip_edges()
+		var stats_path: String = String(er.get("stats_path")).strip_edges()
+		if declared_hero_id.is_empty() or stats_path.is_empty():
+			push_warning("[CharacterRepository] CharacterRuntimeEntry missing hero_id/stats_path")
+			continue
+		if not ResourceLoader.exists(stats_path):
+			push_warning("[CharacterRepository] Missing CharacterStats resource: %s" % stats_path)
+			continue
+
+		var stats: CharacterStats = load(stats_path) as CharacterStats
+		if stats == null:
+			push_warning("[CharacterRepository] Expected CharacterStats: %s" % stats_path)
+			continue
+
+		var resolved_hero_id: String = String(stats.profession_id).strip_edges()
+		var scene_path: String = String(stats.character_scene_path).strip_edges()
+		if resolved_hero_id.is_empty() or scene_path.is_empty():
+			push_warning("[CharacterRepository] CharacterStats missing profession_id or character_scene_path: %s" % stats_path)
+			continue
+		if declared_hero_id.to_lower() != resolved_hero_id.to_lower():
+			push_warning(
+				"[CharacterRepository] Hero catalog mismatch: catalog=%s stats=%s path=%s"
+				% [declared_hero_id, resolved_hero_id, stats_path]
+			)
+
+		var key: String = resolved_hero_id.to_lower()
+		if _hero_id_to_scene_path.has(key):
+			push_warning("[CharacterRepository] Duplicate hero_id in catalog: %s" % resolved_hero_id)
+			continue
+
+		_hero_id_to_scene_path[key] = scene_path
 

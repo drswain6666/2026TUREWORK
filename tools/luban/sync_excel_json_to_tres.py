@@ -169,6 +169,60 @@ def _sync_one_tres(tres_path: Path, buff: dict) -> bool:
     return False
 
 
+def _build_buff_runtime_catalog_text(buff_entries: list[dict]) -> str:
+    lines: list[str] = [
+        '[gd_resource type="Resource" script_class="BuffRuntimeCatalog" format=3]',
+        "",
+        '[ext_resource type="Script" path="res://src/framework/stats/buff_runtime_catalog.gd" id="1_cat"]',
+        '[ext_resource type="Script" path="res://src/framework/stats/buff_runtime_entry.gd" id="2_entry"]',
+        "",
+    ]
+
+    sub_ids: list[str] = []
+    for index, row in enumerate(buff_entries):
+        sub_id = f"buff_{index}"
+        sub_ids.append(sub_id)
+        lines.append(f'[sub_resource type="Resource" id="{sub_id}"]')
+        lines.append('script = ExtResource("2_entry")')
+        lines.append(f'buff_id = &"{_escape_gd_string(str(row.get("buff_id", "")))}"')
+        lines.append(f'data_path = "{_escape_gd_string(str(row.get("resource_path", "")))}"')
+        lines.append("")
+
+    lines.append("[resource]")
+    lines.append('script = ExtResource("1_cat")')
+    lines.append("buff_entries = [%s]" % ", ".join(f'SubResource("{sub_id}")' for sub_id in sub_ids))
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _collect_buff_catalog_entries(repo_root: Path, tres_root: Path) -> list[dict]:
+    entries: list[dict] = []
+    for tres_path in sorted(tres_root.rglob("*.tres")):
+        text = tres_path.read_text(encoding="utf-8", errors="ignore")
+        if 'script_class="BuffData"' not in text:
+            continue
+        buff_id = _parse_tres_buff_id(text)
+        if not buff_id:
+            continue
+        try:
+            resource_path = "res://" + tres_path.resolve().relative_to(repo_root.resolve()).as_posix()
+        except ValueError:
+            continue
+        entries.append({"buff_id": buff_id, "resource_path": resource_path})
+    entries.sort(key=lambda row: str(row["buff_id"]))
+    return entries
+
+
+def _sync_buff_runtime_catalog(repo_root: Path, tres_root: Path) -> bool:
+    catalog_path = tres_root / "buff_runtime_catalog.tres"
+    new_text = _build_buff_runtime_catalog_text(_collect_buff_catalog_entries(repo_root, tres_root))
+    old_text = catalog_path.read_text(encoding="utf-8", errors="ignore") if catalog_path.exists() else ""
+    if new_text != old_text:
+        catalog_path.write_text(new_text, encoding="utf-8")
+        return True
+    return False
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     db_path = repo_root / "resources" / "luban_json" / "buff_db.json"
@@ -194,6 +248,9 @@ def main() -> int:
         checked_count += 1
         if _sync_one_tres(tres_path, buffs[buff_id]):
             updated_count += 1
+
+    if _sync_buff_runtime_catalog(repo_root, tres_root):
+        updated_count += 1
 
     print(f"[DONE] synced buff .tres from excel/json. checked={checked_count}, updated={updated_count}")
     return 0

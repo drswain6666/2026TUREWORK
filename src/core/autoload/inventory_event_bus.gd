@@ -1,7 +1,7 @@
 ## 背包 / 物品域事件总线
 ##
 ## 与 [CombatEventBus]、[ProgressionEventBus]、[AudioEventBus] 等域总线并列，避免单文件信号无限膨胀。
-## [br]发送方：[PlayerInventory]、[PlayerInputController] 等；消费者：UI、[PlaySceneWorldItems]。
+## [br]发送方：[InventoryRuntime]、[PlayerInputController] 等；消费者：UI、[PlaySceneWorldItems]。
 extends Node
 
 ## 背包任意变化（增删、移动、使用）

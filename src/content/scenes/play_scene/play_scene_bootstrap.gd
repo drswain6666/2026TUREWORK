@@ -5,6 +5,8 @@ class_name PlaySceneBootstrap
 extends RefCounted
 
 const GameDataScript = preload("res://src/core/runtime/game_data.gd")
+const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime.gd")
+const PlayerInventoryRuntimeScript = preload("res://src/core/runtime/player_inventory_runtime.gd")
 
 
 static func initialize(scene: PlayScene) -> void:
@@ -30,6 +32,10 @@ static func initialize(scene: PlayScene) -> void:
 	scene.set_level_manager(scene.get_node_or_null("EnemyLevelManager"))
 	scene.apply_configured_map_scene_if_needed()
 	scene.set_entity_layer(scene.get_node_or_null("EntityLayer") as Node2D)
+	var inventory_runtime: Node = PlayerInventoryRuntimeScript.new()
+	inventory_runtime.name = "PlayerInventoryRuntime"
+	scene.add_child(inventory_runtime)
+	InventoryRuntimeScript.bind_runtime(inventory_runtime)
 	var world_items: PlaySceneWorldItems = PlaySceneWorldItems.new()
 	scene.set_world_items(world_items)
 	world_items.name = "WorldItems"
@@ -39,6 +45,7 @@ static func initialize(scene: PlayScene) -> void:
 
 	var existing_character: Node = scene.get_tree().get_first_node_in_group("character")
 	if existing_character:
+		InventoryRuntimeScript.set_owner_entity(existing_character)
 		scene.set_current_character(existing_character)
 		scene.bind_character_died_signal(existing_character)
 		scene.begin_level()

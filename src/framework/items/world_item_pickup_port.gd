@@ -3,7 +3,7 @@
 class_name WorldItemPickupPort
 extends RefCounted
 
-## 尝试入包；返回未能入包的数量（与 [method PlayerInventory.add_item] 语义一致）。
+## 尝试入包；返回未能入包的数量（与 [method InventoryRuntime.add_item] 语义一致）。
 func try_add_item(_item_id: StringName, _count: int) -> int:
 	push_warning("[WorldItemPickupPort] 请使用 standard_world_item_pickup_port 或注入子类")
 	return _count

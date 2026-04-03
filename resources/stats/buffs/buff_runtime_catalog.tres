@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="BuffRuntimeCatalog" format=3]
+
+[ext_resource type="Script" path="res://src/framework/stats/buff_runtime_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://src/framework/stats/buff_runtime_entry.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="buff_0"]
+script = ExtResource("2_entry")
+buff_id = &"1001"
+data_path = "res://resources/stats/buffs/1001.tres"
+
+[sub_resource type="Resource" id="buff_1"]
+script = ExtResource("2_entry")
+buff_id = &"1002"
+data_path = "res://resources/stats/buffs/1002.tres"
+
+[sub_resource type="Resource" id="buff_2"]
+script = ExtResource("2_entry")
+buff_id = &"1003"
+data_path = "res://resources/stats/buffs/1003.tres"
+
+[sub_resource type="Resource" id="buff_3"]
+script = ExtResource("2_entry")
+buff_id = &"1004"
+data_path = "res://resources/stats/buffs/1004.tres"
+
+[sub_resource type="Resource" id="buff_4"]
+script = ExtResource("2_entry")
+buff_id = &"1005"
+data_path = "res://resources/stats/buffs/1005.tres"
+
+[sub_resource type="Resource" id="buff_5"]
+script = ExtResource("2_entry")
+buff_id = &"1006"
+data_path = "res://resources/stats/buffs/1006.tres"
+
+[sub_resource type="Resource" id="buff_6"]
+script = ExtResource("2_entry")
+buff_id = &"1007"
+data_path = "res://resources/stats/buffs/1007.tres"
+
+[sub_resource type="Resource" id="buff_7"]
+script = ExtResource("2_entry")
+buff_id = &"1008"
+data_path = "res://resources/stats/buffs/1008.tres"
+
+[sub_resource type="Resource" id="buff_8"]
+script = ExtResource("2_entry")
+buff_id = &"1009"
+data_path = "res://resources/stats/buffs/1009.tres"
+
+[sub_resource type="Resource" id="buff_9"]
+script = ExtResource("2_entry")
+buff_id = &"1010"
+data_path = "res://resources/stats/buffs/1010.tres"
+
+[sub_resource type="Resource" id="buff_10"]
+script = ExtResource("2_entry")
+buff_id = &"1011"
+data_path = "res://resources/stats/buffs/1011.tres"
+
+[sub_resource type="Resource" id="buff_11"]
+script = ExtResource("2_entry")
+buff_id = &"1012"
+data_path = "res://resources/stats/buffs/1012.tres"
+
+[sub_resource type="Resource" id="buff_12"]
+script = ExtResource("2_entry")
+buff_id = &"1013"
+data_path = "res://resources/stats/buffs/1013.tres"
+
+[sub_resource type="Resource" id="buff_13"]
+script = ExtResource("2_entry")
+buff_id = &"1014"
+data_path = "res://resources/stats/buffs/1014.tres"
+
+[sub_resource type="Resource" id="buff_14"]
+script = ExtResource("2_entry")
+buff_id = &"1016"
+data_path = "res://resources/stats/buffs/1016.tres"
+
+[resource]
+script = ExtResource("1_cat")
+buff_entries = [SubResource("buff_0"), SubResource("buff_1"), SubResource("buff_2"), SubResource("buff_3"), SubResource("buff_4"), SubResource("buff_5"), SubResource("buff_6"), SubResource("buff_7"), SubResource("buff_8"), SubResource("buff_9"), SubResource("buff_10"), SubResource("buff_11"), SubResource("buff_12"), SubResource("buff_13"), SubResource("buff_14")]

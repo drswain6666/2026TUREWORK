@@ -19,6 +19,8 @@ const AbilityRangeRuntimeScript = preload("res://src/framework/abilities/base/ab
 const AbilityCastRuntimeScript = preload("res://src/framework/abilities/base/ability_cast_runtime.gd")
 const AbilitySustainedRuntimeScript = preload("res://src/framework/abilities/base/ability_sustained_runtime.gd")
 const AbilityApproachRuntimeScript = preload("res://src/framework/abilities/base/ability_approach_runtime.gd")
+const AbilityAIRuntimeScript = preload("res://src/framework/abilities/base/ability_ai_runtime.gd")
+const AbilitySessionRuntimeScript = preload("res://src/framework/abilities/base/ability_session_runtime.gd")
 const AbilitySetupRuntimeScript = preload("res://src/framework/abilities/base/ability_setup_runtime.gd")
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
 const NO_TARGET_TYPE: int = AbilityTargetSearcher.TargetType.NONE
@@ -375,11 +377,11 @@ func _validate_prefilled_targets_for_cast(ability: Ability, context: AbilityCont
 
 ## 敌人 AI：按槽位顺序尝试释放首个冷却就绪的技能（每调用最多触发一个）；仅对 [Enemy] 生效。
 func try_trigger_auto_skills(preferred_targets: Array[Node] = []) -> void:
-	AbilityCastRuntimeScript.try_trigger_auto_skills(self, preferred_targets)
+	AbilityAIRuntimeScript.try_trigger_auto_skills(self, preferred_targets)
 
 
 func should_defer_enemy_skill_request() -> bool:
-	return AbilityCastRuntimeScript.should_defer_enemy_skill_request(self)
+	return AbilityAIRuntimeScript.should_defer_enemy_skill_request(self)
 
 
 func trigger_ability(ability: Ability, injected_context: AbilityContext = null) -> void:
@@ -416,20 +418,19 @@ func try_interrupt_recovery_for_move() -> bool:
 
 
 func on_owner_died() -> void:
-	clear_enemy_skill_lock()
-	AbilityCooldownRuntimeScript.on_owner_died(self)
+	AbilitySessionRuntimeScript.on_owner_died(self)
 
 
 func get_enemy_skill_lock() -> Ability:
-	return _enemy_skill_lock
+	return AbilitySessionRuntimeScript.get_enemy_skill_lock(self)
 
 
 func set_enemy_skill_lock(ability: Ability) -> void:
-	_enemy_skill_lock = ability
+	AbilitySessionRuntimeScript.set_enemy_skill_lock(self, ability)
 
 
 func clear_enemy_skill_lock() -> void:
-	_enemy_skill_lock = null
+	AbilitySessionRuntimeScript.clear_enemy_skill_lock(self)
 
 
 ## 检查技能是否是单位目标技能

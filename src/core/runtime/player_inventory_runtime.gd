@@ -1,26 +1,24 @@
-## 玩家背包运行时状态（12 格：0–5 战斗栏，6–11 扩展栏）
+## Match-scoped player inventory runtime.
 ##
-## 与 [ItemRepository] 配置配合；获得物品时优先填入 0–5 空位，再填 6–11，可堆叠物品优先合并。
-## [br]格子与数量、冷却在此维护；药水效果见 [ConsumableEffectApplier]。
+## Lives under PlayScene so mutable inventory state is owned by the current
+## match instead of a process-wide autoload.
+class_name PlayerInventoryRuntime
 extends Node
 
 const GameDataScript = preload("res://src/core/runtime/game_data.gd")
+const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime.gd")
 const _INVENTORY_EQUIPMENT_SYNC_SCRIPT: Script = preload("res://src/framework/items/inventory_equipment_sync.gd")
 
 const HOTBAR_SIZE: int = 6
 const TOTAL_SLOTS: int = 12
-## 背包冷却 UI 刷新节流（秒），降低 [signal InventoryEventBus.player_inventory_cooldown_tick] 频率。
 const COOLDOWN_UI_EMIT_INTERVAL: float = 0.05
 
-## 当前用于使用药水、施加 Buff 的实体（由战斗 HUD 在 character_ready 时设置）
 var owner_entity: Node = null
 
 var _slot_item_id: Array[StringName] = []
 var _slot_count: Array[int] = []
 var _slot_cooldown: Array[float] = []
-## 与 [member _slot_cooldown] 同时写入；槽位清空后仍可能倒计时，供 UI 取最大冷却（[method get_slot_cooldown_max_for_slot]）。
 var _slot_cooldown_max: Array[float] = []
-## 装备同步器实例（[member _INVENTORY_EQUIPMENT_SYNC_SCRIPT]）；避免 autoload 早于 [code]class_name[/code] 注册。
 var _equipment_sync: RefCounted = null
 var _cooldown_ui_accum: float = 0.0
 
@@ -29,6 +27,10 @@ func _ready() -> void:
 	if _equipment_sync == null:
 		_equipment_sync = _INVENTORY_EQUIPMENT_SYNC_SCRIPT.new() as RefCounted
 	_reset_arrays()
+
+
+func _exit_tree() -> void:
+	InventoryRuntimeScript.unbind_runtime(self)
 
 
 func _process(delta: float) -> void:
@@ -66,11 +68,6 @@ func set_owner_entity(entity: Node) -> void:
 	_sync_equipment_modifiers_to_owner()
 
 
-func _sync_equipment_modifiers_to_owner() -> void:
-	if _equipment_sync != null and _equipment_sync.has_method("sync_to_owner"):
-		_equipment_sync.call("sync_to_owner", owner_entity, _slot_item_id, _slot_count, self)
-
-
 func get_slot_item_id(slot_index: int) -> StringName:
 	if slot_index < 0 or slot_index >= TOTAL_SLOTS:
 		return &""
@@ -102,13 +99,12 @@ func get_slot_cooldown_max_for_slot(slot_index: int) -> float:
 	return 0.0
 
 
-## 添加物品；返回未能入包的数量。
 func add_item(item_id: StringName, amount: int) -> int:
 	if item_id.is_empty() or amount <= 0:
 		return amount
 	var base: ItemData = GameDataScript.get_item_data(item_id)
 	if base == null:
-		push_warning("[PlayerInventory] 未知 item_id: %s" % String(item_id))
+		push_warning("[PlayerInventoryRuntime] Unknown item_id: %s" % String(item_id))
 		return amount
 	var max_stack: int = maxi(1, base.max_stack)
 	var stackable: bool = base.is_stackable
@@ -143,11 +139,10 @@ func get_debug_dump() -> String:
 			continue
 		lines.append("[%d] %s x%d" % [i, String(_slot_item_id[i]), _slot_count[i]])
 	if lines.is_empty():
-		return "(空)"
+		return "(empty)"
 	return "\n".join(lines)
 
 
-## 尝试使用指定格（药水）；成功返回 true。
 func try_use_slot(slot_index: int) -> bool:
 	if slot_index < 0 or slot_index >= TOTAL_SLOTS:
 		return false
@@ -163,7 +158,7 @@ func try_use_slot(slot_index: int) -> bool:
 	if _slot_cooldown[slot_index] > 0.0:
 		return false
 	if owner_entity == null:
-		push_warning("[PlayerInventory] owner_entity 无效，无法使用物品")
+		push_warning("[PlayerInventoryRuntime] owner_entity is missing; cannot use item")
 		return false
 	if not ConsumableEffectApplier.try_apply_potion_buff(owner_entity, cons):
 		return false
@@ -182,7 +177,6 @@ func try_use_slot(slot_index: int) -> bool:
 	return true
 
 
-## 交换两格数据（含冷却跟随物品）。
 func swap_slots(a: int, b: int) -> void:
 	if a == b:
 		return
@@ -204,7 +198,6 @@ func swap_slots(a: int, b: int) -> void:
 	InventoryEventBus.emit_player_inventory_changed()
 
 
-## 从 from 合并到 to；尽可能移动堆叠。返回是否发生变更。
 func try_merge_or_move(from_idx: int, to_idx: int) -> bool:
 	if from_idx == to_idx:
 		return false
@@ -254,7 +247,6 @@ func try_merge_or_move(from_idx: int, to_idx: int) -> bool:
 	return true
 
 
-## 移除整格并发出掉落事件（世界坐标由 UI 传入）。
 func discard_slot(slot_index: int, world_position: Vector2) -> void:
 	if slot_index < 0 or slot_index >= TOTAL_SLOTS:
 		return
@@ -269,6 +261,11 @@ func discard_slot(slot_index: int, world_position: Vector2) -> void:
 	InventoryEventBus.emit_player_item_dropped(iid, ct, world_position)
 	_sync_equipment_modifiers_to_owner()
 	InventoryEventBus.emit_player_inventory_changed()
+
+
+func _sync_equipment_modifiers_to_owner() -> void:
+	if _equipment_sync != null and _equipment_sync.has_method("sync_to_owner"):
+		_equipment_sync.call("sync_to_owner", owner_entity, _slot_item_id, _slot_count, self)
 
 
 func _reset_arrays() -> void:

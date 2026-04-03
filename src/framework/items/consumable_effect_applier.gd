@@ -1,6 +1,6 @@
 ## 消耗品效果执行（与背包格子数据解耦）
 ##
-## [PlayerInventory] 只负责扣堆叠与冷却；具体「药水施加 Buff」等在此扩展，便于后续加读条、多效果类型等。
+## [InventoryRuntime] 只负责扣堆叠与冷却；具体「药水施加 Buff」等在此扩展，便于后续加读条、多效果类型等。
 class_name ConsumableEffectApplier
 extends RefCounted
 

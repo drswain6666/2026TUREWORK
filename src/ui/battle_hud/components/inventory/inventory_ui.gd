@@ -18,7 +18,7 @@ const BAG_THEME_COLLAPSED: StringName = &"ButtonMedium"
 const BAG_THEME_EXPANDED: StringName = &"ButtonAccent"
 
 @export var drag_start_pixels: float = 6.0
-## 本区域映射到 [PlayerInventory] 的起始槽位（底栏 0，背包窗 6）
+## 本区域映射到 [InventoryRuntime] 的起始槽位（底栏 0，背包窗 6）
 @export var slot_index_base: int = 0
 ## 格子数量（通常为 6）
 @export var slot_count: int = 6

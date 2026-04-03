@@ -6,7 +6,6 @@ class_name AbilityCastRuntime
 extends RefCounted
 
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
-const EnemySkillSelectorScript = preload("res://src/framework/entities/enemy_ai/enemy_skill_selector.gd")
 
 
 static func trigger_ability_by_idx(controller: AbilityController, idx: int) -> void:
@@ -136,39 +135,6 @@ static func build_cast_context(
 ## 敌人 AI：当前技能轴（含普攻）只要仍在施法（前摇/生效/后摇任一段），则不应再切入攻击态、也不应再发起自动槽位。
 ## [br]若对普攻豁免推迟：动画先结束会切回追击，但时间轴未结束时会反复进 attack 而 [method AbilityController.trigger_ability] 因 [member Ability.is_casting] 早退，
 ## 表现为围着目标转圈却不出手；非普攻施法期间同样需要推迟，避免互斥吞请求。
-static func should_defer_enemy_skill_request(controller: AbilityController) -> bool:
-	var active: Ability = controller._active_ability
-	if active == null or not is_instance_valid(active):
-		return false
-	return active.is_casting
-
-
-static func try_trigger_auto_skills(
-	controller: AbilityController,
-	preferred_targets: Array[Node] = []
-) -> void:
-	if controller.entity == null or not is_instance_valid(controller.entity):
-		return
-	if not controller.entity is Enemy:
-		return
-	if controller.entity.get("is_dead") != null and controller.entity.is_dead:
-		return
-	if should_defer_enemy_skill_request(controller):
-		return
-
-	var ability: Ability = EnemySkillSelectorScript.select_next_skill(controller, preferred_targets)
-	if ability == null:
-		return
-	var context: AbilityContext = EnemySkillSelectorScript.build_enemy_auto_cast_context(
-		controller,
-		ability,
-		preferred_targets
-	)
-	if not validate_prefilled_targets_for_cast(controller, ability, context):
-		return
-	controller.trigger_ability(ability, context)
-
-
 static func try_consume_energy_for_ability(controller: AbilityController, ability: Ability) -> bool:
 	if controller.entity == null or ability == null:
 		return true

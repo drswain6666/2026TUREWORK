@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="ItemRuntimeCatalog" format=3]
+
+[ext_resource type="Script" path="res://src/framework/stats/item_runtime_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://src/framework/stats/item_runtime_entry.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="item_0"]
+script = ExtResource("2_entry")
+item_id = &"2001"
+data_path = "res://resources/stats/items/base/2001.tres"
+
+[sub_resource type="Resource" id="item_1"]
+script = ExtResource("2_entry")
+item_id = &"2002"
+data_path = "res://resources/stats/items/base/2002.tres"
+
+[sub_resource type="Resource" id="item_2"]
+script = ExtResource("2_entry")
+item_id = &"2003"
+data_path = "res://resources/stats/items/base/2003.tres"
+
+[sub_resource type="Resource" id="item_3"]
+script = ExtResource("2_entry")
+item_id = &"2101"
+data_path = "res://resources/stats/items/base/2101.tres"
+
+[sub_resource type="Resource" id="item_4"]
+script = ExtResource("2_entry")
+item_id = &"2102"
+data_path = "res://resources/stats/items/base/2102.tres"
+
+[sub_resource type="Resource" id="equipment_0"]
+script = ExtResource("2_entry")
+item_id = &"2101"
+data_path = "res://resources/stats/items/equipment/2101.tres"
+
+[sub_resource type="Resource" id="equipment_1"]
+script = ExtResource("2_entry")
+item_id = &"2102"
+data_path = "res://resources/stats/items/equipment/2102.tres"
+
+[sub_resource type="Resource" id="consumable_0"]
+script = ExtResource("2_entry")
+item_id = &"2001"
+data_path = "res://resources/stats/items/consumable/2001.tres"
+
+[sub_resource type="Resource" id="consumable_1"]
+script = ExtResource("2_entry")
+item_id = &"2002"
+data_path = "res://resources/stats/items/consumable/2002.tres"
+
+[sub_resource type="Resource" id="consumable_2"]
+script = ExtResource("2_entry")
+item_id = &"2003"
+data_path = "res://resources/stats/items/consumable/2003.tres"
+
+[resource]
+script = ExtResource("1_cat")
+item_entries = [SubResource("item_0"), SubResource("item_1"), SubResource("item_2"), SubResource("item_3"), SubResource("item_4")]
+equipment_entries = [SubResource("equipment_0"), SubResource("equipment_1")]
+consumable_entries = [SubResource("consumable_0"), SubResource("consumable_1"), SubResource("consumable_2")]
+world_drop_config_path = "res://resources/stats/world_drop_config.tres"

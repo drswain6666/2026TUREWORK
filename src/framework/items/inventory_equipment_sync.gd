@@ -1,4 +1,4 @@
-## 将背包槽位中的装备 [StatModifier] 与装备被动 [BuffData] 同步到实体（与 [PlayerInventory] 数据层解耦）。
+## 将背包槽位中的装备 [StatModifier] 与装备被动 [BuffData] 同步到实体（与 [InventoryRuntime] 数据层解耦）。
 class_name InventoryEquipmentSync
 extends RefCounted
 

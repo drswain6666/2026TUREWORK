@@ -371,14 +371,115 @@ def _sync_base_growth_mapping(
     return False
 
 
+def _build_skill_runtime_catalog_text(
+    skill_entries: list[dict],
+    bindings_rows: list[dict],
+    progression_rows: list[dict],
+) -> str:
+    initial_skill_points = 1
+    skill_points_per_level = 1
+    upgrade_cost_constant = 1
+    if progression_rows:
+        first = progression_rows[0]
+        initial_skill_points = int(first.get("initial_skill_points", initial_skill_points))
+        skill_points_per_level = int(first.get("skill_points_per_level", skill_points_per_level))
+        upgrade_cost_constant = int(first.get("upgrade_cost_constant", upgrade_cost_constant))
+
+    lines: list[str] = [
+        '[gd_resource type="Resource" script_class="SkillRuntimeCatalog" format=3]',
+        "",
+        '[ext_resource type="Script" path="res://src/framework/stats/skill_runtime_catalog.gd" id="1_cat"]',
+        '[ext_resource type="Script" path="res://src/framework/stats/skill_slot_binding_entry.gd" id="2_bind"]',
+        '[ext_resource type="Script" path="res://src/framework/stats/skill_runtime_entry.gd" id="3_entry"]',
+        "",
+    ]
+
+    skill_subresource_ids: list[str] = []
+    for index, row in enumerate(skill_entries):
+        sub_id = f"skill_{index}"
+        skill_subresource_ids.append(sub_id)
+        lines.append(f'[sub_resource type="Resource" id="{sub_id}"]')
+        lines.append('script = ExtResource("3_entry")')
+        lines.append(f'skill_id = &"{_escape_gd_string(str(row.get("skill_id", "")))}"')
+        lines.append(f'stats_path = "{_escape_gd_string(str(row.get("stats_path", "")))}"')
+        lines.append("")
+
+    binding_subresource_ids: list[str] = []
+    for index, row in enumerate(bindings_rows):
+        sub_id = f"binding_{index}"
+        binding_subresource_ids.append(sub_id)
+        lines.append(f'[sub_resource type="Resource" id="{sub_id}"]')
+        lines.append('script = ExtResource("2_bind")')
+        lines.append(f'owner_id = "{_escape_gd_string(str(row.get("owner_id", "")))}"')
+        lines.append(f'owner_scene_path = "{_escape_gd_string(str(row.get("owner_scene_path", "")))}"')
+        lines.append(f'slot_name = "{_escape_gd_string(str(row.get("slot_name", "")))}"')
+        lines.append(f'skill_id = "{_escape_gd_string(str(row.get("skill_id", "")))}"')
+        lines.append(f'skill_scene_path = "{_escape_gd_string(str(row.get("skill_scene_path", "")))}"')
+        lines.append("")
+
+    skill_entries_rhs = ", ".join(f'SubResource("{sub_id}")' for sub_id in skill_subresource_ids)
+    bindings_rhs = ", ".join(f'SubResource("{sub_id}")' for sub_id in binding_subresource_ids)
+    lines.append("[resource]")
+    lines.append('script = ExtResource("1_cat")')
+    lines.append(f"initial_skill_points = {initial_skill_points}")
+    lines.append(f"skill_points_per_level = {skill_points_per_level}")
+    lines.append(f"upgrade_cost_constant = {upgrade_cost_constant}")
+    lines.append(f"skill_entries = [{skill_entries_rhs}]")
+    lines.append(f"slot_bindings = [{bindings_rhs}]")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _sync_skill_runtime_catalog(
+    repo_root: Path,
+    rows_by_skill: dict[str, list[dict]],
+    bindings_rows: list[dict],
+    progression_rows: list[dict],
+) -> bool:
+    catalog_path = repo_root / "resources" / "stats" / "abilities" / "skill_runtime_catalog.tres"
+    skill_entries: list[dict] = []
+    for skill_id in sorted(rows_by_skill.keys()):
+        rows_sorted = sorted(rows_by_skill[skill_id], key=lambda x: int(x.get("level", 1)))
+        base_row = rows_sorted[0]
+        stats_path = str(base_row.get("stats_path", "")).strip()
+        if not stats_path.startswith("res://"):
+            continue
+        skill_entries.append({"skill_id": skill_id, "stats_path": stats_path})
+
+    bindings_sorted = sorted(
+        bindings_rows,
+        key=lambda row: (
+            str(row.get("owner_id", "")),
+            str(row.get("slot_name", "")),
+            str(row.get("skill_id", "")),
+        ),
+    )
+    new_text = _build_skill_runtime_catalog_text(skill_entries, bindings_sorted, progression_rows)
+    old_text = catalog_path.read_text(encoding="utf-8", errors="ignore") if catalog_path.exists() else ""
+    if new_text != old_text:
+        catalog_path.write_text(new_text, encoding="utf-8")
+        return True
+    return False
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     generated_base_path = repo_root / "tools" / "luban" / "generated_skill" / "tb_skill_base.json"
+    generated_bindings_path = repo_root / "tools" / "luban" / "generated_skill" / "tb_skill_bindings.json"
+    generated_progression_path = (
+        repo_root / "tools" / "luban" / "generated_skill" / "tb_skill_progression_constants.json"
+    )
     if not generated_base_path.exists():
         print(f"[ERROR] missing generated skill base: {generated_base_path.as_posix()}")
         return 1
 
     base_rows = json.loads(generated_base_path.read_text(encoding="utf-8"))
+    bindings_rows = []
+    if generated_bindings_path.exists():
+        bindings_rows = json.loads(generated_bindings_path.read_text(encoding="utf-8"))
+    progression_rows = []
+    if generated_progression_path.exists():
+        progression_rows = json.loads(generated_progression_path.read_text(encoding="utf-8"))
     rows_by_skill: dict[str, list[dict]] = {}
     for row in base_rows:
         skill_id = str(row.get("skill_id", "")).strip()
@@ -389,6 +490,7 @@ def main() -> int:
     checked = 0
     updated = 0
     growth_updated = 0
+    catalog_updated = 0
     for skill_id, rows in rows_by_skill.items():
         rows_sorted = sorted(rows, key=lambda x: int(x.get("level", 1)))
         base_row = rows_sorted[0]
@@ -429,9 +531,12 @@ def main() -> int:
             if _sync_one_stats_tres(base_stats_path, base_row, True):
                 updated += 1
 
+    if _sync_skill_runtime_catalog(repo_root, rows_by_skill, bindings_rows, progression_rows):
+        catalog_updated = 1
+
     print(
         "[DONE] synced skill stats .tres from excel/json. "
-        f"checked={checked}, stats_updated={updated}, growth_updated={growth_updated}"
+        f"checked={checked}, stats_updated={updated}, growth_updated={growth_updated}, catalog_updated={catalog_updated}"
     )
     return 0
 

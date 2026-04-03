@@ -8,3 +8,5 @@ item_id = &"2001"
 item_name = "净化药水"
 use_cooldown = 30
 buff_id = &"1011"
+
+consumable_type = 0

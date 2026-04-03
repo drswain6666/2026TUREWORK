@@ -1,15 +1,16 @@
 ﻿## Item stats repository.
 ##
-## Loads runtime item/equipment/consumable `.tres` resources and world-drop
-## feel config. Runtime callers should read item data and drop-feel values
-## through `GameData`.
+## Runtime authority is the explicit ItemRuntimeCatalog plus the referenced
+## item/equipment/consumable `.tres` resources.
 extends Node
 
 const ITEM_DATA_SCRIPT: Script = preload("res://src/framework/items/item_data.gd")
 const EQUIPMENT_DATA_SCRIPT: Script = preload("res://src/framework/items/equipment_data.gd")
 const CONSUMABLE_DATA_SCRIPT: Script = preload("res://src/framework/items/consumable_data.gd")
+const _ITEM_CATALOG_SCRIPT: Script = preload("res://src/framework/stats/item_runtime_catalog.gd")
+const _ITEM_ENTRY_SCRIPT: Script = preload("res://src/framework/stats/item_runtime_entry.gd")
 
-const ITEM_RESOURCE_DIR: String = "res://resources/stats/items"
+const ITEM_CATALOG_PATH: String = "res://resources/stats/items/item_runtime_catalog.tres"
 const WORLD_DROP_CONFIG_PATH: String = "res://resources/stats/world_drop_config.tres"
 const _WORLD_DROP_SCRIPT: Script = preload("res://src/framework/stats/world_drop_config.gd")
 const _FALLBACK_DROP_SCATTER_ATTEMPTS: int = 8
@@ -42,7 +43,6 @@ func ensure_items_catalog_ready() -> bool:
 	return _items_catalog_accessible
 
 
-## Gameplay callers should read world-drop feel values via GameData.
 func get_world_drop_scatter_attempts() -> int:
 	return _world_drop_scatter_attempts
 
@@ -67,13 +67,27 @@ func reload() -> void:
 	_world_drop_radius_min = _FALLBACK_DROP_RADIUS_MIN
 	_world_drop_radius_max = _FALLBACK_DROP_RADIUS_MAX
 	_world_drop_clearance_radius = _FALLBACK_DROP_CLEARANCE_RADIUS
-	_load_world_drop_config()
-	var dir := DirAccess.open(ITEM_RESOURCE_DIR)
-	_items_catalog_accessible = dir != null
-	if dir == null:
-		push_warning("[ItemRepository] Item directory not found: %s" % ITEM_RESOURCE_DIR)
+	_items_catalog_accessible = false
+
+	if not ResourceLoader.exists(ITEM_CATALOG_PATH):
+		push_warning("[ItemRepository] Missing ItemRuntimeCatalog: %s" % ITEM_CATALOG_PATH)
+		_load_world_drop_config(WORLD_DROP_CONFIG_PATH)
 		return
-	_scan_dir_recursive(ITEM_RESOURCE_DIR)
+
+	var catalog: Resource = load(ITEM_CATALOG_PATH) as Resource
+	if catalog == null or catalog.get_script() != _ITEM_CATALOG_SCRIPT:
+		push_warning("[ItemRepository] Invalid ItemRuntimeCatalog: %s" % ITEM_CATALOG_PATH)
+		_load_world_drop_config(WORLD_DROP_CONFIG_PATH)
+		return
+
+	var world_drop_config_path: String = String(catalog.get("world_drop_config_path")).strip_edges()
+	if world_drop_config_path.is_empty():
+		world_drop_config_path = WORLD_DROP_CONFIG_PATH
+	_load_world_drop_config(world_drop_config_path)
+	_load_catalog_entries(catalog.get("item_entries"), ITEM_DATA_SCRIPT, _item_cache, "ItemData")
+	_load_catalog_entries(catalog.get("equipment_entries"), EQUIPMENT_DATA_SCRIPT, _equipment_cache, "EquipmentData")
+	_load_catalog_entries(catalog.get("consumable_entries"), CONSUMABLE_DATA_SCRIPT, _consumable_cache, "ConsumableData")
+	_items_catalog_accessible = true
 
 
 func has_item(item_id: StringName) -> bool:
@@ -92,66 +106,55 @@ func get_consumable_data(item_id: StringName) -> Resource:
 	return _consumable_cache.get(item_id, null) as Resource
 
 
-func _scan_dir_recursive(path: String) -> void:
-	var dir := DirAccess.open(path)
-	if dir == null:
+func _load_catalog_entries(raw_entries: Variant, expected_script: Script, target_cache: Dictionary, label: String) -> void:
+	if not (raw_entries is Array):
 		return
-	dir.list_dir_begin()
-	var entry_name := dir.get_next()
-	while entry_name != "":
-		if entry_name.begins_with("."):
-			entry_name = dir.get_next()
+
+	for entry in raw_entries as Array:
+		if entry == null or not (entry is Resource):
 			continue
-		var full_path := "%s/%s" % [path, entry_name]
-		if dir.current_is_dir():
-			_scan_dir_recursive(full_path)
-		elif entry_name.ends_with(".tres"):
-			_index_item_resource(full_path)
-		entry_name = dir.get_next()
-	dir.list_dir_end()
+		var er: Resource = entry as Resource
+		if er.get_script() != _ITEM_ENTRY_SCRIPT:
+			continue
+
+		var declared_item_id: StringName = StringName(String(er.get("item_id")).strip_edges())
+		var data_path: String = String(er.get("data_path")).strip_edges()
+		if declared_item_id == &"" or data_path.is_empty():
+			push_warning("[ItemRepository] %s catalog entry missing item_id/data_path" % label)
+			continue
+		if not ResourceLoader.exists(data_path):
+			push_warning("[ItemRepository] Missing %s resource: %s" % [label, data_path])
+			continue
+
+		var res: Resource = load(data_path) as Resource
+		if res == null or res.get_script() != expected_script:
+			push_warning("[ItemRepository] Expected %s at: %s" % [label, data_path])
+			continue
+
+		var resolved_item_id: StringName = res.get("item_id") as StringName
+		if resolved_item_id == &"":
+			resolved_item_id = declared_item_id
+		if declared_item_id != resolved_item_id:
+			push_warning(
+				"[ItemRepository] %s catalog item_id mismatch: catalog=%s resource=%s path=%s"
+				% [label, String(declared_item_id), String(resolved_item_id), data_path]
+			)
+		if target_cache.has(resolved_item_id):
+			push_warning("[ItemRepository] Duplicate item_id (%s): %s" % [label, String(resolved_item_id)])
+			continue
+
+		target_cache[resolved_item_id] = res
 
 
-func _index_item_resource(path: String) -> void:
-	var res := load(path) as Resource
-	if res == null:
+func _load_world_drop_config(config_path: String) -> void:
+	if config_path.is_empty() or not ResourceLoader.exists(config_path):
 		return
-	var script_res: Script = res.get_script() as Script
-	if script_res == ITEM_DATA_SCRIPT:
-		var iid: StringName = res.get("item_id") as StringName
-		if iid == &"":
-			push_warning("[ItemRepository] ItemData missing item_id: %s" % path)
-			return
-		if _item_cache.has(iid):
-			push_warning("[ItemRepository] Duplicate item_id (ItemData): %s" % String(iid))
-			return
-		_item_cache[iid] = res
-	elif script_res == EQUIPMENT_DATA_SCRIPT:
-		var iid_eq: StringName = res.get("item_id") as StringName
-		if iid_eq == &"":
-			push_warning("[ItemRepository] EquipmentData missing item_id: %s" % path)
-			return
-		if _equipment_cache.has(iid_eq):
-			push_warning("[ItemRepository] Duplicate item_id (EquipmentData): %s" % String(iid_eq))
-			return
-		_equipment_cache[iid_eq] = res
-	elif script_res == CONSUMABLE_DATA_SCRIPT:
-		var iid_c: StringName = res.get("item_id") as StringName
-		if iid_c == &"":
-			push_warning("[ItemRepository] ConsumableData missing item_id: %s" % path)
-			return
-		if _consumable_cache.has(iid_c):
-			push_warning("[ItemRepository] Duplicate item_id (ConsumableData): %s" % String(iid_c))
-			return
-		_consumable_cache[iid_c] = res
 
-
-func _load_world_drop_config() -> void:
-	if not ResourceLoader.exists(WORLD_DROP_CONFIG_PATH):
-		return
-	var res: Resource = load(WORLD_DROP_CONFIG_PATH) as Resource
+	var res: Resource = load(config_path) as Resource
 	if res == null or res.get_script() != _WORLD_DROP_SCRIPT:
-		push_warning("[ItemRepository] Invalid WorldDropConfig: %s" % WORLD_DROP_CONFIG_PATH)
+		push_warning("[ItemRepository] Invalid WorldDropConfig: %s" % config_path)
 		return
+
 	var scatter_v: Variant = res.get("drop_scatter_attempts")
 	match typeof(scatter_v):
 		TYPE_INT:
@@ -161,16 +164,19 @@ func _load_world_drop_config() -> void:
 		_:
 			if typeof(scatter_v) != TYPE_NIL:
 				push_warning("[ItemRepository] Invalid WorldDropConfig.drop_scatter_attempts; keeping fallback %d." % _FALLBACK_DROP_SCATTER_ATTEMPTS)
+
 	var rmin_v: Variant = res.get("drop_radius_min")
 	if typeof(rmin_v) in [TYPE_FLOAT, TYPE_INT]:
 		_world_drop_radius_min = float(rmin_v)
 	elif typeof(rmin_v) != TYPE_NIL:
 		push_warning("[ItemRepository] Invalid WorldDropConfig.drop_radius_min; keeping fallback.")
+
 	var rmax_v: Variant = res.get("drop_radius_max")
 	if typeof(rmax_v) in [TYPE_FLOAT, TYPE_INT]:
 		_world_drop_radius_max = float(rmax_v)
 	elif typeof(rmax_v) != TYPE_NIL:
 		push_warning("[ItemRepository] Invalid WorldDropConfig.drop_radius_max; keeping fallback.")
+
 	var clr_v: Variant = res.get("drop_clearance_radius")
 	if typeof(clr_v) in [TYPE_FLOAT, TYPE_INT]:
 		_world_drop_clearance_radius = float(clr_v)

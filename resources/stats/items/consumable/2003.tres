@@ -8,3 +8,5 @@ item_id = &"2003"
 item_name = "蓝药水"
 use_cooldown = 15
 buff_id = &"1013"
+
+consumable_type = 0

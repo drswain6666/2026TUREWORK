@@ -4,7 +4,6 @@ class_name EnemySkillAIRuntime
 extends RefCounted
 
 const _SelectorScript = preload("res://src/framework/entities/enemy_ai/enemy_skill_selector.gd")
-const _CastScript = preload("res://src/framework/abilities/base/ability_cast_runtime.gd")
 
 
 ## 用于感知/选技能的探测目标：优先普攻搜索，否则按自动施法列表逐个 [method AbilityController.get_ability_targets]。
@@ -27,7 +26,7 @@ static func select_and_lock(controller: AbilityController, preferred_targets: Ar
 	if not _is_enemy_alive(controller):
 		controller.clear_enemy_skill_lock()
 		return null
-	if _CastScript.should_defer_enemy_skill_request(controller):
+	if controller.should_defer_enemy_skill_request():
 		controller.clear_enemy_skill_lock()
 		return null
 	var picked: Ability = _SelectorScript.select_next_skill(controller, preferred_targets)
@@ -46,7 +45,7 @@ static func reselect_lock_during_chase(
 ) -> void:
 	if not _is_enemy_alive(controller):
 		return
-	if _CastScript.should_defer_enemy_skill_request(controller):
+	if controller.should_defer_enemy_skill_request():
 		return
 	var current: Ability = get_locked_skill(controller)
 	var picked: Ability = _SelectorScript.select_next_skill(controller, preferred_targets)

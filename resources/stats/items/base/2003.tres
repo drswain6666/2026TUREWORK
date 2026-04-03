@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://c3v2d5gw7t68d"]
 
-[ext_resource type="Texture2D" uid="uid://couyh4jliiify" path="res://assets/icon/Separated Files/64x64/fc68.png" id="0_icon"]
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc68.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://c3obd2pjo6drd" path="res://src/framework/items/item_data.gd" id="1_item"]
 
 [resource]
@@ -12,3 +12,7 @@ icon = ExtResource("0_icon")
 icon_path = "res://assets/icon/Separated Files/64x64/fc68.png"
 is_stackable = true
 max_stack = 20
+
+item_type = 1
+
+rarity = 0

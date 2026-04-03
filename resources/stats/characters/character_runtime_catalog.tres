@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CharacterRuntimeCatalog" format=3]
+
+[ext_resource type="Script" path="res://src/framework/stats/character_runtime_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://src/framework/stats/character_runtime_entry.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="hero_0"]
+script = ExtResource("2_entry")
+hero_id = &"garen"
+stats_path = "res://resources/stats/characters/30001.tres"
+
+[sub_resource type="Resource" id="hero_1"]
+script = ExtResource("2_entry")
+hero_id = &"player_basic"
+stats_path = "res://resources/stats/characters/30003.tres"
+
+[sub_resource type="Resource" id="hero_2"]
+script = ExtResource("2_entry")
+hero_id = &"vayne"
+stats_path = "res://resources/stats/characters/30002.tres"
+
+[sub_resource type="Resource" id="hero_3"]
+script = ExtResource("2_entry")
+hero_id = &"xiaopao"
+stats_path = "res://resources/stats/characters/30004.tres"
+
+[resource]
+script = ExtResource("1_cat")
+hero_entries = [SubResource("hero_0"), SubResource("hero_1"), SubResource("hero_2"), SubResource("hero_3")]
+global_gameplay_config_path = "res://resources/stats/global_gameplay_config.tres"

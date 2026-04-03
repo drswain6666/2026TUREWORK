@@ -52,7 +52,7 @@ float_text_animation = ""
 
 float_text_color = Color(-1, -1, -1, -1)
 
-vfx_scene = ""
+vfx_scene = "res://src/content/vfx/ghost_sprint_vfx.tscn"
 
 vfx_scale = Vector2(1, 1)
 
@@ -60,4 +60,4 @@ sfx_apply = ""
 
 sfx_remove = ""
 
-vfx_scene_path = ""
+vfx_scene_path = "res://src/content/vfx/ghost_sprint_vfx.tscn"

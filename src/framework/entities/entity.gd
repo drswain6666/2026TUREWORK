@@ -39,9 +39,10 @@ const VISUAL_MOVE_SPEED_THRESHOLD: float = 10.0
 const ShieldComponentScript = preload("res://src/framework/components/shield_component.gd")
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
 const AbilityControllerScript = preload("res://src/framework/abilities/base/ability_controller.gd")
-const _EntityKnockbackMotionScript = preload("res://src/framework/entities/entity_knockback_motion.gd")
 const _EntityProgressionRuntimeScript = preload("res://src/framework/entities/entity_progression_runtime.gd")
 const _EntityLifecycleRuntimeScript = preload("res://src/framework/entities/entity_lifecycle_runtime.gd")
+const _EntityComponentRuntimeScript = preload("res://src/framework/entities/entity_component_runtime.gd")
+const _EntityMotionRuntimeScript = preload("res://src/framework/entities/entity_motion_runtime.gd")
 
 ## 默认击退阻力（决定推力衰减速度）
 const DEFAULT_KNOCKBACK_DRAG: float = 12.0
@@ -215,17 +216,10 @@ func _ready() -> void:
 	if not child_exiting_tree.is_connected(_on_component_tree_changed):
 		child_exiting_tree.connect(_on_component_tree_changed)
 	
-	_setup_stat_container()
-	_setup_health_component()
-	_setup_mover_component()
-	_setup_fsm()
-	_setup_combat_components()
-	_setup_buff_component()
-	_setup_shield_component()
-	_setup_energy_component()
+	_EntityComponentRuntimeScript.setup_components(self)
 	
 	# 自动化配置：同步所有碰撞形状，减少手动维护开销
-	_sync_collision_shapes()
+	_EntityComponentRuntimeScript.sync_collision_shapes(self)
 	
 	_setup_collision_identity()
 	
@@ -258,117 +252,35 @@ func _setup_collision_identity() -> void:
 
 ## 动态创建一个传感器组件 (用于 AI 感知)
 func create_sensor() -> SensorComponent:
-	var sensor = SensorComponent.new()
-	sensor.name = "SensorComponent"
-	# 传感器不需要响应鼠标，禁用以防干扰交互
-	sensor.input_pickable = false
-	# 核心修复：Sensor 只探测别人，不被别人探测，确保其完全不参与物理/重叠逻辑
-	sensor.monitorable = false
-	# 确保传感器启用监测功能
-	sensor.monitoring = true
-	
-	# 创建碰撞形状
-	var col_shape = CollisionShape2D.new()
-	col_shape.name = "CollisionShape2D"
-	var shape2d = CircleShape2D.new()
-	shape2d.radius = DEFAULT_SENSOR_RADIUS
-	col_shape.shape = shape2d
-	sensor.add_child(col_shape)
-	
-	# 默认配置：基类保持中立，不属于任何层，也不看任何层 (Ghost & Blind)
-	sensor.collision_layer = 0
-	sensor.collision_mask = 0
-	
-	add_child.call_deferred(sensor)
-	# print("[%s] 动态创建了 SensorComponent" % name)
-	return sensor
+	return _EntityComponentRuntimeScript.create_sensor(self)
 
 func _setup_stat_container() -> void:
-	# 优先寻找预定义的子节点，没有则动态创建一个
-	var comp = get_component(StatContainer)
-	if not comp:
-		comp = StatContainer.new()
-		comp.name = "StatContainer"
-		add_child(comp)
-	
-	# 使用 stats 资源初始化属性
-	if stats:
-		comp.initialize(stats)
+	_EntityComponentRuntimeScript.setup_stat_container(self)
 
 
 func _setup_health_component() -> void:
-	# 优先寻找预定义的子节点，没有则动态创建一个
-	var comp = get_component(HealthComponent)
-	if not comp:
-		comp = HealthComponent.new()
-		comp.name = "HealthComponent"
-		add_child(comp)
-	
-	# 连接组件信号到实体的转发信号（维持中介身份；勿用 lambda 转发，避免捕获在极端析构顺序下失效）
-	if not comp.health_changed.is_connected(_forward_health_changed):
-		comp.health_changed.connect(_forward_health_changed)
-	# 核心修复：移除重复转发 damaged 信号。
-	# Entity.apply_damage 会手动发出带 DamageData 的信号，转发 health_component 的信号会导致重复。
-	# health_component.damaged.connect(func(a): damaged.emit(a))
-	if not comp.died.is_connected(die):
-		comp.died.connect(die)
+	_EntityComponentRuntimeScript.setup_health_component(self)
 
 func _setup_mover_component() -> void:
-	var comp = get_component(MoverComponent)
-	# 注意：移动组件通常需要在场景编辑器中配置参数（如加速度），
-	# 所以这里不自动创建，而是如果不存在就打印提示，或者使用默认参数创建
-	if not comp:
-		comp = MoverComponent.new()
-		comp.name = "MoverComponent"
-		add_child(comp)
+	_EntityComponentRuntimeScript.setup_mover_component(self)
 
 func _setup_fsm() -> void:
-	var comp = get_component(FiniteStateMachine)
-	if comp:
-		if not comp.state_changed.is_connected(_forward_fsm_state_changed):
-			comp.state_changed.connect(_forward_fsm_state_changed)
+	_EntityComponentRuntimeScript.setup_fsm(self)
 
 func _setup_combat_components() -> void:
-	# 寻找 Hurtbox，它通常是 Area2D
-	var comp = get_component(Hurtbox)
-	if not comp:
-		# 尝试在子节点中递归寻找 - 已通过 find_child 覆盖
-		pass
+	_EntityComponentRuntimeScript.setup_combat_components(self)
 
 
 func _setup_buff_component() -> void:
-	# 优先寻找预定义的子节点，没有则动态创建一个
-	var comp = get_component(BuffComponent)
-	if not comp:
-		comp = BuffComponent.new()
-		comp.name = "BuffComponent"
-		add_child(comp)
+	_EntityComponentRuntimeScript.setup_buff_component(self)
 
 
 func _setup_shield_component() -> void:
-	# 优先寻找预定义的子节点，没有则动态创建一个
-	var comp = get_component(ShieldComponentScript)
-	if not comp:
-		comp = ShieldComponentScript.new()
-		comp.name = "ShieldComponent"
-		add_child(comp)
-
-	# 转发 Shield 信号给实体，维持中介身份
-	if not comp.shield_changed.is_connected(_forward_shield_changed):
-		comp.shield_changed.connect(_forward_shield_changed)
+	_EntityComponentRuntimeScript.setup_shield_component(self)
 
 
 func _setup_energy_component() -> void:
-	# 优先寻找预定义的子节点，没有则动态创建一个
-	var comp = get_component(EnergyComponentScript)
-	if not comp:
-		comp = EnergyComponentScript.new()
-		comp.name = "EnergyComponent"
-		add_child(comp)
-
-	# 转发能量变化信号给实体，维持中介身份
-	if not comp.energy_changed.is_connected(_forward_energy_changed):
-		comp.energy_changed.connect(_forward_energy_changed)
+	_EntityComponentRuntimeScript.setup_energy_component(self)
 
 
 func _forward_health_changed(health_current: float, health_max: float) -> void:
@@ -448,89 +360,27 @@ func get_global_can_upgrade() -> bool:
 
 ## 飞行敌人击退时不应与世界墙交互（掩码本就不含 WORLD；若仍用「仅世界」击退掩码会与飞行逻辑冲突）。
 func _knockback_passes_through_world() -> bool:
-	var es: EnemyStats = stats as EnemyStats
-	if es == null:
-		return false
-	return int(es.movement_type) == int(EnemyStats.MovementType.FLYING)
+	return _EntityMotionRuntimeScript.knockback_passes_through_world(self)
 
 
 ## 本帧 [method move_and_slide] 使用的碰撞掩码。
 ## 击退中默认仅与世界层碰撞，便于 [member knockback_velocity] 撞墙刹停，且不会因撞到单位提前清空击退（与旧版英雄行为对齐）。
 ## 飞行单位保持 [member collision_mask]（通常不含地形），击退可穿过墙体。
 func _get_physics_mask_for_movement() -> int:
-	if knockback_velocity.length() > KNOCKBACK_VELOCITY_ZERO_THRESHOLD:
-		if _knockback_passes_through_world():
-			return collision_mask
-		return CollisionConfig.mask([CollisionConfig.LAYER_WORLD])
-	return collision_mask
+	return _EntityMotionRuntimeScript.get_physics_mask_for_movement(self)
 
 
 func _physics_process(delta: float) -> void:
-	if is_dead: 
-		return
-	
-	# 处理僵直计时
-	if stun_timer > 0:
-		stun_timer -= delta
-
-	var saved_collision_mask: int = collision_mask
-	collision_mask = _get_physics_mask_for_movement()
-
-	_EntityKnockbackMotionScript.integrate(self, delta)
-	move_and_slide()
-
-	collision_mask = saved_collision_mask
-
-	## 击退中碰到固体则刹停，避免沿碰撞边缘滑移（飞行单位不刹停于墙，由掩码保证不与 WORLD 产生滑移碰撞）
-	if knockback_velocity.length() > KNOCKBACK_VELOCITY_ZERO_THRESHOLD and get_slide_collision_count() > 0:
-		if not _knockback_passes_through_world():
-			knockback_velocity = Vector2.ZERO
-			velocity = Vector2.ZERO
+	_EntityMotionRuntimeScript.physics_process(self, delta)
 
 ## 碰撞形状同步：将子组件（受击盒、交互盒）的形状强制同步为根节点的 PhysicsCollision
 ## 这样你只需要在编辑器里调整一个 PhysicsCollision，其他都会自动创建并对齐
 func _sync_collision_shapes() -> void:
-	var master_node: Node = get_node_or_null("PhysicsCollision")
-	if not master_node or not master_node is CollisionShape2D:
-		master_node = get_component(CollisionShape2D)
-	if not master_node or not master_node is CollisionShape2D:
-		return
-		
-	var shared_shape = master_node.shape
-	var shared_pos = master_node.position
-	var shared_scale = master_node.scale
-	
-	if not shared_shape: return
-	
-	# 1. 同步 Hurtbox
-	var hb = get_component(Hurtbox)
-	if hb:
-		var hb_col = _get_or_create_col_shape(hb, "HurtboxCollision")
-		hb_col.shape = shared_shape
-		hb_col.position = shared_pos
-		hb_col.scale = shared_scale
-			
-	# 3. 同步能力感知范围 (如果有的话)
-	# 注：InteractableComponent 的形状现在改为由策划在编辑器中手动配置，不再强制同步。
+	_EntityComponentRuntimeScript.sync_collision_shapes(self)
 
 ## 助手方法：寻找或创建一个 CollisionShape2D 子节点
 func _get_or_create_col_shape(parent: Node, node_name: String) -> CollisionShape2D:
-	var col = parent.get_node_or_null(node_name)
-	if not col:
-		# 尝试模糊搜索第一个 CollisionShape2D
-		for child in parent.get_children():
-			if child is CollisionShape2D:
-				col = child
-				break
-	
-	# 如果还是没有，则动态创建一个
-	if not col:
-		col = CollisionShape2D.new()
-		col.name = node_name
-		parent.add_child(col)
-		# print("[%s] 为 %s 自动创建了碰撞形状" % [name, parent.name])
-		
-	return col
+	return _EntityComponentRuntimeScript.get_or_create_col_shape(parent, node_name)
 
 
 func _on_component_tree_changed(_node: Node) -> void:

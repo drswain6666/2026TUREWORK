@@ -127,6 +127,84 @@ def _write_equipment_tres(tres_path: Path, eq: dict, item_id: str) -> bool:
     return False
 
 
+def _build_item_runtime_catalog_text(
+    item_entries: list[dict],
+    equipment_entries: list[dict],
+    consumable_entries: list[dict],
+) -> str:
+    lines: list[str] = [
+        '[gd_resource type="Resource" script_class="ItemRuntimeCatalog" format=3]',
+        "",
+        '[ext_resource type="Script" path="res://src/framework/stats/item_runtime_catalog.gd" id="1_cat"]',
+        '[ext_resource type="Script" path="res://src/framework/stats/item_runtime_entry.gd" id="2_entry"]',
+        "",
+    ]
+
+    def emit_entries(prefix: str, rows: list[dict]) -> list[str]:
+        sub_ids: list[str] = []
+        for index, row in enumerate(rows):
+            sub_id = f"{prefix}_{index}"
+            sub_ids.append(sub_id)
+            lines.append(f'[sub_resource type="Resource" id="{sub_id}"]')
+            lines.append('script = ExtResource("2_entry")')
+            lines.append(f'item_id = &"{_escape_gd_string(str(row.get("item_id", "")))}"')
+            lines.append(f'data_path = "{_escape_gd_string(str(row.get("resource_path", "")))}"')
+            lines.append("")
+        return sub_ids
+
+    item_ids = emit_entries("item", item_entries)
+    equipment_ids = emit_entries("equipment", equipment_entries)
+    consumable_ids = emit_entries("consumable", consumable_entries)
+
+    lines.append("[resource]")
+    lines.append('script = ExtResource("1_cat")')
+    lines.append(
+        "item_entries = [%s]"
+        % ", ".join(f'SubResource("{sub_id}")' for sub_id in item_ids)
+    )
+    lines.append(
+        "equipment_entries = [%s]"
+        % ", ".join(f'SubResource("{sub_id}")' for sub_id in equipment_ids)
+    )
+    lines.append(
+        "consumable_entries = [%s]"
+        % ", ".join(f'SubResource("{sub_id}")' for sub_id in consumable_ids)
+    )
+    lines.append('world_drop_config_path = "res://resources/stats/world_drop_config.tres"')
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _collect_catalog_entries(repo_root: Path, tres_paths: list[Path]) -> list[dict]:
+    entries: list[dict] = []
+    for tres_path in sorted(tres_paths):
+        text = tres_path.read_text(encoding="utf-8", errors="ignore")
+        item_id = _parse_item_id(text)
+        if not item_id:
+            continue
+        try:
+            rel_path = "res://" + tres_path.resolve().relative_to(repo_root.resolve()).as_posix()
+        except ValueError:
+            continue
+        entries.append({"item_id": item_id, "resource_path": rel_path})
+    entries.sort(key=lambda row: str(row["item_id"]))
+    return entries
+
+
+def _sync_item_runtime_catalog(repo_root: Path, item_paths: list[Path], equipment_paths: list[Path], consumable_paths: list[Path]) -> bool:
+    catalog_path = repo_root / "resources" / "stats" / "items" / "item_runtime_catalog.tres"
+    new_text = _build_item_runtime_catalog_text(
+        _collect_catalog_entries(repo_root, item_paths),
+        _collect_catalog_entries(repo_root, equipment_paths),
+        _collect_catalog_entries(repo_root, consumable_paths),
+    )
+    old_text = catalog_path.read_text(encoding="utf-8", errors="ignore") if catalog_path.exists() else ""
+    if new_text != old_text:
+        catalog_path.write_text(new_text, encoding="utf-8")
+        return True
+    return False
+
+
 def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     db_path = repo_root / "resources" / "luban_json" / "item_db.json"
@@ -142,6 +220,9 @@ def main() -> int:
 
     updated = 0
     checked = 0
+    item_paths: list[Path] = []
+    consumable_paths: list[Path] = []
+    equipment_paths: list[Path] = []
 
     base_dir = items_root / "base"
     if base_dir.is_dir():
@@ -149,6 +230,7 @@ def main() -> int:
             text = tres_path.read_text(encoding="utf-8", errors="ignore")
             if 'script_class="ItemData"' not in text:
                 continue
+            item_paths.append(tres_path)
             iid = _parse_item_id(text)
             if not iid or iid not in items_map:
                 continue
@@ -163,6 +245,7 @@ def main() -> int:
             text = tres_path.read_text(encoding="utf-8", errors="ignore")
             if 'script_class="ConsumableData"' not in text:
                 continue
+            consumable_paths.append(tres_path)
             iid = _parse_item_id(text)
             if not iid or iid not in consumables_map:
                 continue
@@ -177,6 +260,7 @@ def main() -> int:
             text = tres_path.read_text(encoding="utf-8", errors="ignore")
             if 'script_class="EquipmentData"' not in text:
                 continue
+            equipment_paths.append(tres_path)
             iid = _parse_item_id(text)
             if not iid or iid not in equipments_map:
                 continue
@@ -184,6 +268,10 @@ def main() -> int:
             if _write_equipment_tres(tres_path, equipments_map[iid], iid):
                 updated += 1
                 print(f"[SYNC] {tres_path.relative_to(repo_root).as_posix()}")
+
+    if _sync_item_runtime_catalog(repo_root, item_paths, equipment_paths, consumable_paths):
+        updated += 1
+        print("[SYNC] resources/stats/items/item_runtime_catalog.tres")
 
     print(f"[DONE] synced item .tres from item_db.json. checked={checked}, updated={updated}")
     return 0

@@ -1,201 +1,130 @@
-[gd_resource type="Resource" script_class="SkillRuntimeCatalog" format=3 uid="uid://bvhislb8uybg5"]
+[gd_resource type="Resource" script_class="SkillRuntimeCatalog" format=3]
 
-[ext_resource type="Script" uid="uid://dh2bsoejr5q8n" path="res://src/framework/stats/skill_runtime_catalog.gd" id="1_cat"]
-[ext_resource type="Script" uid="uid://4vsy62sa303p" path="res://src/framework/stats/skill_slot_binding_entry.gd" id="2_bind"]
+[ext_resource type="Script" path="res://src/framework/stats/skill_runtime_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://src/framework/stats/skill_slot_binding_entry.gd" id="2_bind"]
+[ext_resource type="Script" path="res://src/framework/stats/skill_runtime_entry.gd" id="3_entry"]
 
-[sub_resource type="Resource" id="sb0"]
-script = ExtResource("2_bind")
-owner_id = "garen"
-owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
-slot_name = "basic_attack"
-skill_id = "20009"
-skill_scene_path = "res://src/content/heroes/garen/abilities/slash_ability.tscn"
+[sub_resource type="Resource" id="skill_0"]
+script = ExtResource("3_entry")
+skill_id = &"20001"
+stats_path = "res://resources/stats/abilities/20001.tres"
 
-[sub_resource type="Resource" id="sb1"]
-script = ExtResource("2_bind")
-owner_id = "garen"
-owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
-slot_name = "passive_ability"
-skill_id = "20004"
-skill_scene_path = "res://src/content/heroes/garen/abilities/passive_perseverance.tscn"
+[sub_resource type="Resource" id="skill_1"]
+script = ExtResource("3_entry")
+skill_id = &"20002"
+stats_path = "res://resources/stats/abilities/20002.tres"
 
-[sub_resource type="Resource" id="sb2"]
-script = ExtResource("2_bind")
-owner_id = "garen"
-owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
-slot_name = "slot_1"
-skill_id = "20005"
-skill_scene_path = "res://src/content/heroes/garen/abilities/decisive_strike.tscn"
+[sub_resource type="Resource" id="skill_2"]
+script = ExtResource("3_entry")
+skill_id = &"20003"
+stats_path = "res://resources/stats/abilities/20003.tres"
 
-[sub_resource type="Resource" id="sb3"]
-script = ExtResource("2_bind")
-owner_id = "garen"
-owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
-slot_name = "slot_2"
-skill_id = "20006"
-skill_scene_path = "res://src/content/heroes/garen/abilities/courage.tscn"
+[sub_resource type="Resource" id="skill_3"]
+script = ExtResource("3_entry")
+skill_id = &"20004"
+stats_path = "res://resources/stats/abilities/garen/20004.tres"
 
-[sub_resource type="Resource" id="sb4"]
-script = ExtResource("2_bind")
-owner_id = "garen"
-owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
-slot_name = "slot_3"
-skill_id = "20007"
-skill_scene_path = "res://src/content/heroes/garen/abilities/judgment.tscn"
+[sub_resource type="Resource" id="skill_4"]
+script = ExtResource("3_entry")
+skill_id = &"20005"
+stats_path = "res://resources/stats/abilities/garen/20005.tres"
 
-[sub_resource type="Resource" id="sb5"]
-script = ExtResource("2_bind")
-owner_id = "garen"
-owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
-slot_name = "slot_4"
-skill_id = "20008"
-skill_scene_path = "res://src/content/heroes/garen/abilities/demacian_justice.tscn"
+[sub_resource type="Resource" id="skill_5"]
+script = ExtResource("3_entry")
+skill_id = &"20006"
+stats_path = "res://resources/stats/abilities/garen/20006.tres"
 
-[sub_resource type="Resource" id="sb6"]
-script = ExtResource("2_bind")
-owner_id = "vayne"
-owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
-slot_name = "basic_attack"
-skill_id = "20011"
-skill_scene_path = "res://src/content/heroes/vayne/abilities/vayne_attack.tscn"
+[sub_resource type="Resource" id="skill_6"]
+script = ExtResource("3_entry")
+skill_id = &"20007"
+stats_path = "res://resources/stats/abilities/garen/20007.tres"
 
-[sub_resource type="Resource" id="sb7"]
-script = ExtResource("2_bind")
-owner_id = "vayne"
-owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
-slot_name = "passive_ability"
-skill_id = "20010"
-skill_scene_path = "res://src/content/heroes/vayne/abilities/passive_night_hunter.tscn"
+[sub_resource type="Resource" id="skill_7"]
+script = ExtResource("3_entry")
+skill_id = &"20008"
+stats_path = "res://resources/stats/abilities/garen/20008.tres"
 
-[sub_resource type="Resource" id="sb8"]
-script = ExtResource("2_bind")
-owner_id = "vayne"
-owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
-slot_name = "slot_1"
-skill_id = "20012"
-skill_scene_path = "res://src/content/heroes/vayne/abilities/tumble.tscn"
+[sub_resource type="Resource" id="skill_8"]
+script = ExtResource("3_entry")
+skill_id = &"20009"
+stats_path = "res://resources/stats/abilities/garen/20009.tres"
 
-[sub_resource type="Resource" id="sb9"]
-script = ExtResource("2_bind")
-owner_id = "vayne"
-owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
-slot_name = "slot_2"
-skill_id = "20013"
-skill_scene_path = "res://src/content/heroes/vayne/abilities/silver_bolts.tscn"
+[sub_resource type="Resource" id="skill_9"]
+script = ExtResource("3_entry")
+skill_id = &"20010"
+stats_path = "res://resources/stats/abilities/vayne/20010.tres"
 
-[sub_resource type="Resource" id="sb10"]
-script = ExtResource("2_bind")
-owner_id = "vayne"
-owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
-slot_name = "slot_3"
-skill_id = "20014"
-skill_scene_path = "res://src/content/heroes/vayne/abilities/condemn.tscn"
+[sub_resource type="Resource" id="skill_10"]
+script = ExtResource("3_entry")
+skill_id = &"20011"
+stats_path = "res://resources/stats/abilities/vayne/20011.tres"
 
-[sub_resource type="Resource" id="sb11"]
-script = ExtResource("2_bind")
-owner_id = "vayne"
-owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
-slot_name = "slot_4"
-skill_id = "20015"
-skill_scene_path = "res://src/content/heroes/vayne/abilities/final_hour.tscn"
+[sub_resource type="Resource" id="skill_11"]
+script = ExtResource("3_entry")
+skill_id = &"20012"
+stats_path = "res://resources/stats/abilities/vayne/20012.tres"
 
-[sub_resource type="Resource" id="sb12"]
-script = ExtResource("2_bind")
-owner_id = "character"
-owner_scene_path = "res://src/content/entities/character/character.tscn"
-slot_name = "basic_attack"
-skill_id = "20009"
-skill_scene_path = "res://src/content/heroes/garen/abilities/slash_ability.tscn"
+[sub_resource type="Resource" id="skill_12"]
+script = ExtResource("3_entry")
+skill_id = &"20013"
+stats_path = "res://resources/stats/abilities/vayne/20013.tres"
 
-[sub_resource type="Resource" id="sb13"]
-script = ExtResource("2_bind")
-owner_id = "character"
-owner_scene_path = "res://src/content/entities/character/character.tscn"
-slot_name = "passive_ability"
-skill_id = "20004"
-skill_scene_path = "res://src/content/heroes/garen/abilities/passive_perseverance.tscn"
+[sub_resource type="Resource" id="skill_13"]
+script = ExtResource("3_entry")
+skill_id = &"20014"
+stats_path = "res://resources/stats/abilities/vayne/20014.tres"
 
-[sub_resource type="Resource" id="sb14"]
-script = ExtResource("2_bind")
-owner_id = "character"
-owner_scene_path = "res://src/content/entities/character/character.tscn"
-slot_name = "slot_1"
-skill_id = "20005"
-skill_scene_path = "res://src/content/heroes/garen/abilities/decisive_strike.tscn"
+[sub_resource type="Resource" id="skill_14"]
+script = ExtResource("3_entry")
+skill_id = &"20015"
+stats_path = "res://resources/stats/abilities/vayne/20015.tres"
 
-[sub_resource type="Resource" id="sb15"]
-script = ExtResource("2_bind")
-owner_id = "character"
-owner_scene_path = "res://src/content/entities/character/character.tscn"
-slot_name = "slot_2"
-skill_id = "20006"
-skill_scene_path = "res://src/content/heroes/garen/abilities/courage.tscn"
+[sub_resource type="Resource" id="skill_15"]
+script = ExtResource("3_entry")
+skill_id = &"20016"
+stats_path = "res://resources/stats/abilities/20016.tres"
 
-[sub_resource type="Resource" id="sb16"]
-script = ExtResource("2_bind")
-owner_id = "character"
-owner_scene_path = "res://src/content/entities/character/character.tscn"
-slot_name = "slot_3"
-skill_id = "20007"
-skill_scene_path = "res://src/content/heroes/garen/abilities/judgment.tscn"
+[sub_resource type="Resource" id="skill_16"]
+script = ExtResource("3_entry")
+skill_id = &"20990"
+stats_path = "res://resources/stats/abilities/20990.tres"
 
-[sub_resource type="Resource" id="sb17"]
-script = ExtResource("2_bind")
-owner_id = "character"
-owner_scene_path = "res://src/content/entities/character/character.tscn"
-slot_name = "slot_4"
-skill_id = "20008"
-skill_scene_path = "res://src/content/heroes/garen/abilities/demacian_justice.tscn"
+[sub_resource type="Resource" id="skill_17"]
+script = ExtResource("3_entry")
+skill_id = &"20991"
+stats_path = "res://resources/stats/abilities/20991.tres"
 
-[sub_resource type="Resource" id="sb18"]
-script = ExtResource("2_bind")
-owner_id = "xiaopao"
-owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
-slot_name = "basic_attack"
-skill_id = "21111"
-skill_scene_path = "res://src/content/heroes/xiaopao/abilities/xiaopao_attack.tscn"
+[sub_resource type="Resource" id="skill_18"]
+script = ExtResource("3_entry")
+skill_id = &"21110"
+stats_path = "res://resources/stats/abilities/xiaopao/21110.tres"
 
-[sub_resource type="Resource" id="sb19"]
-script = ExtResource("2_bind")
-owner_id = "xiaopao"
-owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
-slot_name = "passive_ability"
-skill_id = "21110"
-skill_scene_path = "res://src/content/heroes/xiaopao/abilities/xiaopao_passive_stub.tscn"
+[sub_resource type="Resource" id="skill_19"]
+script = ExtResource("3_entry")
+skill_id = &"21111"
+stats_path = "res://resources/stats/abilities/xiaopao/21111.tres"
 
-[sub_resource type="Resource" id="sb20"]
-script = ExtResource("2_bind")
-owner_id = "xiaopao"
-owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
-slot_name = "slot_1"
-skill_id = "21112"
-skill_scene_path = "res://src/content/heroes/xiaopao/abilities/rapid_fire.tscn"
+[sub_resource type="Resource" id="skill_20"]
+script = ExtResource("3_entry")
+skill_id = &"21112"
+stats_path = "res://resources/stats/abilities/xiaopao/21112.tres"
 
-[sub_resource type="Resource" id="sb21"]
-script = ExtResource("2_bind")
-owner_id = "xiaopao"
-owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
-slot_name = "slot_2"
-skill_id = "21113"
-skill_scene_path = "res://src/content/heroes/xiaopao/abilities/rocket_jump.tscn"
+[sub_resource type="Resource" id="skill_21"]
+script = ExtResource("3_entry")
+skill_id = &"21113"
+stats_path = "res://resources/stats/abilities/xiaopao/21113.tres"
 
-[sub_resource type="Resource" id="sb22"]
-script = ExtResource("2_bind")
-owner_id = "xiaopao"
-owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
-slot_name = "slot_3"
-skill_id = "21114"
-skill_scene_path = "res://src/content/heroes/xiaopao/abilities/explosive_charge.tscn"
+[sub_resource type="Resource" id="skill_22"]
+script = ExtResource("3_entry")
+skill_id = &"21114"
+stats_path = "res://resources/stats/abilities/xiaopao/21114.tres"
 
-[sub_resource type="Resource" id="sb23"]
-script = ExtResource("2_bind")
-owner_id = "xiaopao"
-owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
-slot_name = "slot_4"
-skill_id = "21115"
-skill_scene_path = "res://src/content/heroes/xiaopao/abilities/devastating_shot.tscn"
+[sub_resource type="Resource" id="skill_23"]
+script = ExtResource("3_entry")
+skill_id = &"21115"
+stats_path = "res://resources/stats/abilities/xiaopao/21115.tres"
 
-[sub_resource type="Resource" id="sb24"]
+[sub_resource type="Resource" id="binding_0"]
 script = ExtResource("2_bind")
 owner_id = "bomber"
 owner_scene_path = "res://src/content/entities/enemies/bomber/bomber.tscn"
@@ -203,7 +132,103 @@ slot_name = "passive_ability"
 skill_id = "20016"
 skill_scene_path = "res://src/content/abilities/instances/enemy/bomber_death_passive.tscn"
 
-[sub_resource type="Resource" id="sb25"]
+[sub_resource type="Resource" id="binding_1"]
+script = ExtResource("2_bind")
+owner_id = "character"
+owner_scene_path = "res://src/content/entities/character/character.tscn"
+slot_name = "basic_attack"
+skill_id = "20009"
+skill_scene_path = "res://src/content/heroes/garen/abilities/slash_ability.tscn"
+
+[sub_resource type="Resource" id="binding_2"]
+script = ExtResource("2_bind")
+owner_id = "character"
+owner_scene_path = "res://src/content/entities/character/character.tscn"
+slot_name = "passive_ability"
+skill_id = "20004"
+skill_scene_path = "res://src/content/heroes/garen/abilities/passive_perseverance.tscn"
+
+[sub_resource type="Resource" id="binding_3"]
+script = ExtResource("2_bind")
+owner_id = "character"
+owner_scene_path = "res://src/content/entities/character/character.tscn"
+slot_name = "slot_1"
+skill_id = "20005"
+skill_scene_path = "res://src/content/heroes/garen/abilities/decisive_strike.tscn"
+
+[sub_resource type="Resource" id="binding_4"]
+script = ExtResource("2_bind")
+owner_id = "character"
+owner_scene_path = "res://src/content/entities/character/character.tscn"
+slot_name = "slot_2"
+skill_id = "20006"
+skill_scene_path = "res://src/content/heroes/garen/abilities/courage.tscn"
+
+[sub_resource type="Resource" id="binding_5"]
+script = ExtResource("2_bind")
+owner_id = "character"
+owner_scene_path = "res://src/content/entities/character/character.tscn"
+slot_name = "slot_3"
+skill_id = "20007"
+skill_scene_path = "res://src/content/heroes/garen/abilities/judgment.tscn"
+
+[sub_resource type="Resource" id="binding_6"]
+script = ExtResource("2_bind")
+owner_id = "character"
+owner_scene_path = "res://src/content/entities/character/character.tscn"
+slot_name = "slot_4"
+skill_id = "20008"
+skill_scene_path = "res://src/content/heroes/garen/abilities/demacian_justice.tscn"
+
+[sub_resource type="Resource" id="binding_7"]
+script = ExtResource("2_bind")
+owner_id = "garen"
+owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
+slot_name = "basic_attack"
+skill_id = "20009"
+skill_scene_path = "res://src/content/heroes/garen/abilities/slash_ability.tscn"
+
+[sub_resource type="Resource" id="binding_8"]
+script = ExtResource("2_bind")
+owner_id = "garen"
+owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
+slot_name = "passive_ability"
+skill_id = "20004"
+skill_scene_path = "res://src/content/heroes/garen/abilities/passive_perseverance.tscn"
+
+[sub_resource type="Resource" id="binding_9"]
+script = ExtResource("2_bind")
+owner_id = "garen"
+owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
+slot_name = "slot_1"
+skill_id = "20005"
+skill_scene_path = "res://src/content/heroes/garen/abilities/decisive_strike.tscn"
+
+[sub_resource type="Resource" id="binding_10"]
+script = ExtResource("2_bind")
+owner_id = "garen"
+owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
+slot_name = "slot_2"
+skill_id = "20006"
+skill_scene_path = "res://src/content/heroes/garen/abilities/courage.tscn"
+
+[sub_resource type="Resource" id="binding_11"]
+script = ExtResource("2_bind")
+owner_id = "garen"
+owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
+slot_name = "slot_3"
+skill_id = "20007"
+skill_scene_path = "res://src/content/heroes/garen/abilities/judgment.tscn"
+
+[sub_resource type="Resource" id="binding_12"]
+script = ExtResource("2_bind")
+owner_id = "garen"
+owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
+slot_name = "slot_4"
+skill_id = "20008"
+skill_scene_path = "res://src/content/heroes/garen/abilities/demacian_justice.tscn"
+
+[sub_resource type="Resource" id="binding_13"]
 script = ExtResource("2_bind")
 owner_id = "skeleton"
 owner_scene_path = "res://src/content/entities/enemies/skeleton/skeleton.tscn"
@@ -211,7 +236,7 @@ slot_name = "passive_ability"
 skill_id = "20016"
 skill_scene_path = "res://src/content/abilities/instances/enemy/bomber_death_passive.tscn"
 
-[sub_resource type="Resource" id="sb26"]
+[sub_resource type="Resource" id="binding_14"]
 script = ExtResource("2_bind")
 owner_id = "skeleton_corruption"
 owner_scene_path = "res://src/content/entities/enemies/skeleton/skeleton_corruption.tscn"
@@ -219,6 +244,106 @@ slot_name = "passive_ability"
 skill_id = "20016"
 skill_scene_path = "res://src/content/abilities/instances/enemy/bomber_death_passive.tscn"
 
+[sub_resource type="Resource" id="binding_15"]
+script = ExtResource("2_bind")
+owner_id = "vayne"
+owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
+slot_name = "basic_attack"
+skill_id = "20011"
+skill_scene_path = "res://src/content/heroes/vayne/abilities/vayne_attack.tscn"
+
+[sub_resource type="Resource" id="binding_16"]
+script = ExtResource("2_bind")
+owner_id = "vayne"
+owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
+slot_name = "passive_ability"
+skill_id = "20010"
+skill_scene_path = "res://src/content/heroes/vayne/abilities/passive_night_hunter.tscn"
+
+[sub_resource type="Resource" id="binding_17"]
+script = ExtResource("2_bind")
+owner_id = "vayne"
+owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
+slot_name = "slot_1"
+skill_id = "20012"
+skill_scene_path = "res://src/content/heroes/vayne/abilities/tumble.tscn"
+
+[sub_resource type="Resource" id="binding_18"]
+script = ExtResource("2_bind")
+owner_id = "vayne"
+owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
+slot_name = "slot_2"
+skill_id = "20013"
+skill_scene_path = "res://src/content/heroes/vayne/abilities/silver_bolts.tscn"
+
+[sub_resource type="Resource" id="binding_19"]
+script = ExtResource("2_bind")
+owner_id = "vayne"
+owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
+slot_name = "slot_3"
+skill_id = "20014"
+skill_scene_path = "res://src/content/heroes/vayne/abilities/condemn.tscn"
+
+[sub_resource type="Resource" id="binding_20"]
+script = ExtResource("2_bind")
+owner_id = "vayne"
+owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
+slot_name = "slot_4"
+skill_id = "20015"
+skill_scene_path = "res://src/content/heroes/vayne/abilities/final_hour.tscn"
+
+[sub_resource type="Resource" id="binding_21"]
+script = ExtResource("2_bind")
+owner_id = "xiaopao"
+owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
+slot_name = "basic_attack"
+skill_id = "21111"
+skill_scene_path = "res://src/content/heroes/xiaopao/abilities/xiaopao_attack.tscn"
+
+[sub_resource type="Resource" id="binding_22"]
+script = ExtResource("2_bind")
+owner_id = "xiaopao"
+owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
+slot_name = "passive_ability"
+skill_id = "21110"
+skill_scene_path = "res://src/content/heroes/xiaopao/abilities/xiaopao_passive_stub.tscn"
+
+[sub_resource type="Resource" id="binding_23"]
+script = ExtResource("2_bind")
+owner_id = "xiaopao"
+owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
+slot_name = "slot_1"
+skill_id = "21112"
+skill_scene_path = "res://src/content/heroes/xiaopao/abilities/rapid_fire.tscn"
+
+[sub_resource type="Resource" id="binding_24"]
+script = ExtResource("2_bind")
+owner_id = "xiaopao"
+owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
+slot_name = "slot_2"
+skill_id = "21113"
+skill_scene_path = "res://src/content/heroes/xiaopao/abilities/rocket_jump.tscn"
+
+[sub_resource type="Resource" id="binding_25"]
+script = ExtResource("2_bind")
+owner_id = "xiaopao"
+owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
+slot_name = "slot_3"
+skill_id = "21114"
+skill_scene_path = "res://src/content/heroes/xiaopao/abilities/explosive_charge.tscn"
+
+[sub_resource type="Resource" id="binding_26"]
+script = ExtResource("2_bind")
+owner_id = "xiaopao"
+owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
+slot_name = "slot_4"
+skill_id = "21115"
+skill_scene_path = "res://src/content/heroes/xiaopao/abilities/devastating_shot.tscn"
+
 [resource]
 script = ExtResource("1_cat")
-slot_bindings = [SubResource("sb0"), SubResource("sb1"), SubResource("sb2"), SubResource("sb3"), SubResource("sb4"), SubResource("sb5"), SubResource("sb6"), SubResource("sb7"), SubResource("sb8"), SubResource("sb9"), SubResource("sb10"), SubResource("sb11"), SubResource("sb12"), SubResource("sb13"), SubResource("sb14"), SubResource("sb15"), SubResource("sb16"), SubResource("sb17"), SubResource("sb18"), SubResource("sb19"), SubResource("sb20"), SubResource("sb21"), SubResource("sb22"), SubResource("sb23"), SubResource("sb24"), SubResource("sb25"), SubResource("sb26")]
+initial_skill_points = 1
+skill_points_per_level = 1
+upgrade_cost_constant = 1
+skill_entries = [SubResource("skill_0"), SubResource("skill_1"), SubResource("skill_2"), SubResource("skill_3"), SubResource("skill_4"), SubResource("skill_5"), SubResource("skill_6"), SubResource("skill_7"), SubResource("skill_8"), SubResource("skill_9"), SubResource("skill_10"), SubResource("skill_11"), SubResource("skill_12"), SubResource("skill_13"), SubResource("skill_14"), SubResource("skill_15"), SubResource("skill_16"), SubResource("skill_17"), SubResource("skill_18"), SubResource("skill_19"), SubResource("skill_20"), SubResource("skill_21"), SubResource("skill_22"), SubResource("skill_23")]
+slot_bindings = [SubResource("binding_0"), SubResource("binding_1"), SubResource("binding_2"), SubResource("binding_3"), SubResource("binding_4"), SubResource("binding_5"), SubResource("binding_6"), SubResource("binding_7"), SubResource("binding_8"), SubResource("binding_9"), SubResource("binding_10"), SubResource("binding_11"), SubResource("binding_12"), SubResource("binding_13"), SubResource("binding_14"), SubResource("binding_15"), SubResource("binding_16"), SubResource("binding_17"), SubResource("binding_18"), SubResource("binding_19"), SubResource("binding_20"), SubResource("binding_21"), SubResource("binding_22"), SubResource("binding_23"), SubResource("binding_24"), SubResource("binding_25"), SubResource("binding_26")]

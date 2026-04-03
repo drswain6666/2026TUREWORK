@@ -19,6 +19,10 @@ def _replace_line(text: str, key: str, value: str) -> str:
     return text + f"\n{replacement}\n"
 
 
+def _escape_gd_string(value: object) -> str:
+    return str(value).replace("\\", "\\\\").replace('"', '\\"')
+
+
 def _sync_int_field_in_resource(text: str, key: str, int_val: int, anchor_key: str | None) -> str:
     ## 根 [resource] 上的整型字段：已存在则替换；否则插在 anchor 行之后，避免 _replace_line 追加到文件末尾破坏 .tres 结构。
     line = f"{key} = {int(int_val)}"
@@ -800,7 +804,7 @@ def _ensure_enemy_stats_skill_priority_profile_ref(stats_path: Path, monster_id:
             text,
             flags=re.MULTILINE,
         )
-        if ext_block and desired_path in ext_block.group(0):
+        if ext_block and desired_path in ext_block.group(0) and 'uid="' not in ext_block.group(0):
             return False
         text = re.sub(r"^skill_priority_profile\s*=\s*ExtResource\(\"[^\"]+\"\)\s*\n?", "", text, count=1, flags=re.MULTILINE)
         if ext_block:
@@ -840,6 +844,56 @@ def _ensure_enemy_stats_skill_priority_profile_ref(stats_path: Path, monster_id:
 
     if text != original:
         stats_path.write_text(text, encoding="utf-8")
+        return True
+    return False
+
+
+def _build_character_runtime_catalog_text(hero_entries: list[dict]) -> str:
+    lines: list[str] = [
+        '[gd_resource type="Resource" script_class="CharacterRuntimeCatalog" format=3]',
+        "",
+        '[ext_resource type="Script" path="res://src/framework/stats/character_runtime_catalog.gd" id="1_cat"]',
+        '[ext_resource type="Script" path="res://src/framework/stats/character_runtime_entry.gd" id="2_entry"]',
+        "",
+    ]
+
+    sub_ids: list[str] = []
+    for index, row in enumerate(hero_entries):
+        sub_id = f"hero_{index}"
+        sub_ids.append(sub_id)
+        lines.append(f'[sub_resource type="Resource" id="{sub_id}"]')
+        lines.append('script = ExtResource("2_entry")')
+        lines.append(f'hero_id = &"{_escape_gd_string(row.get("hero_id", ""))}"')
+        lines.append(f'stats_path = "{_escape_gd_string(row.get("stats_path", ""))}"')
+        lines.append("")
+
+    lines.append("[resource]")
+    lines.append('script = ExtResource("1_cat")')
+    lines.append("hero_entries = [%s]" % ", ".join(f'SubResource("{sub_id}")' for sub_id in sub_ids))
+    lines.append('global_gameplay_config_path = "res://resources/stats/global_gameplay_config.tres"')
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _sync_character_runtime_catalog(repo_root: Path, character_rows_by_path: dict[str, list[dict]]) -> bool:
+    hero_entries: list[dict] = []
+    for stats_path_text, rows in character_rows_by_path.items():
+        if not stats_path_text.startswith("res://"):
+            continue
+        if not rows:
+            continue
+        sorted_rows = sorted(rows, key=lambda x: _safe_int(x.get("level", 1), 1))
+        hero_id = str(sorted_rows[0].get("profession_name", "")).strip()
+        if hero_id == "":
+            continue
+        hero_entries.append({"hero_id": hero_id, "stats_path": stats_path_text})
+    hero_entries.sort(key=lambda row: str(row["hero_id"]).lower())
+
+    catalog_path = repo_root / "resources" / "stats" / "characters" / "character_runtime_catalog.tres"
+    new_text = _build_character_runtime_catalog_text(hero_entries)
+    old_text = catalog_path.read_text(encoding="utf-8", errors="ignore") if catalog_path.exists() else ""
+    if new_text != old_text:
+        catalog_path.write_text(new_text, encoding="utf-8")
         return True
     return False
 
@@ -923,6 +977,9 @@ def main() -> int:
             extra_int_fields=["level", "shield_type", "shield_priority"],
         ):
             updated += 1
+
+    if _sync_character_runtime_catalog(repo_root, character_rows_by_path):
+        updated += 1
 
     monster_rows_by_path: dict[str, list[dict]] = {}
     if isinstance(enemies_db.get("monsters_by_level", {}), dict):

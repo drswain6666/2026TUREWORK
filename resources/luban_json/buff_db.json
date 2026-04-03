@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-02T14:58:29.967692+00:00",
+  "generated_at": "2026-04-03T05:17:27.245374+00:00",
   "buffs": {
     "1001": {
       "buff_id": "1001",
@@ -680,8 +680,8 @@
       "float_text_content": "",
       "float_text_animation": "",
       "float_text_color": "",
-      "vfx_scene": "",
-      "vfx_scene_path": "",
+      "vfx_scene": "res://src/content/vfx/ghost_sprint_vfx.tscn",
+      "vfx_scene_path": "res://src/content/vfx/ghost_sprint_vfx.tscn",
       "vfx_offset": {
         "x": 0.0,
         "y": 10.0
