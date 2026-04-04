@@ -1,6 +1,6 @@
-## 调试控制台 UI：由 [member DebugConsoleHost] 在 Debug 构建下实例化；本场景不作为 autoload 根节点。
-## [br]反引号键（[code]debug_toggle[/code]）开关。快捷含「升1级」「获取物品」「测试场景」「性能测试」「召唤怪物」等。
-extends CanvasLayer
+## 调试控制台 UI：由 [member DebugConsoleHost] 在 Debug 构建下实例化；独立 [Window]，不遮挡游戏主窗口。
+## [br]反引号（[code]debug_toggle[/code]）由 Host 在主窗口焦点下捕获；快捷含「升1级」「获取物品」等。
+extends Window
 
 const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime.gd")
 const GameDataScript = preload("res://src/core/runtime/game_data.gd")
@@ -27,6 +27,10 @@ const _SUMMON_MAX_TRIES: int = 40
 @export var perf_start_button: Button
 @export var perf_stop_button: Button
 @export var perf_close_button: Button
+@export var level_debug_panel: Control
+@export var level_debug_close_button: Button
+@export var level_debug_progress_plus_button: Button
+@export var level_debug_spawn_tick_button: Button
 
 var _item_pick_built: bool = false
 var _summon_options_built: bool = false
@@ -53,10 +57,12 @@ func _ready() -> void:
 	if not OS.is_debug_build():
 		queue_free()
 		return
-	_bind_debug_toggle_to_grave()
+	## 项目若开启 embed_subwindows，子 Window 会嵌在主窗口里像 UI 遮挡；强制系统原生窗口
+	force_native = true
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	layer = 200
 	visible = false
+	if not close_requested.is_connected(_on_native_close_requested):
+		close_requested.connect(_on_native_close_requested)
 	if command_input:
 		command_input.placeholder_text = "level_cfg 50002 | level_progress 0 | map_corruption 0 | spawn_tick"
 		if not command_input.text_submitted.is_connected(_on_command_submitted):
@@ -75,38 +81,83 @@ func _ready() -> void:
 		perf_start_button.pressed.connect(_on_perf_start_pressed)
 	if perf_stop_button and not perf_stop_button.pressed.is_connected(_on_perf_stop_pressed):
 		perf_stop_button.pressed.connect(_on_perf_stop_pressed)
+	if level_debug_close_button and not level_debug_close_button.pressed.is_connected(
+		_on_level_debug_pick_close_pressed
+	):
+		level_debug_close_button.pressed.connect(_on_level_debug_pick_close_pressed)
+	if level_debug_progress_plus_button and not level_debug_progress_plus_button.pressed.is_connected(
+		_on_level_debug_progress_plus_pressed
+	):
+		level_debug_progress_plus_button.pressed.connect(_on_level_debug_progress_plus_pressed)
+	if level_debug_spawn_tick_button and not level_debug_spawn_tick_button.pressed.is_connected(
+		_on_level_debug_spawn_tick_pressed
+	):
+		level_debug_spawn_tick_button.pressed.connect(_on_level_debug_spawn_tick_pressed)
 	_build_quick_buttons()
 
 
 func _input(event: InputEvent) -> void:
 	if not OS.is_debug_build():
 		return
-	if not _is_toggle_requested(event):
-		return
-	visible = not visible
 	if not visible:
+		return
+	if event.is_action_pressed(&"debug_toggle"):
 		_close_all_side_panels()
-	get_viewport().set_input_as_handled()
+		hide()
+		get_viewport().set_input_as_handled()
 
 
-func _is_toggle_requested(event: InputEvent) -> bool:
-	return event.is_action_pressed(&"debug_toggle")
+## 由 [DebugConsoleHost] 在即将显示时调用：贴主游戏窗口右侧。
+## 主窗接近全屏时，旧逻辑会因「右侧超出屏宽、左侧为负」落入居中分支；改为超出工作区则向左收到工作区右缘（可与主窗重叠），不再居中。
+func place_beside_main_window() -> void:
+	var root_win: Window = get_tree().root as Window
+	if root_win == null:
+		return
+	var gap: int = 0
+	var w: int = maxi(int(size.x), int(min_size.x))
+	var h: int = maxi(int(size.y), int(min_size.y))
+	size = Vector2i(w, h)
+	var rx: int = root_win.position.x
+	var ry: int = root_win.position.y
+	var rw: int = root_win.size.x
+	var main_wid: int = root_win.get_window_id()
+	var screen_idx: int = DisplayServer.window_get_current_screen(main_wid)
+	var usable: Rect2i = DisplayServer.screen_get_usable_rect(screen_idx)
+	var sx: int = usable.position.x
+	var sy: int = usable.position.y
+	var sw: int = usable.size.x
+	var sh: int = usable.size.y
+	# 优先：主窗右缘外侧
+	var pos_x: int = rx + rw + gap
+	if pos_x + w > sx + sw:
+		pos_x = sx + sw - w
+	if pos_x < sx:
+		pos_x = sx
+	# 若整扇窗仍比工作区宽，至少左对齐到工作区左缘
+	var max_y: int = sy + sh - h
+	if max_y < sy:
+		max_y = sy
+	var pos_y: int = clampi(ry, sy, max_y)
+	position = Vector2i(pos_x, pos_y)
 
 
-func _bind_debug_toggle_to_grave() -> void:
-	if not InputMap.has_action(&"debug_toggle"):
-		InputMap.add_action(&"debug_toggle")
-	for ev: InputEvent in InputMap.action_get_events(&"debug_toggle"):
-		InputMap.action_erase_event(&"debug_toggle", ev)
-	var key_ev := InputEventKey.new()
-	key_ev.physical_keycode = KEY_QUOTELEFT
-	InputMap.action_add_event(&"debug_toggle", key_ev)
+func _on_native_close_requested() -> void:
+	_close_all_side_panels()
+	hide()
 
 
 func _close_all_side_panels() -> void:
 	_set_item_pick_open(false)
 	_set_summon_pick_open(false)
 	_set_perf_pick_open(false)
+	_set_level_debug_open(false)
+
+
+## 子面板互斥：打开任意一个前，先隐藏其余三个（均在 SubPanelHost 内、主区下方）。
+func _hide_other_sub_panels(keep: Control) -> void:
+	for p in [item_pick_panel, summon_pick_panel, perf_pick_panel, level_debug_panel]:
+		if p != null and p != keep:
+			p.visible = false
 
 
 func _build_quick_buttons() -> void:
@@ -134,6 +185,10 @@ func _build_quick_buttons() -> void:
 	b_summon.text = "召唤怪物"
 	b_summon.pressed.connect(_on_open_summon_pick_pressed)
 	quick_grid.add_child(b_summon)
+	var b_lvl := Button.new()
+	b_lvl.text = "关卡调试"
+	b_lvl.pressed.connect(_on_open_level_debug_pressed)
+	quick_grid.add_child(b_lvl)
 
 
 func _on_open_item_pick_pressed() -> void:
@@ -146,6 +201,8 @@ func _on_item_pick_close_pressed() -> void:
 
 
 func _set_item_pick_open(open: bool) -> void:
+	if open:
+		_hide_other_sub_panels(item_pick_panel)
 	if item_pick_panel:
 		item_pick_panel.visible = open
 
@@ -181,6 +238,8 @@ func _on_summon_pick_close_pressed() -> void:
 
 
 func _set_summon_pick_open(open: bool) -> void:
+	if open:
+		_hide_other_sub_panels(summon_pick_panel)
 	if summon_pick_panel:
 		summon_pick_panel.visible = open
 
@@ -288,6 +347,12 @@ func _debug_summon_from_row(row: Dictionary, count: int) -> void:
 		spawn_root.add_child(inst)
 		if inst is Node2D:
 			(inst as Node2D).global_position = pos
+		var level_mgr: Node = root.get_node_or_null("EnemyLevelManager")
+		if level_mgr != null and inst is Entity:
+			var spawned_entity: Entity = inst as Entity
+			var died_cb: Callable = Callable(level_mgr, "_on_enemy_died")
+			if spawned_entity.has_signal("died") and not spawned_entity.died.is_connected(died_cb):
+				spawned_entity.died.connect(died_cb)
 		spawned += 1
 	_log("已召唤 %d / %d 只 (monster_id=%d)" % [spawned, count, int(row.get("monster_id", 0))])
 
@@ -329,6 +394,7 @@ func _debug_spawn_position_clear(pos: Vector2, space: PhysicsDirectSpaceState2D)
 	qp.collision_mask = CollisionConfig.mask([
 		CollisionConfig.LAYER_WORLD,
 		CollisionConfig.LAYER_ENEMY,
+		CollisionConfig.LAYER_FLYING,
 		CollisionConfig.LAYER_CHARACTER,
 	])
 	qp.collide_with_bodies = true
@@ -347,6 +413,8 @@ func _on_perf_pick_close_pressed() -> void:
 
 
 func _set_perf_pick_open(open: bool) -> void:
+	if open:
+		_hide_other_sub_panels(perf_pick_panel)
 	if perf_pick_panel:
 		perf_pick_panel.visible = open
 
@@ -601,6 +669,43 @@ func _log_level_pipeline_debug() -> void:
 		)
 
 
+func _set_level_debug_open(open: bool) -> void:
+	if open:
+		_hide_other_sub_panels(level_debug_panel)
+	if level_debug_panel:
+		level_debug_panel.visible = open
+
+
+func _on_open_level_debug_pressed() -> void:
+	_set_level_debug_open(true)
+
+
+func _on_level_debug_pick_close_pressed() -> void:
+	_set_level_debug_open(false)
+
+
+func _on_level_debug_progress_plus_pressed() -> void:
+	var ps: PlayScene = _find_play_scene()
+	if ps == null:
+		_log("关卡调试: 当前不是 PlayScene")
+		return
+	var rt: LevelProgressionRuntime = ps.get_level_progression()
+	if rt == null:
+		_log("关卡调试: 无 LevelProgressionRuntime")
+		return
+	rt.add_progress(1.0)
+	_log("关卡进度 +1 → %.3f" % rt.get_progress())
+
+
+func _on_level_debug_spawn_tick_pressed() -> void:
+	var elm: EnemyLevelManager = _find_enemy_level_manager()
+	if elm == null:
+		_log("关卡调试: 找不到 EnemyLevelManager")
+		return
+	elm.debug_force_spawn_tick()
+	_log("已触发一轮刷怪")
+
+
 func _go_test_play_scene() -> void:
 	var perf_scene: PackedScene = _get_perf_play_scene()
 	if perf_scene == null:
@@ -610,9 +715,9 @@ func _go_test_play_scene() -> void:
 	if tree == null:
 		return
 	tree.paused = false
-	visible = false
 	_close_all_side_panels()
 	tree.change_scene_to_packed(perf_scene)
+	call_deferred(&"place_beside_main_window")
 
 
 func _debug_level_up_one() -> void:

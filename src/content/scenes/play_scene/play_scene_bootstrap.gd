@@ -7,6 +7,8 @@ extends RefCounted
 const GameDataScript = preload("res://src/core/runtime/game_data.gd")
 const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime.gd")
 const PlayerInventoryRuntimeScript = preload("res://src/core/runtime/player_inventory_runtime.gd")
+const ChestLevelManagerScript = preload("res://src/content/scenes/play_scene/levels/chest_level_manager.gd")
+const EnemyDropHandlerScript = preload("res://src/content/scenes/play_scene/levels/enemy_drop_handler.gd")
 
 
 static func initialize(scene: PlayScene) -> void:
@@ -42,6 +44,17 @@ static func initialize(scene: PlayScene) -> void:
 	scene.add_child(world_items)
 	world_items.initialize(scene)
 	scene.set_process(false)
+
+	var chest_mgr: Node = ChestLevelManagerScript.new() as Node
+	chest_mgr.name = "ChestLevelManager"
+	scene.add_child(chest_mgr)
+	scene.set_chest_level_manager(chest_mgr)
+
+	var drop_handler: Node = EnemyDropHandlerScript.new() as Node
+	drop_handler.name = "EnemyDropHandler"
+	scene.add_child(drop_handler)
+	if drop_handler.has_method("bind"):
+		drop_handler.call("bind", scene, scene.get_level_manager())
 
 	var existing_character: Node = scene.get_tree().get_first_node_in_group("character")
 	if existing_character:

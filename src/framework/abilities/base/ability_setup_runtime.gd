@@ -9,6 +9,7 @@ static func ready(controller: AbilityController) -> void:
 
 	AbilityLoadoutRuntime.collect_child_abilities(controller)
 	controller._auto_fill_slots()
+	controller.invalidate_enemy_auto_cast_abilities_cache()
 
 	if controller.basic_attack == null and controller.abilities.size() > 0:
 		controller.basic_attack = controller.abilities[0]
@@ -46,6 +47,7 @@ static func register_embedded_passive_hooks(controller: AbilityController) -> vo
 
 
 static func exit_tree(controller: AbilityController) -> void:
+	controller.invalidate_enemy_auto_cast_abilities_cache()
 	controller._disconnect_approach_command_hooks()
 	controller._unbind_stat_container_for_range_cache()
 

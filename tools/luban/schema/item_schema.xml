@@ -35,8 +35,26 @@
     <var name="drop_clearance_radius" type="float" />
   </bean>
 
+  <bean name="DropPackageBaseRow">
+    <var name="package_id" type="int" />
+    <var name="package_name" type="string" />
+    <var name="package_type" type="int" />
+    <var name="package_total_weight" type="float" />
+  </bean>
+
+  <bean name="DropPackageEntryRow">
+    <var name="package_id" type="int" />
+    <var name="entry_id" type="int" />
+    <var name="item_id" type="string" />
+    <var name="min_count" type="int" />
+    <var name="max_count" type="int" />
+    <var name="weight" type="float" />
+  </bean>
+
   <table name="TbItemBase" value="ItemBaseRow" input="item_base.xlsx" output="tb_item_base" index="item_id" mode="map" />
   <table name="TbEquipmentBase" value="EquipmentBaseRow" input="equipment_base.xlsx" output="tb_equipment_base" index="item_id" mode="map" />
   <table name="TbConsumableBase" value="ConsumableBaseRow" input="consumable_base.xlsx" output="tb_consumable_base" index="item_id" mode="map" />
   <table name="TbItemWorldConstants" value="ItemWorldConstantsRow" input="item_world_constants.xlsx" output="tb_item_world_constants" mode="list" />
+  <table name="TbDropPackageBase" value="DropPackageBaseRow" input="drop_package_base.xlsx" output="tb_drop_package_base" index="package_id" mode="map" />
+  <table name="TbDropPackageEntry" value="DropPackageEntryRow" input="drop_package_entry.xlsx" output="tb_drop_package_entry" mode="list" />
 </module>

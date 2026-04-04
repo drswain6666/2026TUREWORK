@@ -11,7 +11,7 @@ description = "测试用护甲，增加防御力"
 icon = ExtResource("0_icon")
 icon_path = "res://assets/icon/Separated Files/64x64/fc1819.png"
 item_type = 0
-rarity = 1
+rarity = 4
 
 is_stackable = false
 

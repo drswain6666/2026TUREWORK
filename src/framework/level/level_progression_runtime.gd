@@ -15,3 +15,7 @@ func set_progress(value: float) -> void:
 	_progress = value
 	progress_changed.emit(_progress)
 	ProgressionEventBus.emit_level_progress_changed(_progress)
+
+
+func add_progress(delta: float) -> void:
+	set_progress(_progress + delta)

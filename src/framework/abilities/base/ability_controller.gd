@@ -72,6 +72,8 @@ var _last_not_activated_warning_time: int = 0
 var _active_ability: Ability = null
 ## 敌人 AI 当前锁定的主动技能（意图提交）；玩家实体始终为 null。
 var _enemy_skill_lock: Ability = null
+var _enemy_auto_cast_abilities_cache: Array = []
+var _enemy_auto_cast_abilities_cache_valid: bool = false
 ## 普攻锁计时结束时间（毫秒）
 var _basic_attack_lock_end_msec: int = 0
 
@@ -162,6 +164,8 @@ func _static_analysis_anchor() -> void:
 		_range_cache_stat_container,
 		_active_ability,
 		_enemy_skill_lock,
+		_enemy_auto_cast_abilities_cache,
+		_enemy_auto_cast_abilities_cache_valid,
 		_pending_approach_ability,
 		_pending_aim_point,
 		_pending_stand_point,
@@ -444,6 +448,11 @@ func set_enemy_skill_lock(ability: Ability) -> void:
 
 func clear_enemy_skill_lock() -> void:
 	AbilitySessionRuntimeScript.clear_enemy_skill_lock(self)
+
+
+func invalidate_enemy_auto_cast_abilities_cache() -> void:
+	_enemy_auto_cast_abilities_cache_valid = false
+	_enemy_auto_cast_abilities_cache.clear()
 
 
 ## 检查技能是否是单位目标技能

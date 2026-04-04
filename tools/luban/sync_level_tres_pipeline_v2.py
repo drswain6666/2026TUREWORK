@@ -19,9 +19,35 @@ def _safe_int(value: object, default: int = 0) -> int:
         return default
 
 
+def _safe_bool(value: object, default: bool = False) -> bool:
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return default
+    text = str(value).strip().lower()
+    if text in ("1", "true", "yes", "y", "on"):
+        return True
+    if text in ("0", "false", "no", "n", "off"):
+        return False
+    return default
+
+
+def _fmt_bool(value: object, default: bool = False) -> str:
+    return "true" if _safe_bool(value, default) else "false"
+
+
 def _spawn_sub_id(point_id: str) -> str:
     t = re.sub(r"[^a-zA-Z0-9_]", "_", str(point_id).strip())
     return f"Spawn_{t}" if t else "Spawn_pt"
+
+
+def _chest_spawn_sub_id(point_id: str) -> str:
+    t = re.sub(r"[^a-zA-Z0-9_]", "_", str(point_id).strip())
+    return f"ChestPt_{t}" if t else "ChestPt_x"
+
+
+def _esc_gd_str(value: object) -> str:
+    return str(value).replace("\\", "\\\\").replace('"', '\\"')
 
 
 def _write_level_tres_pipeline_v2(
@@ -31,6 +57,9 @@ def _write_level_tres_pipeline_v2(
     pool_entry_rows: list[dict],
     group_rows: list[dict],
     spawn_rows: list[dict],
+    chest_spawn_rows: list[dict] | None = None,
+    chest_schedule_rows: list[dict] | None = None,
+    performance_defaults: dict | None = None,
 ) -> bool:
     map_scene = str(row.get("map_scene", "")).strip()
     if map_scene.endswith(".scn") and not map_scene.endswith(".tscn"):
@@ -54,7 +83,20 @@ def _write_level_tres_pipeline_v2(
     lines.append('[ext_resource type="Script" path="res://src/framework/level/monster_group_entry_config.gd" id="6_gentry"]')
     lines.append('[ext_resource type="Script" path="res://src/framework/level/spawn_point_config.gd" id="7_spawn"]')
     lines.append(f'[ext_resource type="PackedScene" path="{map_scene}" id="8_map"]')
+    lines.append('[ext_resource type="Script" path="res://src/framework/level/chest_spawn_schedule_config.gd" id="9_chsch"]')
     lines.append("")
+
+    if chest_spawn_rows is None:
+        chest_spawn_rows = []
+    if chest_schedule_rows is None:
+        chest_schedule_rows = []
+
+    def _perf(key: str, default):
+        if performance_defaults and key in performance_defaults:
+            v = performance_defaults[key]
+            if v is not None:
+                return v
+        return default
 
     spawn_rows_sorted = sorted(spawn_rows, key=lambda x: str(x.get("point_id", "")))
     spawn_ref_by_point: dict[str, str] = {}
@@ -67,6 +109,20 @@ def _write_level_tres_pipeline_v2(
         lines.append(f'[sub_resource type="Resource" id="{sid}"]')
         lines.append('script = ExtResource("7_spawn")')
         lines.append(f'point_id = "{pid}"')
+        lines.append(f'position = Vector2({_fmt_float(sp.get("x", 0.0))}, {_fmt_float(sp.get("y", 0.0))})')
+        lines.append("")
+
+    chest_spawn_sorted = sorted(chest_spawn_rows, key=lambda x: str(x.get("point_id", "")))
+    chest_ref_by_point: dict[str, str] = {}
+    for sp in chest_spawn_sorted:
+        pid = str(sp.get("point_id", "")).strip()
+        if not pid:
+            continue
+        sid = _chest_spawn_sub_id(pid)
+        chest_ref_by_point[pid] = sid
+        lines.append(f'[sub_resource type="Resource" id="{sid}"]')
+        lines.append('script = ExtResource("7_spawn")')
+        lines.append(f'point_id = "{_esc_gd_str(pid)}"')
         lines.append(f'position = Vector2({_fmt_float(sp.get("x", 0.0))}, {_fmt_float(sp.get("y", 0.0))})')
         lines.append("")
 
@@ -145,6 +201,27 @@ def _write_level_tres_pipeline_v2(
         lines.append(f'pool = SubResource("Pool{pool_id}")')
         lines.append("")
 
+    schedule_sorted = sorted(chest_schedule_rows, key=lambda x: _safe_int(x.get("schedule_id", 0), 0))
+    sched_refs: list[str] = []
+    for sch in schedule_sorted:
+        sid = _safe_int(sch.get("schedule_id", 0), 0)
+        if sid <= 0:
+            continue
+        sub_id = f"ChSch_{sid}"
+        sched_refs.append(f'SubResource("{sub_id}")')
+        lines.append(f'[sub_resource type="Resource" id="{sub_id}"]')
+        lines.append('script = ExtResource("9_chsch")')
+        lines.append(f"schedule_id = {sid}")
+        raw_ids = str(sch.get("spawn_point_ids", "") or "").strip()
+        lines.append(f'spawn_point_ids = "{_esc_gd_str(raw_ids)}"')
+        lines.append(f'time_mode = {_safe_int(sch.get("time_mode", 0), 0)}')
+        lines.append(f'time_value = {_fmt_float(sch.get("time_value", 0.0), 0.0)}')
+        lines.append(f'spawn_mode = {_safe_int(sch.get("spawn_mode", 0), 0)}')
+        lines.append(f'probability = {_fmt_float(sch.get("probability", 1.0), 1.0)}')
+        cpath = str(sch.get("chest_scene_path", "") or "").strip()
+        lines.append(f'chest_scene_path = "{_esc_gd_str(cpath)}"')
+        lines.append("")
+
     lines.append("[resource]")
     lines.append('script = ExtResource("1_level")')
     lines.append(f'level_name = "{str(row.get("level_name", ""))}"')
@@ -157,9 +234,52 @@ def _write_level_tres_pipeline_v2(
     lines.append(f'global_safe_zone_radius = {_fmt_float(row.get("global_safe_zone_radius", 120.0))}')
     lines.append(f'global_face_adjust_range = {_fmt_float(row.get("global_face_adjust_range", 180.0))}')
     lines.append(f'global_spawn_timeout_seconds = {_fmt_float(row.get("global_spawn_timeout_seconds", 0.08))}')
+    lines.append(f'max_alive_enemies = {_safe_int(_perf("max_alive_enemies", 100), 100)}')
+    lines.append(f'max_active_enemies = {_safe_int(_perf("max_active_enemies", 60), 60)}')
+    lines.append(f'inactive_enemy_interval = {_safe_int(_perf("inactive_enemy_interval", 24), 24)}')
+    lines.append(f'enemy_near_radius = {_fmt_float(_perf("enemy_near_radius", 500.0), 500.0)}')
+    lines.append(f'enemy_medium_radius = {_fmt_float(_perf("enemy_medium_radius", 1200.0), 1200.0)}')
+    lines.append(f'enemy_near_interval = {_safe_int(_perf("enemy_near_interval", 1), 1)}')
+    lines.append(f'enemy_medium_interval = {_safe_int(_perf("enemy_medium_interval", 4), 4)}')
+    lines.append(f'enemy_far_interval = {_safe_int(_perf("enemy_far_interval", 16), 16)}')
+    lines.append(
+        f'enemy_crowd_collision_radius = {_fmt_float(_perf("enemy_crowd_collision_radius", 260.0), 260.0)}'
+    )
+    lines.append(
+        f'enemy_visual_range_margin = {_fmt_float(_perf("enemy_visual_range_margin", 96.0), 96.0)}'
+    )
+    lines.append(
+        f'enemy_full_detail_radius = {_fmt_float(_perf("enemy_full_detail_radius", 200.0), 200.0)}'
+    )
+    lines.append(
+        f'enemy_max_full_detail_visible = '
+        f'{_safe_int(_perf("enemy_max_full_detail_visible", 12), 12)}'
+    )
+    lines.append(
+        f'enemy_max_medium_detail_visible = '
+        f'{_safe_int(_perf("enemy_max_medium_detail_visible", 24), 24)}'
+    )
+    lines.append(
+        f'enemy_max_collision_visible = {_safe_int(_perf("enemy_max_collision_visible", 8), 8)}'
+    )
+    lines.append(
+        f'enemy_visual_medium_interval = {_safe_int(_perf("enemy_visual_medium_interval", 2), 2)}'
+    )
+    lines.append(
+        f'enemy_visual_crowd_interval = {_safe_int(_perf("enemy_visual_crowd_interval", 6), 6)}'
+    )
+    lines.append(
+        f'freeze_inactive_enemy_motion = {_fmt_bool(_perf("freeze_inactive_enemy_motion", True), True)}'
+    )
+    lines.append(
+        f'disable_inactive_enemy_sensor = {_fmt_bool(_perf("disable_inactive_enemy_sensor", True), True)}'
+    )
     lines.append(f'waves = Array[Resource]([{", ".join(wave_refs)}])')
     spawn_refs = [f'SubResource("{spawn_ref_by_point[k]}")' for k in sorted(spawn_ref_by_point.keys())]
     lines.append(f'configured_spawn_points = Array[Resource]([{", ".join(spawn_refs)}])')
+    chest_refs = [f'SubResource("{chest_ref_by_point[k]}")' for k in sorted(chest_ref_by_point.keys())]
+    lines.append(f'configured_chest_spawn_points = Array[Resource]([{", ".join(chest_refs)}])')
+    lines.append(f'chest_schedules = Array[Resource]([{", ".join(sched_refs)}])')
     lines.append(f'x_min = {_fmt_float(row.get("x_min", -500.0))}')
     lines.append(f'x_max = {_fmt_float(row.get("x_max", 500.0))}')
     lines.append(f'y_min = {_fmt_float(row.get("y_min", -500.0))}')

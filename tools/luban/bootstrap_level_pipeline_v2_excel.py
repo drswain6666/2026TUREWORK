@@ -1,4 +1,3 @@
-## 将关卡管线 v2 写回 tables/levels/*.xlsx（与 stats_schema / generated_stats JSON 对齐）
 from __future__ import annotations
 
 import json
@@ -11,10 +10,29 @@ _GEN = _REPO / "tools" / "luban" / "generated_stats"
 _LEVELS = _REPO / "tables" / "levels"
 _ENEMIES = _REPO / "tables" / "enemies"
 
+## 与 stats_schema.xml LevelBaseRow 一致；LOD/性能预算见 level_performance_defaults.xlsx
+_LEVEL_BASE_FIELDS: list[tuple[str, str, str, object]] = [
+    ("spawn_interval_seconds", "float", "Spawn interval seconds", 5.0),
+    ("auto_complete_after_seconds", "float", "Auto-complete delay seconds", 0.0),
+]
+
 
 def _load_json(name: str) -> list:
-    p = _GEN / name
-    return json.loads(p.read_text(encoding="utf-8"))
+    path = _GEN / name
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _ensure_sheet_column(ws, key: str, value_type: str, comment: str) -> int:
+    for col in range(2, ws.max_column + 1):
+        if str(ws.cell(1, col).value or "") == key:
+            ws.cell(2, col, value_type)
+            ws.cell(4, col, comment)
+            return col
+    col = ws.max_column + 1
+    ws.cell(1, col, key)
+    ws.cell(2, col, value_type)
+    ws.cell(4, col, comment)
+    return col
 
 
 def _rewrite_level_wave() -> None:
@@ -34,25 +52,35 @@ def _rewrite_level_wave() -> None:
         "draw_count",
     ]
     types = ["##type", "int", "int", "int", "float", "float", "float", "float", "int", "int"]
+    comments = [
+        "##comment",
+        "Level id",
+        "Wave id",
+        "Wave priority",
+        "Progress min",
+        "Progress max",
+        "Corruption min",
+        "Corruption max",
+        "Monster pool id",
+        "Draw count",
+    ]
     ws.append(headers)
     ws.append(types)
     ws.append(["##group"] + [None] * (len(headers) - 1))
-    ws.append(
-        ["##comment", "关卡", "波次唯一ID", "多行匹配时取最大", "进度下限", "进度上限", "感染度下限", "感染度上限", "怪物池ID", "每tick抽取次数"]
-    )
-    for r in rows:
+    ws.append(comments)
+    for row in rows:
         ws.append(
             [
                 None,
-                r.get("level_id"),
-                r.get("wave_id"),
-                r.get("priority"),
-                r.get("progress_min"),
-                r.get("progress_max"),
-                r.get("corruption_min"),
-                r.get("corruption_max"),
-                r.get("pool_id"),
-                r.get("draw_count"),
+                row.get("level_id"),
+                row.get("wave_id"),
+                row.get("priority"),
+                row.get("progress_min"),
+                row.get("progress_max"),
+                row.get("corruption_min"),
+                row.get("corruption_max"),
+                row.get("pool_id"),
+                row.get("draw_count"),
             ]
         )
     out = _LEVELS / "level_wave.xlsx"
@@ -66,12 +94,13 @@ def _write_level_monster_pool_entry() -> None:
     ws = wb.active
     headers = ["##var", "pool_id", "entry_id", "weight", "group_id"]
     types = ["##type", "int", "int", "int", "int"]
+    comments = ["##comment", "Pool id", "Entry id", "Weight", "Monster group id"]
     ws.append(headers)
     ws.append(types)
     ws.append(["##group"] + [None] * 4)
-    ws.append(["##comment", "池ID", "池内序号", "权重", "怪物组ID"])
-    for r in rows:
-        ws.append([None, r.get("pool_id"), r.get("entry_id"), r.get("weight"), r.get("group_id")])
+    ws.append(comments)
+    for row in rows:
+        ws.append([None, row.get("pool_id"), row.get("entry_id"), row.get("weight"), row.get("group_id")])
     out = _LEVELS / "level_monster_pool_entry.xlsx"
     wb.save(out)
     print(f"[OK] wrote {out}")
@@ -83,19 +112,20 @@ def _rewrite_level_monster_group() -> None:
     ws = wb.active
     headers = ["##var", "group_id", "entry_id", "monster_id", "monster_level", "spawn_count"]
     types = ["##type", "int", "int", "int", "int", "int"]
+    comments = ["##comment", "Group id", "Entry id", "Monster id", "Monster level", "Spawn count"]
     ws.append(headers)
     ws.append(types)
     ws.append(["##group"] + [None] * 5)
-    ws.append(["##comment", "组ID", "组内序号", "怪物ID", "等级", "数量"])
-    for r in rows:
+    ws.append(comments)
+    for row in rows:
         ws.append(
             [
                 None,
-                r.get("group_id"),
-                r.get("entry_id"),
-                r.get("monster_id"),
-                r.get("monster_level"),
-                r.get("spawn_count"),
+                row.get("group_id"),
+                row.get("entry_id"),
+                row.get("monster_id"),
+                row.get("monster_level"),
+                row.get("spawn_count"),
             ]
         )
     out = _LEVELS / "level_monster_group.xlsx"
@@ -104,33 +134,37 @@ def _rewrite_level_monster_group() -> None:
 
 
 def _patch_level_base() -> None:
-    row = _load_json("tb_level_base.json")[0]
+    rows = _load_json("tb_level_base.json")
+    by_level_id: dict[int, dict] = {}
+    for row in rows:
+        try:
+            level_id = int(row.get("level_id", 0))
+        except Exception:
+            continue
+        if level_id > 0:
+            by_level_id[level_id] = row
+
     path = _LEVELS / "level_base.xlsx"
     wb = load_workbook(path)
     ws = wb.active
-    headers = [ws.cell(1, c).value for c in range(2, ws.max_column + 1)]
-    if "spawn_interval_seconds" not in headers:
-        col = ws.max_column + 1
-        ws.cell(1, col, "spawn_interval_seconds")
-        ws.cell(2, col, "float")
-        ws.cell(4, col, "关卡刷怪间隔秒")
-        headers.append("spawn_interval_seconds")
-    if "auto_complete_after_seconds" not in headers:
-        col = ws.max_column + 1
-        ws.cell(1, col, "auto_complete_after_seconds")
-        ws.cell(2, col, "float")
-        ws.cell(4, col, "自动胜利秒数，0=不自动结束")
-    # find column indices
-    hmap = {str(ws.cell(1, c).value): c for c in range(2, ws.max_column + 1) if ws.cell(1, c).value}
-    si = hmap.get("spawn_interval_seconds")
-    ac = hmap.get("auto_complete_after_seconds")
-    for r in range(5, ws.max_row + 1):
-        if ws.cell(r, 2).value is None:
+
+    level_id_col = _ensure_sheet_column(ws, "level_id", "int", "Level id")
+    field_columns: dict[str, tuple[int, object]] = {}
+    for key, value_type, comment, default in _LEVEL_BASE_FIELDS:
+        field_columns[key] = (_ensure_sheet_column(ws, key, value_type, comment), default)
+
+    for row_idx in range(5, ws.max_row + 1):
+        level_id_raw = ws.cell(row_idx, level_id_col).value
+        if level_id_raw is None:
             continue
-        if si:
-            ws.cell(r, si, row.get("spawn_interval_seconds", 5.0))
-        if ac:
-            ws.cell(r, ac, row.get("auto_complete_after_seconds", 0.0))
+        try:
+            level_id = int(level_id_raw)
+        except Exception:
+            continue
+        source_row = by_level_id.get(level_id, {})
+        for key, (col, default) in field_columns.items():
+            ws.cell(row_idx, col, source_row.get(key, default))
+
     wb.save(path)
     print(f"[OK] patched {path}")
 
@@ -144,22 +178,22 @@ def _patch_monster_base() -> None:
         col = ws.max_column + 1
         ws.cell(1, col, "corruption_value")
         ws.cell(2, col, "float")
-        ws.cell(4, col, "地图感染度贡献")
+        ws.cell(4, col, "Map corruption contribution")
     hmap = {str(ws.cell(1, c).value): c for c in range(2, ws.max_column + 1) if ws.cell(1, c).value}
     cv_col = hmap.get("corruption_value")
     monsters = _load_json("tb_monster_base.json")
     by_key: dict[tuple[int, int], dict] = {}
-    for m in monsters:
-        by_key[(int(m["monster_id"]), int(m["monster_level"]))] = m
-    for r in range(5, ws.max_row + 1):
-        mid = ws.cell(r, hmap.get("monster_id", 2)).value
-        ml = ws.cell(r, hmap.get("monster_level", 3)).value
-        if mid is None:
+    for monster in monsters:
+        by_key[(int(monster["monster_id"]), int(monster["monster_level"]))] = monster
+    for row_idx in range(5, ws.max_row + 1):
+        monster_id = ws.cell(row_idx, hmap.get("monster_id", 2)).value
+        monster_level = ws.cell(row_idx, hmap.get("monster_level", 3)).value
+        if monster_id is None:
             continue
-        key = (int(mid), int(ml or 1))
-        m = by_key.get(key)
-        if m and cv_col:
-            ws.cell(r, cv_col, float(m.get("corruption_value", 0.0)))
+        key = (int(monster_id), int(monster_level or 1))
+        monster = by_key.get(key)
+        if monster and cv_col:
+            ws.cell(row_idx, cv_col, float(monster.get("corruption_value", 0.0)))
     wb.save(path)
     print(f"[OK] patched {path}")
 

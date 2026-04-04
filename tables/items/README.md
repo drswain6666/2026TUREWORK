@@ -17,6 +17,44 @@
 
 ---
 
+## `drop_package_base.xlsx` — 掉落包主表（DropPackageBaseRow）
+
+| 字段 | 类型 | 含义 |
+|------|------|------|
+| `package_id` | **int（正数）** | 包 ID；同步后为 `resources/stats/items/drop_packages/{id}.tres`。**建议与业务 ID 关联**，例如怪物 `40101` 的包用 `401011`（`monster_id * 10 + 槽位 1~9`），避免与无关系统混用 `1`、`2`。 |
+| `package_name` | string | 备注名 |
+| `package_type` | int | `0=FIXED`（条目全给），`1=RANDOM`（单次轮盘：见 `package_total_weight`） |
+| `package_total_weight` | float | **RANDOM 专用**：轮盘总权重（如 `100`）。各条目 `weight` **之和**若 **小于** 该值，**差额**为「本次不掉落」所占权重；若 **大于** 该值，则以**条目权重之和**为总权重（视为策划填爆表，**无空奖**）。`FIXED` 可不填或填 `0`。 |
+
+## `drop_package_entry.xlsx` — 掉落包条目（DropPackageEntryRow）
+
+| 字段 | 类型 | 含义 |
+|------|------|------|
+| `package_id` | **int** | 所属包，与 `drop_package_base.package_id` 一致 |
+| `entry_id` | int | 序号 |
+| `item_id` | string | `item_base` |
+| `min_count` / `max_count` | int | 本次掉落数量区间 |
+| `weight` | float | RANDOM 时该条目权重 |
+
+导表合并入 `item_db.json` 的 `drop_packages`，并同步为 `resources/stats/items/drop_packages/{package_id}.tres`（`DropPackageData`）。**`package_id = 401022` 的包**（与脚本常量 `PACKAGE_ID_AUTO_EXPAND_FROM_ALL_ITEMS` 一致）：`sync_item_json_to_tres.py` 行为为 **二选一**——若 `drop_package_entry.xlsx` 里对该 `package_id` **有至少一行有效 `item_id`**，则 **完全按表** 写入 `.tres`（含各条目 `weight`）；若 **没有任何条目**，才用 `item_base` **全表自动生成**随机池（此时会把 `package_total_weight` 调成与生成条目的 `weight` 合计一致，避免空奖误伤）。
+
+若你仍使用旧表（`package_id` 为 `1`/`2`、列名为 `global_drop_weight`），可运行 `tools/luban/migrate_drop_package_excel_v2.py` 做一次 Excel 迁移后再导表。
+
+### 掉落/宝箱：测试数据怎么进表（避免「脚本写死」误会）
+
+配置权威在 **xlsx**，脚本只负责 **把示例写进表** 或 **导表/同步**，不会在运行时替代你的表。
+
+1. `tools/python/py312/python.exe tools/luban/bootstrap_loot_and_chest_tables.py`：生成掉落/宝箱相关**空表**（仅表头）。
+2. `tools/python/py312/python.exe tools/luban/seed_loot_chest_test_data.py`：向上述 xlsx **追加**示例行（勿重复跑，会重复追加）。
+3. 物品 id 须存在：`bootstrap_item_tables.py` 已含示例 `2001`～`2102` 等；或你在 `item_base` 自行维护。
+4. `tools/luban/gen_item.bat`（物品 + 掉落包）与关卡/敌人侧的 `gen_stats.bat`（含 `monster_drop_package`、关卡宝箱表）：生成 json 并 `sync_item_json_to_tres.py` 写 `.tres`。
+
+之后改掉落只动 **`drop_package_*.xlsx`** 再导表即可；`sync_item_json_to_tres.py` 里对 `401022` 的「全表自动生成」**仅在该包 entry 表为空时**启用。
+
+**导表未生效时**：`run_all_export.py` 依赖 git 检测变更；若未识别到改动，请执行 `python tools/luban/run_all_export.py --force`，或直接运行 `tools/luban/gen_item.bat`。
+
+---
+
 ## `item_world_constants.xlsx` — 地面丢弃/散落常量（ItemWorldConstantsRow）
 
 **仅允许一行数据**，`config_key` 固定为 `default`。合并进 `resources/luban_json/item_db.json` 的 `world_constants` 字段；运行时由 [ItemRepository] 读取（[PlayScene] 丢弃物品时的随机落点）。

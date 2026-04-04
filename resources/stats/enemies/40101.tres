@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="EnemyStats" format=3]
+
+[ext_resource type="Script" path="res://src/framework/stats/entity/enemy_stats.gd" id="1_stats"]
+[ext_resource type="Script" path="res://src/framework/stats/entity/level_base_stats_entry.gd" id="2_level_entry"]
+[ext_resource type="Resource" path="res://resources/stats/enemies/ai/40101_skill_priority.tres" id="ai_skill_prio"]
+
+[sub_resource type="Resource" id="LevelEntry_1"]
+script = ExtResource("2_level_entry")
+level = 1
+required_exp = 0
+max_health = 100
+speed = 0
+attack_power = 0
+attack_speed = 0
+defense = 0
+crit_rate = 0
+crit_damage = 1.5
+shield_max = 0
+shield_current = 0
+shield_regen_per_second = 0
+shield_unbroken_recovery_delay = 0
+shield_broken_recovery_delay = 0
+energy_max = 0
+energy_current = 0
+energy_regen_per_second = 0
+health_regen_per_second = 0
+attack_range_points = 0
+shield_type = 0
+shield_priority = 0
+
+[resource]
+script = ExtResource("1_stats")
+monster_id = 40101
+skill_priority_profile = ExtResource("ai_skill_prio")
+enemy_scene_path = "res://src/content/entities/enemies/chest/chest_drop_fixed.tscn"
+movement_type = 0
+monster_level = 1
+monster_display_name = "宝箱·固定掉落"
+exp_reward = 35
+profession_id = &"chest_basic"
+level_entries = Array[ExtResource("2_level_entry")]([SubResource("LevelEntry_1")])
+max_health = 100
+speed = 0
+attack_power = 0
+attack_speed = 0
+
+corruption_value = 1

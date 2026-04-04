@@ -1,18 +1,19 @@
 @tool
 ## 走向拾取时的脚下指示环：从父节点 [DroppedItemEntity] 读取椭圆与样式；编辑器中可预览。
+class_name DroppedItemWalkPickupRing
 extends Node2D
 
-var _editor_preview_pickup_ring: bool = true
+var _编辑器显示走向拾取环: bool = true
 
 @export_group("编辑器")
-## 在编辑 [code]dropped_item.tscn[/code] 时是否在 2D 视口绘制指示环（便于调椭圆与颜色）。
-@export var editor_preview_pickup_ring: bool = true:
+## 在编辑 [code]dropped_item.tscn[/code] 时，是否在 2D 视口中绘制走向拾取椭圆（便于调整形状与颜色）。关闭后仅在游戏中右键走向该掉落物时才会画环。
+@export var 编辑器显示走向拾取环: bool = true:
 	get:
-		return _editor_preview_pickup_ring
+		return _编辑器显示走向拾取环
 	set(v):
-		if _editor_preview_pickup_ring == v:
+		if _编辑器显示走向拾取环 == v:
 			return
-		_editor_preview_pickup_ring = v
+		_编辑器显示走向拾取环 = v
 		queue_redraw()
 
 var _active: bool = false
@@ -42,7 +43,7 @@ func _parent_drop() -> DroppedItemEntity:
 func _should_draw() -> bool:
 	if _active:
 		return true
-	return Engine.is_editor_hint() and editor_preview_pickup_ring
+	return Engine.is_editor_hint() and 编辑器显示走向拾取环
 
 
 func _draw() -> void:
@@ -61,17 +62,24 @@ func _draw() -> void:
 	var col_dim: Color = Color(1.0, 0.78, 0.2, 0.22)
 	var center_off: Vector2 = Vector2.ZERO
 	if drop:
-		rx = drop.walk_pickup_ring_radius_x
-		ry = drop.walk_pickup_ring_radius_y
-		rot = drop.walk_pickup_ring_rotation
-		center_off = drop.walk_pickup_ring_offset
-		segments = drop.walk_pickup_ring_segments
-		line_w = drop.walk_pickup_ring_line_width
-		wave_cycles = drop.walk_pickup_ring_wave_cycles
-		wave_cutoff = drop.walk_pickup_ring_wave_cutoff
-		spin = drop.walk_pickup_ring_spin_speed
-		col_bright = drop.walk_pickup_ring_color_bright
-		col_dim = drop.walk_pickup_ring_color_dim
+		rx = drop.拾取环横向半径
+		ry = drop.拾取环纵向半径
+		rot = drop.拾取环旋转弧度
+		center_off = drop.拾取环中心偏移
+		segments = drop.拾取环分段数
+		line_w = drop.拾取环线宽
+		wave_cycles = drop.拾取环波纹周数
+		wave_cutoff = drop.拾取环波纹截断阈值
+		spin = drop.拾取环流动速度
+		col_bright = drop.拾取环高亮色
+		col_dim = drop.拾取环暗色
+
+	if drop and not Engine.is_editor_hint():
+		var gmul: float = maxf(0.05, drop.走向拾取环游戏里绘制缩放)
+		rx *= gmul
+		ry *= gmul
+		line_w *= gmul
+		center_off *= gmul
 
 	segments = clampi(segments, 8, 256)
 	var t: float = float(Time.get_ticks_msec()) * 0.0025

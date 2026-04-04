@@ -154,6 +154,7 @@ func _is_position_clear(pos: Vector2, space: PhysicsDirectSpaceState2D) -> bool:
 	qp.collision_mask = CollisionConfig.mask([
 		CollisionConfig.LAYER_WORLD,
 		CollisionConfig.LAYER_ENEMY,
+		CollisionConfig.LAYER_FLYING,
 		CollisionConfig.LAYER_CHARACTER,
 	])
 	qp.collide_with_bodies = true

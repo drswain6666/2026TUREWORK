@@ -61,7 +61,7 @@ func _get_enemy_under_cursor(context: AbilityContext) -> Node:
 	var query := PhysicsPointQueryParameters2D.new()
 	query.position = mouse_pos
 	# 与玩家输入一致：同时查 ENEMY 与 INTERACTABLE，否则悬停红描边（Interactable）时可能查不到
-	query.collision_mask = CollisionConfig.mask([CollisionConfig.LAYER_ENEMY, CollisionConfig.LAYER_INTERACTABLE])
+	query.collision_mask = CollisionConfig.get_character_interaction_mask()
 	query.collide_with_areas = true
 	var results: Array[Dictionary] = space_state.intersect_point(query)
 	for res: Dictionary in results:

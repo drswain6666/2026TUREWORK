@@ -53,18 +53,54 @@ var _cached_context: AbilityContext = null
 var _current_windup_duration: float = 0.0
 var _current_active_duration: float = 0.0
 var _current_recovery_duration: float = 0.0
+var _cached_range_component: AbilityRange = null
+var _cached_hitbox_spawner: HitboxSpawner = null
+var _cached_target_searcher: AbilityTargetSearcher = null
+var _range_component_cached: bool = false
+var _hitbox_spawner_cached: bool = false
+var _target_searcher_cached: bool = false
+
+func _ready() -> void:
+	child_entered_tree.connect(_on_component_tree_changed)
+	child_exiting_tree.connect(_on_component_tree_changed)
+	_invalidate_component_caches()
+
+
+func _on_component_tree_changed(_node: Node) -> void:
+	_invalidate_component_caches()
+
+
+func _invalidate_component_caches() -> void:
+	_cached_range_component = null
+	_cached_hitbox_spawner = null
+	_cached_target_searcher = null
+	_range_component_cached = false
+	_hitbox_spawner_cached = false
+	_target_searcher_cached = false
 
 ## 获取该技能定义的范围组件
 func get_range_component() -> AbilityRange:
+	if _range_component_cached:
+		return _cached_range_component
+
 	for child in get_children():
 		if child is AbilityRange:
-			return child
+			_cached_range_component = child
+			_range_component_cached = true
+			return _cached_range_component
+
+	_range_component_cached = true
 	return null
 
 
 ## 在技能子树中查找第一个 [HitboxSpawner]（深度优先）。
 func find_first_hitbox_spawner_in_subtree() -> HitboxSpawner:
-	return _find_first_hitbox_spawner_in_subtree(self)
+	if _hitbox_spawner_cached:
+		return _cached_hitbox_spawner
+
+	_cached_hitbox_spawner = _find_first_hitbox_spawner_in_subtree(self)
+	_hitbox_spawner_cached = true
+	return _cached_hitbox_spawner
 
 
 func _find_first_hitbox_spawner_in_subtree(node: Node) -> HitboxSpawner:
@@ -80,7 +116,12 @@ func _find_first_hitbox_spawner_in_subtree(node: Node) -> HitboxSpawner:
 
 ## 获取该技能定义的目标搜索组件（含子树；支持 [AbilityComponentGroup] 等中间包装节点）
 func get_target_searcher() -> AbilityTargetSearcher:
-	return _find_first_target_searcher_in_subtree(self)
+	if _target_searcher_cached:
+		return _cached_target_searcher
+
+	_cached_target_searcher = _find_first_target_searcher_in_subtree(self)
+	_target_searcher_cached = true
+	return _cached_target_searcher
 
 
 func _find_first_target_searcher_in_subtree(node: Node) -> AbilityTargetSearcher:
@@ -324,4 +365,3 @@ func unregister_embedded_passives() -> void:
 	for child in get_children():
 		if child is AbilityEmbeddedPassiveComponent:
 			(child as AbilityEmbeddedPassiveComponent).unregister_passive()
-

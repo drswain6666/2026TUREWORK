@@ -28,6 +28,19 @@
 
 ---
 
+## `monster_drop_package.xlsx` — 怪物绑定掉落包（MonsterDropPackageRow）
+
+| 字段 | 类型 | 含义 |
+|------|------|------|
+| `monster_id` | int | 须存在于 `monster_base`（与等级无关，按配置 ID） |
+| `package_id` | **int** | 对应 `drop_package_base.xlsx` 的 `package_id`（正整数）；同一怪物可多行绑定多个包 |
+
+随机概率由掉落包内 `package_total_weight` 与条目 `weight` 表达（见 `tables/items/README.md`），**不在本表做额外掉率列**。
+
+测试用绑定行可由 `tools/luban/seed_loot_chest_test_data.py` 写入本表（与 `drop_package_*` 同源流程）；**勿**在 GDScript 里写死 `package_id`。
+
+---
+
 ## `enemy_skill_priority.xlsx` — 敌人技能优先级 AI（EnemySkillPriorityRow）
 
 与 `monster_base.xlsx` 同一套 **Stats / `gen_stats.bat`** 管线导出；合并进 `resources/luban_json/enemies_db.json` 的 `enemy_skill_priorities`，并由 `sync_stats_json_to_tres.py` 生成：

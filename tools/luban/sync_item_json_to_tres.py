@@ -13,6 +13,10 @@ if str(_luban_dir) not in sys.path:
 
 from tres_texture_icon_sync import sync_texture_icon_in_tres
 
+## 约定：掉落包 ID 与怪物等业务 ID 关联（如 [code]monster_id * 10 + slot[/code]）。本常量对应表中「可走全表自动生成」的包 id；
+## 仅当合并后的该包 **无任何有效 drop_package_entry 行** 时，才用 [code]items[/code] 全表生成条目；**有表行则一律以表为准**。
+PACKAGE_ID_AUTO_EXPAND_FROM_ALL_ITEMS: int = 401022
+
 
 def _escape_gd_string(value: str) -> str:
     return value.replace("\\", "\\\\").replace('"', '\\"')
@@ -39,7 +43,15 @@ def _sync_item_data_tres(tres_path: Path, row: dict) -> bool:
     updated = _replace_line(updated, "icon_path", f"\"{_escape_gd_string(str(row.get('icon_path', '')))}\"")
     updated = sync_texture_icon_in_tres(updated, str(row.get("icon_path", "")))
     updated = _replace_line(updated, "item_type", str(int(row.get("item_type", 1))))
-    updated = _replace_line(updated, "rarity", str(int(row.get("rarity", 0))))
+    r_raw = int(row.get("rarity", 0))
+    # 表里常见 1～5 表示品质档（1=普通…5=传说）；Godot ItemData.Rarity 为 0～4。0 保留为「普通」。
+    if r_raw <= 0:
+        r_godot = 0
+    elif r_raw <= 5:
+        r_godot = max(0, min(4, r_raw - 1))
+    else:
+        r_godot = 4
+    updated = _replace_line(updated, "rarity", str(r_godot))
     updated = _replace_line(updated, "is_stackable", "true" if bool(row.get("is_stackable", False)) else "false")
     updated = _replace_line(updated, "max_stack", str(int(row.get("max_stack", 1))))
     if updated != original:
@@ -73,6 +85,119 @@ def _format_passive_buff_ids_line(eq: dict) -> str:
     parts = [p.strip() for p in raw.split(",") if p.strip()]
     inner = ", ".join(f'&"{_escape_gd_string(p)}"' for p in parts)
     return f"passive_buff_ids = Array[StringName]([{inner}])"
+
+
+def _fmt_float_item(value: object, default: float = 0.0) -> str:
+    try:
+        return format(float(value), "g")
+    except Exception:
+        return format(default, "g")
+
+
+def _write_drop_package_data_tres(tres_path: Path, pkg_id: int, payload: dict) -> bool:
+    entries = payload.get("entries", [])
+    if not isinstance(entries, list):
+        entries = []
+    lines: list[str] = [
+        '[gd_resource type="Resource" script_class="DropPackageData" format=3]',
+        "",
+        '[ext_resource type="Script" path="res://src/framework/items/drop_package_data.gd" id="1_pkg"]',
+        '[ext_resource type="Script" path="res://src/framework/items/drop_package_entry_data.gd" id="2_ent"]',
+        "",
+    ]
+    sub_refs: list[str] = []
+    for i, ent in enumerate(sorted(entries, key=lambda x: int(x.get("entry_id", 0) or 0))):
+        if not isinstance(ent, dict):
+            continue
+        sid = f"de_{i}"
+        sub_refs.append(f'SubResource("{sid}")')
+        iid = str(ent.get("item_id", "") or "").strip()
+        lines.append(f'[sub_resource type="Resource" id="{sid}"]')
+        lines.append('script = ExtResource("2_ent")')
+        lines.append(f'item_id = &"{_escape_gd_string(iid)}"')
+        lines.append(f'min_count = {int(ent.get("min_count", 1) or 1)}')
+        lines.append(f'max_count = {int(ent.get("max_count", 1) or 1)}')
+        lines.append(f'weight = {_fmt_float_item(ent.get("weight", 1.0), 1.0)}')
+        lines.append("")
+    ptype = int(payload.get("package_type", 0) or 0)
+    try:
+        ptw_f = float(payload.get("package_total_weight", 0.0))
+    except (TypeError, ValueError):
+        ptw_f = 0.0
+    pname = str(payload.get("package_name", "") or "")
+    lines.append("[resource]")
+    lines.append('script = ExtResource("1_pkg")')
+    lines.append(f"package_id = {int(pkg_id)}")
+    lines.append(f'package_name = "{_escape_gd_string(pname)}"')
+    lines.append(f"package_type = {ptype}")
+    lines.append(f"package_total_weight = {_fmt_float_item(ptw_f, 0.0)}")
+    inner = ", ".join(sub_refs)
+    lines.append(f"entries = Array[Resource]([{inner}])")
+    lines.append("")
+    new_text = "\n".join(lines)
+    old = tres_path.read_text(encoding="utf-8", errors="ignore") if tres_path.exists() else ""
+    if new_text != old:
+        tres_path.parent.mkdir(parents=True, exist_ok=True)
+        tres_path.write_text(new_text, encoding="utf-8")
+        return True
+    return False
+
+
+def _build_auto_expand_drop_package(items_map: dict, base_meta: dict | None, pkg_id: int) -> dict:
+    ## 仅当 [PACKAGE_ID_AUTO_EXPAND_FROM_ALL_ITEMS] 对应包在表里**无 entry 行**时调用：按 [items] 全表生成条目（权重均等）。
+    ptw = 100.0
+    pname = "随机宝箱·全物品池"
+    ptype = 1
+    if isinstance(base_meta, dict):
+        try:
+            ptw = float(base_meta.get("package_total_weight", ptw))
+        except (TypeError, ValueError):
+            ptw = 100.0
+        pname = str(base_meta.get("package_name", pname) or pname)
+        ptype = int(base_meta.get("package_type", ptype) or 0)
+    entries: list[dict] = []
+    weight = 10.0
+    pid = int(pkg_id)
+    for idx, iid in enumerate(sorted(items_map.keys(), key=lambda k: str(k))):
+        row = items_map.get(iid)
+        if not isinstance(row, dict):
+            continue
+        iid_s = str(iid).strip()
+        if not iid_s:
+            continue
+        try:
+            mx = int(row.get("max_stack", 1) or 1)
+        except (TypeError, ValueError):
+            mx = 1
+        stk = bool(row.get("is_stackable", False))
+        max_c = min(3, max(1, mx)) if stk else 1
+        entries.append(
+            {
+                "package_id": pid,
+                "entry_id": idx + 1,
+                "item_id": iid_s,
+                "min_count": 1,
+                "max_count": max_c,
+                "weight": weight,
+            }
+        )
+    ## 表里的 package_total_weight（如 100）是「人工随机包」的空奖预算；全表池条目由脚本生成，若保留固定 100
+    ## 而条目 weight 合计 < 100，运行时会出现大量空奖。生成后令总权重 = 条目 weight 合计，保证每次必出一条。
+    sum_w = 0.0
+    for ent in entries:
+        try:
+            sum_w += max(0.0, float(ent.get("weight", 0.0)))
+        except (TypeError, ValueError):
+            pass
+    if sum_w > 0.0:
+        ptw = sum_w
+    return {
+        "package_id": pid,
+        "package_name": pname,
+        "package_type": ptype,
+        "package_total_weight": ptw,
+        "entries": entries,
+    }
 
 
 def _write_equipment_tres(tres_path: Path, eq: dict, item_id: str) -> bool:
@@ -214,6 +339,14 @@ def main() -> int:
         raise SystemExit(f"[ERROR] missing item_db.json: {db_path}")
 
     db = json.loads(db_path.read_text(encoding="utf-8"))
+    gen_at = db.get("generated_at", "(无 generated_at 字段，可能为旧合并结果)")
+    print(
+        f"[INFO] 使用 {db_path.relative_to(repo_root)}  generated_at={gen_at}\n"
+        "       改 Excel 后须跑 tools/luban/gen_item.bat（或 run_all_export.py --force），仅手改 JSON 不会更新表源。\n"
+        "       品质列 rarity：表内整数 1～5 → Godot ItemData 枚举 0～4（1=普通灰边，5=传说）。\n"
+        f"       掉落包 package_id：须为**正整数**；.tres 文件名为 {{id}}.tres；"
+        f"id={PACKAGE_ID_AUTO_EXPAND_FROM_ALL_ITEMS}：若 drop_package_entry 无有效条目则按 items 全表自动生成，否则按表写。"
+    )
     items_map: dict = db.get("items", {})
     equipments_map: dict = db.get("equipments", {})
     consumables_map: dict = db.get("consumables", {})
@@ -272,6 +405,62 @@ def main() -> int:
     if _sync_item_runtime_catalog(repo_root, item_paths, equipment_paths, consumable_paths):
         updated += 1
         print("[SYNC] resources/stats/items/item_runtime_catalog.tres")
+
+    drop_pkgs: dict = db.get("drop_packages", {})
+    drop_dir = items_root / "drop_packages"
+    auto_id = PACKAGE_ID_AUTO_EXPAND_FROM_ALL_ITEMS
+    auto_key = str(auto_id)
+
+    def _drop_pkg_has_table_entries(pdata: dict) -> bool:
+        raw = pdata.get("entries", [])
+        if not isinstance(raw, list) or not raw:
+            return False
+        for e in raw:
+            if isinstance(e, dict) and str(e.get("item_id", "") or "").strip():
+                return True
+        return False
+
+    if isinstance(drop_pkgs, dict) and drop_pkgs:
+        drop_dir.mkdir(parents=True, exist_ok=True)
+        for pkg_key, pdata in sorted(
+            drop_pkgs.items(),
+            key=lambda kv: (int(kv[0]) if str(kv[0]).isdigit() else 0, str(kv[0])),
+        ):
+            if not isinstance(pdata, dict):
+                continue
+            try:
+                pid_int = int(pkg_key)
+            except (TypeError, ValueError):
+                print(f"[WARN] skip drop package: invalid package_id {pkg_key!r}")
+                continue
+            if pid_int <= 0:
+                continue
+            if pid_int == auto_id:
+                ## 常量 id（如 401022）：若 [drop_package_entry] 里配了条目，**必须按表写**，否则策划在表里调的 weight 永远不会进 .tres。
+                if _drop_pkg_has_table_entries(pdata):
+                    tres_dp = drop_dir / f"{pid_int}.tres"
+                    if _write_drop_package_data_tres(tres_dp, pid_int, pdata):
+                        updated += 1
+                        print(
+                            f"[SYNC] {tres_dp.relative_to(repo_root).as_posix()} "
+                            f"(package_id={auto_id} 使用表条目 {len(pdata.get('entries', []))} 条)"
+                        )
+                continue
+            tres_dp = drop_dir / f"{pid_int}.tres"
+            if _write_drop_package_data_tres(tres_dp, pid_int, pdata):
+                updated += 1
+                print(f"[SYNC] {tres_dp.relative_to(repo_root).as_posix()}")
+
+    drop_dir.mkdir(parents=True, exist_ok=True)
+    if isinstance(drop_pkgs, dict) and auto_key in drop_pkgs:
+        pdata_auto = drop_pkgs.get(auto_key)
+        if isinstance(pdata_auto, dict) and not _drop_pkg_has_table_entries(pdata_auto):
+            rnd_payload = _build_auto_expand_drop_package(items_map, pdata_auto, auto_id)
+            rnd_path = drop_dir / f"{auto_id}.tres"
+            if _write_drop_package_data_tres(rnd_path, auto_id, rnd_payload):
+                updated += 1
+                n_ent = len(rnd_payload.get("entries", []))
+                print(f"[SYNC] {rnd_path.relative_to(repo_root).as_posix()} (package_id={auto_id} 全物品池 {n_ent} 条)")
 
     print(f"[DONE] synced item .tres from item_db.json. checked={checked}, updated={updated}")
     return 0

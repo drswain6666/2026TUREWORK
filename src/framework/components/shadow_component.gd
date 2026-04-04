@@ -13,6 +13,7 @@ extends Node2D
 	set(v):
 		enabled = v
 		if is_inside_tree():
+			set_process(enabled)
 			if enabled and _shadow_sprite == null:
 				_request_shadow_rebuild()
 			else:
@@ -45,13 +46,28 @@ extends Node2D
 ## 手动指定物理形状 (可选，如果不指定则自动寻找)
 @export var target_shape: CollisionShape2D
 
+@export_group("与图标脚底对齐")
+## 为 true 时：影子落点的 **Y** 与 [Sprite2D] 贴图底部对齐，**X** 仍用拾取碰撞底部中心。拾取 [Area2D] 常比像素图标大很多，否则影子会落到很远的「地面」上，看起来像悬空。
+@export var align_feet_to_sprite: bool = false
+@export_node_path("Sprite2D") var feet_reference_sprite: NodePath = ^"../Sprite2D"
+
 var _shadow_sprite: Sprite2D
 var _setup_shadow_queued: bool = false
+var _tracked_shape: CollisionShape2D = null
 
 func _ready() -> void:
+	set_process(enabled)
 	if not enabled: return
 	# 延时执行，确保父节点的物理形状已初始化
 	_request_shadow_rebuild()
+
+
+func _process(_delta: float) -> void:
+	if not enabled:
+		return
+	if _shadow_sprite == null or not is_instance_valid(_shadow_sprite):
+		return
+	_update_shadow_position()
 
 
 func _request_shadow_rebuild() -> void:
@@ -64,13 +80,22 @@ func _update_visibility() -> void:
 	if _shadow_sprite:
 		_shadow_sprite.visible = enabled
 
+## 供外部在父节点缩放/位姿稳定后强制重建阴影（例如 [DroppedItemEntity] 抛物落地后），使与编辑器子场景预览一致。
+func refresh_shadow() -> void:
+	if not enabled:
+		return
+	_refresh()
+
+
 func _refresh() -> void:
 	## 勿要求 _shadow_sprite 已存在：编辑器里改导出项时，deferred 的首次生成可能尚未执行，否则会永远不再生成。
 	if not is_inside_tree():
 		return
 	if not enabled:
+		set_process(false)
 		_free_shadow_visual()
 		return
+	set_process(true)
 	_request_shadow_rebuild()
 
 
@@ -115,6 +140,7 @@ func _setup_shadow() -> void:
 	
 	# 1. 获取物理数据作为参考标准
 	var shape_node: CollisionShape2D = _resolve_target_collision_shape()
+	_tracked_shape = shape_node
 	
 	# 如果找不到物理形状，给一个默认大小
 	var shape_rect = Rect2(-10, -5, 20, 10)
@@ -150,21 +176,9 @@ func _setup_shadow() -> void:
 	_shadow_sprite.texture = tex
 	_shadow_sprite.texture_filter = TextureFilter.TEXTURE_FILTER_NEAREST
 	
-	# 6. 计算最终位置
-	# 如果找到了物理形状，我们需要计算相对于组件自身的位置偏移
-	# 假设组件挂在 Entity 原点，PhysicsCollision 也有偏移
-	
-	var align_pos = Vector2.ZERO
-	if shape_node:
-		# 底部中心在「碰撞形状父节点」本地坐标中，再转换到本 ShadowComponent 的本地坐标（避免误用 Interactable 等子树时坐标系错乱）。
-		var bottom_in_shape_parent: Vector2 = shape_rect.position + Vector2(shape_rect.size.x / 2.0, shape_rect.size.y)
-		var shape_parent: Node2D = shape_node.get_parent() as Node2D
-		if shape_parent and is_inside_tree():
-			align_pos = to_local(shape_parent.to_global(bottom_in_shape_parent))
-		else:
-			align_pos = bottom_in_shape_parent
-	else:
-		align_pos = Vector2(0, 5)
+	# 6. 计算最终位置（可对齐 Sprite 脚底，见 [member align_feet_to_sprite]）
+	var pt_parent: Vector2 = _resolve_align_point_in_item_root(shape_node, shape_rect)
+	var align_pos: Vector2 = get_transform().affine_inverse() * pt_parent
 
 	align_pos += extra_shadow_offset
 	# 浮空：在组件局部 Y 轴再下移，并参与缩小/变淡（见上文尺寸与 modulate）
@@ -177,6 +191,64 @@ func _setup_shadow() -> void:
 	_shadow_sprite.z_index = -1 # 保证在脚下
 	
 	add_child(_shadow_sprite)
+	# 地面掉落物根节点整体平移时，阴影与 PickupArea 的相对位置不变，无需每帧 to_global/to_local。
+	if get_parent() is DroppedItemEntity:
+		set_process(false)
+
+
+func _update_shadow_position() -> void:
+	var shape_node: CollisionShape2D = _tracked_shape
+	if shape_node == null or not is_instance_valid(shape_node):
+		shape_node = _resolve_target_collision_shape()
+		_tracked_shape = shape_node
+	var shape_rect := Rect2(-10, -5, 20, 10)
+	if shape_node:
+		shape_rect = _get_shape_rect(shape_node)
+	_shadow_sprite.position = _compute_shadow_local_position(shape_node, shape_rect)
+
+
+func _sprite_bottom_offset_local(sp: Sprite2D) -> Vector2:
+	if sp.texture == null:
+		return Vector2.ZERO
+	var h: float = float(sp.texture.get_height())
+	if sp.region_enabled:
+		h = sp.region_rect.size.y
+	var half_h: float = h * 0.5 * abs(sp.scale.y)
+	return Vector2(0.0, half_h)
+
+
+## 在 [ShadowComponent] 的父节点（如掉落物根）局部空间中的落点：优先 [member align_feet_to_sprite]，否则碰撞形状底部中心。
+func _resolve_align_point_in_item_root(shape_node: CollisionShape2D, shape_rect: Rect2) -> Vector2:
+	var item_root: Node2D = get_parent() as Node2D
+	if item_root == null:
+		return Vector2.ZERO
+	if align_feet_to_sprite:
+		var sp: Sprite2D = get_node_or_null(feet_reference_sprite) as Sprite2D
+		if sp != null and sp.texture != null:
+			var feet: Vector2 = sp.get_transform() * _sprite_bottom_offset_local(sp)
+			if shape_node != null:
+				var bottom_shape: Vector2 = shape_rect.position + Vector2(shape_rect.size.x * 0.5, shape_rect.size.y)
+				var pickup: Node2D = shape_node.get_parent() as Node2D
+				if pickup != null:
+					var ground_x: Vector2 = pickup.get_transform() * bottom_shape
+					return Vector2(ground_x.x, feet.y)
+			return feet
+	if shape_node != null:
+		var bottom_in_shape_parent: Vector2 = shape_rect.position + Vector2(shape_rect.size.x * 0.5, shape_rect.size.y)
+		var pickup2: Node2D = shape_node.get_parent() as Node2D
+		if pickup2 != null and pickup2.get_parent() == item_root:
+			return pickup2.get_transform() * bottom_in_shape_parent
+		if pickup2 != null and is_inside_tree():
+			return item_root.to_local(pickup2.to_global(bottom_in_shape_parent))
+	return Vector2(0.0, 5.0)
+
+
+func _compute_shadow_local_position(shape_node: CollisionShape2D, shape_rect: Rect2) -> Vector2:
+	var pt_item: Vector2 = _resolve_align_point_in_item_root(shape_node, shape_rect)
+	var align_pos: Vector2 = get_transform().affine_inverse() * pt_item
+	align_pos += extra_shadow_offset
+	align_pos.y += height_offset
+	return align_pos
 
 ## 辅助：生成像素椭圆纹理
 func _generate_pixel_shadow_texture(w: int, h: int) -> ImageTexture:

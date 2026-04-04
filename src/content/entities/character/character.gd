@@ -28,18 +28,12 @@ func _setup_collision_identity() -> void:
 	collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_CHARACTER)
 	
 	# 英雄需要被墙(1)阻挡，且被怪物(4)阻挡防止穿体
-	collision_mask = CollisionConfig.mask([
-		CollisionConfig.LAYER_WORLD,
-		CollisionConfig.LAYER_ENEMY
-	])
+	collision_mask = CollisionConfig.get_character_body_mask()
 	
 	# 英雄的传感器视力：看敌军(4)和交互物(6)
 	var sensor = get_component(SensorComponent)
 	if sensor:
-		sensor.collision_mask = CollisionConfig.mask([
-			CollisionConfig.LAYER_ENEMY,
-			CollisionConfig.LAYER_INTERACTABLE
-		])
+		sensor.collision_mask = CollisionConfig.get_character_interaction_mask()
 
 	if not CombatEventBus.play_cast_ability.is_connected(_handle_ability):
 		CombatEventBus.play_cast_ability.connect(_handle_ability)

@@ -1,0 +1,14 @@
+[
+  {
+    "package_id": 401011,
+    "package_name": "40101·测试固定掉落",
+    "package_type": 0,
+    "package_total_weight": 0
+  },
+  {
+    "package_id": 401022,
+    "package_name": "40102·测试随机掉落(全物品池)",
+    "package_type": 1,
+    "package_total_weight": 100
+  }
+]

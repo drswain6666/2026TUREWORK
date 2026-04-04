@@ -69,6 +69,12 @@ func mark_perception_dirty() -> void:
 		call_deferred("_scan_existing_areas")
 
 
+func clear_perception_cache() -> void:
+	_in_range_entities.clear()
+	_nearest_enemy_cache = null
+	_nearest_cache_dirty = true
+
+
 func _scan_existing_areas() -> void:
 	if not monitoring:
 		return

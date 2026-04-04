@@ -17,6 +17,7 @@ var _screen_transition: ColorRect = null
 var _battle_hud: BattleHUD = null
 var _level_manager: Node = null
 var _entity_layer: Node2D = null
+var _chest_level_manager: Node = null
 
 const DEFAULT_HERO_ID: String = "garen"
 
@@ -61,6 +62,14 @@ func get_level_manager() -> Node:
 
 func set_entity_layer(entity_layer: Node2D) -> void:
 	_entity_layer = entity_layer
+
+
+func set_chest_level_manager(manager: Node) -> void:
+	_chest_level_manager = manager
+
+
+func get_chest_level_manager() -> Node:
+	return _chest_level_manager
 
 
 func set_current_character(character: Node) -> void:

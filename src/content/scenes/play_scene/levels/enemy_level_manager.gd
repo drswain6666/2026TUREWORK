@@ -5,6 +5,7 @@ extends Node
 signal wave_started(wave_index: int)
 signal wave_ended(wave_index: int)
 signal wave_timer_updated(wave_index: int, remaining_seconds: float)
+signal enemy_defeated(entity: Node)
 @warning_ignore("unused_signal")
 signal next_wave_confirmation_requested(next_wave_index: int)
 signal all_waves_finished()
@@ -20,6 +21,7 @@ enum ManagerState {
 @export var debug_spawn_logs: bool = false
 @export var reload_level_config_on_start: bool = true
 @export_group("性能")
+@export var max_alive_enemies: int = 100
 @export var spawn_add_child_per_frame: int = 4
 @export var spawn_solver_max_attempts_per_monster: int = 128
 @export var spawn_solver_max_retries_per_attempt: int = 12
@@ -233,6 +235,8 @@ func _on_spawn_timer_timeout() -> void:
 		return
 	if not level_config or _level_progression == null:
 		return
+	if _has_reached_alive_enemy_cap():
+		return
 
 	var progress: float = _level_progression.get_progress()
 	var wave: WaveConditionConfig = level_config.select_matching_wave(progress, _map_corruption)
@@ -262,12 +266,43 @@ func _on_spawn_timer_timeout() -> void:
 					"monster_level": entry.monster_level,
 				})
 
+	monster_spawn_queue = _clamp_spawn_queue_to_alive_cap(monster_spawn_queue)
+
 	if monster_spawn_queue.is_empty():
 		wave_ended.emit(_current_wave_id)
 		return
 
 	await _execute_spawn_queue(monster_spawn_queue)
 	wave_ended.emit(_current_wave_id)
+
+
+func _has_reached_alive_enemy_cap() -> bool:
+	var alive_cap: int = _get_max_alive_enemy_limit()
+	if alive_cap <= 0:
+		return false
+	return _get_alive_enemy_count() >= alive_cap
+
+
+func _clamp_spawn_queue_to_alive_cap(monster_spawn_queue: Array[Dictionary]) -> Array[Dictionary]:
+	var alive_cap: int = _get_max_alive_enemy_limit()
+	if alive_cap <= 0 or monster_spawn_queue.is_empty():
+		return monster_spawn_queue
+	var remaining_capacity: int = alive_cap - _get_alive_enemy_count()
+	if remaining_capacity <= 0:
+		return []
+	if monster_spawn_queue.size() <= remaining_capacity:
+		return monster_spawn_queue
+
+	var trimmed: Array[Dictionary] = []
+	for i: int in range(remaining_capacity):
+		trimmed.append(monster_spawn_queue[i])
+	return trimmed
+
+
+func _get_max_alive_enemy_limit() -> int:
+	if level_config != null and level_config.has_method("resolve_max_alive_enemies"):
+		return int(level_config.resolve_max_alive_enemies())
+	return max_alive_enemies
 
 
 func _execute_spawn_queue(monster_spawn_queue: Array[Dictionary]) -> void:
@@ -323,8 +358,6 @@ func _execute_spawn_queue(monster_spawn_queue: Array[Dictionary]) -> void:
 
 	var resolved_positions: Array[Vector2] = []
 	resolved_positions.assign(final_positions)
-
-	_enforce_screen_limit_before_spawn(resolved_positions.size())
 
 	await _warning_renderer.show_warning(resolved_positions, warning_seconds)
 	if _state != ManagerState.RUNNING:
@@ -401,6 +434,7 @@ func _read_corruption_from_enemy_node(node: Node) -> float:
 func _on_enemy_died(entity: Node) -> void:
 	if not is_instance_valid(entity):
 		return
+	enemy_defeated.emit(entity)
 	var c: float = _read_corruption_from_enemy_node(entity)
 	if c > 0.0:
 		_map_corruption = maxf(0.0, _map_corruption - c)
@@ -444,6 +478,10 @@ func _get_alive_enemies_sorted() -> Array[Node]:
 	if _alive_enemy_cache.is_empty():
 		_rebuild_alive_enemy_cache_from_group()
 	return _alive_enemy_cache
+
+
+func _get_alive_enemy_count() -> int:
+	return _get_alive_enemies_sorted().size()
 
 
 func _sort_enemy_by_spawn_serial(a: Node, b: Node) -> bool:

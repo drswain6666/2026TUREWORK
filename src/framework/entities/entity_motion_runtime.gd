@@ -5,6 +5,7 @@ class_name EntityMotionRuntime
 extends RefCounted
 
 const _EntityKnockbackMotionScript = preload("res://src/framework/entities/entity_knockback_motion.gd")
+const IDLE_VELOCITY_ZERO_THRESHOLD: float = 0.1
 
 
 static func knockback_passes_through_world(entity: Entity) -> bool:
@@ -19,7 +20,21 @@ static func get_physics_mask_for_movement(entity: Entity) -> int:
 		if knockback_passes_through_world(entity):
 			return entity.collision_mask
 		return CollisionConfig.mask([CollisionConfig.LAYER_WORLD])
+	if entity is Enemy:
+		var enemy: Enemy = entity as Enemy
+		if enemy != null and enemy.is_flying_enemy():
+			return entity.collision_mask & ~CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
+		return entity.collision_mask & ~CollisionConfig.get_all_enemy_body_mask()
 	return entity.collision_mask
+
+
+static func _should_skip_motion_step(entity: Entity) -> bool:
+	if entity.knockback_velocity.length() > entity.KNOCKBACK_VELOCITY_ZERO_THRESHOLD:
+		return false
+	if entity.velocity.length() > IDLE_VELOCITY_ZERO_THRESHOLD:
+		return false
+	entity.velocity = Vector2.ZERO
+	return true
 
 
 static func physics_process(entity: Entity, delta: float) -> void:
@@ -28,11 +43,18 @@ static func physics_process(entity: Entity, delta: float) -> void:
 
 	if entity.stun_timer > 0:
 		entity.stun_timer -= delta
+	if entity.is_motion_frozen() and entity.knockback_velocity.length() <= entity.KNOCKBACK_VELOCITY_ZERO_THRESHOLD:
+		entity.velocity = Vector2.ZERO
+		return
 
 	var saved_collision_mask: int = entity.collision_mask
 	entity.collision_mask = get_physics_mask_for_movement(entity)
 
 	_EntityKnockbackMotionScript.integrate(entity, delta)
+	if _should_skip_motion_step(entity):
+		entity.collision_mask = saved_collision_mask
+		return
+
 	entity.move_and_slide()
 
 	entity.collision_mask = saved_collision_mask

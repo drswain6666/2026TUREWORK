@@ -6,6 +6,28 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
+## 与 level_performance_defaults.xlsx / LevelPerformanceDefaultsRow 一致；回写时写入该表而非 level_base
+PERFORMANCE_SYNC_KEYS: tuple[str, ...] = (
+    "max_alive_enemies",
+    "max_active_enemies",
+    "inactive_enemy_interval",
+    "enemy_near_radius",
+    "enemy_medium_radius",
+    "enemy_near_interval",
+    "enemy_medium_interval",
+    "enemy_far_interval",
+    "enemy_crowd_collision_radius",
+    "enemy_visual_range_margin",
+    "enemy_full_detail_radius",
+    "enemy_max_full_detail_visible",
+    "enemy_max_medium_detail_visible",
+    "enemy_max_collision_visible",
+    "enemy_visual_medium_interval",
+    "enemy_visual_crowd_interval",
+    "freeze_inactive_enemy_motion",
+    "disable_inactive_enemy_sensor",
+)
+
 
 def _pick(text: str, pattern: str, default: str = "") -> str:
     m = re.search(pattern, text, re.MULTILINE)
@@ -27,6 +49,17 @@ def _safe_int(value: object, default: int = 0) -> int:
         return int(float(value))
     except Exception:
         return default
+
+
+def _safe_bool(value: str, default: bool = False) -> bool:
+    text = str(value).strip().lower()
+    if text == "":
+        return default
+    if text in ("1", "true", "yes", "y", "on"):
+        return True
+    if text in ("0", "false", "no", "n", "off"):
+        return False
+    return default
 
 
 def _header_map(ws) -> dict[str, int]:
@@ -84,6 +117,57 @@ def _parse_resource_section(text: str) -> dict[str, object]:
         "x_max": _safe_float(_pick(block, r"x_max\s*=\s*([-\d.]+)", "500"), 500.0),
         "y_min": _safe_float(_pick(block, r"y_min\s*=\s*([-\d.]+)", "-500"), -500.0),
         "y_max": _safe_float(_pick(block, r"y_max\s*=\s*([-\d.]+)", "500"), 500.0),
+        "max_alive_enemies": _safe_int(_pick(block, r"max_alive_enemies\s*=\s*([-\d.]+)", "100"), 100),
+        "max_active_enemies": _safe_int(_pick(block, r"max_active_enemies\s*=\s*([-\d.]+)", "60"), 60),
+        "inactive_enemy_interval": _safe_int(_pick(block, r"inactive_enemy_interval\s*=\s*([-\d.]+)", "24"), 24),
+        "enemy_near_radius": _safe_float(_pick(block, r"enemy_near_radius\s*=\s*([-\d.eE+]+)", "500"), 500.0),
+        "enemy_medium_radius": _safe_float(
+            _pick(block, r"enemy_medium_radius\s*=\s*([-\d.eE+]+)", "1200"),
+            1200.0,
+        ),
+        "enemy_near_interval": _safe_int(_pick(block, r"enemy_near_interval\s*=\s*([-\d.]+)", "1"), 1),
+        "enemy_medium_interval": _safe_int(_pick(block, r"enemy_medium_interval\s*=\s*([-\d.]+)", "4"), 4),
+        "enemy_far_interval": _safe_int(_pick(block, r"enemy_far_interval\s*=\s*([-\d.]+)", "16"), 16),
+        "enemy_crowd_collision_radius": _safe_float(
+            _pick(block, r"enemy_crowd_collision_radius\s*=\s*([-\d.eE+]+)", "260"),
+            260.0,
+        ),
+        "enemy_visual_range_margin": _safe_float(
+            _pick(block, r"enemy_visual_range_margin\s*=\s*([-\d.eE+]+)", "96"),
+            96.0,
+        ),
+        "enemy_full_detail_radius": _safe_float(
+            _pick(block, r"enemy_full_detail_radius\s*=\s*([-\d.eE+]+)", "200"),
+            200.0,
+        ),
+        "enemy_max_full_detail_visible": _safe_int(
+            _pick(block, r"enemy_max_full_detail_visible\s*=\s*([-\d.]+)", "12"),
+            12,
+        ),
+        "enemy_max_medium_detail_visible": _safe_int(
+            _pick(block, r"enemy_max_medium_detail_visible\s*=\s*([-\d.]+)", "24"),
+            24,
+        ),
+        "enemy_max_collision_visible": _safe_int(
+            _pick(block, r"enemy_max_collision_visible\s*=\s*([-\d.]+)", "8"),
+            8,
+        ),
+        "enemy_visual_medium_interval": _safe_int(
+            _pick(block, r"enemy_visual_medium_interval\s*=\s*([-\d.]+)", "2"),
+            2,
+        ),
+        "enemy_visual_crowd_interval": _safe_int(
+            _pick(block, r"enemy_visual_crowd_interval\s*=\s*([-\d.]+)", "6"),
+            6,
+        ),
+        "freeze_inactive_enemy_motion": _safe_bool(
+            _pick(block, r"freeze_inactive_enemy_motion\s*=\s*(true|false)", "true"),
+            True,
+        ),
+        "disable_inactive_enemy_sensor": _safe_bool(
+            _pick(block, r"disable_inactive_enemy_sensor\s*=\s*(true|false)", "true"),
+            True,
+        ),
     }
 
 
@@ -335,6 +419,7 @@ def sync_level_pipeline_v2_from_tres(repo_root: Path) -> int:
     ]
     touch_count = 0
     base_dirty = False
+    perf_master: dict[str, object] | None = None
 
     for level_id, cfg_path in level_jobs:
         text = cfg_path.read_text(encoding="utf-8", errors="ignore")
@@ -351,6 +436,17 @@ def sync_level_pipeline_v2_from_tres(repo_root: Path) -> int:
             continue
 
         res = parsed["resource"]
+        perf_slice = {k: res[k] for k in PERFORMANCE_SYNC_KEYS if k in res}
+        if perf_master is None:
+            perf_master = perf_slice
+        else:
+            for pk, pv in perf_slice.items():
+                if pk in perf_master and perf_master[pk] != pv:
+                    print(
+                        f"[WARN] level {level_id} performance field {pk}={pv!r} differs from first level "
+                        f"({perf_master[pk]!r}); Excel 将保留首个关卡的性能参数"
+                    )
+
         for key in base_keys:
             if key not in base_cols or key not in res:
                 continue
@@ -454,6 +550,32 @@ def sync_level_pipeline_v2_from_tres(repo_root: Path) -> int:
                 wb_sp.save(spawn_path)
                 touch_count += 1
             wb_sp.close()
+
+    perf_path = levels_dir / "level_performance_defaults.xlsx"
+    if perf_master is not None and perf_path.is_file():
+        wb_perf = load_workbook(perf_path)
+        ws_perf = wb_perf.active
+        pcols = _header_map(ws_perf)
+        prow = 5
+        perf_row_dirty = False
+        if "config_key" in pcols:
+            cell_ck = ws_perf.cell(row=prow, column=pcols["config_key"])
+            if cell_ck.value is None or str(cell_ck.value).strip() == "":
+                cell_ck.value = "default"
+                perf_row_dirty = True
+        for key in PERFORMANCE_SYNC_KEYS:
+            if key not in pcols or key not in perf_master:
+                continue
+            c = ws_perf.cell(row=prow, column=pcols[key])
+            if c.value != perf_master[key]:
+                c.value = perf_master[key]
+                perf_row_dirty = True
+        if perf_row_dirty:
+            wb_perf.save(perf_path)
+            touch_count += 1
+        wb_perf.close()
+    elif perf_master is not None:
+        print("[WARN] level_performance_defaults.xlsx 不存在，已跳过将性能参数写回 Excel")
 
     if base_dirty:
         wb_base.save(level_base_path)

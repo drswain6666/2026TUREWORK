@@ -1,4 +1,4 @@
-﻿## Item stats repository.
+## Item stats repository.
 ##
 ## Runtime authority is the explicit ItemRuntimeCatalog plus the referenced
 ## item/equipment/consumable `.tres` resources.
@@ -9,8 +9,12 @@ const EQUIPMENT_DATA_SCRIPT: Script = preload("res://src/framework/items/equipme
 const CONSUMABLE_DATA_SCRIPT: Script = preload("res://src/framework/items/consumable_data.gd")
 const _ITEM_CATALOG_SCRIPT: Script = preload("res://src/framework/stats/item_runtime_catalog.gd")
 const _ITEM_ENTRY_SCRIPT: Script = preload("res://src/framework/stats/item_runtime_entry.gd")
+const _DROP_PACKAGE_SCRIPT: Script = preload("res://src/framework/items/drop_package_data.gd")
+const _MONSTER_DROP_CATALOG_SCRIPT: Script = preload("res://src/framework/stats/monster_drop_catalog.gd")
+const _MONSTER_DROP_LINK_SCRIPT: Script = preload("res://src/framework/stats/monster_drop_link_entry.gd")
 
 const ITEM_CATALOG_PATH: String = "res://resources/stats/items/item_runtime_catalog.tres"
+const MONSTER_DROP_CATALOG_PATH: String = "res://resources/stats/enemies/monster_drop_catalog.tres"
 const WORLD_DROP_CONFIG_PATH: String = "res://resources/stats/world_drop_config.tres"
 const _WORLD_DROP_SCRIPT: Script = preload("res://src/framework/stats/world_drop_config.gd")
 const _FALLBACK_DROP_SCATTER_ATTEMPTS: int = 8
@@ -26,6 +30,8 @@ var _world_drop_radius_min: float = _FALLBACK_DROP_RADIUS_MIN
 var _world_drop_radius_max: float = _FALLBACK_DROP_RADIUS_MAX
 var _world_drop_clearance_radius: float = _FALLBACK_DROP_CLEARANCE_RADIUS
 var _items_catalog_accessible: bool = false
+var _drop_package_cache: Dictionary = {}
+var _monster_to_packages: Dictionary = {}
 
 
 func _ready() -> void:
@@ -63,6 +69,8 @@ func reload() -> void:
 	_item_cache.clear()
 	_equipment_cache.clear()
 	_consumable_cache.clear()
+	_drop_package_cache.clear()
+	_monster_to_packages.clear()
 	_world_drop_scatter_attempts = _FALLBACK_DROP_SCATTER_ATTEMPTS
 	_world_drop_radius_min = _FALLBACK_DROP_RADIUS_MIN
 	_world_drop_radius_max = _FALLBACK_DROP_RADIUS_MAX
@@ -72,12 +80,14 @@ func reload() -> void:
 	if not ResourceLoader.exists(ITEM_CATALOG_PATH):
 		push_warning("[ItemRepository] Missing ItemRuntimeCatalog: %s" % ITEM_CATALOG_PATH)
 		_load_world_drop_config(WORLD_DROP_CONFIG_PATH)
+		_load_drop_system()
 		return
 
 	var catalog: Resource = load(ITEM_CATALOG_PATH) as Resource
 	if catalog == null or catalog.get_script() != _ITEM_CATALOG_SCRIPT:
 		push_warning("[ItemRepository] Invalid ItemRuntimeCatalog: %s" % ITEM_CATALOG_PATH)
 		_load_world_drop_config(WORLD_DROP_CONFIG_PATH)
+		_load_drop_system()
 		return
 
 	var world_drop_config_path: String = String(catalog.get("world_drop_config_path")).strip_edges()
@@ -88,6 +98,60 @@ func reload() -> void:
 	_load_catalog_entries(catalog.get("equipment_entries"), EQUIPMENT_DATA_SCRIPT, _equipment_cache, "EquipmentData")
 	_load_catalog_entries(catalog.get("consumable_entries"), CONSUMABLE_DATA_SCRIPT, _consumable_cache, "ConsumableData")
 	_items_catalog_accessible = true
+	_load_drop_system()
+
+
+func get_drop_package_data(package_id: int) -> Resource:
+	return _drop_package_cache.get(package_id, null) as Resource
+
+
+func get_drop_package_ids_for_monster(monster_id: int) -> PackedInt32Array:
+	var out: PackedInt32Array = PackedInt32Array()
+	var raw: Variant = _monster_to_packages.get(monster_id)
+	if raw is Array:
+		for x: Variant in raw as Array:
+			var pid: int = int(x)
+			if pid > 0:
+				out.append(pid)
+	return out
+
+
+func _load_drop_system() -> void:
+	var drop_dir_path: String = "res://resources/stats/items/drop_packages"
+	var da: DirAccess = DirAccess.open(drop_dir_path)
+	if da:
+		da.list_dir_begin()
+		var fn: String = da.get_next()
+		while fn != "":
+			if not da.current_is_dir() and fn.ends_with(".tres"):
+				var full: String = drop_dir_path + "/" + fn
+				var res: Resource = load(full) as Resource
+				if res != null and res.get_script() == _DROP_PACKAGE_SCRIPT:
+					var pid: int = int(res.get("package_id"))
+					if pid > 0:
+						_drop_package_cache[pid] = res
+			fn = da.get_next()
+	if not ResourceLoader.exists(MONSTER_DROP_CATALOG_PATH):
+		return
+	var cat: Resource = load(MONSTER_DROP_CATALOG_PATH) as Resource
+	if cat == null or cat.get_script() != _MONSTER_DROP_CATALOG_SCRIPT:
+		return
+	var ents: Variant = cat.get("entries")
+	if not (ents is Array):
+		return
+	for e: Variant in ents as Array:
+		if e == null or not (e is Resource):
+			continue
+		var er: Resource = e as Resource
+		if er.get_script() != _MONSTER_DROP_LINK_SCRIPT:
+			continue
+		var mid: int = int(er.get("monster_id"))
+		var pkg: int = int(er.get("package_id"))
+		if mid <= 0 or pkg <= 0:
+			continue
+		if not _monster_to_packages.has(mid):
+			_monster_to_packages[mid] = []
+		(_monster_to_packages[mid] as Array).append(pkg)
 
 
 func has_item(item_id: StringName) -> bool:

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MonsterDropCatalog" format=3]
+
+[ext_resource type="Script" path="res://src/framework/stats/monster_drop_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://src/framework/stats/monster_drop_link_entry.gd" id="2_lnk"]
+
+[sub_resource type="Resource" id="mdl_0"]
+script = ExtResource("2_lnk")
+monster_id = 40101
+package_id = 401011
+
+[sub_resource type="Resource" id="mdl_1"]
+script = ExtResource("2_lnk")
+monster_id = 40102
+package_id = 401022
+
+[resource]
+script = ExtResource("1_cat")
+entries = Array[Resource]([SubResource("mdl_0"), SubResource("mdl_1")])

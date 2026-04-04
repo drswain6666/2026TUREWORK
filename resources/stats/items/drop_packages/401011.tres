@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DropPackageData" format=3]
+
+[ext_resource type="Script" path="res://src/framework/items/drop_package_data.gd" id="1_pkg"]
+[ext_resource type="Script" path="res://src/framework/items/drop_package_entry_data.gd" id="2_ent"]
+
+[sub_resource type="Resource" id="de_0"]
+script = ExtResource("2_ent")
+item_id = &"2001"
+min_count = 1
+max_count = 2
+weight = 1
+
+[sub_resource type="Resource" id="de_1"]
+script = ExtResource("2_ent")
+item_id = &"2002"
+min_count = 1
+max_count = 1
+weight = 1
+
+[resource]
+script = ExtResource("1_pkg")
+package_id = 401011
+package_name = "40101·测试固定掉落"
+package_type = 0
+package_total_weight = 0
+entries = Array[Resource]([SubResource("de_0"), SubResource("de_1")])

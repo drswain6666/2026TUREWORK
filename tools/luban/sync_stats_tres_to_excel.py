@@ -1,7 +1,13 @@
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
+
+## 保证可导入同目录模块（PYTHONSAFEPATH/-P 时脚本目录可能不在 sys.path）。
+_luban_dir = str(Path(__file__).resolve().parent)
+if _luban_dir not in sys.path:
+    sys.path.insert(0, _luban_dir)
 
 from openpyxl import load_workbook
 

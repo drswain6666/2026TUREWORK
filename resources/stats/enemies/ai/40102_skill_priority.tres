@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="EnemySkillPriorityProfile" format=3]
+
+[ext_resource type="Script" uid="uid://dr5jgxv5uit26" path="res://src/framework/entities/enemy_ai/enemy_skill_priority_profile.gd" id="1_profile"]
+[ext_resource type="Script" uid="uid://djqhf57lt8emw" path="res://src/framework/entities/enemy_ai/enemy_skill_priority_entry.gd" id="2_entry"]
+
+[resource]
+script = ExtResource("1_profile")
+monster_id = 40102
+entries = []

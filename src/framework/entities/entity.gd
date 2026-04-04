@@ -89,6 +89,7 @@ var current_level: int = 1
 var max_level: int = 1
 var current_exp: int = 0
 var required_exp: int = 0
+var _motion_frozen: bool = false
 
 ## 通用组件获取方法
 func get_component(component_type) -> Node:
@@ -175,6 +176,22 @@ func is_moving_for_visual() -> bool:
 	return velocity.length() > VISUAL_MOVE_SPEED_THRESHOLD
 
 
+func set_motion_frozen(enabled: bool) -> void:
+	if _motion_frozen == enabled:
+		return
+	_motion_frozen = enabled
+	if not enabled:
+		return
+	velocity = Vector2.ZERO
+	var mover: MoverComponent = get_component(MoverComponent) as MoverComponent
+	if mover != null:
+		mover.stop()
+
+
+func is_motion_frozen() -> bool:
+	return _motion_frozen
+
+
 # 向后兼容的存取器
 var current_health: float:
 	get: 
@@ -201,7 +218,12 @@ signal attack_landed(target: Node) # 由 Hitbox 等外部 emit
 
 
 func _static_analysis_anchor() -> void:
-	var _lifecycle_refs: Array[Variant] = [_last_damage_source, _last_damage_skill_id, died]
+	var _lifecycle_refs: Array[Variant] = [
+		_last_damage_source,
+		_last_damage_skill_id,
+		died,
+		_motion_frozen,
+	]
 
 func _ready() -> void:
 	# MOBA 2D 设置：启用 Top-Down 模式（不考虑重力）

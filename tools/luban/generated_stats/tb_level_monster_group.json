@@ -1,61 +1,5 @@
 [
   {
-    "group_id": 55001,
-    "entry_id": 1,
-    "monster_id": 40001,
-    "monster_level": 1,
-    "spawn_count": 2
-  },
-  {
-    "group_id": 55002,
-    "entry_id": 1,
-    "monster_id": 40002,
-    "monster_level": 1,
-    "spawn_count": 2
-  },
-  {
-    "group_id": 55003,
-    "entry_id": 1,
-    "monster_id": 40003,
-    "monster_level": 1,
-    "spawn_count": 2
-  },
-  {
-    "group_id": 55004,
-    "entry_id": 1,
-    "monster_id": 40004,
-    "monster_level": 1,
-    "spawn_count": 2
-  },
-  {
-    "group_id": 55005,
-    "entry_id": 1,
-    "monster_id": 40005,
-    "monster_level": 1,
-    "spawn_count": 2
-  },
-  {
-    "group_id": 55006,
-    "entry_id": 1,
-    "monster_id": 40006,
-    "monster_level": 1,
-    "spawn_count": 2
-  },
-  {
-    "group_id": 55007,
-    "entry_id": 1,
-    "monster_id": 40007,
-    "monster_level": 1,
-    "spawn_count": 2
-  },
-  {
-    "group_id": 55008,
-    "entry_id": 1,
-    "monster_id": 40008,
-    "monster_level": 1,
-    "spawn_count": 2
-  },
-  {
     "group_id": 55211,
     "entry_id": 1,
     "monster_id": 40001,
@@ -94,6 +38,55 @@
     "group_id": 55223,
     "entry_id": 1,
     "monster_id": 40007,
+    "monster_level": 1,
+    "spawn_count": 2
+  },
+  {
+    "group_id": 55101,
+    "entry_id": 1,
+    "monster_id": 40001,
+    "monster_level": 1,
+    "spawn_count": 2
+  },
+  {
+    "group_id": 55102,
+    "entry_id": 1,
+    "monster_id": 40004,
+    "monster_level": 1,
+    "spawn_count": 2
+  },
+  {
+    "group_id": 55103,
+    "entry_id": 1,
+    "monster_id": 40005,
+    "monster_level": 1,
+    "spawn_count": 2
+  },
+  {
+    "group_id": 55104,
+    "entry_id": 1,
+    "monster_id": 40006,
+    "monster_level": 1,
+    "spawn_count": 2
+  },
+  {
+    "group_id": 55104,
+    "entry_id": 2,
+    "monster_id": 40007,
+    "monster_level": 1,
+    "spawn_count": 2
+  },
+  {
+    "group_id": 55105,
+    "entry_id": 1,
+    "monster_id": 40008,
+    "monster_level": 1,
+    "spawn_count": 2
+  },
+  {
+    "group_id": 55105,
+    "entry_id": 2,
+    "monster_id": 40002,
     "monster_level": 1,
     "spawn_count": 2
   }

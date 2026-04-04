@@ -13,10 +13,19 @@ static func begin_level(scene: PlayScene) -> void:
 	if level_manager:
 		if level_manager.has_method("set_level_progression"):
 			level_manager.set_level_progression(progression)
+		var lc: Resource = level_manager.level_config if "level_config" in level_manager else null
+		## 关卡 50001：测试用离散进度 1→2→3 与感染度分带；与 tables/levels 中 wave 区间一致
+		if lc != null and str(lc.resource_path).ends_with("50001.tres"):
+			progression.set_progress(1.0)
 		bind_level_manager_signals(scene)
 		var started: bool = level_manager.start_level()
 		if not started:
 			push_warning("[PlayScene] Failed to start level manager")
+		var chest_mgr: Node = scene.get_chest_level_manager()
+		var entity_layer: Node2D = scene.get_entity_layer_for_world_items()
+		if chest_mgr and entity_layer and chest_mgr.has_method("start_for_level") and lc != null:
+			if lc is LevelConfig:
+				chest_mgr.call("start_for_level", lc as LevelConfig, entity_layer)
 	else:
 		push_warning("[PlayScene] Missing EnemyLevelManager node")
 	if is_instance_valid(GameFlow):
@@ -24,6 +33,9 @@ static func begin_level(scene: PlayScene) -> void:
 
 
 static func handle_level_fail(scene: PlayScene, _character: Entity) -> void:
+	var ch: Node = scene.get_chest_level_manager()
+	if ch and ch.has_method("stop"):
+		ch.call("stop")
 	scene.set_level_ended(true)
 	var battle_hud: BattleHUD = scene.get_battle_hud()
 	if battle_hud:
@@ -37,6 +49,9 @@ static func handle_level_fail(scene: PlayScene, _character: Entity) -> void:
 static func handle_level_win(scene: PlayScene) -> void:
 	if scene.is_level_ended():
 		return
+	var ch2: Node = scene.get_chest_level_manager()
+	if ch2 and ch2.has_method("stop"):
+		ch2.call("stop")
 	scene.set_level_ended(true)
 	var battle_hud: BattleHUD = scene.get_battle_hud()
 	if battle_hud:

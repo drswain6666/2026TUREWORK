@@ -798,6 +798,53 @@ def _sync_enemy_skill_priority_tres_files(repo_root: Path, enemies_db: dict) -> 
     return updated
 
 
+def _sync_monster_drop_catalog(repo_root: Path, enemies_db: dict) -> bool:
+    raw = enemies_db.get("monster_drop_packages")
+    if not isinstance(raw, list):
+        raw = []
+    path = repo_root / "resources" / "stats" / "enemies" / "monster_drop_catalog.tres"
+    lines: list[str] = [
+        '[gd_resource type="Resource" script_class="MonsterDropCatalog" format=3]',
+        "",
+        '[ext_resource type="Script" path="res://src/framework/stats/monster_drop_catalog.gd" id="1_cat"]',
+        '[ext_resource type="Script" path="res://src/framework/stats/monster_drop_link_entry.gd" id="2_lnk"]',
+        "",
+    ]
+    sorted_rows = sorted(
+        raw,
+        key=lambda r: (_safe_int(r.get("monster_id", 0), 0), _safe_int(r.get("package_id", 0), 0)),
+    )
+    sub_refs: list[str] = []
+    idx = 0
+    for row in sorted_rows:
+        if not isinstance(row, dict):
+            continue
+        mid = _safe_int(row.get("monster_id", 0), 0)
+        pkg = _safe_int(row.get("package_id", 0), 0)
+        if mid <= 0 or pkg <= 0:
+            continue
+        sub_id = f"mdl_{idx}"
+        idx += 1
+        sub_refs.append(f'SubResource("{sub_id}")')
+        lines.append(f'[sub_resource type="Resource" id="{sub_id}"]')
+        lines.append('script = ExtResource("2_lnk")')
+        lines.append(f"monster_id = {mid}")
+        lines.append(f"package_id = {pkg}")
+        lines.append("")
+    lines.append("[resource]")
+    lines.append('script = ExtResource("1_cat")')
+    inner = ", ".join(sub_refs)
+    lines.append(f"entries = Array[Resource]([{inner}])")
+    lines.append("")
+    new_text = "\n".join(lines)
+    old_text = path.read_text(encoding="utf-8", errors="ignore") if path.exists() else ""
+    if old_text != new_text:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(new_text, encoding="utf-8")
+        return True
+    return False
+
+
 def _ensure_enemy_stats_skill_priority_profile_ref(stats_path: Path, monster_id: int) -> bool:
     if monster_id <= 0:
         return False
@@ -955,6 +1002,8 @@ def main() -> int:
 
     updated = 0
     updated += _sync_enemy_skill_priority_tres_files(repo_root, enemies_db)
+    if _sync_monster_drop_catalog(repo_root, enemies_db):
+        updated += 1
 
     ## 与怪物一致：优先用合并后的 characters_db（与 Luban 导出一致），避免仅读 Excel 时与 JSON 脱节导致 .tres 缺字段。
     ## LevelBaseStatsEntry 脚本默认 speed=300、energy_max=0；子资源若缺显式行，运行时会出现移速过快、蓝量 0/0。
@@ -1049,6 +1098,9 @@ def main() -> int:
     level_pool_entries = levels_db.get("level_monster_pool_entries", [])
     level_groups = levels_db.get("level_monster_groups", [])
     level_spawn_points = levels_db.get("level_spawn_points", [])
+    level_chest_spawn_points = levels_db.get("level_chest_spawn_points", [])
+    level_chest_schedules = levels_db.get("level_chest_schedules", [])
+    level_performance_defaults: dict = levels_db.get("level_performance_defaults") or {}
     use_level_pipeline_v2: bool = bool(level_pool_entries) or (
         bool(level_waves) and "priority" in level_waves[0]
     )
@@ -1068,8 +1120,18 @@ def main() -> int:
             group_ids.discard(0)
             level_group_rows = [g for g in level_groups if int(g.get("group_id", 0)) in group_ids]
             spawn_rows = [s for s in level_spawn_points if int(s.get("level_id", 0)) == level_id_int]
+            chest_spawn_rows = [s for s in level_chest_spawn_points if int(s.get("level_id", 0)) == level_id_int]
+            chest_sched_rows = [s for s in level_chest_schedules if int(s.get("level_id", 0)) == level_id_int]
             if _write_level_tres_pipeline_v2(
-                cfg_path, row, level_wave_rows, level_pool_rows, level_group_rows, spawn_rows
+                cfg_path,
+                row,
+                level_wave_rows,
+                level_pool_rows,
+                level_group_rows,
+                spawn_rows,
+                chest_spawn_rows,
+                chest_sched_rows,
+                performance_defaults=level_performance_defaults if level_performance_defaults else None,
             ):
                 updated += 1
             continue

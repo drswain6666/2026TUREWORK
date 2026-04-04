@@ -9,6 +9,9 @@ const _SELF_BUFF_TARGET_TYPE: int = 0
 
 
 static func get_auto_cast_abilities(controller: AbilityController) -> Array:
+	if controller._enemy_auto_cast_abilities_cache_valid:
+		return controller._enemy_auto_cast_abilities_cache
+
 	var ordered: Array = []
 	var seen: Dictionary = {}
 	var profile: Resource = controller.enemy_skill_priority_profile
@@ -34,7 +37,9 @@ static func get_auto_cast_abilities(controller: AbilityController) -> Array:
 	# 普攻能力常挂在 basic_attack 上而不在槽位；无 profile 或 profile 按 skill_id 引用普攻时必须能解析并参与候选。
 	_append_unique_ability(ordered, seen, controller.basic_attack)
 
-	return ordered
+	controller._enemy_auto_cast_abilities_cache = ordered
+	controller._enemy_auto_cast_abilities_cache_valid = true
+	return controller._enemy_auto_cast_abilities_cache
 
 
 ## 敌人感知半径：profile/槽位技能与普攻中 [AbilityStats.tracking_range] 的最大值。

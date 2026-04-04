@@ -49,6 +49,29 @@ ENEMY_SKILL_PRIORITY_COLUMNS: list[str] = [
     "enabled",
 ]
 
+## 与 stats_schema.xml LevelPerformanceDefaultsRow 一致
+LEVEL_PERFORMANCE_DEFAULTS_COLUMNS: list[str] = [
+    "config_key",
+    "max_alive_enemies",
+    "max_active_enemies",
+    "inactive_enemy_interval",
+    "enemy_near_radius",
+    "enemy_medium_radius",
+    "enemy_near_interval",
+    "enemy_medium_interval",
+    "enemy_far_interval",
+    "enemy_crowd_collision_radius",
+    "enemy_visual_range_margin",
+    "enemy_full_detail_radius",
+    "enemy_max_full_detail_visible",
+    "enemy_max_medium_detail_visible",
+    "enemy_max_collision_visible",
+    "enemy_visual_medium_interval",
+    "enemy_visual_crowd_interval",
+    "freeze_inactive_enemy_motion",
+    "disable_inactive_enemy_sensor",
+]
+
 ## 与 stats_schema.xml MonsterBaseRow、LevelBaseStatsEntry 一致
 MONSTER_LEVEL_STAT_COLUMNS: list[str] = [
     "monster_id",
@@ -209,6 +232,46 @@ def main() -> int:
     level_spawn_rows, e = _collect_rows(
         cfg_levels / "level_spawn_point.xlsx",
         ["level_id", "point_id", "x", "y"],
+    )
+    errors.extend(e)
+    level_chest_spawn_rows, e = _collect_rows(
+        cfg_levels / "level_chest_spawn_point.xlsx",
+        ["level_id", "point_id", "x", "y"],
+    )
+    errors.extend(e)
+    level_chest_schedule_rows, e = _collect_rows(
+        cfg_levels / "level_chest_schedule.xlsx",
+        [
+            "level_id",
+            "schedule_id",
+            "spawn_point_ids",
+            "time_mode",
+            "time_value",
+            "spawn_mode",
+            "probability",
+            "chest_scene_path",
+        ],
+    )
+    errors.extend(e)
+
+    _wb_lpd = load_workbook(cfg_levels / "level_performance_defaults.xlsx")
+    errors.extend(
+        _validate_columns_and_types(
+            _wb_lpd.active,
+            LEVEL_PERFORMANCE_DEFAULTS_COLUMNS,
+            "level_performance_defaults.xlsx",
+        )
+    )
+    _wb_lpd.close()
+
+    level_perf_rows, e = _collect_rows(
+        cfg_levels / "level_performance_defaults.xlsx",
+        ["config_key", "max_alive_enemies"],
+    )
+    errors.extend(e)
+    monster_drop_rows, e = _collect_rows(
+        cfg_enemies / "monster_drop_package.xlsx",
+        ["monster_id", "package_id"],
     )
     errors.extend(e)
     gameplay_const_rows, e = _collect_rows(
@@ -401,6 +464,95 @@ def main() -> int:
                 _err(errors, "level_spawn_point.xlsx", rid, "point_id", "cannot be empty")
         except Exception as ex:
             _err(errors, "level_spawn_point.xlsx", rid, "level_id", str(ex))
+
+    for row in level_chest_spawn_rows:
+        rid = row["__row"]
+        try:
+            lid = _as_int(row.get("level_id"))
+            if lid not in level_ids:
+                _err(errors, "level_chest_spawn_point.xlsx", rid, "level_id", "not found in level_base.xlsx")
+            if _as_str(row.get("point_id")) == "":
+                _err(errors, "level_chest_spawn_point.xlsx", rid, "point_id", "cannot be empty")
+        except Exception as ex:
+            _err(errors, "level_chest_spawn_point.xlsx", rid, "level_id", str(ex))
+
+    for row in level_chest_schedule_rows:
+        rid = row["__row"]
+        try:
+            lid = _as_int(row.get("level_id"))
+            if lid not in level_ids:
+                _err(errors, "level_chest_schedule.xlsx", rid, "level_id", "not found in level_base.xlsx")
+            sid = _as_int(row.get("schedule_id"))
+            if sid <= 0:
+                _err(errors, "level_chest_schedule.xlsx", rid, "schedule_id", "must be > 0")
+            if _as_str(row.get("chest_scene_path")) == "":
+                _err(errors, "level_chest_schedule.xlsx", rid, "chest_scene_path", "cannot be empty")
+            if _as_str(row.get("spawn_point_ids")) == "":
+                _err(errors, "level_chest_schedule.xlsx", rid, "spawn_point_ids", "cannot be empty")
+        except Exception as ex:
+            _err(errors, "level_chest_schedule.xlsx", rid, "level_id", str(ex))
+
+    if len(level_perf_rows) != 1:
+        errors.append(
+            "[ERROR] level_performance_defaults.xlsx must have exactly 1 data row (config_key=default)"
+        )
+    for row in level_perf_rows:
+        rid = row["__row"]
+        try:
+            ck = _as_str(row.get("config_key")).lower()
+            if ck != "default":
+                _err(errors, "level_performance_defaults.xlsx", rid, "config_key", "must be default")
+            if _as_int(row.get("max_alive_enemies")) <= 0:
+                _err(errors, "level_performance_defaults.xlsx", rid, "max_alive_enemies", "must be > 0")
+            if _as_int(row.get("max_active_enemies")) <= 0:
+                _err(errors, "level_performance_defaults.xlsx", rid, "max_active_enemies", "must be > 0")
+            if _as_int(row.get("inactive_enemy_interval")) <= 0:
+                _err(errors, "level_performance_defaults.xlsx", rid, "inactive_enemy_interval", "must be > 0")
+            near = float(row.get("enemy_near_radius"))
+            med = float(row.get("enemy_medium_radius"))
+            if near < 0.0 or med < near:
+                _err(
+                    errors,
+                    "level_performance_defaults.xlsx",
+                    rid,
+                    "enemy_medium_radius",
+                    "must be >= enemy_near_radius",
+                )
+            if _as_int(row.get("enemy_near_interval")) <= 0:
+                _err(errors, "level_performance_defaults.xlsx", rid, "enemy_near_interval", "must be > 0")
+            if _as_int(row.get("enemy_medium_interval")) <= 0:
+                _err(errors, "level_performance_defaults.xlsx", rid, "enemy_medium_interval", "must be > 0")
+            if _as_int(row.get("enemy_far_interval")) <= 0:
+                _err(errors, "level_performance_defaults.xlsx", rid, "enemy_far_interval", "must be > 0")
+            if float(row.get("enemy_crowd_collision_radius")) < 0.0:
+                _err(errors, "level_performance_defaults.xlsx", rid, "enemy_crowd_collision_radius", "must be >= 0")
+            if float(row.get("enemy_visual_range_margin")) < 0.0:
+                _err(errors, "level_performance_defaults.xlsx", rid, "enemy_visual_range_margin", "must be >= 0")
+            if float(row.get("enemy_full_detail_radius")) < 0.0:
+                _err(errors, "level_performance_defaults.xlsx", rid, "enemy_full_detail_radius", "must be >= 0")
+            if _as_int(row.get("enemy_max_full_detail_visible")) < 0:
+                _err(errors, "level_performance_defaults.xlsx", rid, "enemy_max_full_detail_visible", "must be >= 0")
+            if _as_int(row.get("enemy_max_medium_detail_visible")) < 0:
+                _err(errors, "level_performance_defaults.xlsx", rid, "enemy_max_medium_detail_visible", "must be >= 0")
+            if _as_int(row.get("enemy_max_collision_visible")) < 0:
+                _err(errors, "level_performance_defaults.xlsx", rid, "enemy_max_collision_visible", "must be >= 0")
+            if _as_int(row.get("enemy_visual_medium_interval")) <= 0:
+                _err(errors, "level_performance_defaults.xlsx", rid, "enemy_visual_medium_interval", "must be > 0")
+            if _as_int(row.get("enemy_visual_crowd_interval")) <= 0:
+                _err(errors, "level_performance_defaults.xlsx", rid, "enemy_visual_crowd_interval", "must be > 0")
+        except Exception as ex:
+            _err(errors, "level_performance_defaults.xlsx", rid, "max_alive_enemies", str(ex))
+
+    for row in monster_drop_rows:
+        rid = row["__row"]
+        try:
+            mid = _as_int(row.get("monster_id"))
+            if mid not in monster_ids:
+                _err(errors, "monster_drop_package.xlsx", rid, "monster_id", "not found in monster_base.xlsx")
+            if _as_int(row.get("package_id")) <= 0:
+                _err(errors, "monster_drop_package.xlsx", rid, "package_id", "must be > 0 (int)")
+        except Exception as ex:
+            _err(errors, "monster_drop_package.xlsx", rid, "monster_id", str(ex))
 
     if len(gameplay_const_rows) != 1:
         errors.append(

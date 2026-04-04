@@ -142,7 +142,7 @@ func has_target_out_of_range(context: AbilityContext) -> bool:
 	if space_state:
 		var query := PhysicsPointQueryParameters2D.new()
 		query.position = mouse_pos
-		query.collision_mask = CollisionConfig.mask([CollisionConfig.LAYER_ENEMY])
+		query.collision_mask = CollisionConfig.get_enemy_target_mask()
 		query.collide_with_areas = true
 		
 		var results: Array[Dictionary] = space_state.intersect_point(query)

@@ -24,7 +24,7 @@
 [ext_resource type="Script" uid="uid://cr4aa6ueqcrpw" path="res://src/framework/components/overhead_vitals_bar_component.gd" id="22_overhead_bar_comp"]
 [ext_resource type="Script" uid="uid://dnvn7iji2oe0c" path="res://src/framework/components/cc_component.gd" id="23_cc_comp"]
 [ext_resource type="Script" uid="uid://bnsk6dglmfc4a" path="res://src/content/entities/enemies/states/enemy_knockback.gd" id="24_kb_state"]
-[ext_resource type="Resource" uid="uid://c66mkep5u5cco" path="res://resources/stats/enemies/ai/40002_skill_priority.tres" id="25_skill_prio"]
+[ext_resource type="Resource" path="res://resources/stats/enemies/ai/40002_skill_priority.tres" id="25_skill_prio"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pdsyd"]
 radius = 16.0

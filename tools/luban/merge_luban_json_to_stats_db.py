@@ -125,6 +125,18 @@ def main() -> int:
     )
     level_monster_group_rows = _load_json(generated_dir / "tb_level_monster_group.json")
     level_spawn_point_rows = _load_json(generated_dir / "tb_level_spawn_point.json")
+    level_chest_spawn_point_rows = _load_json_or_default(
+        generated_dir / "tb_level_chest_spawn_point.json", []
+    )
+    level_chest_schedule_rows = _load_json_or_default(
+        generated_dir / "tb_level_chest_schedule.json", []
+    )
+    level_performance_defaults_rows = _load_json_or_default(
+        generated_dir / "tb_level_performance_defaults.json", []
+    )
+    monster_drop_package_rows = _load_json_or_default(
+        generated_dir / "tb_monster_drop_package.json", []
+    )
     gameplay_const_rows = _load_json_or_default(generated_dir / "tb_character_gameplay_constants.json", [])
 
     generated_at = datetime.now(timezone.utc).isoformat()
@@ -146,6 +158,9 @@ def main() -> int:
     clean_level_pool_entry_rows = [_sanitize_row(r) for r in level_pool_entry_rows]
     clean_level_monster_group_rows = [_sanitize_row(r) for r in level_monster_group_rows]
     clean_level_spawn_point_rows = [_sanitize_row(r) for r in level_spawn_point_rows]
+    clean_level_chest_spawn_point_rows = [_sanitize_row(r) for r in level_chest_spawn_point_rows]
+    clean_level_chest_schedule_rows = [_sanitize_row(r) for r in level_chest_schedule_rows]
+    clean_monster_drop_package_rows = [_sanitize_row(r) for r in monster_drop_package_rows]
 
     characters_obj = {
         "schema_version": "1.0.0",
@@ -161,15 +176,19 @@ def main() -> int:
         "monsters": _to_keyed(clean_monster_rows, "monster_id"),
         "monsters_by_level": _to_composite_keyed(clean_monster_rows, "monster_id", "monster_level"),
         "enemy_skill_priorities": enemy_skill_priorities,
+        "monster_drop_packages": clean_monster_drop_package_rows,
     }
     levels_obj = {
         "schema_version": "1.0.0",
         "generated_at": generated_at,
         "levels": _to_keyed(clean_level_base_rows, "level_id"),
+        "level_performance_defaults": _pick_default_config_row(level_performance_defaults_rows),
         "level_waves": clean_level_wave_rows,
         "level_monster_pool_entries": clean_level_pool_entry_rows,
         "level_monster_groups": clean_level_monster_group_rows,
         "level_spawn_points": clean_level_spawn_point_rows,
+        "level_chest_spawn_points": clean_level_chest_spawn_point_rows,
+        "level_chest_schedules": clean_level_chest_schedule_rows,
     }
 
     config_dir.mkdir(parents=True, exist_ok=True)

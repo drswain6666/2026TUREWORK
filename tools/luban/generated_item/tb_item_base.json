@@ -5,7 +5,7 @@
     "description": "驱散可驱散的减益效果",
     "icon_path": "res://assets/icon/Separated Files/64x64/fc61.png",
     "item_type": 1,
-    "rarity": 0,
+    "rarity": 1,
     "is_stackable": true,
     "max_stack": 20
   },
@@ -15,7 +15,7 @@
     "description": "持续恢复生命值",
     "icon_path": "res://assets/icon/Separated Files/64x64/fc65.png",
     "item_type": 1,
-    "rarity": 0,
+    "rarity": 2,
     "is_stackable": true,
     "max_stack": 20
   },
@@ -25,7 +25,7 @@
     "description": "提升能量恢复速度",
     "icon_path": "res://assets/icon/Separated Files/64x64/fc68.png",
     "item_type": 1,
-    "rarity": 0,
+    "rarity": 3,
     "is_stackable": true,
     "max_stack": 20
   },
@@ -35,7 +35,7 @@
     "description": "测试用武器，增加攻击力",
     "icon_path": "res://assets/icon/Separated Files/64x64/fc735.png",
     "item_type": 0,
-    "rarity": 1,
+    "rarity": 4,
     "is_stackable": false,
     "max_stack": 1
   },
@@ -45,7 +45,7 @@
     "description": "测试用护甲，增加防御力",
     "icon_path": "res://assets/icon/Separated Files/64x64/fc1819.png",
     "item_type": 0,
-    "rarity": 1,
+    "rarity": 5,
     "is_stackable": false,
     "max_stack": 1
   }

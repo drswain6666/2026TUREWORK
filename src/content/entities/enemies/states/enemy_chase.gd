@@ -15,14 +15,20 @@ const DISP_MIN_MOVE: float = 8.0
 const WALL_CHASE_DIR_SMOOTH_SPEED: float = 10.0
 const ATTACK_COMMIT_GRACE_SECONDS: float = 0.18
 const CHASE_SKILL_RESELECT_INTERVAL: float = 0.25
+const TARGET_REFRESH_INTERVAL: float = 0.12
 
 var _chase_skill_reselect_timer: float = 0.0
+var _target_refresh_timer: float = 0.0
 var _chase_dir_smoothed: Vector2 = Vector2.ZERO
 var _ability_controller: AbilityController = null
 var _pathfinding: PathfindingComponent = null
 var _mover: MoverComponent = null
 var _force_direct_melee_approach: bool = false
 var _attack_commit_timer: float = 0.0
+var _cached_locked_skill: Ability = null
+var _cached_target: Node2D = null
+var _cached_attack_range: float = 0.0
+var _cached_tracking_range: float = 0.0
 
 
 func enter() -> void:
@@ -40,6 +46,11 @@ func enter() -> void:
 	_force_direct_melee_approach = false
 	_attack_commit_timer = 0.0
 	_chase_skill_reselect_timer = 0.0
+	_target_refresh_timer = TARGET_REFRESH_INTERVAL
+	_cached_locked_skill = null
+	_cached_target = null
+	_cached_attack_range = 0.0
+	_cached_tracking_range = 0.0
 
 	if _ability_controller == null:
 		return
@@ -51,6 +62,7 @@ func enter() -> void:
 		if _EnemySkillAI.select_and_lock(_ability_controller, [probe]) == null:
 			fsm.change_state("idle")
 			return
+	_refresh_locked_skill_snapshot(true)
 
 
 func physics_update(delta: float) -> void:
@@ -74,23 +86,26 @@ func physics_update(delta: float) -> void:
 		if _EnemySkillAI.select_and_lock(_ability_controller, [probe_recover]) == null:
 			fsm.change_state("idle")
 			return
-		locked = _EnemySkillAI.get_locked_skill(_ability_controller)
+		locked = _refresh_locked_skill_snapshot(true)
+	else:
+		locked = _refresh_locked_skill_snapshot()
 
 	_chase_skill_reselect_timer += delta
+	_target_refresh_timer += delta
 	if _chase_skill_reselect_timer >= CHASE_SKILL_RESELECT_INTERVAL:
 		_chase_skill_reselect_timer = 0.0
 		var probe_for_reselect: Node = _EnemySkillAI.get_probe_target(_ability_controller)
 		if probe_for_reselect != null and is_instance_valid(probe_for_reselect):
 			var pref: Array[Node] = [probe_for_reselect]
 			_EnemySkillAI.reselect_lock_during_chase(_ability_controller, pref)
-			locked = _EnemySkillAI.get_locked_skill(_ability_controller)
+			locked = _refresh_locked_skill_snapshot(true)
 
-	var attack_range: float = _EnemySkillAI.get_attack_range(_ability_controller)
+	var attack_range: float = _cached_attack_range
 	if attack_range <= 0.0:
 		fsm.change_state("attack")
 		return
 
-	var target: Node2D = _EnemySkillAI.get_target(_ability_controller)
+	var target: Node2D = _get_chase_target()
 	if target == null or not is_instance_valid(target):
 		_EnemySkillAI.release_lock(_ability_controller)
 		fsm.change_state("idle")
@@ -104,7 +119,7 @@ func physics_update(delta: float) -> void:
 	var self_pos: Vector2 = entity.get_physics_position()
 	var dist_sq: float = self_pos.distance_squared_to(target_pos)
 	var attack_range_sq: float = attack_range * attack_range
-	var tracking_range: float = _EnemySkillAI.get_tracking_range(_ability_controller)
+	var tracking_range: float = _cached_tracking_range
 	var skill_ready: bool = (
 		_ability_controller.cooldowns.get(locked, 0.0) <= 0.0
 		and not locked.is_casting
@@ -209,3 +224,39 @@ func _move_toward_target_with_pathfinding(
 
 	if _mover:
 		_mover.move_in_direction(entity.get_physics_position().direction_to(target_pos))
+
+
+func _refresh_locked_skill_snapshot(force_target_refresh: bool = false) -> Ability:
+	if _ability_controller == null:
+		_cached_locked_skill = null
+		_cached_target = null
+		_cached_attack_range = 0.0
+		_cached_tracking_range = 0.0
+		return null
+
+	var locked: Ability = _EnemySkillAI.get_locked_skill(_ability_controller)
+	if locked == null:
+		_cached_locked_skill = null
+		_cached_target = null
+		_cached_attack_range = 0.0
+		_cached_tracking_range = 0.0
+		return null
+
+	if force_target_refresh or _cached_locked_skill == null or _cached_locked_skill.get_instance_id() != locked.get_instance_id():
+		_cached_locked_skill = locked
+		_cached_attack_range = _EnemySkillAI.get_attack_range(_ability_controller)
+		_cached_tracking_range = _EnemySkillAI.get_tracking_range(_ability_controller)
+		_cached_target = null
+		_target_refresh_timer = TARGET_REFRESH_INTERVAL
+
+	return locked
+
+
+func _get_chase_target() -> Node2D:
+	if _ability_controller == null:
+		return null
+	if _cached_target != null and is_instance_valid(_cached_target) and _target_refresh_timer < TARGET_REFRESH_INTERVAL:
+		return _cached_target
+	_cached_target = _EnemySkillAI.get_target(_ability_controller)
+	_target_refresh_timer = 0.0
+	return _cached_target

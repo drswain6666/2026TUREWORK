@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-03T08:58:27.848327+00:00",
+  "generated_at": "2026-04-04T04:01:19.631891+00:00",
   "levels": {
     "50001": {
       "level_id": 50001,
@@ -60,18 +60,27 @@
       "auto_complete_after_seconds": 0
     }
   },
+  "level_performance_defaults": {
+    "max_alive_enemies": 100,
+    "max_active_enemies": 60,
+    "inactive_enemy_interval": 24,
+    "enemy_near_radius": 500,
+    "enemy_medium_radius": 1200,
+    "enemy_near_interval": 1,
+    "enemy_medium_interval": 4,
+    "enemy_far_interval": 16,
+    "enemy_crowd_collision_radius": 260,
+    "enemy_visual_range_margin": 96,
+    "enemy_full_detail_radius": 200,
+    "enemy_max_full_detail_visible": 12,
+    "enemy_max_medium_detail_visible": 24,
+    "enemy_max_collision_visible": 8,
+    "enemy_visual_medium_interval": 2,
+    "enemy_visual_crowd_interval": 6,
+    "freeze_inactive_enemy_motion": true,
+    "disable_inactive_enemy_sensor": true
+  },
   "level_waves": [
-    {
-      "level_id": 50001,
-      "wave_id": 52001,
-      "priority": 100,
-      "progress_min": 0,
-      "progress_max": 1000000000.0,
-      "corruption_min": 0,
-      "corruption_max": 1000000000.0,
-      "pool_id": 61000,
-      "draw_count": 3
-    },
     {
       "level_id": 50002,
       "wave_id": 52021,
@@ -137,57 +146,53 @@
       "corruption_max": 1000000000.0,
       "pool_id": 61033,
       "draw_count": 3
+    },
+    {
+      "level_id": 50001,
+      "wave_id": 52101,
+      "priority": 100,
+      "progress_min": 1,
+      "progress_max": 1,
+      "corruption_min": 0,
+      "corruption_max": 49,
+      "pool_id": 61101,
+      "draw_count": 2
+    },
+    {
+      "level_id": 50001,
+      "wave_id": 52102,
+      "priority": 100,
+      "progress_min": 1,
+      "progress_max": 1,
+      "corruption_min": 50,
+      "corruption_max": 1000000000.0,
+      "pool_id": 61102,
+      "draw_count": 2
+    },
+    {
+      "level_id": 50001,
+      "wave_id": 52103,
+      "priority": 100,
+      "progress_min": 2,
+      "progress_max": 2,
+      "corruption_min": 0,
+      "corruption_max": 1000000000.0,
+      "pool_id": 61103,
+      "draw_count": 2
+    },
+    {
+      "level_id": 50001,
+      "wave_id": 52104,
+      "priority": 100,
+      "progress_min": 3,
+      "progress_max": 3,
+      "corruption_min": 0,
+      "corruption_max": 1000000000.0,
+      "pool_id": 61104,
+      "draw_count": 3
     }
   ],
   "level_monster_pool_entries": [
-    {
-      "pool_id": 61000,
-      "entry_id": 1,
-      "weight": 50,
-      "group_id": 55001
-    },
-    {
-      "pool_id": 61000,
-      "entry_id": 2,
-      "weight": 50,
-      "group_id": 55002
-    },
-    {
-      "pool_id": 61000,
-      "entry_id": 3,
-      "weight": 50,
-      "group_id": 55003
-    },
-    {
-      "pool_id": 61000,
-      "entry_id": 4,
-      "weight": 50,
-      "group_id": 55004
-    },
-    {
-      "pool_id": 61000,
-      "entry_id": 5,
-      "weight": 50,
-      "group_id": 55005
-    },
-    {
-      "pool_id": 61000,
-      "entry_id": 6,
-      "weight": 50,
-      "group_id": 55006
-    },
-    {
-      "pool_id": 61000,
-      "entry_id": 7,
-      "weight": 50,
-      "group_id": 55007
-    },
-    {
-      "pool_id": 61000,
-      "entry_id": 8,
-      "weight": 50,
-      "group_id": 55008
-    },
     {
       "pool_id": 61021,
       "entry_id": 1,
@@ -223,65 +228,39 @@
       "entry_id": 1,
       "weight": 100,
       "group_id": 55223
+    },
+    {
+      "pool_id": 61101,
+      "entry_id": 1,
+      "weight": 100,
+      "group_id": 55101
+    },
+    {
+      "pool_id": 61102,
+      "entry_id": 1,
+      "weight": 100,
+      "group_id": 55102
+    },
+    {
+      "pool_id": 61103,
+      "entry_id": 1,
+      "weight": 100,
+      "group_id": 55103
+    },
+    {
+      "pool_id": 61104,
+      "entry_id": 1,
+      "weight": 90,
+      "group_id": 55104
+    },
+    {
+      "pool_id": 61104,
+      "entry_id": 2,
+      "weight": 10,
+      "group_id": 55105
     }
   ],
   "level_monster_groups": [
-    {
-      "group_id": 55001,
-      "entry_id": 1,
-      "monster_id": 40001,
-      "monster_level": 1,
-      "spawn_count": 2
-    },
-    {
-      "group_id": 55002,
-      "entry_id": 1,
-      "monster_id": 40002,
-      "monster_level": 1,
-      "spawn_count": 2
-    },
-    {
-      "group_id": 55003,
-      "entry_id": 1,
-      "monster_id": 40003,
-      "monster_level": 1,
-      "spawn_count": 2
-    },
-    {
-      "group_id": 55004,
-      "entry_id": 1,
-      "monster_id": 40004,
-      "monster_level": 1,
-      "spawn_count": 2
-    },
-    {
-      "group_id": 55005,
-      "entry_id": 1,
-      "monster_id": 40005,
-      "monster_level": 1,
-      "spawn_count": 2
-    },
-    {
-      "group_id": 55006,
-      "entry_id": 1,
-      "monster_id": 40006,
-      "monster_level": 1,
-      "spawn_count": 2
-    },
-    {
-      "group_id": 55007,
-      "entry_id": 1,
-      "monster_id": 40007,
-      "monster_level": 1,
-      "spawn_count": 2
-    },
-    {
-      "group_id": 55008,
-      "entry_id": 1,
-      "monster_id": 40008,
-      "monster_level": 1,
-      "spawn_count": 2
-    },
     {
       "group_id": 55211,
       "entry_id": 1,
@@ -321,6 +300,55 @@
       "group_id": 55223,
       "entry_id": 1,
       "monster_id": 40007,
+      "monster_level": 1,
+      "spawn_count": 2
+    },
+    {
+      "group_id": 55101,
+      "entry_id": 1,
+      "monster_id": 40001,
+      "monster_level": 1,
+      "spawn_count": 2
+    },
+    {
+      "group_id": 55102,
+      "entry_id": 1,
+      "monster_id": 40004,
+      "monster_level": 1,
+      "spawn_count": 2
+    },
+    {
+      "group_id": 55103,
+      "entry_id": 1,
+      "monster_id": 40005,
+      "monster_level": 1,
+      "spawn_count": 2
+    },
+    {
+      "group_id": 55104,
+      "entry_id": 1,
+      "monster_id": 40006,
+      "monster_level": 1,
+      "spawn_count": 2
+    },
+    {
+      "group_id": 55104,
+      "entry_id": 2,
+      "monster_id": 40007,
+      "monster_level": 1,
+      "spawn_count": 2
+    },
+    {
+      "group_id": 55105,
+      "entry_id": 1,
+      "monster_id": 40008,
+      "monster_level": 1,
+      "spawn_count": 2
+    },
+    {
+      "group_id": 55105,
+      "entry_id": 2,
+      "monster_id": 40002,
       "monster_level": 1,
       "spawn_count": 2
     }
@@ -469,6 +497,48 @@
       "point_id": "top_right",
       "x": 420,
       "y": -420
+    }
+  ],
+  "level_chest_spawn_points": [
+    {
+      "level_id": 50001,
+      "point_id": "chest_spawn_a",
+      "x": 0,
+      "y": 180
+    },
+    {
+      "level_id": 50001,
+      "point_id": "chest_spawn_b",
+      "x": -220,
+      "y": 200
+    },
+    {
+      "level_id": 50001,
+      "point_id": "chest_spawn_c",
+      "x": 220,
+      "y": 200
+    }
+  ],
+  "level_chest_schedules": [
+    {
+      "level_id": 50001,
+      "schedule_id": 1,
+      "spawn_point_ids": "chest_spawn_a",
+      "time_mode": 0,
+      "time_value": 0,
+      "spawn_mode": 0,
+      "probability": 1,
+      "chest_scene_path": "res://src/content/entities/enemies/chest/chest.tscn"
+    },
+    {
+      "level_id": 50001,
+      "schedule_id": 2,
+      "spawn_point_ids": "chest_spawn_b,chest_spawn_c",
+      "time_mode": 1,
+      "time_value": 20,
+      "spawn_mode": 1,
+      "probability": 0.55,
+      "chest_scene_path": "res://src/content/entities/enemies/chest/chest.tscn"
     }
   ]
 }

@@ -4,6 +4,9 @@ import re
 import sys
 from pathlib import Path
 
+## 仅校验「职业/怪物按 ID 命名的数值 .tres」，跳过 catalog 等非 LevelEntry 资源
+_STAT_TRES_NAME_RE = re.compile(r"^\d+\.tres$")
+
 
 def _repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
@@ -89,6 +92,8 @@ def main() -> int:
         if not d.is_dir():
             continue
         for path in sorted(d.glob("*.tres")):
+            if not _STAT_TRES_NAME_RE.match(path.name):
+                continue
             all_errs.extend(_validate_tres(path))
     if all_errs:
         for line in all_errs:

@@ -41,7 +41,8 @@ func _update_collision_layer() -> void:
 	if team == "Character":
 		collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_CHARACTER)
 	elif team == "Enemy":
-		collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
+		var is_flying_enemy: bool = entity is Enemy and (entity as Enemy).is_flying_enemy()
+		collision_layer = CollisionConfig.get_enemy_body_mask(is_flying_enemy)
 	else:
 		# 中立受击盒可能在其他层，这里暂定为交互层 6
 		collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_INTERACTABLE)

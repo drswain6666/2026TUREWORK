@@ -213,14 +213,31 @@ def _finalize_stats_tres(repo_root: Path, *, stats_pipeline_ran_gen_stats: bool 
 def main() -> int:
     _configure_stdio_for_windows()
     repo_root = _repo_root()
+    force_all = "--force" in sys.argv or os.environ.get("LUBAN_FORCE_EXPORT", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
+
     try:
         changed_paths = _git_changed_paths(repo_root)
     except Exception as exc:
-        print("[ERROR] cannot detect changed files from git")
-        print(f"        {exc}")
-        return 1
+        if force_all:
+            changed_paths = []
+            print(f"[WARN] git 不可用（{exc}），已按 --force 导出全部已注册系统。")
+        else:
+            print("[ERROR] 无法通过 git 检测 Excel 变更（非 git 仓库、未安装 git 等）。")
+            print("        可改用：python tools/luban/run_all_export.py --force")
+            print("        或设置环境变量 LUBAN_FORCE_EXPORT=1")
+            print(f"        详情：{exc}")
+            return 1
 
-    matched = _match_changed_systems(changed_paths)
+    if force_all:
+        matched = list(SYSTEM_RULES)
+        print("[INFO] --force / LUBAN_FORCE_EXPORT：忽略 git 变更检测，依次执行全部导出管线。")
+    else:
+        matched = _match_changed_systems(changed_paths)
     changed_excels = _changed_excel_paths(changed_paths)
     if changed_excels:
         print("[INFO] changed excel files:")
@@ -232,6 +249,8 @@ def main() -> int:
             print("[WARN] changed excel detected but no supported system rule matched.")
         print("[INFO] no changed excel file detected in supported systems.")
         print("[INFO] skip export.")
+        print("[HINT] 若你刚改过表但 git 未暂存/未跟踪，可执行：python tools/luban/run_all_export.py --force")
+        print("       物品表亦可直接运行：tools/luban/gen_item.bat")
         return _finalize_stats_tres(repo_root, stats_pipeline_ran_gen_stats=False)
 
     print("[INFO] changed systems: %s" % ", ".join(rule["name"] for rule in matched))

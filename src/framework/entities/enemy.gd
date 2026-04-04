@@ -55,6 +55,11 @@ func _apply_skill_priority_profile_from_stats() -> void:
 	var es := enemy_stats
 	if es != null and es.skill_priority_profile != null:
 		ac.enemy_skill_priority_profile = es.skill_priority_profile
+		ac.invalidate_enemy_auto_cast_abilities_cache()
+
+
+func is_flying_enemy() -> bool:
+	return enemy_stats != null and int(enemy_stats.movement_type) == int(EnemyStats.MovementType.FLYING)
 
 
 ## 配置敌人碰撞层与传感器掩码。
@@ -66,18 +71,19 @@ func set_enemy_body_collision_enabled(enabled: bool) -> void:
 
 
 func _refresh_enemy_collision_mask() -> void:
-	var flying: bool = enemy_stats != null and int(enemy_stats.movement_type) == int(EnemyStats.MovementType.FLYING)
-	var mask_layers: Array[int] = [CollisionConfig.LAYER_CHARACTER]
+	var flying: bool = is_flying_enemy()
+	var mask_layers: Array[int] = []
 	if not flying:
+		mask_layers.append(CollisionConfig.LAYER_CHARACTER)
 		mask_layers.append(CollisionConfig.LAYER_WORLD)
 	if _enemy_body_collision_enabled:
-		mask_layers.append(CollisionConfig.LAYER_ENEMY)
+		mask_layers.append(CollisionConfig.get_enemy_body_layer(flying))
 	collision_mask = CollisionConfig.mask(mask_layers)
 
 
 func _setup_collision_identity() -> void:
 	# 怪物身份：第 4 格
-	collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
+	collision_layer = CollisionConfig.get_enemy_body_mask(is_flying_enemy())
 	
 	_refresh_enemy_collision_mask()
 	
@@ -117,7 +123,7 @@ func _try_separate_from_enemy_overlap_after_knockback() -> void:
 		var qp: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
 		qp.shape = col_shape.shape
 		qp.transform = col_shape.global_transform
-		qp.collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
+		qp.collision_mask = CollisionConfig.get_enemy_body_mask(is_flying_enemy())
 		qp.collide_with_areas = false
 		qp.collide_with_bodies = true
 		qp.exclude = [get_rid()]

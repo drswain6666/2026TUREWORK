@@ -185,7 +185,7 @@ owner_scene_path = "res://src/content/entities/character/character.tscn"
 slot_name = "slot_4"
 skill_id = "20008"
 skill_scene_path = "res://src/content/heroes/garen/abilities/demacian_justice.tscn"
-min_learn_level = 0
+min_learn_level = 6
 
 [sub_resource type="Resource" id="binding_7"]
 script = ExtResource("2_bind")
@@ -239,7 +239,7 @@ owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
 slot_name = "slot_4"
 skill_id = "20008"
 skill_scene_path = "res://src/content/heroes/garen/abilities/demacian_justice.tscn"
-min_learn_level = 0
+min_learn_level = 6
 
 [sub_resource type="Resource" id="binding_13"]
 script = ExtResource("2_bind")
@@ -311,7 +311,7 @@ owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
 slot_name = "slot_4"
 skill_id = "20015"
 skill_scene_path = "res://src/content/heroes/vayne/abilities/final_hour.tscn"
-min_learn_level = 0
+min_learn_level = 6
 
 [sub_resource type="Resource" id="binding_21"]
 script = ExtResource("2_bind")
@@ -365,14 +365,14 @@ owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
 slot_name = "slot_4"
 skill_id = "21115"
 skill_scene_path = "res://src/content/heroes/xiaopao/abilities/devastating_shot.tscn"
-min_learn_level = 0
+min_learn_level = 6
 
 [resource]
 script = ExtResource("1_cat")
 initial_skill_points = 1
 skill_points_per_level = 1
 upgrade_cost_constant = 1
-attribute_select_unlock_level = 2
+attribute_select_unlock_level = 6
 attribute_pool_db_path = "res://resources/luban_json/attribute_pool_db.json"
 skill_entries = [SubResource("skill_0"), SubResource("skill_1"), SubResource("skill_2"), SubResource("skill_3"), SubResource("skill_4"), SubResource("skill_5"), SubResource("skill_6"), SubResource("skill_7"), SubResource("skill_8"), SubResource("skill_9"), SubResource("skill_10"), SubResource("skill_11"), SubResource("skill_12"), SubResource("skill_13"), SubResource("skill_14"), SubResource("skill_15"), SubResource("skill_16"), SubResource("skill_17"), SubResource("skill_18"), SubResource("skill_19"), SubResource("skill_20"), SubResource("skill_21"), SubResource("skill_22"), SubResource("skill_23")]
 slot_bindings = [SubResource("binding_0"), SubResource("binding_1"), SubResource("binding_2"), SubResource("binding_3"), SubResource("binding_4"), SubResource("binding_5"), SubResource("binding_6"), SubResource("binding_7"), SubResource("binding_8"), SubResource("binding_9"), SubResource("binding_10"), SubResource("binding_11"), SubResource("binding_12"), SubResource("binding_13"), SubResource("binding_14"), SubResource("binding_15"), SubResource("binding_16"), SubResource("binding_17"), SubResource("binding_18"), SubResource("binding_19"), SubResource("binding_20"), SubResource("binding_21"), SubResource("binding_22"), SubResource("binding_23"), SubResource("binding_24"), SubResource("binding_25"), SubResource("binding_26")]

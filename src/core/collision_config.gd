@@ -32,8 +32,32 @@ static func layer(num: int) -> int:
 	if num < 1: return 0
 	return 1 << (num - 1)
 
+
+static func get_enemy_body_layer(is_flying: bool) -> int:
+	return LAYER_FLYING if is_flying else LAYER_ENEMY
+
+
+static func get_enemy_body_mask(is_flying: bool) -> int:
+	return layer(get_enemy_body_layer(is_flying))
+
+
+static func get_all_enemy_body_mask() -> int:
+	return mask([LAYER_ENEMY, LAYER_FLYING])
+
+
+static func get_character_body_mask() -> int:
+	return mask([LAYER_WORLD, LAYER_ENEMY])
+
+
+static func get_enemy_target_mask() -> int:
+	return get_all_enemy_body_mask()
+
+
+static func get_character_interaction_mask() -> int:
+	return mask([LAYER_ENEMY, LAYER_FLYING, LAYER_INTERACTABLE])
+
 # --- 业务语义掩码（以后传感器直接调这些，改格子编号只需改上面） ---
 
 ## 默认索敌掩码：看英雄(2)、看敌人(4)、看交互物(6)
 static func get_default_sensor_mask() -> int:
-	return mask([LAYER_CHARACTER, LAYER_ENEMY, LAYER_INTERACTABLE])
+	return mask([LAYER_CHARACTER, LAYER_ENEMY, LAYER_FLYING, LAYER_INTERACTABLE])

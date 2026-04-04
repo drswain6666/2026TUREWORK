@@ -125,6 +125,44 @@
     <var name="y" type="float" />
   </bean>
 
+  <bean name="LevelChestScheduleRow">
+    <var name="level_id" type="int" />
+    <var name="schedule_id" type="int" />
+    <var name="spawn_point_ids" type="string" />
+    <var name="time_mode" type="int" />
+    <var name="time_value" type="float" />
+    <var name="spawn_mode" type="int" />
+    <var name="probability" type="float" />
+    <var name="chest_scene_path" type="string" />
+  </bean>
+
+  <bean name="LevelPerformanceDefaultsRow">
+    <var name="config_key" type="string" />
+    <var name="max_alive_enemies" type="int" />
+    <var name="max_active_enemies" type="int" />
+    <var name="inactive_enemy_interval" type="int" />
+    <var name="enemy_near_radius" type="float" />
+    <var name="enemy_medium_radius" type="float" />
+    <var name="enemy_near_interval" type="int" />
+    <var name="enemy_medium_interval" type="int" />
+    <var name="enemy_far_interval" type="int" />
+    <var name="enemy_crowd_collision_radius" type="float" />
+    <var name="enemy_visual_range_margin" type="float" />
+    <var name="enemy_full_detail_radius" type="float" />
+    <var name="enemy_max_full_detail_visible" type="int" />
+    <var name="enemy_max_medium_detail_visible" type="int" />
+    <var name="enemy_max_collision_visible" type="int" />
+    <var name="enemy_visual_medium_interval" type="int" />
+    <var name="enemy_visual_crowd_interval" type="int" />
+    <var name="freeze_inactive_enemy_motion" type="bool" />
+    <var name="disable_inactive_enemy_sensor" type="bool" />
+  </bean>
+
+  <bean name="MonsterDropPackageRow">
+    <var name="monster_id" type="int" />
+    <var name="package_id" type="int" />
+  </bean>
+
   <bean name="EnemySkillPriorityRow">
     <var name="monster_id" type="int" />
     <var name="skill_id" type="string" />
@@ -142,4 +180,8 @@
   <table name="TbLevelMonsterPoolEntry" value="LevelMonsterPoolEntryRow" input="levels/level_monster_pool_entry.xlsx" output="tb_level_monster_pool_entry" mode="list" />
   <table name="TbLevelMonsterGroup" value="LevelMonsterGroupRow" input="levels/level_monster_group.xlsx" output="tb_level_monster_group" mode="list" />
   <table name="TbLevelSpawnPoint" value="LevelSpawnPointRow" input="levels/level_spawn_point.xlsx" output="tb_level_spawn_point" mode="list" />
+  <table name="TbLevelChestSpawnPoint" value="LevelSpawnPointRow" input="levels/level_chest_spawn_point.xlsx" output="tb_level_chest_spawn_point" mode="list" />
+  <table name="TbLevelChestSchedule" value="LevelChestScheduleRow" input="levels/level_chest_schedule.xlsx" output="tb_level_chest_schedule" mode="list" />
+  <table name="TbLevelPerformanceDefaults" value="LevelPerformanceDefaultsRow" input="levels/level_performance_defaults.xlsx" output="tb_level_performance_defaults" mode="list" />
+  <table name="TbMonsterDropPackage" value="MonsterDropPackageRow" input="enemies/monster_drop_package.xlsx" output="tb_monster_drop_package" mode="list" />
 </module>

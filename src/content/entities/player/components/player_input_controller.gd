@@ -48,10 +48,7 @@ func _ready() -> void:
 		push_error("PlayerInputController 找不到 CommandReceiverComponent！")
 	
 	# 统一掩码：英雄的操作需要探测 4(Enemy) 和 6(Interactable)
-	target_mask = CollisionConfig.mask([
-		CollisionConfig.LAYER_ENEMY, 
-		CollisionConfig.LAYER_INTERACTABLE
-	])
+	target_mask = CollisionConfig.get_character_interaction_mask()
 
 
 func _input(event: InputEvent) -> void:

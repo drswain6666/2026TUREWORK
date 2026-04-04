@@ -71,12 +71,12 @@ func _update_collision_masks() -> void:
 	
 	# 物理掩码：根据阵营盯着对方看
 	if team == "Character":
-		collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
+		collision_mask = CollisionConfig.get_enemy_target_mask()
 	elif team == "Enemy":
 		collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_CHARACTER)
 	else:
 		# 中立阵营或者未定义，可能两边都看
-		collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_CHARACTER) | CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
+		collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_CHARACTER) | CollisionConfig.get_enemy_target_mask()
 
 ## 对当前已重叠的 [Hurtbox] 立即结算。与 [member use_area_entered_for_hits] 为 false 的脉冲盒配合，作为唯一出伤入口。
 func apply_overlapping_hurtboxes_now() -> void:

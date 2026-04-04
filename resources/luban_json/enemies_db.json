@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-03T08:58:27.848327+00:00",
+  "generated_at": "2026-04-04T03:53:04.299447+00:00",
   "monsters": {
     "40001": {
       "monster_id": 40001,
@@ -270,6 +270,66 @@
       "health_regen_per_second": 0,
       "attack_range_points": 0,
       "exp_reward": 20,
+      "corruption_value": 1
+    },
+    "40101": {
+      "monster_id": 40101,
+      "monster_level": 1,
+      "monster_name": "chest_drop_fixed",
+      "monster_display_name": "宝箱·固定掉落",
+      "stats_path": "res://resources/stats/enemies/40101.tres",
+      "enemy_scene_path": "res://src/content/entities/enemies/chest/chest_drop_fixed.tscn",
+      "movement_type": 0,
+      "max_health": 100,
+      "speed": 0,
+      "attack_power": 0,
+      "attack_speed": 0,
+      "defense": 0,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "shield_max": 0,
+      "shield_current": 0,
+      "shield_regen_per_second": 0,
+      "shield_unbroken_recovery_delay": 0,
+      "shield_broken_recovery_delay": 0,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 0,
+      "energy_current": 0,
+      "energy_regen_per_second": 0,
+      "health_regen_per_second": 0,
+      "attack_range_points": 0,
+      "exp_reward": 35,
+      "corruption_value": 1
+    },
+    "40102": {
+      "monster_id": 40102,
+      "monster_level": 1,
+      "monster_name": "chest_drop_random",
+      "monster_display_name": "宝箱·随机掉落",
+      "stats_path": "res://resources/stats/enemies/40102.tres",
+      "enemy_scene_path": "res://src/content/entities/enemies/chest/chest_drop_random.tscn",
+      "movement_type": 0,
+      "max_health": 100,
+      "speed": 0,
+      "attack_power": 0,
+      "attack_speed": 0,
+      "defense": 0,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "shield_max": 0,
+      "shield_current": 0,
+      "shield_regen_per_second": 0,
+      "shield_unbroken_recovery_delay": 0,
+      "shield_broken_recovery_delay": 0,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 0,
+      "energy_current": 0,
+      "energy_regen_per_second": 0,
+      "health_regen_per_second": 0,
+      "attack_range_points": 0,
+      "exp_reward": 35,
       "corruption_value": 1
     }
   },
@@ -2703,6 +2763,66 @@
       "attack_range_points": 0,
       "exp_reward": 20,
       "corruption_value": 1
+    },
+    "40101:1": {
+      "monster_id": 40101,
+      "monster_level": 1,
+      "monster_name": "chest_drop_fixed",
+      "monster_display_name": "宝箱·固定掉落",
+      "stats_path": "res://resources/stats/enemies/40101.tres",
+      "enemy_scene_path": "res://src/content/entities/enemies/chest/chest_drop_fixed.tscn",
+      "movement_type": 0,
+      "max_health": 100,
+      "speed": 0,
+      "attack_power": 0,
+      "attack_speed": 0,
+      "defense": 0,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "shield_max": 0,
+      "shield_current": 0,
+      "shield_regen_per_second": 0,
+      "shield_unbroken_recovery_delay": 0,
+      "shield_broken_recovery_delay": 0,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 0,
+      "energy_current": 0,
+      "energy_regen_per_second": 0,
+      "health_regen_per_second": 0,
+      "attack_range_points": 0,
+      "exp_reward": 35,
+      "corruption_value": 1
+    },
+    "40102:1": {
+      "monster_id": 40102,
+      "monster_level": 1,
+      "monster_name": "chest_drop_random",
+      "monster_display_name": "宝箱·随机掉落",
+      "stats_path": "res://resources/stats/enemies/40102.tres",
+      "enemy_scene_path": "res://src/content/entities/enemies/chest/chest_drop_random.tscn",
+      "movement_type": 0,
+      "max_health": 100,
+      "speed": 0,
+      "attack_power": 0,
+      "attack_speed": 0,
+      "defense": 0,
+      "crit_rate": 0,
+      "crit_damage": 1.5,
+      "shield_max": 0,
+      "shield_current": 0,
+      "shield_regen_per_second": 0,
+      "shield_unbroken_recovery_delay": 0,
+      "shield_broken_recovery_delay": 0,
+      "shield_type": 0,
+      "shield_priority": 0,
+      "energy_max": 0,
+      "energy_current": 0,
+      "energy_regen_per_second": 0,
+      "health_regen_per_second": 0,
+      "attack_range_points": 0,
+      "exp_reward": 35,
+      "corruption_value": 1
     }
   },
   "enemy_skill_priorities": {
@@ -2770,7 +2890,19 @@
         "enabled": true
       }
     ],
+    "40101": [],
+    "40102": [],
     "40001": [],
     "40100": []
-  }
+  },
+  "monster_drop_packages": [
+    {
+      "monster_id": 40101,
+      "package_id": 401011
+    },
+    {
+      "monster_id": 40102,
+      "package_id": 401022
+    }
+  ]
 }

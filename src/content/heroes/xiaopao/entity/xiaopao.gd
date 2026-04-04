@@ -18,16 +18,10 @@ func _ready() -> void:
 
 func _setup_collision_identity() -> void:
 	collision_layer = CollisionConfig.layer(CollisionConfig.LAYER_CHARACTER)
-	collision_mask = CollisionConfig.mask([
-		CollisionConfig.LAYER_WORLD,
-		CollisionConfig.LAYER_ENEMY
-	])
+	collision_mask = CollisionConfig.get_character_body_mask()
 	var sensor = get_component(SensorComponent)
 	if sensor:
-		sensor.collision_mask = CollisionConfig.mask([
-			CollisionConfig.LAYER_ENEMY,
-			CollisionConfig.LAYER_INTERACTABLE
-		])
+		sensor.collision_mask = CollisionConfig.get_character_interaction_mask()
 	if not CombatEventBus.play_cast_ability.is_connected(_handle_ability):
 		CombatEventBus.play_cast_ability.connect(_handle_ability)
 	if not CombatEventBus.request_upgrade_skill.is_connected(_handle_upgrade_skill):

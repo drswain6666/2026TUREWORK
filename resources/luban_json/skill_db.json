@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-03T08:53:09.980875+00:00",
+  "generated_at": "2026-04-04T03:42:43.848331+00:00",
   "progression_constants": {
     "upgrade_cost_constant": 1,
     "initial_skill_points": 1,
     "skill_points_per_level": 1,
-    "attribute_select_unlock_level": 2
+    "attribute_select_unlock_level": 6
   },
   "skills": {
     "20001": {
@@ -958,7 +958,7 @@
       "slot_name": "slot_4",
       "skill_id": "20008",
       "skill_scene_path": "res://src/content/heroes/garen/abilities/demacian_justice.tscn",
-      "min_learn_level": 0
+      "min_learn_level": 6
     },
     {
       "owner_id": "vayne",
@@ -1006,7 +1006,7 @@
       "slot_name": "slot_4",
       "skill_id": "20015",
       "skill_scene_path": "res://src/content/heroes/vayne/abilities/final_hour.tscn",
-      "min_learn_level": 0
+      "min_learn_level": 6
     },
     {
       "owner_id": "character",
@@ -1054,7 +1054,7 @@
       "slot_name": "slot_4",
       "skill_id": "20008",
       "skill_scene_path": "res://src/content/heroes/garen/abilities/demacian_justice.tscn",
-      "min_learn_level": 0
+      "min_learn_level": 6
     },
     {
       "owner_id": "xiaopao",
@@ -1102,7 +1102,7 @@
       "slot_name": "slot_4",
       "skill_id": "21115",
       "skill_scene_path": "res://src/content/heroes/xiaopao/abilities/devastating_shot.tscn",
-      "min_learn_level": 0
+      "min_learn_level": 6
     },
     {
       "owner_id": "bomber",

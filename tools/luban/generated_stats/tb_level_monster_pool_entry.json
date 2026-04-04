@@ -1,53 +1,5 @@
 [
   {
-    "pool_id": 61000,
-    "entry_id": 1,
-    "weight": 50,
-    "group_id": 55001
-  },
-  {
-    "pool_id": 61000,
-    "entry_id": 2,
-    "weight": 50,
-    "group_id": 55002
-  },
-  {
-    "pool_id": 61000,
-    "entry_id": 3,
-    "weight": 50,
-    "group_id": 55003
-  },
-  {
-    "pool_id": 61000,
-    "entry_id": 4,
-    "weight": 50,
-    "group_id": 55004
-  },
-  {
-    "pool_id": 61000,
-    "entry_id": 5,
-    "weight": 50,
-    "group_id": 55005
-  },
-  {
-    "pool_id": 61000,
-    "entry_id": 6,
-    "weight": 50,
-    "group_id": 55006
-  },
-  {
-    "pool_id": 61000,
-    "entry_id": 7,
-    "weight": 50,
-    "group_id": 55007
-  },
-  {
-    "pool_id": 61000,
-    "entry_id": 8,
-    "weight": 50,
-    "group_id": 55008
-  },
-  {
     "pool_id": 61021,
     "entry_id": 1,
     "weight": 100,
@@ -82,5 +34,35 @@
     "entry_id": 1,
     "weight": 100,
     "group_id": 55223
+  },
+  {
+    "pool_id": 61101,
+    "entry_id": 1,
+    "weight": 100,
+    "group_id": 55101
+  },
+  {
+    "pool_id": 61102,
+    "entry_id": 1,
+    "weight": 100,
+    "group_id": 55102
+  },
+  {
+    "pool_id": 61103,
+    "entry_id": 1,
+    "weight": 100,
+    "group_id": 55103
+  },
+  {
+    "pool_id": 61104,
+    "entry_id": 1,
+    "weight": 90,
+    "group_id": 55104
+  },
+  {
+    "pool_id": 61104,
+    "entry_id": 2,
+    "weight": 10,
+    "group_id": 55105
   }
 ]
