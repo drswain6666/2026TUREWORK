@@ -57,6 +57,14 @@ if ($LASTEXITCODE -ne 0) {
     throw "[ERROR] build Luban failed"
 }
 
+# Upstream docs/ is a Docusaurus site; not needed for Luban.dll. Removing it avoids Godot importing images under res://.
+$docsDir = Join-Path $sourceDir "docs"
+if (Test-Path $docsDir) {
+    Remove-Item -Recurse -Force $docsDir
+}
+$gdignorePath = Join-Path $sourceDir ".gdignore"
+[System.IO.File]::WriteAllText($gdignorePath, "")
+
 Write-Host "[DONE] Luban download/build success"
 
 Write-Host "[INFO] setup local Python runtime..."

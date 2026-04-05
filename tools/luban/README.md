@@ -22,7 +22,7 @@
 
 它会自动：
 
-- 下载并编译 Luban (`Luban.dll`)
+- 下载并编译 Luban (`Luban.dll`)；构建完成后会删除上游包内的 `luban-v4.5.0/docs`（文档站资源，不参与导表），并在 `luban-v4.5.0` 根目录写入空文件 `.gdignore`，避免 Godot 把 Luban 树当作项目资源扫描
 - 安装本地 .NET SDK（放在 `tools/luban/.dotnet`）
 - 安装本地 Python（放在 `tools/python/py312`）
 - 安装 `openpyxl`
