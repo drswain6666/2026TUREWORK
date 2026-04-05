@@ -1,0 +1,22 @@
+[
+  {
+    "level_id": 50001,
+    "chain_id": 1,
+    "task_order": 1,
+    "task_id": 91001,
+    "time_limit_seconds": 60,
+    "progress_on_start": 0,
+    "progress_on_success": 1,
+    "progress_on_fail": 1
+  },
+  {
+    "level_id": 50001,
+    "chain_id": 1,
+    "task_order": 2,
+    "task_id": 91002,
+    "time_limit_seconds": 0,
+    "progress_on_start": 0,
+    "progress_on_success": 1,
+    "progress_on_fail": 0
+  }
+]

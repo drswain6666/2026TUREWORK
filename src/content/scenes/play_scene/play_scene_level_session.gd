@@ -26,6 +26,15 @@ static func begin_level(scene: PlayScene) -> void:
 		if chest_mgr and entity_layer and chest_mgr.has_method("start_for_level") and lc != null:
 			if lc is LevelConfig:
 				chest_mgr.call("start_for_level", lc as LevelConfig, entity_layer)
+		var task_mgr: Node = scene.get_task_manager()
+		if task_mgr and task_mgr.has_method("start_for_level") and lc is LevelConfig:
+			task_mgr.call(
+				"start_for_level",
+				lc as LevelConfig,
+				progression,
+				level_manager,
+				scene.get_current_character()
+			)
 	else:
 		push_warning("[PlayScene] Missing EnemyLevelManager node")
 	if is_instance_valid(GameFlow):
@@ -36,6 +45,9 @@ static func handle_level_fail(scene: PlayScene, _character: Entity) -> void:
 	var ch: Node = scene.get_chest_level_manager()
 	if ch and ch.has_method("stop"):
 		ch.call("stop")
+	var task_mgr: Node = scene.get_task_manager()
+	if task_mgr and task_mgr.has_method("stop"):
+		task_mgr.call("stop")
 	scene.set_level_ended(true)
 	var battle_hud: BattleHUD = scene.get_battle_hud()
 	if battle_hud:
@@ -52,6 +64,9 @@ static func handle_level_win(scene: PlayScene) -> void:
 	var ch2: Node = scene.get_chest_level_manager()
 	if ch2 and ch2.has_method("stop"):
 		ch2.call("stop")
+	var task_mgr: Node = scene.get_task_manager()
+	if task_mgr and task_mgr.has_method("stop"):
+		task_mgr.call("stop")
 	scene.set_level_ended(true)
 	var battle_hud: BattleHUD = scene.get_battle_hud()
 	if battle_hud:

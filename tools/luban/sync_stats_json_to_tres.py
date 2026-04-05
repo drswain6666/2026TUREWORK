@@ -11,6 +11,7 @@ _TOOLS_LUBAN_DIR = Path(__file__).resolve().parent
 if str(_TOOLS_LUBAN_DIR) not in sys.path:
     sys.path.insert(0, str(_TOOLS_LUBAN_DIR))
 
+from stats_level_entry_contract import LEVEL_ENTRY_FLOAT_KEYS, LEVEL_ENTRY_INT_KEYS
 from sync_level_tres_pipeline_v2 import _write_level_tres_pipeline_v2
 
 
@@ -30,10 +31,42 @@ def _escape_gd_string(value: object) -> str:
     return str(value).replace("\\", "\\\\").replace('"', '\\"')
 
 
-def _sync_int_field_in_resource(text: str, key: str, int_val: int, anchor_key: str | None) -> str:
+def _split_tres_head_and_resource_body(text: str) -> tuple[str, str] | None:
+    ## .tres 仅有一个根 [resource]；其前有 ext_resource / sub_resource（含 LevelEntry_*）。
+    m = re.search(r"\n\[resource\]\n", text)
+    if not m:
+        return None
+    return text[: m.end()], text[m.end() :]
+
+
+def _sync_int_field_in_resource(
+    text: str,
+    key: str,
+    int_val: int,
+    anchor_key: str | None,
+    *,
+    only_resource_body: bool = False,
+) -> str:
     ## 根 [resource] 上的整型字段：已存在则替换；否则插在 anchor 行之后，避免 _replace_line 追加到文件末尾破坏 .tres 结构。
+    ## only_resource_body=True：只在 [resource] 段内匹配，避免命中 LevelEntry_* 子资源里的 `level =` 等，防止导表后子资源被半更新、移速落回脚本默认 300。
     line = f"{key} = {int(int_val)}"
     pat = rf"^{re.escape(key)}\s*=.*$"
+    if only_resource_body:
+        split = _split_tres_head_and_resource_body(text)
+        if split is None:
+            only_resource_body = False
+        else:
+            head, body = split
+            if re.search(pat, body, flags=re.MULTILINE):
+                body = re.sub(pat, line, body, count=1, flags=re.MULTILINE)
+                return head + body
+            if anchor_key:
+                anchor_pat = rf"^({re.escape(anchor_key)}\s*=.*)$"
+                m = re.search(anchor_pat, body, flags=re.MULTILINE)
+                if m:
+                    pos = m.end()
+                    return head + body[:pos] + "\n" + line + body[pos:]
+            return head + body + "\n" + line + "\n"
     if re.search(pat, text, flags=re.MULTILINE):
         return re.sub(pat, line, text, count=1, flags=re.MULTILINE)
     if anchor_key:
@@ -153,27 +186,7 @@ def _ensure_level_entry_ext_resource(text: str) -> tuple[str, str]:
     return text[:insert_pos] + ext_line + text[insert_pos:], ext_id
 
 
-## 与 level_base_stats_entry.gd 一致；须逐字段写出，避免依赖脚本默认值（speed=300、energy_max=0 等坑）。
-LEVEL_ENTRY_FLOAT_KEYS: list[str] = [
-    "max_health",
-    "speed",
-    "attack_power",
-    "attack_speed",
-    "defense",
-    "crit_rate",
-    "crit_damage",
-    "shield_max",
-    "shield_current",
-    "shield_regen_per_second",
-    "shield_unbroken_recovery_delay",
-    "shield_broken_recovery_delay",
-    "energy_max",
-    "energy_current",
-    "energy_regen_per_second",
-    "health_regen_per_second",
-    "attack_range_points",
-]
-LEVEL_ENTRY_INT_KEYS: list[str] = ["shield_type", "shield_priority"]
+_LEVEL_ENTRY_SUBRESOURCE_HEADER_RE = re.compile(r'\[sub_resource type="Resource" id="LevelEntry_\d+"\]')
 
 
 def _cell_blank(value: object) -> bool:
@@ -191,6 +204,25 @@ def _coerce_float_cell(value: object) -> float | None:
         return float(value)
     except Exception:
         return None
+
+
+def _merge_monster_excel_rows_with_db(excel_rows: list[dict], db_rows: list[dict]) -> list[dict]:
+    ## Excel 行数多于合并 JSON 时仍用 Excel 编排，但用 JSON（monsters_by_level）同等级行补全空单元格，
+    ## 避免 xlsx 缺 speed/max_health 列时写出「仅 level」子资源，运行时落回 LevelBaseStatsEntry 默认 speed=300。
+    db_by_level: dict[int, dict] = {}
+    for r in db_rows:
+        lv = _safe_int(r.get("monster_level", 1), 1)
+        db_by_level[lv] = dict(r)
+    merged: list[dict] = []
+    for er in excel_rows:
+        lv = _safe_int(er.get("monster_level", 1), 1)
+        base = dict(db_by_level.get(lv, {}))
+        for k, v in er.items():
+            if _cell_blank(v):
+                continue
+            base[k] = v
+        merged.append(base)
+    return merged
 
 
 def _last_resort_level_float(key: str, is_enemy: bool) -> float:
@@ -317,6 +349,7 @@ def _sync_level_entries_from_rows(
 def _sync_stats_tres(path: Path, row: dict, extra_int_fields: list[str] | None = None) -> bool:
     original = path.read_text(encoding="utf-8", errors="ignore")
     updated = _ensure_script_before_custom_fields(original)
+    has_level_entry_blocks: bool = _LEVEL_ENTRY_SUBRESOURCE_HEADER_RE.search(original) is not None
     float_fields = [
         "max_health",
         "speed",
@@ -338,6 +371,12 @@ def _sync_stats_tres(path: Path, row: dict, extra_int_fields: list[str] | None =
         "attack_range_points",
         "corruption_value",
     ]
+    ## 有 LevelEntry_* 时：max_health/speed 等只应由 _sync_level_entries_from_rows 整段写入子资源。
+    ## 若仍对全文做 _replace_line(..., count=1)，会命中「第一个」LevelEntry 块，其它等级条不落笔或反复被半更新，
+    ## 再叠加在 Godot 里打开 .tres 另存，极易出现子资源缺行 → 运行时落回 level_base_stats_entry.gd 默认 speed=300。
+    if has_level_entry_blocks:
+        skip_floats = frozenset(LEVEL_ENTRY_FLOAT_KEYS)
+        float_fields = [k for k in float_fields if k not in skip_floats]
     for key in float_fields:
         if key in row:
             updated = _replace_line(updated, key, _fmt_float(row.get(key, 0.0)))
@@ -350,7 +389,13 @@ def _sync_stats_tres(path: Path, row: dict, extra_int_fields: list[str] | None =
         for key in extra_int_fields:
             if key not in row:
                 continue
-            updated = _sync_int_field_in_resource(updated, key, int(row.get(key, 0)), anchor_key)
+            updated = _sync_int_field_in_resource(
+                updated,
+                key,
+                int(row.get(key, 0)),
+                anchor_key,
+                only_resource_body=has_level_entry_blocks,
+            )
     if "enemy_scene_path" in row:
         updated = _replace_line(updated, "enemy_scene_path", f"\"{str(row.get('enemy_scene_path', ''))}\"")
         updated = _sync_gd_quoted_string_in_resource(
@@ -360,10 +405,12 @@ def _sync_stats_tres(path: Path, row: dict, extra_int_fields: list[str] | None =
         updated = _replace_line(updated, "character_scene_path", f"\"{str(row.get('character_scene_path', ''))}\"")
     if "profession_name" in row:
         updated = _replace_line(updated, "profession_id", f'&"{str(row.get("profession_name", ""))}"')
-    if "level" in row:
-        updated = _replace_line(updated, "level", str(int(row.get("level", 1))))
-    elif "monster_level" in row:
-        updated = _replace_line(updated, "level", str(int(row.get("monster_level", 1))))
+    ## 同上：全文第一个 `level =` 在 LevelEntry_1 子资源内，会误改等级条；根上的 monster_level/角色 level 已由 extra_int_fields 维护。
+    if not has_level_entry_blocks:
+        if "level" in row:
+            updated = _replace_line(updated, "level", str(int(row.get("level", 1))))
+        elif "monster_level" in row:
+            updated = _replace_line(updated, "level", str(int(row.get("monster_level", 1))))
     if updated != original:
         path.write_text(updated, encoding="utf-8")
         return True
@@ -1057,15 +1104,19 @@ def main() -> int:
     for stats_path_text, excel_rows in enemy_rows_from_excel.items():
         db_rows = monster_rows_by_path.get(stats_path_text, [])
         if len(excel_rows) > len(db_rows):
-            monster_rows_by_path[stats_path_text] = excel_rows
+            monster_rows_by_path[stats_path_text] = _merge_monster_excel_rows_with_db(excel_rows, db_rows)
     for stats_path_text, rows in monster_rows_by_path.items():
         stats_path = repo_root / stats_path_text.replace("res://", "")
         if not stats_path.exists():
             continue
         sorted_rows = sorted(rows, key=lambda x: _safe_int(x.get("monster_level", 1), 1))
+        base_row = next((r for r in sorted_rows if _safe_int(r.get("monster_level", 1), 1) == 1), sorted_rows[0])
+        mid = _safe_int(base_row.get("monster_id", 0), 0)
+        ## 先插 AI 引用、再整段重写 LevelEntry，最后只改根 [resource]；避免 `level` 等整型字段误匹配子资源导致导表后移速落回默认。
+        if _ensure_enemy_stats_skill_priority_profile_ref(stats_path, mid):
+            updated += 1
         if _sync_level_entries_from_rows(stats_path, sorted_rows, "monster_level"):
             updated += 1
-        base_row = next((r for r in sorted_rows if _safe_int(r.get("monster_level", 1), 1) == 1), sorted_rows[0])
         if _sync_stats_tres(
             stats_path,
             base_row,
@@ -1078,10 +1129,6 @@ def main() -> int:
                 "shield_type",
                 "shield_priority",
             ],
-        ):
-            updated += 1
-        if _ensure_enemy_stats_skill_priority_profile_ref(
-            stats_path, _safe_int(base_row.get("monster_id", 0), 0)
         ):
             updated += 1
 

@@ -46,6 +46,11 @@ SYSTEM_RULES = [
         "command": ["cmd", "/c", "tools\\luban\\gen_stats.bat"],
     },
     {
+        "name": "tasks",
+        "excel_prefixes": ["tables/tasks/"],
+        "command": ["cmd", "/c", "tools\\luban\\gen_stats.bat"],
+    },
+    {
         "name": "characters",
         "excel_prefixes": ["tables/characters/"],
         "command": ["cmd", "/c", "tools\\luban\\gen_stats.bat"],
@@ -197,6 +202,15 @@ def _validate_stats_tres_level_entries(repo_root: Path) -> int:
     return _run_python_script(repo_root, "tools/luban/validate_stats_tres_level_entries.py")
 
 
+def _validate_stats_tres_vs_merged_db(repo_root: Path) -> int:
+    if not _stats_json_merge_exists(repo_root):
+        return 0
+    script = repo_root / "tools" / "luban" / "validate_stats_tres_vs_merged_db.py"
+    if not script.is_file():
+        return 0
+    return _run_python_script(repo_root, "tools/luban/validate_stats_tres_vs_merged_db.py")
+
+
 def _finalize_stats_tres(repo_root: Path, *, stats_pipeline_ran_gen_stats: bool = False) -> int:
     ## 先同步再校验；与仅「校验失败才同步」相比，保证导表即更新 .tres。
     ## [param stats_pipeline_ran_gen_stats] 为 True 时跳过同步（gen_stats.bat 内已执行 sync_stats_json_to_tres）。
@@ -207,6 +221,10 @@ def _finalize_stats_tres(repo_root: Path, *, stats_pipeline_ran_gen_stats: bool 
     code = _validate_stats_tres_level_entries(repo_root)
     if code != 0:
         print("[ERROR] stats .tres level_entries 校验失败（子资源缺 speed/max_health 等）；请检查表数据或 sync 脚本。")
+        return code
+    code = _validate_stats_tres_vs_merged_db(repo_root)
+    if code != 0:
+        print("[ERROR] stats .tres 与合并 JSON 对账失败（speed/max_health）；请重新导 stats 或运行 sync_stats_json_to_tres。")
     return code
 
 

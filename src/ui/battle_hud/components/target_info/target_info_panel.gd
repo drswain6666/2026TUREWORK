@@ -99,8 +99,8 @@ func _on_stat_changed(_type: int, _old: float, _new: float) -> void:
 	_update_stats()
 
 
-## 目标死亡后主动触发取消选中流程。
-func _on_target_died() -> void:
+## 目标死亡后主动触发取消选中流程。（与 [signal Entity.died] 签名一致，必须接收实体参数。）
+func _on_target_died(_dead_entity: Node) -> void:
 	CombatEventBus.emit_entity_deselected()
 
 

@@ -246,7 +246,7 @@ def _write_level_tres_pipeline_v2(
         f'enemy_crowd_collision_radius = {_fmt_float(_perf("enemy_crowd_collision_radius", 260.0), 260.0)}'
     )
     lines.append(
-        f'enemy_visual_range_margin = {_fmt_float(_perf("enemy_visual_range_margin", 96.0), 96.0)}'
+        f'enemy_visual_range_margin = {_fmt_float(_perf("enemy_visual_range_margin", 320.0), 320.0)}'
     )
     lines.append(
         f'enemy_full_detail_radius = {_fmt_float(_perf("enemy_full_detail_radius", 200.0), 200.0)}'

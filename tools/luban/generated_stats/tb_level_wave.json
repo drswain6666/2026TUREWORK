@@ -1,5 +1,49 @@
 [
   {
+    "level_id": 50001,
+    "wave_id": 52101,
+    "priority": 100,
+    "progress_min": 1,
+    "progress_max": 1,
+    "corruption_min": 0,
+    "corruption_max": 49,
+    "pool_id": 61101,
+    "draw_count": 2
+  },
+  {
+    "level_id": 50001,
+    "wave_id": 52102,
+    "priority": 100,
+    "progress_min": 1,
+    "progress_max": 1,
+    "corruption_min": 50,
+    "corruption_max": 1E+09,
+    "pool_id": 61102,
+    "draw_count": 2
+  },
+  {
+    "level_id": 50001,
+    "wave_id": 52103,
+    "priority": 100,
+    "progress_min": 2,
+    "progress_max": 2,
+    "corruption_min": 0,
+    "corruption_max": 1E+09,
+    "pool_id": 61103,
+    "draw_count": 2
+  },
+  {
+    "level_id": 50001,
+    "wave_id": 52104,
+    "priority": 100,
+    "progress_min": 3,
+    "progress_max": 3,
+    "corruption_min": 0,
+    "corruption_max": 1E+09,
+    "pool_id": 61104,
+    "draw_count": 3
+  },
+  {
     "level_id": 50002,
     "wave_id": 52021,
     "priority": 10,
@@ -63,50 +107,6 @@
     "corruption_min": 0,
     "corruption_max": 1E+09,
     "pool_id": 61033,
-    "draw_count": 3
-  },
-  {
-    "level_id": 50001,
-    "wave_id": 52101,
-    "priority": 100,
-    "progress_min": 1,
-    "progress_max": 1,
-    "corruption_min": 0,
-    "corruption_max": 49,
-    "pool_id": 61101,
-    "draw_count": 2
-  },
-  {
-    "level_id": 50001,
-    "wave_id": 52102,
-    "priority": 100,
-    "progress_min": 1,
-    "progress_max": 1,
-    "corruption_min": 50,
-    "corruption_max": 1E+09,
-    "pool_id": 61102,
-    "draw_count": 2
-  },
-  {
-    "level_id": 50001,
-    "wave_id": 52103,
-    "priority": 100,
-    "progress_min": 2,
-    "progress_max": 2,
-    "corruption_min": 0,
-    "corruption_max": 1E+09,
-    "pool_id": 61103,
-    "draw_count": 2
-  },
-  {
-    "level_id": 50001,
-    "wave_id": 52104,
-    "priority": 100,
-    "progress_min": 3,
-    "progress_max": 3,
-    "corruption_min": 0,
-    "corruption_max": 1E+09,
-    "pool_id": 61104,
     "draw_count": 3
   }
 ]

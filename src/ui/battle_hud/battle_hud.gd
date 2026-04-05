@@ -54,6 +54,13 @@ signal next_wave_confirmed()
 @export var next_wave_button: Button
 ## 下一波取消按钮
 @export var next_wave_cancel_button: Button
+## 通常为 [TaskHintPanel] 子场景实例（[method set_task_hint] / [method clear_task_hint]）。
+@export var task_hint_panel: Control
+@export var task_guide_layer: Control
+@export var task_guide_top_label: Label
+@export var task_guide_bottom_label: Label
+@export var task_guide_left_label: Label
+@export var task_guide_right_label: Label
 
 const UE_FAST: float = 0.08
 const UE_NORMAL: float = 0.12
@@ -66,6 +73,15 @@ const UI_CLICK_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_c
 const UI_HOVER_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_hover.tres")
 const RESULT_VICTORY_CONFIG: AudioConfig = preload("res://resources/audio/configs/result_victory.tres")
 const RESULT_DEFEAT_CONFIG: AudioConfig = preload("res://resources/audio/configs/result_defeat.tres")
+const TASK_GUIDE_MIN_PADDING: float = 8.0
+const TASK_GUIDE_ALERT_TEXTURE: Texture2D = preload(
+	"res://assets/effect/Symbols/symbol_alert_001/symbol_alert_001_large_red/spritesheet.png"
+)
+const TASK_GUIDE_FRAME_W: int = 80
+const TASK_GUIDE_FRAME_H: int = 80
+const TASK_GUIDE_FRAME_COUNT: int = 14
+const TASK_GUIDE_ANIM_FPS: float = 12.0
+const TASK_GUIDE_ANIM_NAME: StringName = &"default"
 
 var _last_timer_text: String = ""
 var _current_level: int = 1
@@ -82,6 +98,11 @@ var _upgrade_hint_base_modulate: Color = Color.WHITE
 var _next_wave_panel_tween: Tween = null
 var _next_wave_button_tween: Tween = null
 var _next_wave_button_hovered: bool = false
+var _task_hint_visible: bool = false
+var _task_guide_markers: Array = []
+var _task_guide_edge_padding: float = 28.0
+var _task_guide_marker_sprites: Array[AnimatedSprite2D] = []
+var _task_guide_alert_sprite_frames: SpriteFrames
 
 
 func _ready() -> void:
@@ -91,6 +112,10 @@ func _ready() -> void:
 		timer_label.visible = timer_label_ui_enabled
 	if next_wave_panel:
 		next_wave_panel.visible = false
+	if task_hint_panel and task_hint_panel.has_method("clear_task_hint"):
+		task_hint_panel.call("clear_task_hint")
+	_set_task_guide_markers_visible(false, false, false, false)
+	_hide_all_dynamic_task_guide_labels()
 	if next_wave_button and not next_wave_button.pressed.is_connected(_on_next_wave_button_pressed):
 		next_wave_button.pressed.connect(_on_next_wave_button_pressed)
 	if next_wave_cancel_button and not next_wave_cancel_button.pressed.is_connected(_on_next_wave_cancel_button_pressed):
@@ -174,11 +199,20 @@ func _process(_delta: float) -> void:
 		fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
 	if upgrade_hint_label and upgrade_hint_label.visible:
 		_update_upgrade_hint_attention(_delta)
+	if not _task_guide_markers.is_empty():
+		_update_task_guide_markers()
+	else:
+		_set_task_guide_markers_visible(false, false, false, false)
+		_hide_all_dynamic_task_guide_labels()
+		if task_guide_layer:
+			task_guide_layer.visible = false
 
 
 func _refresh_hud_process_state() -> void:
 	var need: bool = show_fps and fps_label != null
 	if upgrade_hint_label and upgrade_hint_label.visible:
+		need = true
+	if not _task_guide_markers.is_empty():
 		need = true
 	set_process(need)
 
@@ -204,6 +238,202 @@ func show_result_text(text: String) -> void:
 	if _last_timer_text != text:
 		_last_timer_text = text
 		timer_label.text = text
+
+
+func set_current_task_hint(title: String, detail: String) -> void:
+	_task_hint_visible = true
+	if task_hint_panel and task_hint_panel.has_method("set_task_hint"):
+		task_hint_panel.call("set_task_hint", title, detail)
+
+
+func clear_current_task_hint() -> void:
+	_task_hint_visible = false
+	if task_hint_panel and task_hint_panel.has_method("clear_task_hint"):
+		task_hint_panel.call("clear_task_hint")
+
+
+## 任务指引：[code]markers[/code] 每项为 [Dictionary]，键 [code]follow[/code]（可选 [Node2D]）、[code]fixed[/code]（[Vector2]）、[code]offset[/code]（[Vector2]）。
+func set_task_guide_markers(markers: Array, edge_padding: float = 28.0) -> void:
+	_task_guide_markers.clear()
+	for item in markers:
+		if item is Dictionary:
+			_task_guide_markers.append((item as Dictionary).duplicate(false))
+	_task_guide_edge_padding = maxf(TASK_GUIDE_MIN_PADDING, edge_padding)
+	_refresh_hud_process_state()
+	if _task_guide_markers.is_empty():
+		_set_task_guide_markers_visible(false, false, false, false)
+		_hide_all_dynamic_task_guide_labels()
+
+
+func _update_task_guide_markers() -> void:
+	if task_guide_layer == null:
+		return
+	var camera: Camera2D = get_viewport().get_camera_2d()
+	if camera == null:
+		_set_task_guide_markers_visible(false, false, false, false)
+		_hide_all_dynamic_task_guide_labels()
+		if task_guide_layer:
+			task_guide_layer.visible = false
+		return
+
+	var viewport: Viewport = camera.get_viewport()
+	if viewport == null:
+		_set_task_guide_markers_visible(false, false, false, false)
+		_hide_all_dynamic_task_guide_labels()
+		if task_guide_layer:
+			task_guide_layer.visible = false
+		return
+
+	var viewport_rect: Rect2 = viewport.get_visible_rect()
+	if viewport_rect.size.x <= 0.0 or viewport_rect.size.y <= 0.0:
+		_set_task_guide_markers_visible(false, false, false, false)
+		_hide_all_dynamic_task_guide_labels()
+		if task_guide_layer:
+			task_guide_layer.visible = false
+		return
+
+	var canvas_xform: Transform2D = viewport.get_canvas_transform()
+
+	_set_task_guide_markers_visible(false, false, false, false)
+
+	var pad: float = maxf(TASK_GUIDE_MIN_PADDING, _task_guide_edge_padding)
+	var center: Vector2 = viewport_rect.get_center()
+	var rect_min: Vector2 = viewport_rect.position + Vector2(pad, pad)
+	var rect_max: Vector2 = viewport_rect.position + viewport_rect.size - Vector2(pad, pad)
+	rect_max.x = maxf(rect_min.x, rect_max.x)
+	rect_max.y = maxf(rect_min.y, rect_max.y)
+
+	var used: int = 0
+	for marker_variant in _task_guide_markers:
+		if not (marker_variant is Dictionary):
+			continue
+		var marker: Dictionary = marker_variant as Dictionary
+		var world_pos: Vector2 = _resolve_task_guide_world(marker)
+		var screen_pos: Vector2 = canvas_xform * world_pos
+		var spr: AnimatedSprite2D = _get_task_guide_marker_sprite(used)
+		used += 1
+		spr.visible = true
+		if not spr.is_playing():
+			spr.play()
+		if _is_task_guide_on_screen(screen_pos, viewport_rect):
+			_place_task_guide_marker_in_rect(spr, screen_pos, viewport_rect)
+		else:
+			var edge_pt: Vector2 = _task_guide_screen_edge_point(center, screen_pos, rect_min, rect_max)
+			_place_task_guide_marker_in_rect(spr, edge_pt, viewport_rect)
+
+	_hide_task_guide_marker_sprites_from(used)
+
+	if task_guide_layer:
+		task_guide_layer.visible = used > 0
+
+
+func _resolve_task_guide_world(marker: Dictionary) -> Vector2:
+	var off_var: Variant = marker.get("offset", Vector2.ZERO)
+	var guide_offset: Vector2 = off_var as Vector2 if off_var is Vector2 else Vector2.ZERO
+	var follow_var: Variant = marker.get("follow", null)
+	if follow_var is Node2D and is_instance_valid(follow_var):
+		return (follow_var as Node2D).global_position + guide_offset
+	var fixed_var: Variant = marker.get("fixed", Vector2.ZERO)
+	var fixed_xy: Vector2 = fixed_var as Vector2 if fixed_var is Vector2 else Vector2.ZERO
+	return fixed_xy + guide_offset
+
+
+func _is_task_guide_on_screen(screen_pos: Vector2, viewport_rect: Rect2) -> bool:
+	return viewport_rect.has_point(screen_pos)
+
+
+## 从摄像机可见矩形中心指向目标屏幕点的射线，与内边距矩形边界的第一个交点（目标在屏外时贴在镜头画面边缘）。
+func _task_guide_screen_edge_point(center: Vector2, target_screen: Vector2, rect_min: Vector2, rect_max: Vector2) -> Vector2:
+	var dir: Vector2 = target_screen - center
+	if dir.length_squared() < 0.0001:
+		return Vector2(
+			clampf(center.x, rect_min.x, rect_max.x),
+			clampf(center.y, rect_min.y, rect_max.y)
+		)
+	dir = dir.normalized()
+	var tx: float = INF
+	if dir.x > 0.00001:
+		tx = (rect_max.x - center.x) / dir.x
+	elif dir.x < -0.00001:
+		tx = (rect_min.x - center.x) / dir.x
+	var ty: float = INF
+	if dir.y > 0.00001:
+		ty = (rect_max.y - center.y) / dir.y
+	elif dir.y < -0.00001:
+		ty = (rect_min.y - center.y) / dir.y
+	var t: float = minf(tx, ty)
+	if t == INF or t < 0.0:
+		return Vector2(
+			clampf(center.x, rect_min.x, rect_max.x),
+			clampf(center.y, rect_min.y, rect_max.y)
+		)
+	return center + dir * t
+
+
+func _place_task_guide_marker_in_rect(marker: AnimatedSprite2D, center_screen: Vector2, viewport_rect: Rect2) -> void:
+	var sz := Vector2(float(TASK_GUIDE_FRAME_W), float(TASK_GUIDE_FRAME_H))
+	var half: Vector2 = sz * 0.5
+	var pos: Vector2 = center_screen - half
+	var x0: float = viewport_rect.position.x
+	var y0: float = viewport_rect.position.y
+	var x1: float = viewport_rect.position.x + viewport_rect.size.x - sz.x
+	var y1: float = viewport_rect.position.y + viewport_rect.size.y - sz.y
+	pos.x = clampf(pos.x, x0, maxf(x0, x1))
+	pos.y = clampf(pos.y, y0, maxf(y0, y1))
+	marker.position = pos
+
+
+func _get_task_guide_alert_sprite_frames() -> SpriteFrames:
+	if _task_guide_alert_sprite_frames != null:
+		return _task_guide_alert_sprite_frames
+	var sf := SpriteFrames.new()
+	if not sf.has_animation(TASK_GUIDE_ANIM_NAME):
+		sf.add_animation(TASK_GUIDE_ANIM_NAME)
+	sf.set_animation_loop(TASK_GUIDE_ANIM_NAME, true)
+	sf.set_animation_speed(TASK_GUIDE_ANIM_NAME, TASK_GUIDE_ANIM_FPS)
+	for i in range(TASK_GUIDE_FRAME_COUNT):
+		var at := AtlasTexture.new()
+		at.atlas = TASK_GUIDE_ALERT_TEXTURE
+		at.region = Rect2(float(i * TASK_GUIDE_FRAME_W), 0.0, float(TASK_GUIDE_FRAME_W), float(TASK_GUIDE_FRAME_H))
+		sf.add_frame(TASK_GUIDE_ANIM_NAME, at, 1.0)
+	_task_guide_alert_sprite_frames = sf
+	return sf
+
+
+func _get_task_guide_marker_sprite(index: int) -> AnimatedSprite2D:
+	while _task_guide_marker_sprites.size() <= index:
+		var spr := AnimatedSprite2D.new()
+		spr.name = "TaskGuideMarker%d" % _task_guide_marker_sprites.size()
+		spr.centered = false
+		spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		spr.sprite_frames = _get_task_guide_alert_sprite_frames()
+		spr.animation = TASK_GUIDE_ANIM_NAME
+		if task_guide_layer:
+			task_guide_layer.add_child(spr)
+		_task_guide_marker_sprites.append(spr)
+	return _task_guide_marker_sprites[index]
+
+
+func _hide_task_guide_marker_sprites_from(from_index: int) -> void:
+	for i in range(from_index, _task_guide_marker_sprites.size()):
+		var spr: AnimatedSprite2D = _task_guide_marker_sprites[i]
+		spr.visible = false
+		spr.stop()
+
+
+func _hide_all_dynamic_task_guide_labels() -> void:
+	_hide_task_guide_marker_sprites_from(0)
+
+
+func _set_task_guide_markers_visible(top_visible: bool, bottom_visible: bool, left_visible: bool, right_visible: bool) -> void:
+	if task_guide_top_label:
+		task_guide_top_label.visible = top_visible
+	if task_guide_bottom_label:
+		task_guide_bottom_label.visible = bottom_visible
+	if task_guide_left_label:
+		task_guide_left_label.visible = left_visible
+	if task_guide_right_label:
+		task_guide_right_label.visible = right_visible
 
 
 func show_next_wave_confirm(next_wave_index: int) -> void:

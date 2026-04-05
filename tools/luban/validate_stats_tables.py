@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -70,6 +71,43 @@ LEVEL_PERFORMANCE_DEFAULTS_COLUMNS: list[str] = [
     "enemy_visual_crowd_interval",
     "freeze_inactive_enemy_motion",
     "disable_inactive_enemy_sensor",
+]
+
+## 与 stats_schema.xml TaskBaseRow 一致
+TASK_BASE_COLUMNS: list[str] = [
+    "task_id",
+    "task_type",
+    "task_desc",
+    "reward_grant_mode",
+    "reward_type",
+    "reward_value_1",
+    "reward_value_2",
+    "complete_param_1",
+    "complete_param_2",
+    "is_enabled",
+]
+
+## 与 stats_schema.xml TaskObjectiveRow 一致
+TASK_OBJECTIVE_COLUMNS: list[str] = [
+    "task_id",
+    "objective_id",
+    "objective_order",
+    "param_1_x",
+    "param_1_y",
+    "param_2_monster_id",
+    "param_2_monster_level",
+]
+
+## 与 stats_schema.xml LevelTaskChainRow 一致
+LEVEL_TASK_CHAIN_COLUMNS: list[str] = [
+    "level_id",
+    "chain_id",
+    "task_order",
+    "task_id",
+    "time_limit_seconds",
+    "progress_on_start",
+    "progress_on_success",
+    "progress_on_fail",
 ]
 
 ## 与 stats_schema.xml MonsterBaseRow、LevelBaseStatsEntry 一致
@@ -180,6 +218,7 @@ def main() -> int:
     cfg_characters = repo / "tables" / "characters"
     cfg_enemies = repo / "tables" / "enemies"
     cfg_levels = repo / "tables" / "levels"
+    cfg_tasks = repo / "tables" / "tasks"
     errors: list[str] = []
 
     _wb_c = load_workbook(cfg_characters / "characters_base.xlsx")
@@ -193,6 +232,24 @@ def main() -> int:
     _wb_esp = load_workbook(cfg_enemies / "enemy_skill_priority.xlsx")
     errors.extend(_validate_columns_and_types(_wb_esp.active, ENEMY_SKILL_PRIORITY_COLUMNS, "enemy_skill_priority.xlsx"))
     _wb_esp.close()
+
+    _wb_task_base = load_workbook(cfg_tasks / "task_base.xlsx")
+    errors.extend(_validate_columns_and_types(_wb_task_base.active, TASK_BASE_COLUMNS, "task_base.xlsx"))
+    _wb_task_base.close()
+
+    _wb_task_objective = load_workbook(cfg_tasks / "task_objective.xlsx")
+    errors.extend(_validate_columns_and_types(_wb_task_objective.active, TASK_OBJECTIVE_COLUMNS, "task_objective.xlsx"))
+    _wb_task_objective.close()
+
+    _wb_level_task_chain = load_workbook(cfg_tasks / "level_task_chain.xlsx")
+    errors.extend(
+        _validate_columns_and_types(
+            _wb_level_task_chain.active,
+            LEVEL_TASK_CHAIN_COLUMNS,
+            "level_task_chain.xlsx",
+        )
+    )
+    _wb_level_task_chain.close()
 
     profession_rows, e = _collect_rows(
         cfg_characters / "characters_base.xlsx",
@@ -251,6 +308,21 @@ def main() -> int:
             "probability",
             "chest_scene_path",
         ],
+    )
+    errors.extend(e)
+    task_base_rows, e = _collect_rows(
+        cfg_tasks / "task_base.xlsx",
+        ["task_id", "task_type", "task_desc", "reward_grant_mode", "reward_type", "is_enabled"],
+    )
+    errors.extend(e)
+    task_objective_rows, e = _collect_rows(
+        cfg_tasks / "task_objective.xlsx",
+        ["task_id", "objective_id", "objective_order", "param_1_x", "param_1_y"],
+    )
+    errors.extend(e)
+    level_task_chain_rows, e = _collect_rows(
+        cfg_tasks / "level_task_chain.xlsx",
+        ["level_id", "chain_id", "task_order", "task_id", "time_limit_seconds"],
     )
     errors.extend(e)
 
@@ -572,6 +644,121 @@ def main() -> int:
                 _err(errors, "character_gameplay_constants.xlsx", rid, "move_target_tolerance", "must be > 0")
         except Exception as ex:
             _err(errors, "character_gameplay_constants.xlsx", rid, "pickup_range", str(ex))
+
+    task_ids: set[int] = set()
+    task_type_by_id: dict[int, int] = {}
+    enabled_task_ids: set[int] = set()
+    allowed_reward_grant_modes: set[int] = {1, 2}
+    reward_type_pattern = re.compile(r"^[A-Z][A-Z0-9_]*$")
+    for row in task_base_rows:
+        rid = row["__row"]
+        try:
+            tid = _as_int(row.get("task_id"))
+            if tid <= 0:
+                _err(errors, "task_base.xlsx", rid, "task_id", "must be > 0")
+            if tid in task_ids:
+                _err(errors, "task_base.xlsx", rid, "task_id", "duplicate task_id")
+            task_ids.add(tid)
+
+            task_type = _as_int(row.get("task_type"))
+            if task_type not in (1, 2):
+                _err(errors, "task_base.xlsx", rid, "task_type", "must be 1(kill monster) or 2(reach point)")
+            task_type_by_id[tid] = task_type
+
+            task_desc = _as_str(row.get("task_desc"))
+            if task_desc == "":
+                _err(errors, "task_base.xlsx", rid, "task_desc", "cannot be empty")
+
+            reward_grant_mode = _as_int(row.get("reward_grant_mode"))
+            if reward_grant_mode not in allowed_reward_grant_modes:
+                _err(errors, "task_base.xlsx", rid, "reward_grant_mode", "must be 1(each point) or 2(all complete)")
+
+            reward_type = _as_str(row.get("reward_type")).upper()
+            if reward_type != "" and not reward_type_pattern.fullmatch(reward_type):
+                _err(
+                    errors,
+                    "task_base.xlsx",
+                    rid,
+                    "reward_type",
+                    "must be English enum style, e.g. EXP / ITEM / PROGRESS",
+                )
+
+            enabled = row.get("is_enabled", True)
+            if isinstance(enabled, str):
+                enabled = enabled.strip().lower() in ("1", "true", "yes", "y")
+            if bool(enabled):
+                enabled_task_ids.add(tid)
+        except Exception as ex:
+            _err(errors, "task_base.xlsx", rid, "task_id", str(ex))
+
+    objective_key_set: set[tuple[int, int]] = set()
+    objective_count_by_task: dict[int, int] = {}
+    chain_task_ids: set[int] = set()
+    for row in task_objective_rows:
+        rid = row["__row"]
+        try:
+            tid = _as_int(row.get("task_id"))
+            oid = _as_int(row.get("objective_id"))
+            order = _as_int(row.get("objective_order"))
+            if tid not in task_ids:
+                _err(errors, "task_objective.xlsx", rid, "task_id", "not found in task_base.xlsx")
+                continue
+            if oid <= 0:
+                _err(errors, "task_objective.xlsx", rid, "objective_id", "must be > 0")
+            if order <= 0:
+                _err(errors, "task_objective.xlsx", rid, "objective_order", "must be > 0")
+            key = (tid, oid)
+            if key in objective_key_set:
+                _err(errors, "task_objective.xlsx", rid, "objective_id", "duplicate task_id+objective_id")
+            objective_key_set.add(key)
+            objective_count_by_task[tid] = objective_count_by_task.get(tid, 0) + 1
+
+            task_type = task_type_by_id.get(tid, 0)
+            if task_type == 1:
+                mid = _as_int(row.get("param_2_monster_id", 0))
+                if mid <= 0:
+                    _err(errors, "task_objective.xlsx", rid, "param_2_monster_id", "kill task requires monster_id > 0")
+                elif mid not in monster_ids:
+                    _err(errors, "task_objective.xlsx", rid, "param_2_monster_id", "monster_id not found in monster_base.xlsx")
+            if task_type == 2:
+                x = row.get("param_1_x")
+                y = row.get("param_1_y")
+                if x in (None, "") or y in (None, ""):
+                    _err(errors, "task_objective.xlsx", rid, "param_1_x", "reach task requires valid x/y coordinates")
+        except Exception as ex:
+            _err(errors, "task_objective.xlsx", rid, "task_id", str(ex))
+
+    for tid in enabled_task_ids:
+        if objective_count_by_task.get(tid, 0) <= 0:
+            errors.append(f"[ERROR] task_base.xlsx task_id={tid} enabled task requires objectives in task_objective.xlsx")
+
+    chain_keys: set[tuple[int, int, int]] = set()
+    for row in level_task_chain_rows:
+        rid = row["__row"]
+        try:
+            lid = _as_int(row.get("level_id"))
+            cid = _as_int(row.get("chain_id"))
+            order = _as_int(row.get("task_order"))
+            tid = _as_int(row.get("task_id"))
+            if lid not in level_ids:
+                _err(errors, "level_task_chain.xlsx", rid, "level_id", "not found in level_base.xlsx")
+            if cid <= 0:
+                _err(errors, "level_task_chain.xlsx", rid, "chain_id", "must be > 0")
+            if order <= 0:
+                _err(errors, "level_task_chain.xlsx", rid, "task_order", "must be > 0")
+            if tid not in task_ids:
+                _err(errors, "level_task_chain.xlsx", rid, "task_id", "not found in task_base.xlsx")
+            key = (lid, cid, order)
+            if key in chain_keys:
+                _err(errors, "level_task_chain.xlsx", rid, "task_order", "duplicate level_id+chain_id+task_order")
+            chain_keys.add(key)
+            chain_task_ids.add(tid)
+        except Exception as ex:
+            _err(errors, "level_task_chain.xlsx", rid, "level_id", str(ex))
+
+    for tid in chain_task_ids:
+        if tid not in enabled_task_ids:
+            errors.append(f"[ERROR] level_task_chain.xlsx references disabled task_id={tid}; set is_enabled=true or remove chain row")
 
     if errors:
         print("[ERROR] Stats Excel precheck failed. Please fix following issues:")

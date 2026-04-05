@@ -41,10 +41,9 @@ DebugConsoleHost="*res://src/core/autoload/debug_console_host.gd"
 
 window/size/viewport_width=1980
 window/size/viewport_height=1080
+window/subwindows/embed_subwindows=false
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-; false: Window 使用系统原生子窗口；true: 嵌在主窗口内（会像全屏 UI 遮挡游戏）
-window/subwindows/embed_subwindows=false
 
 [editor_plugins]
 

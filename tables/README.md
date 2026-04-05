@@ -15,6 +15,7 @@
 | [characters/](characters/README.md) | 角色/职业数值 | `tools/luban/gen_stats.bat` |
 | [enemies/](enemies/README.md) | 敌人 | `tools/luban/gen_stats.bat` |
 | [levels/](levels/README.md) | 关卡 | `tools/luban/gen_stats.bat` |
+| [tasks/](tasks/README.md) | 任务 | `tools/luban/gen_stats.bat` |
 | [items/](items/README.md) | 物品 | `tools/luban/gen_item.bat` |
 
 统一入口（按 `git status` 识别变更）：`tools/luban/run_all_export.bat` 或编辑器 **Luban / 导表生成**。

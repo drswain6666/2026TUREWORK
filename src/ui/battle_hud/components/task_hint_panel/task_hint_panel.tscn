@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://bpp3s87o78nvc"]
+
+[ext_resource type="Script" uid="uid://dt5al38nh2oie" path="res://src/ui/battle_hud/components/task_hint_panel/task_hint_panel.gd" id="1_script"]
+
+[node name="TaskHintPanel" type="PanelContainer" unique_id=1536783649]
+offset_right = 400.0
+offset_bottom = 160.0
+script = ExtResource("1_script")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1472133691]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=416697819]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="TaskTitleLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=24742467]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Label_28"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+text = "任务标题"
+
+[node name="TaskDetailLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1964951186]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Label_28"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+text = "任务进度：0/0"
+autowrap_mode = 2
+
+[node name="LevelProgressLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1043433796]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Label_28"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+text = "关卡进度：0.00"

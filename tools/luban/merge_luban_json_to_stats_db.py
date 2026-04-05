@@ -37,6 +37,16 @@ def _to_composite_keyed(rows: list[dict], first: str, second: str) -> dict[str, 
     return out
 
 
+def _group_rows_by_key(rows: list[dict], key_field: str) -> dict[str, list[dict]]:
+    out: dict[str, list[dict]] = {}
+    for row in rows:
+        key = str(row.get(key_field, "")).strip()
+        if key == "":
+            continue
+        out.setdefault(key, []).append(row)
+    return out
+
+
 def _sanitize_row(row: dict) -> dict:
     clean: dict = {}
     for k, v in row.items():
@@ -112,6 +122,7 @@ def main() -> int:
     characters_output_path = config_dir / "characters_db.json"
     enemies_output_path = config_dir / "enemies_db.json"
     levels_output_path = config_dir / "levels_db.json"
+    tasks_output_path = config_dir / "tasks_db.json"
     legacy_output_path = config_dir / "stats_db.json"
 
     profession_rows = _load_json(generated_dir / "tb_profession_base.json")
@@ -138,6 +149,9 @@ def main() -> int:
         generated_dir / "tb_monster_drop_package.json", []
     )
     gameplay_const_rows = _load_json_or_default(generated_dir / "tb_character_gameplay_constants.json", [])
+    task_base_rows = _load_json_or_default(generated_dir / "tb_task_base.json", [])
+    task_objective_rows = _load_json_or_default(generated_dir / "tb_task_objective.json", [])
+    level_task_chain_rows = _load_json_or_default(generated_dir / "tb_level_task_chain.json", [])
 
     generated_at = datetime.now(timezone.utc).isoformat()
     clean_profession_rows = [_sanitize_row(r) for r in profession_rows]
@@ -161,6 +175,9 @@ def main() -> int:
     clean_level_chest_spawn_point_rows = [_sanitize_row(r) for r in level_chest_spawn_point_rows]
     clean_level_chest_schedule_rows = [_sanitize_row(r) for r in level_chest_schedule_rows]
     clean_monster_drop_package_rows = [_sanitize_row(r) for r in monster_drop_package_rows]
+    clean_task_base_rows = [_sanitize_row(r) for r in task_base_rows]
+    clean_task_objective_rows = [_sanitize_row(r) for r in task_objective_rows]
+    clean_level_task_chain_rows = [_sanitize_row(r) for r in level_task_chain_rows]
 
     characters_obj = {
         "schema_version": "1.0.0",
@@ -190,17 +207,28 @@ def main() -> int:
         "level_chest_spawn_points": clean_level_chest_spawn_point_rows,
         "level_chest_schedules": clean_level_chest_schedule_rows,
     }
+    tasks_obj = {
+        "schema_version": "1.0.0",
+        "generated_at": generated_at,
+        "tasks": _to_keyed(clean_task_base_rows, "task_id"),
+        "task_objectives": clean_task_objective_rows,
+        "task_objectives_by_task": _group_rows_by_key(clean_task_objective_rows, "task_id"),
+        "level_task_chains": clean_level_task_chain_rows,
+        "level_task_chains_by_level": _group_rows_by_key(clean_level_task_chain_rows, "level_id"),
+    }
 
     config_dir.mkdir(parents=True, exist_ok=True)
     characters_output_path.write_text(_dump_json_utf8(characters_obj), encoding="utf-8")
     enemies_output_path.write_text(_dump_json_utf8(enemies_obj), encoding="utf-8")
     levels_output_path.write_text(_dump_json_utf8(levels_obj), encoding="utf-8")
+    tasks_output_path.write_text(_dump_json_utf8(tasks_obj), encoding="utf-8")
     if legacy_output_path.exists():
         legacy_output_path.unlink()
 
     print(f"[DONE] generated characters db: {characters_output_path.as_posix()}")
     print(f"[DONE] generated enemies db: {enemies_output_path.as_posix()}")
     print(f"[DONE] generated levels db: {levels_output_path.as_posix()}")
+    print(f"[DONE] generated tasks db: {tasks_output_path.as_posix()}")
     return 0
 
 

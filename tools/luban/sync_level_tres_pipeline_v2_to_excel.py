@@ -133,7 +133,7 @@ def _parse_resource_section(text: str) -> dict[str, object]:
             260.0,
         ),
         "enemy_visual_range_margin": _safe_float(
-            _pick(block, r"enemy_visual_range_margin\s*=\s*([-\d.eE+]+)", "96"),
+            _pick(block, r"enemy_visual_range_margin\s*=\s*([-\d.eE+]+)", "320"),
             96.0,
         ),
         "enemy_full_detail_radius": _safe_float(

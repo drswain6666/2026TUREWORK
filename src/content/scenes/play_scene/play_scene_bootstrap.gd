@@ -32,6 +32,7 @@ static func initialize(scene: PlayScene) -> void:
 			battle_hud.next_wave_confirmed.connect(scene.on_next_wave_confirmed)
 
 	scene.set_level_manager(scene.get_node_or_null("EnemyLevelManager"))
+	scene.set_task_manager(scene.get_node_or_null("LevelTaskManager"))
 	scene.apply_configured_map_scene_if_needed()
 	scene.set_entity_layer(scene.get_node_or_null("EntityLayer") as Node2D)
 	var inventory_runtime: Node = PlayerInventoryRuntimeScript.new()
@@ -55,6 +56,24 @@ static func initialize(scene: PlayScene) -> void:
 	scene.add_child(drop_handler)
 	if drop_handler.has_method("bind"):
 		drop_handler.call("bind", scene, scene.get_level_manager())
+
+	var task_manager: Node = scene.get_task_manager()
+	if battle_hud and task_manager:
+		var on_task_hint := Callable(battle_hud, "set_current_task_hint")
+		var on_task_clear := Callable(battle_hud, "clear_current_task_hint")
+		var on_task_guides := Callable(battle_hud, "set_task_guide_markers")
+		if task_manager.has_signal("task_hint_updated") and not task_manager.is_connected("task_hint_updated", on_task_hint):
+			task_manager.connect("task_hint_updated", on_task_hint)
+		if task_manager.has_signal("task_hint_cleared") and not task_manager.is_connected("task_hint_cleared", on_task_clear):
+			task_manager.connect("task_hint_cleared", on_task_clear)
+		if task_manager.has_signal("task_guide_markers_changed") and not task_manager.is_connected("task_guide_markers_changed", on_task_guides):
+			task_manager.connect("task_guide_markers_changed", on_task_guides)
+
+	var reach_viz: Node = scene.get_node_or_null("ReachTaskZoneVisuals")
+	if reach_viz and task_manager.has_signal("reach_zone_visuals_updated") and reach_viz.has_method("set_zone_states"):
+		var on_reach_zones := Callable(reach_viz, "set_zone_states")
+		if not task_manager.is_connected("reach_zone_visuals_updated", on_reach_zones):
+			task_manager.connect("reach_zone_visuals_updated", on_reach_zones)
 
 	var existing_character: Node = scene.get_tree().get_first_node_in_group("character")
 	if existing_character:

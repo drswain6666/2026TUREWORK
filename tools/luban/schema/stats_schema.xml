@@ -170,6 +170,40 @@
     <var name="enabled" type="bool" />
   </bean>
 
+  <bean name="TaskBaseRow">
+    <var name="task_id" type="int" />
+    <var name="task_type" type="int" />
+    <var name="task_desc" type="string" />
+    <var name="reward_grant_mode" type="int" />
+    <var name="reward_type" type="string" />
+    <var name="reward_value_1" type="string" />
+    <var name="reward_value_2" type="int" />
+    <var name="complete_param_1" type="string" />
+    <var name="complete_param_2" type="string" />
+    <var name="is_enabled" type="bool" />
+  </bean>
+
+  <bean name="TaskObjectiveRow">
+    <var name="task_id" type="int" />
+    <var name="objective_id" type="int" />
+    <var name="objective_order" type="int" />
+    <var name="param_1_x" type="float" />
+    <var name="param_1_y" type="float" />
+    <var name="param_2_monster_id" type="int" />
+    <var name="param_2_monster_level" type="int" />
+  </bean>
+
+  <bean name="LevelTaskChainRow">
+    <var name="level_id" type="int" />
+    <var name="chain_id" type="int" />
+    <var name="task_order" type="int" />
+    <var name="task_id" type="int" />
+    <var name="time_limit_seconds" type="float" />
+    <var name="progress_on_start" type="float" />
+    <var name="progress_on_success" type="float" />
+    <var name="progress_on_fail" type="float" />
+  </bean>
+
   <table name="TbProfessionBase" value="ProfessionBaseRow" input="characters/characters_base.xlsx" output="tb_profession_base" mode="list" />
   <table name="TbMonsterBase" value="MonsterBaseRow" input="enemies/monster_base.xlsx" output="tb_monster_base" mode="list" />
   <table name="TbEnemySkillPriority" value="EnemySkillPriorityRow" input="enemies/enemy_skill_priority.xlsx" output="tb_enemy_skill_priority" mode="list" />
@@ -184,4 +218,7 @@
   <table name="TbLevelChestSchedule" value="LevelChestScheduleRow" input="levels/level_chest_schedule.xlsx" output="tb_level_chest_schedule" mode="list" />
   <table name="TbLevelPerformanceDefaults" value="LevelPerformanceDefaultsRow" input="levels/level_performance_defaults.xlsx" output="tb_level_performance_defaults" mode="list" />
   <table name="TbMonsterDropPackage" value="MonsterDropPackageRow" input="enemies/monster_drop_package.xlsx" output="tb_monster_drop_package" mode="list" />
+  <table name="TbTaskBase" value="TaskBaseRow" input="tasks/task_base.xlsx" output="tb_task_base" mode="list" />
+  <table name="TbTaskObjective" value="TaskObjectiveRow" input="tasks/task_objective.xlsx" output="tb_task_objective" mode="list" />
+  <table name="TbLevelTaskChain" value="LevelTaskChainRow" input="tasks/level_task_chain.xlsx" output="tb_level_task_chain" mode="list" />
 </module>

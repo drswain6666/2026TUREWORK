@@ -76,5 +76,15 @@ if exist "%TRES_LEVEL_VALIDATE_SCRIPT%" (
   )
 )
 
+set "TRES_DB_PARITY_SCRIPT=%REPO_ROOT%\tools\luban\validate_stats_tres_vs_merged_db.py"
+if exist "%TRES_DB_PARITY_SCRIPT%" (
+  echo [INFO] validate stats .tres vs merged db ^(speed / max_health parity^)...
+  "%PYTHON_EXE%" "%TRES_DB_PARITY_SCRIPT%"
+  if errorlevel 1 (
+    echo [ERROR] stats .tres vs merged db parity failed - re-run sync or refresh luban_json
+    exit /b 1
+  )
+)
+
 echo [DONE] stats export success
 exit /b 0

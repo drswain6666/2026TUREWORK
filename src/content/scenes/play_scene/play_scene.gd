@@ -18,6 +18,7 @@ var _battle_hud: BattleHUD = null
 var _level_manager: Node = null
 var _entity_layer: Node2D = null
 var _chest_level_manager: Node = null
+var _task_manager: Node = null
 
 const DEFAULT_HERO_ID: String = "garen"
 
@@ -70,6 +71,14 @@ func set_chest_level_manager(manager: Node) -> void:
 
 func get_chest_level_manager() -> Node:
 	return _chest_level_manager
+
+
+func set_task_manager(manager: Node) -> void:
+	_task_manager = manager
+
+
+func get_task_manager() -> Node:
+	return _task_manager
 
 
 func set_current_character(character: Node) -> void:

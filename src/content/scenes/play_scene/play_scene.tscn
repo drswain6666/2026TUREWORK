@@ -7,6 +7,8 @@
 [ext_resource type="Script" uid="uid://xr56x4pcgnxs" path="res://src/content/scenes/play_scene/levels/enemy_level_manager.gd" id="21_wave_manager"]
 [ext_resource type="Resource" uid="uid://pesaqypa406m" path="res://resources/stats/levels/50001.tres" id="22_level_cfg"]
 [ext_resource type="Script" uid="uid://ourg48q38a82" path="res://src/content/scenes/play_scene/levels/spawn_points_preview.gd" id="24_spawn_preview"]
+[ext_resource type="Script" path="res://src/content/scenes/play_scene/levels/level_task_manager.gd" id="25_task_manager"]
+[ext_resource type="Script" path="res://src/content/scenes/play_scene/levels/reach_task_zone_visuals.gd" id="26_reach_viz"]
 [ext_resource type="PackedScene" uid="uid://d2yqw3orkhukl" path="res://src/content/scenes/play_scene/map/map_root.tscn" id="99_map_root"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y8go1"]
@@ -27,11 +29,18 @@ z_index = -100
 [node name="EntityLayer" type="Node2D" parent="." unique_id=884203167]
 y_sort_enabled = true
 
+[node name="ReachTaskZoneVisuals" type="Node2D" parent="." unique_id=2000921001]
+z_index = -25
+script = ExtResource("26_reach_viz")
+
 [node name="BattleHUD" parent="." unique_id=1495522393 instance=ExtResource("20_battle_hud")]
 
 [node name="EnemyLevelManager" type="Node" parent="." unique_id=1976312354]
 script = ExtResource("21_wave_manager")
 level_config = ExtResource("22_level_cfg")
+
+[node name="LevelTaskManager" type="Node" parent="." unique_id=1902230041]
+script = ExtResource("25_task_manager")
 
 [node name="SpawnPointsPreview" type="Node2D" parent="." unique_id=1204112258]
 script = ExtResource("24_spawn_preview")

@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-04-05T06:25:34.284780+00:00",
+  "tasks": {
+    "91001": {
+      "task_id": 91001,
+      "task_type": 1,
+      "task_desc": "击杀所有配置怪物",
+      "reward_grant_mode": 2,
+      "reward_type": "ITEM",
+      "reward_value_1": "2101",
+      "reward_value_2": 3,
+      "complete_param_1": "spawn_points",
+      "complete_param_2": "monster_targets",
+      "is_enabled": true
+    },
+    "91002": {
+      "task_id": 91002,
+      "task_type": 2,
+      "task_desc": "进入所有指定地点",
+      "reward_grant_mode": 2,
+      "reward_type": "ITEM",
+      "reward_value_1": "2102",
+      "reward_value_2": 3,
+      "complete_param_1": "reach_points",
+      "complete_param_2": "all_points",
+      "is_enabled": true
+    }
+  },
+  "task_objectives": [
+    {
+      "task_id": 91001,
+      "objective_id": 1,
+      "objective_order": 1,
+      "param_1_x": -420,
+      "param_1_y": -420,
+      "param_2_monster_id": 40001,
+      "param_2_monster_level": 1
+    },
+    {
+      "task_id": 91001,
+      "objective_id": 2,
+      "objective_order": 2,
+      "param_1_x": 420,
+      "param_1_y": -420,
+      "param_2_monster_id": 40002,
+      "param_2_monster_level": 1
+    },
+    {
+      "task_id": 91001,
+      "objective_id": 3,
+      "objective_order": 3,
+      "param_1_x": 0,
+      "param_1_y": 420,
+      "param_2_monster_id": 40003,
+      "param_2_monster_level": 1
+    },
+    {
+      "task_id": 91002,
+      "objective_id": 1,
+      "objective_order": 1,
+      "param_1_x": -420,
+      "param_1_y": 0,
+      "param_2_monster_id": 0,
+      "param_2_monster_level": 1
+    },
+    {
+      "task_id": 91002,
+      "objective_id": 2,
+      "objective_order": 2,
+      "param_1_x": 420,
+      "param_1_y": 0,
+      "param_2_monster_id": 0,
+      "param_2_monster_level": 1
+    },
+    {
+      "task_id": 91002,
+      "objective_id": 3,
+      "objective_order": 3,
+      "param_1_x": 0,
+      "param_1_y": -420,
+      "param_2_monster_id": 0,
+      "param_2_monster_level": 1
+    }
+  ],
+  "task_objectives_by_task": {
+    "91001": [
+      {
+        "task_id": 91001,
+        "objective_id": 1,
+        "objective_order": 1,
+        "param_1_x": -420,
+        "param_1_y": -420,
+        "param_2_monster_id": 40001,
+        "param_2_monster_level": 1
+      },
+      {
+        "task_id": 91001,
+        "objective_id": 2,
+        "objective_order": 2,
+        "param_1_x": 420,
+        "param_1_y": -420,
+        "param_2_monster_id": 40002,
+        "param_2_monster_level": 1
+      },
+      {
+        "task_id": 91001,
+        "objective_id": 3,
+        "objective_order": 3,
+        "param_1_x": 0,
+        "param_1_y": 420,
+        "param_2_monster_id": 40003,
+        "param_2_monster_level": 1
+      }
+    ],
+    "91002": [
+      {
+        "task_id": 91002,
+        "objective_id": 1,
+        "objective_order": 1,
+        "param_1_x": -420,
+        "param_1_y": 0,
+        "param_2_monster_id": 0,
+        "param_2_monster_level": 1
+      },
+      {
+        "task_id": 91002,
+        "objective_id": 2,
+        "objective_order": 2,
+        "param_1_x": 420,
+        "param_1_y": 0,
+        "param_2_monster_id": 0,
+        "param_2_monster_level": 1
+      },
+      {
+        "task_id": 91002,
+        "objective_id": 3,
+        "objective_order": 3,
+        "param_1_x": 0,
+        "param_1_y": -420,
+        "param_2_monster_id": 0,
+        "param_2_monster_level": 1
+      }
+    ]
+  },
+  "level_task_chains": [
+    {
+      "level_id": 50001,
+      "chain_id": 1,
+      "task_order": 1,
+      "task_id": 91001,
+      "time_limit_seconds": 60,
+      "progress_on_start": 0,
+      "progress_on_success": 1,
+      "progress_on_fail": 1
+    },
+    {
+      "level_id": 50001,
+      "chain_id": 1,
+      "task_order": 2,
+      "task_id": 91002,
+      "time_limit_seconds": 0,
+      "progress_on_start": 0,
+      "progress_on_success": 1,
+      "progress_on_fail": 0
+    }
+  ],
+  "level_task_chains_by_level": {
+    "50001": [
+      {
+        "level_id": 50001,
+        "chain_id": 1,
+        "task_order": 1,
+        "task_id": 91001,
+        "time_limit_seconds": 60,
+        "progress_on_start": 0,
+        "progress_on_success": 1,
+        "progress_on_fail": 1
+      },
+      {
+        "level_id": 50001,
+        "chain_id": 1,
+        "task_order": 2,
+        "task_id": 91002,
+        "time_limit_seconds": 0,
+        "progress_on_start": 0,
+        "progress_on_success": 1,
+        "progress_on_fail": 0
+      }
+    ]
+  }
+}

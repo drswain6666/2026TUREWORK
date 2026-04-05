@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-04T04:01:19.631891+00:00",
+  "generated_at": "2026-04-05T06:25:34.284780+00:00",
   "levels": {
     "50001": {
       "level_id": 50001,
@@ -70,7 +70,7 @@
     "enemy_medium_interval": 4,
     "enemy_far_interval": 16,
     "enemy_crowd_collision_radius": 260,
-    "enemy_visual_range_margin": 96,
+    "enemy_visual_range_margin": 320,
     "enemy_full_detail_radius": 200,
     "enemy_max_full_detail_visible": 12,
     "enemy_max_medium_detail_visible": 24,
@@ -81,6 +81,50 @@
     "disable_inactive_enemy_sensor": true
   },
   "level_waves": [
+    {
+      "level_id": 50001,
+      "wave_id": 52101,
+      "priority": 100,
+      "progress_min": 1,
+      "progress_max": 1,
+      "corruption_min": 0,
+      "corruption_max": 49,
+      "pool_id": 61101,
+      "draw_count": 2
+    },
+    {
+      "level_id": 50001,
+      "wave_id": 52102,
+      "priority": 100,
+      "progress_min": 1,
+      "progress_max": 1,
+      "corruption_min": 50,
+      "corruption_max": 1000000000.0,
+      "pool_id": 61102,
+      "draw_count": 2
+    },
+    {
+      "level_id": 50001,
+      "wave_id": 52103,
+      "priority": 100,
+      "progress_min": 2,
+      "progress_max": 2,
+      "corruption_min": 0,
+      "corruption_max": 1000000000.0,
+      "pool_id": 61103,
+      "draw_count": 2
+    },
+    {
+      "level_id": 50001,
+      "wave_id": 52104,
+      "priority": 100,
+      "progress_min": 3,
+      "progress_max": 3,
+      "corruption_min": 0,
+      "corruption_max": 1000000000.0,
+      "pool_id": 61104,
+      "draw_count": 3
+    },
     {
       "level_id": 50002,
       "wave_id": 52021,
@@ -146,53 +190,39 @@
       "corruption_max": 1000000000.0,
       "pool_id": 61033,
       "draw_count": 3
-    },
-    {
-      "level_id": 50001,
-      "wave_id": 52101,
-      "priority": 100,
-      "progress_min": 1,
-      "progress_max": 1,
-      "corruption_min": 0,
-      "corruption_max": 49,
-      "pool_id": 61101,
-      "draw_count": 2
-    },
-    {
-      "level_id": 50001,
-      "wave_id": 52102,
-      "priority": 100,
-      "progress_min": 1,
-      "progress_max": 1,
-      "corruption_min": 50,
-      "corruption_max": 1000000000.0,
-      "pool_id": 61102,
-      "draw_count": 2
-    },
-    {
-      "level_id": 50001,
-      "wave_id": 52103,
-      "priority": 100,
-      "progress_min": 2,
-      "progress_max": 2,
-      "corruption_min": 0,
-      "corruption_max": 1000000000.0,
-      "pool_id": 61103,
-      "draw_count": 2
-    },
-    {
-      "level_id": 50001,
-      "wave_id": 52104,
-      "priority": 100,
-      "progress_min": 3,
-      "progress_max": 3,
-      "corruption_min": 0,
-      "corruption_max": 1000000000.0,
-      "pool_id": 61104,
-      "draw_count": 3
     }
   ],
   "level_monster_pool_entries": [
+    {
+      "pool_id": 61101,
+      "entry_id": 1,
+      "weight": 100,
+      "group_id": 55101
+    },
+    {
+      "pool_id": 61102,
+      "entry_id": 1,
+      "weight": 100,
+      "group_id": 55102
+    },
+    {
+      "pool_id": 61103,
+      "entry_id": 1,
+      "weight": 100,
+      "group_id": 55103
+    },
+    {
+      "pool_id": 61104,
+      "entry_id": 1,
+      "weight": 90,
+      "group_id": 55104
+    },
+    {
+      "pool_id": 61104,
+      "entry_id": 2,
+      "weight": 10,
+      "group_id": 55105
+    },
     {
       "pool_id": 61021,
       "entry_id": 1,
@@ -228,36 +258,6 @@
       "entry_id": 1,
       "weight": 100,
       "group_id": 55223
-    },
-    {
-      "pool_id": 61101,
-      "entry_id": 1,
-      "weight": 100,
-      "group_id": 55101
-    },
-    {
-      "pool_id": 61102,
-      "entry_id": 1,
-      "weight": 100,
-      "group_id": 55102
-    },
-    {
-      "pool_id": 61103,
-      "entry_id": 1,
-      "weight": 100,
-      "group_id": 55103
-    },
-    {
-      "pool_id": 61104,
-      "entry_id": 1,
-      "weight": 90,
-      "group_id": 55104
-    },
-    {
-      "pool_id": 61104,
-      "entry_id": 2,
-      "weight": 10,
-      "group_id": 55105
     }
   ],
   "level_monster_groups": [

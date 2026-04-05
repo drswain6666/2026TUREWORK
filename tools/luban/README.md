@@ -38,6 +38,16 @@
 1. 读取 `git status`，自动识别变更的 Excel 所属系统（buff/skill/stats）
 2. 按识别结果自动执行对应系统导表脚本（支持一次执行多个系统）
 3. 每个系统内部仍执行预检、Luban 导出、合并 JSON、Excel->`.tres` 同步
+4. stats 收尾：同步 `resources/stats/**` 数值 `.tres`、校验 `LevelEntry_*` 字段完整性，并对账合并 JSON 与 `.tres` 的 `speed` / `max_health`（与 `gen_stats.bat` 一致）
+
+若 **git 未识别到你刚改的 Excel**（未暂存、未跟踪等），请使用：`python tools/luban/run_all_export.py --force` 或环境变量 `LUBAN_FORCE_EXPORT=1`。
+
+## Stats 数值 `.tres` 约定（防移速/生命等落回脚本默认）
+
+- **不要**在 Godot 里手改 `resources/stats/characters`、`resources/stats/enemies` 下按 ID 命名的 `.tres` 里的 **`level_entries` 子资源结构**；调数优先改 Excel，或仅在 `.tres` 试数后走 **`Luban/.tres回写`** 写回主表再导表。
+- **`LevelEntry_*` 字段列表唯一来源**：[`stats_level_entry_contract.py`](stats_level_entry_contract.py)。增删字段须先改该文件，再调整 `sync_stats_json_to_tres.py` 等逻辑；[`validate_stats_tres_level_entries.py`](validate_stats_tres_level_entries.py) 与对账脚本从该模块引用键列表。
+- **本地/CI 校验脚本**：`validate_stats_tres_level_entries.py`（子资源必填行）、`validate_stats_tres_vs_merged_db.py`（与 `enemies_db.json` / `characters_db.json` 中按等级行比对 `speed`、`max_health`）。`gen_stats.bat` 与 `run_all_export.py` 收尾均会执行。
+- **CI**：仓库 [`.github/workflows/stats-tres-validate.yml`](../../.github/workflows/stats-tres-validate.yml) 在 push/PR 上执行上述校验与 `validate_stats_tables.py`。
 
 ## 编辑器内调用
 
@@ -64,10 +74,10 @@
 
 1. **新建 `tools/luban/gen_<系统>.bat`**（可参考 [`gen_stats.bat`](gen_stats.bat)）：建议固定顺序为  
    **Excel 预检（validate_*.py）→ Luban 导出 → merge 合并 JSON → `sync_*_json_to_tres.py` → `.tres` 后检（若有）**。  
-   stats 类须在同步后执行 [`validate_stats_tres_level_entries.py`](validate_stats_tres_level_entries.py)，保证每个 `LevelEntry_*` 子资源显式写出与 [`sync_stats_json_to_tres.py`](sync_stats_json_to_tres.py) 一致的字段，避免依赖 [`level_base_stats_entry.gd`](../../src/framework/stats/entity/level_base_stats_entry.gd) 默认值（如移速 300，便于与表数据对比发现漏写）。
+   stats 类须在同步后执行 [`validate_stats_tres_level_entries.py`](validate_stats_tres_level_entries.py) 与 [`validate_stats_tres_vs_merged_db.py`](validate_stats_tres_vs_merged_db.py)（与合并 JSON 对账 `speed`/`max_health`），保证每个 `LevelEntry_*` 子资源显式写出与 [`sync_stats_json_to_tres.py`](sync_stats_json_to_tres.py) 一致的字段；字段键列表以 [`stats_level_entry_contract.py`](stats_level_entry_contract.py) 为准，避免依赖 [`level_base_stats_entry.gd`](../../src/framework/stats/entity/level_base_stats_entry.gd) 默认值（如移速 300）。
 2. **导表编排**：在 [`run_all_export.py`](run_all_export.py) 的 `SYSTEM_RULES` 增加一条：`excel_prefixes`（`tables/<新目录>/`）+ `command`（调用上述 bat）。
 3. **回写编排**：在 [`run_all_tres_sync.py`](run_all_tres_sync.py) 的 `SYSTEM_RULES` 增加一条：`tres_prefixes`（`resources/stats/<新目录>/`）+ `script`（`sync_*_tres_to_excel.py`）。
-4. **文档**：在 `tables/<新目录>/README.md` 与 `学习报告/系统指南/` 下补充流程说明；若扩展 `LevelEntry_*` 字段，须同步修改 `sync_stats_json_to_tres.py` 与 `validate_stats_tres_level_entries.py` 中的字段列表。
+4. **文档**：在 `tables/<新目录>/README.md` 与 `学习报告/系统指南/` 下补充流程说明；若扩展 `LevelEntry_*` 字段，须先更新 [`stats_level_entry_contract.py`](stats_level_entry_contract.py)，再改 `sync_stats_json_to_tres.py` 等。
 
 ## 系统流程文档
 

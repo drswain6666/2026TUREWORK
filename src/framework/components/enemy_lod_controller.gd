@@ -13,9 +13,10 @@ extends Node
 @export var far_interval: int = 16
 
 @export_group("Crowd Physics")
-@export var disable_enemy_body_collision_outside_radius: bool = true
+## 为 true 时：在玩家一定距离外（或可见怪数量超限时）关闭怪与怪之间的 CharacterBody 碰撞，减轻大卡司物理开销，但会导致远处怪互相穿透、易堆叠。[br]默认 false：始终保持怪间碰撞，避免「没有碰撞」的观感。
+@export var disable_enemy_body_collision_outside_radius: bool = false
 @export var crowd_collision_radius: float = 260.0
-@export var visual_range_margin: float = 96.0
+@export var visual_range_margin: float = 320.0
 
 @export_group("Visible Budget")
 @export var full_detail_radius: float = 200.0
@@ -120,10 +121,9 @@ func _update_lod() -> void:
 	else:
 		interval = maxi(1, far_interval)
 
+	# 非活跃怪若关闭怪间碰撞，冻结体仍会互相穿透叠在一起；活跃怪仍可走 crowd 优化。
 	var enemy_body_collision_enabled: bool = true
-	if not simulation_active:
-		enemy_body_collision_enabled = false
-	elif disable_enemy_body_collision_outside_radius and crowd_collision_radius > 0.0:
+	if simulation_active and disable_enemy_body_collision_outside_radius and crowd_collision_radius > 0.0:
 		if inside_visual:
 			enemy_body_collision_enabled = d_sq < full_detail_sq
 			if not enemy_body_collision_enabled and visible_rank >= 0:

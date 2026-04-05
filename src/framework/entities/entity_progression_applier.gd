@@ -88,3 +88,33 @@ static func apply_level(
 	var ability_controller: Node = entity.get_component(AbilityControllerScript) as Node
 	if ability_controller and ability_controller.has_method("_sync_sensor_range"):
 		ability_controller._sync_sensor_range()
+	_debug_validate_enemy_level_stats(stats, stats_entry, level)
+
+
+## Debug 构建下：敌人应用 LevelEntry 后做哨兵检查，避免坏 .tres 静默落回脚本默认值后才在玩法里暴露。
+static func _debug_validate_enemy_level_stats(stats: EntityStats, entry: LevelBaseStatsEntry, applied_level: int) -> void:
+	if not OS.is_debug_build():
+		return
+	if stats == null or entry == null:
+		return
+	if not (stats is EnemyStats):
+		return
+	var es: EnemyStats = stats as EnemyStats
+	if es.monster_id <= 0:
+		return
+	if entry.max_health <= 0.0:
+		push_error(
+			"Enemy LevelEntry 异常：monster_id=%s 应用等级=%s max_health=%s（<=0）。请检查 resources/stats/enemies 与导表同步。"
+			% [es.monster_id, applied_level, entry.max_health]
+		)
+	if entry.speed < 0.0:
+		push_error(
+			"Enemy LevelEntry 异常：monster_id=%s 应用等级=%s speed=%s（<0）。请检查 resources/stats/enemies 与导表同步。"
+			% [es.monster_id, applied_level, entry.speed]
+		)
+	## 常见事故：子资源缺 speed 时落回 [LevelBaseStatsEntry] 默认 300；若表内多为低速怪，便于立刻察觉（误报时以合并 JSON 对账为准）。
+	if is_equal_approx(entry.speed, 300.0):
+		push_warning(
+			"Enemy 移速为 300（与 LevelBaseStatsEntry 脚本默认相同）monster_id=%s 应用等级=%s。若配置非 300，多为 level_entries 未显式写出 speed，请导表或运行 sync_stats_json_to_tres。"
+			% [es.monster_id, applied_level]
+		)

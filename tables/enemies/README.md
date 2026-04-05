@@ -26,6 +26,11 @@
 
 **约束**：`(monster_id, monster_level)` 组合唯一。
 
+**在 Godot 里改 `resources/stats/enemies/{id}.tres` 完全可以**（这正是 `.tres` 便于试数的好处）。注意两点：
+
+1. **与 Excel 权威同步**：改完 `.tres` 后请跑 **`tools/luban/run_all_tres_sync.bat`**（或 Godot **Luban / .tres回写**），由 `sync_stats_tres_to_excel.py` 把数值写回 **`monster_base.xlsx`**。否则下一次 **`run_all_export` / 导表** 会按表重新生成 `.tres`，编辑器里未回写的改动会被覆盖。
+2. **子资源完整性**：每级数值在 `LevelEntry_*` 里；若某级子资源缺 `speed`/`max_health` 等行，运行时会退回 `LevelBaseStatsEntry` 脚本默认（如 `speed=300`）。合并导出后可用 `validate_stats_tres_level_entries.py`（`run_all_export` 已挂）做门禁；若报错，再跑一次 `sync_stats_json_to_tres.py` 与合并 JSON 对齐即可。
+
 ---
 
 ## `monster_drop_package.xlsx` — 怪物绑定掉落包（MonsterDropPackageRow）

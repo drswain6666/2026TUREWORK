@@ -10,8 +10,9 @@
 [ext_resource type="PackedScene" uid="uid://djnjxcynifwk8" path="res://src/ui/battle_hud/components/inventory_bag_window/inventory_bag_window.tscn" id="11_inv_bag"]
 [ext_resource type="PackedScene" uid="uid://blitbjreh3yhc" path="res://src/ui/attribute_select/attribute_select_ui.tscn" id="12_attr_select"]
 [ext_resource type="PackedScene" uid="uid://cotumtq7hvu4g" path="res://src/ui/battle_hud/components/corruption_panel/corruption_panel.tscn" id="13_corruption"]
+[ext_resource type="PackedScene" path="res://src/ui/battle_hud/components/task_hint_panel/task_hint_panel.tscn" id="14_task_hint"]
 
-[node name="BattleHUD" type="CanvasLayer" unique_id=1642506468 node_paths=PackedStringArray("fps_label", "spell_bar", "inventory_panel", "inventory_bag_window", "item_tooltip_panel", "screen_transition", "timer_label", "exp_bar", "level_inline_label", "exp_text_label", "stats_panel", "player_vitals_panel", "upgrade_hint_label", "next_wave_panel", "next_wave_label", "next_wave_button")]
+[node name="BattleHUD" type="CanvasLayer" unique_id=1642506468 node_paths=PackedStringArray("fps_label", "spell_bar", "inventory_panel", "inventory_bag_window", "item_tooltip_panel", "screen_transition", "timer_label", "exp_bar", "level_inline_label", "exp_text_label", "stats_panel", "player_vitals_panel", "upgrade_hint_label", "next_wave_panel", "next_wave_label", "next_wave_button", "task_hint_panel", "task_guide_layer", "task_guide_top_label", "task_guide_bottom_label", "task_guide_left_label", "task_guide_right_label")]
 layer = 100
 script = ExtResource("1_script")
 fps_label = NodePath("Control/FPSLabel")
@@ -30,6 +31,12 @@ upgrade_hint_label = NodePath("Control/UpgradeHintLabel")
 next_wave_panel = NodePath("Control/NextWavePanel")
 next_wave_label = NodePath("Control/NextWavePanel/PanelContainer/VBoxContainer/NextWaveLabel")
 next_wave_button = NodePath("Control/NextWavePanel/PanelContainer/VBoxContainer/StartNextWaveButton")
+task_hint_panel = NodePath("Control/TaskHintPanel")
+task_guide_layer = NodePath("Control/TaskGuideLayer")
+task_guide_top_label = NodePath("Control/TaskGuideLayer/TopGuideLabel")
+task_guide_bottom_label = NodePath("Control/TaskGuideLayer/BottomGuideLabel")
+task_guide_left_label = NodePath("Control/TaskGuideLayer/LeftGuideLabel")
+task_guide_right_label = NodePath("Control/TaskGuideLayer/RightGuideLabel")
 
 [node name="AttributeSelectUI" parent="." unique_id=1175021608 instance=ExtResource("12_attr_select")]
 visible = false
@@ -91,6 +98,66 @@ offset_bottom = 72.0
 grow_horizontal = 2
 theme_type_variation = &"Label_36"
 text = "Time: 0"
+horizontal_alignment = 1
+
+[node name="TaskHintPanel" parent="Control" unique_id=1314310022 instance=ExtResource("14_task_hint")]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 24.0
+offset_right = 488.0
+offset_bottom = 178.0
+
+[node name="TaskGuideLayer" type="Control" parent="Control" unique_id=186010339]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopGuideLabel" type="Label" parent="Control/TaskGuideLayer" unique_id=165245110]
+visible = false
+layout_mode = 0
+offset_left = 960.0
+offset_top = 16.0
+offset_right = 984.0
+offset_bottom = 48.0
+theme_type_variation = &"Label_36"
+text = "!"
+horizontal_alignment = 1
+
+[node name="BottomGuideLabel" type="Label" parent="Control/TaskGuideLayer" unique_id=89431741]
+visible = false
+layout_mode = 0
+offset_left = 960.0
+offset_top = 1020.0
+offset_right = 984.0
+offset_bottom = 1056.0
+theme_type_variation = &"Label_36"
+text = "!"
+horizontal_alignment = 1
+
+[node name="LeftGuideLabel" type="Label" parent="Control/TaskGuideLayer" unique_id=605411928]
+visible = false
+layout_mode = 0
+offset_left = 16.0
+offset_top = 520.0
+offset_right = 40.0
+offset_bottom = 556.0
+theme_type_variation = &"Label_36"
+text = "!"
+horizontal_alignment = 1
+
+[node name="RightGuideLabel" type="Label" parent="Control/TaskGuideLayer" unique_id=702511843]
+visible = false
+layout_mode = 0
+offset_left = 1936.0
+offset_top = 520.0
+offset_right = 1960.0
+offset_bottom = 556.0
+theme_type_variation = &"Label_36"
+text = "!"
 horizontal_alignment = 1
 
 [node name="CorruptionPanel" parent="Control" unique_id=2000936411 instance=ExtResource("13_corruption")]

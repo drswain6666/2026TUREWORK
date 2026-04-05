@@ -379,7 +379,7 @@ func _execute_spawn_queue(monster_spawn_queue: Array[Dictionary]) -> void:
 		print("[EnemyLevelManager][Spawn] wave_id=%d 生成=%d" % [_current_wave_id, monster_spawn_queue.size()])
 
 
-func _spawn_enemy(enemy_type_id: int, spawn_position: Vector2, monster_level: int = 1) -> void:
+func _spawn_enemy(enemy_type_id: int, spawn_position: Vector2, monster_level: int = 1) -> Node:
 	var scene: PackedScene = null
 	var level_map_variant = _enemy_scene_map.get(enemy_type_id, {})
 	if typeof(level_map_variant) == TYPE_DICTIONARY:
@@ -388,11 +388,11 @@ func _spawn_enemy(enemy_type_id: int, spawn_position: Vector2, monster_level: in
 		if scene == null:
 			scene = level_map.get(1, null) as PackedScene
 	if not scene:
-		push_warning("[EnemyLevelManager] 未配置怪物类型ID+等级: %d:%d" % [enemy_type_id, monster_level])
-		return
+		push_warning("[EnemyLevelManager] missing monster scene for id+level: %d:%d" % [enemy_type_id, monster_level])
+		return null
 	var instance: Node = scene.instantiate()
 	if not instance:
-		return
+		return null
 	var spawn_root: Node = _get_spawn_root()
 
 	if instance is Node2D and spawn_root is Node2D:
@@ -421,6 +421,35 @@ func _spawn_enemy(enemy_type_id: int, spawn_position: Vector2, monster_level: in
 		var node2d := instance as Node2D
 		node2d.global_position = spawn_position
 		_last_spawn_position = node2d.global_position
+	return instance
+
+
+## Scripted spawn entry for task runtime: spawns one enemy at world position.
+func spawn_scripted_enemy(
+	monster_type_id: int,
+	world_position: Vector2,
+	monster_level: int = 1,
+	metadata: Dictionary = {}
+) -> Node:
+	var spawned: Node = _spawn_enemy(monster_type_id, world_position, monster_level)
+	if spawned == null:
+		return null
+	for key_variant in metadata.keys():
+		var key: String = str(key_variant)
+		spawned.set_meta(key, metadata[key_variant])
+	return spawned
+
+
+## Scripted cleanup entry for task runtime.
+func despawn_enemy(enemy_node: Node) -> void:
+	if enemy_node == null or not is_instance_valid(enemy_node):
+		return
+	var c: float = _read_corruption_from_enemy_node(enemy_node)
+	if c > 0.0:
+		_map_corruption = maxf(0.0, _map_corruption - c)
+		_emit_map_corruption()
+	_remove_from_alive_cache(enemy_node)
+	enemy_node.queue_free()
 
 
 func _read_corruption_from_enemy_node(node: Node) -> float:

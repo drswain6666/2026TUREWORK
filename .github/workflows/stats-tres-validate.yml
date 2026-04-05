@@ -1,0 +1,30 @@
+## 防止 resources/stats/{characters,enemies} 下数值 .tres 的 LevelEntry 缺字段或与表脱节；合并前必过。
+name: Stats TRES and tables validate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python deps
+        run: pip install openpyxl
+
+      - name: Validate stats .tres level_entries
+        run: python tools/luban/validate_stats_tres_level_entries.py
+
+      - name: Validate stats Excel tables
+        run: python tools/luban/validate_stats_tables.py
+
+      - name: Parity merged JSON vs stats .tres (speed / max_health)
+        run: python tools/luban/validate_stats_tres_vs_merged_db.py
