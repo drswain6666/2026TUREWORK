@@ -8,7 +8,7 @@ extends Resource
 
 @export_group("基础属性")
 @export var max_health: float = 100.0
-@export var speed: float = 300.0
+@export var speed: float = 0.0
 
 @export_group("战斗属性")
 @export var attack_power: float = 10.0

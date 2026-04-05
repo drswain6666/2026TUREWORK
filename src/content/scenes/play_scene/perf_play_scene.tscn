@@ -19,6 +19,7 @@ script = ExtResource("1_perf")
 zoom = Vector2(3, 3)
 script = ExtResource("2_iwtdr")
 smooth_speed = 10.0
+use_look_ahead = false
 
 [node name="Map" parent="." unique_id=761617882 instance=ExtResource("7_map_perf")]
 z_index = -100

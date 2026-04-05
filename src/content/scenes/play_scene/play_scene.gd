@@ -136,6 +136,8 @@ func set_camera_follow_target(target: Node2D) -> void:
 	var camera: Node = get_node_or_null("Camera2D")
 	if camera and "follow_target" in camera:
 		camera.follow_target = target
+		if camera.has_method("notify_follow_target_changed"):
+			camera.notify_follow_target_changed()
 
 
 func default_hero_id_for_direct_start() -> String:

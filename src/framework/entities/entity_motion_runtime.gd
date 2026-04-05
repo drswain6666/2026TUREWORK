@@ -23,8 +23,10 @@ static func get_physics_mask_for_movement(entity: Entity) -> int:
 	if entity is Enemy:
 		var enemy: Enemy = entity as Enemy
 		if enemy != null and enemy.is_flying_enemy():
+			# 飞行怪与地面怪分层；移动中去掉 ENEMY 以免与地面体积反复挤压（身体在 FLYING 层仍可与同类作用）
 			return entity.collision_mask & ~CollisionConfig.layer(CollisionConfig.LAYER_ENEMY)
-		return entity.collision_mask & ~CollisionConfig.get_all_enemy_body_mask()
+		# 地面怪：移动中必须保留怪-怪碰撞，否则寻路/追击时会互相穿透叠在一起
+		return entity.collision_mask
 	return entity.collision_mask
 
 

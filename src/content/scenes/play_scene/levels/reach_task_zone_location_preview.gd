@@ -222,6 +222,10 @@ class _HeadCountdownLayer extends Node2D:
 		if host == null:
 			return
 		var h: ReachTaskZoneLocationPreview = host
+		# 头顶计时环仅在到达判定圈内绘制，离开即隐藏。
+		if not h._player_inside:
+			return
+
 		var ref_scale: float = maxf(0.15, h._zone_radius / 80.0)
 		var ring_r: float = h.计时环半径 * ref_scale
 		var ring_off := Vector2(0.0, -h._zone_radius - h.计时环高出圈顶)
@@ -233,9 +237,6 @@ class _HeadCountdownLayer extends Node2D:
 			return
 
 		var ratio: float = clampf(h._stay_elapsed / h._stay_required, 0.0, 1.0)
-		if not h._player_inside:
-			return
-
 		if ratio <= 0.001:
 			return
 

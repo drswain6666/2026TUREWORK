@@ -12,7 +12,7 @@ const EnemyDropHandlerScript = preload("res://src/content/scenes/play_scene/leve
 
 
 static func initialize(scene: PlayScene) -> void:
-	Engine.max_fps = 60
+	Engine.max_fps = 120
 	if not GameDataScript.ensure_items_catalog_ready():
 		push_error("[PlayScene] ItemRepository catalog is unavailable; inventory and drops may be inconsistent")
 

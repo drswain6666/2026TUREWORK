@@ -185,6 +185,9 @@ var spawned_hitbox: Hitbox
 var active_hitbox: Hitbox
 ## 当前 [member active_hitbox] 是否挂在世界层且不应再按施法者每帧同步（如 [AbilityPassiveDeathExplosion] 自爆路径）。
 var _world_detached_active_hitbox: bool = false
+## 自上次 [code]hitbox_toggle == false[/code] 以来尚未开启过新判定窗；仅此时在 [code]true[/code] 上应 [method Hitbox.reset_strike_window]。
+## 避免动画/时间轴对同一帧窗连续发两次 [code]true[/code]（未夹 [code]false[/code]）时清空 [member Hitbox._struck_hurtbox_ids] 导致同一目标二次出伤。
+var _strike_window_needs_reset: bool = true
 
 
 func _wants_custom_game_hitbox_outline() -> bool:
@@ -201,7 +204,8 @@ func _ready() -> void:
 	# 检查是否直接挂载在 Ability 下，开启自动管理模式
 	var p = get_parent()
 	if p is Ability:
-		p.hitbox_toggle_changed.connect(_on_ability_hitbox_toggle)
+		if not p.hitbox_toggle_changed.is_connected(_on_ability_hitbox_toggle):
+			p.hitbox_toggle_changed.connect(_on_ability_hitbox_toggle)
 		# 初始状态同步
 		_on_ability_hitbox_toggle(p.hitbox_toggle)
 
@@ -285,6 +289,9 @@ func _on_ability_hitbox_toggle(state: bool) -> void:
 			_world_detached_active_hitbox = instant_overlap and use_world
 			if instant_overlap:
 				_pulse_resolve_overlaps_after_spawn(active_hitbox)
+			if active_hitbox:
+				active_hitbox.reset_strike_window()
+			_strike_window_needs_reset = false
 		else:
 			_refresh_hitbox_data(active_hitbox)
 			if ent:
@@ -292,11 +299,16 @@ func _on_ability_hitbox_toggle(state: bool) -> void:
 			# 复用同一 Hitbox 时不会再次触发 [signal Node.tree_entered]，需补挂调试线。
 			# 新创建的盒仅在 [method spawn_hitbox] 内用 [code]tree_entered[/code] 挂线，避免与这里同帧双挂两条 [DebugHitboxPreview]。
 			_ensure_debug_outline_on_hitbox(active_hitbox)
+			# 首轮在 [method _deferred_add_hitbox_to_parent] 入树后已开 monitoring；复用同一盒时再 deferred 打开（避免在物理查询刷新栈内同步改状态）。
+			active_hitbox.set_deferred("monitoring", true)
+			active_hitbox.set_deferred("monitorable", false)
+			if _strike_window_needs_reset:
+				active_hitbox.reset_strike_window()
+				_strike_window_needs_reset = false
 
-		active_hitbox.set_deferred("monitoring", true)
-		active_hitbox.set_deferred("monitorable", true)
 		_update_process_for_active_hitbox_sync()
 	else:
+		_strike_window_needs_reset = true
 		if active_hitbox:
 			active_hitbox.set_deferred("monitoring", false)
 			active_hitbox.set_deferred("monitorable", false)
@@ -312,6 +324,8 @@ func _on_ability_hitbox_toggle(state: bool) -> void:
 
 func _pulse_resolve_overlaps_after_spawn(hitbox: Hitbox) -> void:
 	await get_tree().process_frame
+	await get_tree().physics_frame
+	# 新 Area2D 经 call_deferred 入树后，偶发首帧物理步尚未登记重叠；多等一帧再扫，避免自爆等脉冲 AOE 零命中。
 	await get_tree().physics_frame
 	if is_instance_valid(hitbox):
 		hitbox.apply_overlapping_hurtboxes_now()
@@ -391,6 +405,9 @@ func _deferred_add_hitbox_to_parent(hitbox: Hitbox, parent_node: Node, local_pos
 	hitbox.position = local_position
 	hitbox.rotation = local_rotation
 	parent_node.add_child(hitbox)
+	# 必须在入树后同步开启；对孤儿 Area2D 的 set_deferred(monitoring) 与 add_child 的 deferred 顺序不可靠，会导致 monitoring 一直为 false（无命中、技能轴异常）。
+	hitbox.monitorable = false
+	hitbox.monitoring = true
 
 ## 内部方法：从 Ability 重新提取并同步数据到既存的 Hitbox
 func _refresh_hitbox_data(hitbox: Hitbox):
@@ -538,7 +555,6 @@ func spawn_hitbox(
 
 	# 4. 挂到场景：若在碰撞/物理信号链路中同步 add_child(Area2D)，会触发
 	# "Can't change this state while flushing queries"，故统一 call_deferred。
-	# monitoring / monitorable 由 Hitbox._ready 内 set_deferred 设置。
 	var local_pos: Vector2 = center_offset
 	var local_rot: float = 0.0
 
@@ -646,6 +662,8 @@ func _deferred_add_pulse_hitbox_in_world(
 	hitbox.rotation = lr
 	var off: Vector2 = center_offset.rotated(lr)
 	hitbox.global_position = world_center - off
+	hitbox.monitorable = false
+	hitbox.monitoring = true
 
 ## 仅在编辑器中绘制形状预览；运行时的调试轮廓见 [member debug_preview_hitbox_in_game]（随 [method spawn_hitbox] 挂到 Hitbox 上）。
 func _draw() -> void:

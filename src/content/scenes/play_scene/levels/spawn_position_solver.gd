@@ -145,7 +145,14 @@ func find_spawn_positions(
 					seed_positions
 				)
 			if result.is_empty():
-				result = _scatter_spawn_points(spawn_points, monster_count)
+				result = _scatter_spawn_points(
+					spawn_points,
+					monster_count,
+					seed_positions,
+					player_position,
+					min_face_distance,
+					min_monster_spacing
+				)
 			return result
 		current_radius = minf(radius_cap, current_radius + RADIUS_EXPAND_STEP)
 	# 解析器无法证明 while 内必 return；逻辑上不应到达此处
@@ -184,21 +191,40 @@ func _fallback_spawn_positions(
 	)
 
 
-## 最后兜底：在配置的刷怪点附近微抖动落点，仅保证在地图内（可能略近玩家或略重叠，优于整批不刷）。
-func _scatter_spawn_points(spawn_points: Array[Vector2], monster_count: int) -> Array[Vector2]:
+## 最后兜底：在刷怪点附近抖动采样，尽量满足与 [param seed_positions]（含场上已有怪）的间距与防脸刷；仍失败则退回仅保证在地图内。
+func _scatter_spawn_points(
+	spawn_points: Array[Vector2],
+	monster_count: int,
+	seed_positions: Array[Vector2],
+	player_position: Vector2,
+	min_face_distance: float,
+	min_monster_spacing: float
+) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	if spawn_points.is_empty() or monster_count <= 0:
 		return out
+	var placed: Array[Vector2] = []
+	placed.assign(seed_positions)
+	var face_relaxed: float = maxf(72.0, min_face_distance * 0.42)
+	var space_relaxed: float = maxf(10.0, min_monster_spacing * 0.55)
 	for i: int in range(monster_count):
 		var base: Vector2 = spawn_points[i % spawn_points.size()]
-		var jitter: Vector2 = Vector2(randf_range(-12.0, 12.0), randf_range(-12.0, 12.0))
-		var p: Vector2 = base + jitter
-		if _is_inside_map(p):
-			out.append(p)
-		else:
-			p = _clamp_center_inside_boundary(base, 1.0)
-			if _is_inside_map(p):
+		var found: bool = false
+		for _attempt: int in range(48):
+			var jitter: Vector2 = Vector2(randf_range(-56.0, 56.0), randf_range(-56.0, 56.0))
+			var p: Vector2 = base + jitter
+			if not _is_inside_map(p):
+				p = _clamp_center_inside_boundary(base, 24.0)
+			if _is_candidate_valid(p, placed, player_position, face_relaxed, space_relaxed):
 				out.append(p)
+				placed.append(p)
+				found = true
+				break
+		if not found:
+			var p2: Vector2 = _clamp_center_inside_boundary(base, 1.0)
+			if _is_inside_map(p2):
+				out.append(p2)
+				placed.append(p2)
 	return out
 
 

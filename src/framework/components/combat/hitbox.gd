@@ -45,6 +45,16 @@ var logical_source_ability: Ability = null
 ## 为 false 时不连接 [signal Area2D.area_entered]，仅由 [method apply_overlapping_hurtboxes_now] 结算（瞬时爆炸/脉冲 AOE，避免与手动扫重叠双通道重复出伤）。须在入树 [method Node._ready] 前由 [HitboxSpawner] 写入。
 var use_area_entered_for_hits: bool = true
 
+## 本次判定窗内已结算过的 [Hurtbox]（[method Node.get_instance_id]）。
+## [br]挂在实体上的盒在 [member monitoring] 为 true 时，[HitboxSpawner] 会每帧同步位姿；与四向对齐等离散旋转可能导致短暂离叠再重叠，[signal Area2D.area_entered] 会再次触发。同一普攻窗内应对同一受击盒只出伤一次。
+var _struck_hurtbox_ids: Dictionary = {}
+
+
+## 在新一次攻击判定窗开始时清空（由 [HitboxSpawner] 在打开盒前调用）。
+func reset_strike_window() -> void:
+	_struck_hurtbox_ids.clear()
+
+
 ## 阵营标识（更改时会自动同步物理层掩码）
 
 @export_enum("Character", "Enemy", "Neutral") var team: String = "Neutral":
@@ -54,14 +64,11 @@ var use_area_entered_for_hits: bool = true
 			_update_collision_masks()
 
 func _ready() -> void:
-	# 自动设置监控属性（若在信号/物理回调链路中 add_child，同步赋值会报错：
-	# "Function blocked during in/out signal"，故延迟到帧末）
-	set_deferred("monitoring", true)
-	set_deferred("monitorable", false) # 攻击盒不需要被别人监控，它去监控别人
-	
+	# monitoring / monitorable 仅由 [HitboxSpawner.spawn_hitbox] 或复用盒时的 toggle 分支 deferred 开启。
+	# 若此处再 set_deferred("monitoring", true)，会与 Spawner 叠成「双次开启」，易触发两次 [signal Area2D.area_entered]、同伤飘字两次。
 	_update_collision_masks()
 
-	if use_area_entered_for_hits:
+	if use_area_entered_for_hits and not area_entered.is_connected(_on_area_entered):
 		area_entered.connect(_on_area_entered)
 
 ## 根据阵营更新物理层掩码
@@ -96,6 +103,13 @@ func _deliver_hit_to_hurtbox(hurtbox: Hurtbox) -> void:
 		return
 
 	if damage_deal_entity != null and hurtbox.entity != damage_deal_entity:
+		return
+
+	if hurtbox.is_invincible:
+		return
+
+	var hurt_id: int = hurtbox.get_instance_id()
+	if _struck_hurtbox_ids.has(hurt_id):
 		return
 
 	# 打击效果：Hitbox 配置 > 同级 HitEffectComponent > 系统默认（standard_hit）
@@ -146,8 +160,17 @@ func _deliver_hit_to_hurtbox(hurtbox: Hurtbox) -> void:
 			final_damage = damage_strategy.calculate_damage(caster, target)
 			damage_type = damage_strategy.damage_type
 		else:
-			# 如果找不到 caster，使用静态伤害值（fallback）
-			push_warning("[Hitbox] 动态策略需要 caster，但未找到，使用静态伤害值")
+			# 施法者已释放、无目标实体、或上下文丢失：用静态项（含仍有效的施法者攻强）+ 目标动态项，避免 final_damage 卡在占位 0。
+			push_warning("[Hitbox] 动态策略未凑齐 caster/target，回退为静态项 + 目标已损血项（若有）")
+			var static_src: Entity = null
+			if is_instance_valid(caster):
+				static_src = caster
+			elif is_instance_valid(logical_damage_caster):
+				static_src = logical_damage_caster
+			final_damage = damage_strategy.calculate_static_damage(static_src)
+			if target:
+				final_damage += damage_strategy.calculate_target_missing_health_contribution(target)
+			damage_type = damage_strategy.damage_type
 
 	# 4. 构造战斗载荷数据（击退仅来自 Hitbox，与 HitEffectData 解耦）
 	var damage_data = DamageData.new()
@@ -184,7 +207,14 @@ func _deliver_hit_to_hurtbox(hurtbox: Hurtbox) -> void:
 		target_pos = hurtbox.entity.get_physics_position()
 	else:
 		target_pos = hurtbox.global_position
-	damage_data.direction = (target_pos - kb_origin).normalized()
+	var knock_dir: Vector2 = target_pos - kb_origin
+	if knock_dir.length() > 0.01:
+		damage_data.direction = knock_dir.normalized()
+	else:
+		# 圆心 AOE 与受击点重合时 normalized(0) 会使 [member DamageData.direction] 长度过短，[EntityDamageApplier] 会跳过整段击退。
+		damage_data.direction = Vector2.RIGHT
+
+	_struck_hurtbox_ids[hurt_id] = true
 
 	# 5. "握手"：把数据交给受击盒
 	hurtbox.handle_hit(damage_data)

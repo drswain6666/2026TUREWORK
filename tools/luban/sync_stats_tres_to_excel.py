@@ -252,13 +252,30 @@ def _sync_enemy_skill_priority_ai_tres_to_excel(repo_root: Path) -> int:
     return len(rebuilt)
 
 
+## 由 Excel 策划维护、不应被 .tres 回写覆盖的数值列。
+## 这些列的权威来源是 Excel（→ Luban → .tres），反向写会污染源头。
+_STAT_COLUMNS_OWNED_BY_EXCEL: frozenset[str] = frozenset([
+    "max_health", "speed", "attack_power", "attack_speed", "defense",
+    "crit_rate", "crit_damage", "shield_max", "shield_current",
+    "shield_regen_per_second", "shield_unbroken_recovery_delay",
+    "shield_broken_recovery_delay", "shield_type", "shield_priority",
+    "energy_max", "energy_current", "energy_regen_per_second",
+    "health_regen_per_second", "attack_range_points",
+    "corruption_value", "exp_reward", "footstep_interval",
+])
+
+
 def _sync_level_rows_from_tres_with_append(
     excel_path: Path,
     path_col: str,
     level_col_name: str,
     parser,
     parse_all_levels,
+    *,
+    overwrite_stat_columns: bool = True,
 ) -> int:
+    ## overwrite_stat_columns=False 时，已存在行不覆盖 _STAT_COLUMNS_OWNED_BY_EXCEL 内的列，
+    ## 只允许追加新行（对 monster_base.xlsx 使用，避免稀疏 .tres 把错误默认值写回 Excel 源头）。
     wb = load_workbook(excel_path)
     ws = wb.active
     cols = _header_map(ws)
@@ -291,6 +308,7 @@ def _sync_level_rows_from_tres_with_append(
         text = tres_path.read_text(encoding="utf-8", errors="ignore")
         all_levels = parse_all_levels(text)
         for level, data in sorted(all_levels.items(), key=lambda item: item[0]):
+            is_new_row = (path_res, level) not in rows_by_path_level
             target_row = rows_by_path_level.get((path_res, level))
             if target_row is None:
                 target_row = next_row
@@ -306,11 +324,15 @@ def _sync_level_rows_from_tres_with_append(
 
             row_data = parser(text, level)
             for key, value in row_data.items():
-                if key in cols:
-                    cell = ws.cell(row=target_row, column=cols[key])
-                    if cell.value != value:
-                        cell.value = value
-                        has_changes = True
+                if key not in cols:
+                    continue
+                # 已存在行：若该列属于 Excel 管辖的数值列，跳过（不用 .tres 覆盖 Excel 源头）
+                if not is_new_row and not overwrite_stat_columns and key in _STAT_COLUMNS_OWNED_BY_EXCEL:
+                    continue
+                cell = ws.cell(row=target_row, column=cols[key])
+                if cell.value != value:
+                    cell.value = value
+                    has_changes = True
             updated += 1
 
     if has_changes:
@@ -347,29 +369,67 @@ def _parse_level_entry_required_exp(text: str) -> dict[int, int]:
 
 
 def _parse_stat_values(block: str) -> dict:
-    return {
-        "max_health": _safe_float(_pick(block, r"max_health\s*=\s*([-\d.]+)", "100.0")),
-        "speed": _safe_float(_pick(block, r"speed\s*=\s*([-\d.]+)", "300.0")),
-        "attack_power": _safe_float(_pick(block, r"attack_power\s*=\s*([-\d.]+)", "10.0")),
-        "attack_speed": _safe_float(_pick(block, r"attack_speed\s*=\s*([-\d.]+)", "1.0")),
-        "defense": _safe_float(_pick(block, r"defense\s*=\s*([-\d.]+)", "0.0")),
-        "crit_rate": _safe_float(_pick(block, r"crit_rate\s*=\s*([-\d.]+)", "0.0")),
-        "crit_damage": _safe_float(_pick(block, r"crit_damage\s*=\s*([-\d.]+)", "1.5")),
-        "shield_max": _safe_float(_pick(block, r"shield_max\s*=\s*([-\d.]+)", "0.0")),
-        "shield_current": _safe_float(_pick(block, r"shield_current\s*=\s*([-\d.]+)", "0.0")),
-        "shield_regen_per_second": _safe_float(_pick(block, r"shield_regen_per_second\s*=\s*([-\d.]+)", "0.0")),
-        "shield_unbroken_recovery_delay": _safe_float(
-            _pick(block, r"shield_unbroken_recovery_delay\s*=\s*([-\d.]+)", "0.0")
-        ),
-        "shield_broken_recovery_delay": _safe_float(_pick(block, r"shield_broken_recovery_delay\s*=\s*([-\d.]+)", "0.0")),
-        "shield_type": _safe_int(_pick(block, r"shield_type\s*=\s*([-\d.]+)", "0"), 0),
-        "shield_priority": _safe_int(_pick(block, r"shield_priority\s*=\s*([-\d.]+)", "0"), 0),
-        "energy_max": _safe_float(_pick(block, r"energy_max\s*=\s*([-\d.]+)", "0.0")),
-        "energy_current": _safe_float(_pick(block, r"energy_current\s*=\s*([-\d.]+)", "0.0")),
-        "energy_regen_per_second": _safe_float(_pick(block, r"energy_regen_per_second\s*=\s*([-\d.]+)", "0.0")),
-        "health_regen_per_second": _safe_float(_pick(block, r"health_regen_per_second\s*=\s*([-\d.]+)", "0.0")),
-        "attack_range_points": _safe_float(_pick(block, r"attack_range_points\s*=\s*([-\d.]+)", "0.0")),
-    }
+    ## 只回写子资源里**实际出现**的字段。稀疏 LevelEntry（Godot 未序列化 speed 等）在运行时落回脚本默认
+    ## speed=300；若此处用 300 填 Excel，再经导表 + carry_float 会把全等级移速毒化成 300。缺列则不更新单元格。
+    out: dict = {}
+    m = re.search(r"max_health\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["max_health"] = _safe_float(m.group(1), 100.0)
+    m = re.search(r"speed\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["speed"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"attack_power\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["attack_power"] = _safe_float(m.group(1), 10.0)
+    m = re.search(r"attack_speed\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["attack_speed"] = _safe_float(m.group(1), 1.0)
+    m = re.search(r"defense\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["defense"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"crit_rate\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["crit_rate"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"crit_damage\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["crit_damage"] = _safe_float(m.group(1), 1.5)
+    m = re.search(r"shield_max\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["shield_max"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"shield_current\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["shield_current"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"shield_regen_per_second\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["shield_regen_per_second"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"shield_unbroken_recovery_delay\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["shield_unbroken_recovery_delay"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"shield_broken_recovery_delay\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["shield_broken_recovery_delay"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"shield_type\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["shield_type"] = _safe_int(m.group(1), 0)
+    m = re.search(r"shield_priority\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["shield_priority"] = _safe_int(m.group(1), 0)
+    m = re.search(r"energy_max\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["energy_max"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"energy_current\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["energy_current"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"energy_regen_per_second\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["energy_regen_per_second"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"health_regen_per_second\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["health_regen_per_second"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"attack_range_points\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["attack_range_points"] = _safe_float(m.group(1), 0.0)
+    return out
 
 
 def _parse_character(text: str, target_level: int = 0) -> dict:
@@ -631,6 +691,7 @@ def main() -> int:
         "monster_level",
         _parse_enemy,
         _parse_enemy_all_levels,
+        overwrite_stat_columns=False,  # monster_base.xlsx 是源头，不允许 .tres 反向覆盖数值列
     )
     l_updated = _sync_level_wave_from_tres(levels_dir / "level_base.xlsx", levels_dir / "level_wave.xlsx")
     lv2_touches = sync_level_pipeline_v2_from_tres(repo_root)

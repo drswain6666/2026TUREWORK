@@ -83,7 +83,7 @@ offset_top = 82.0
 offset_right = 1960.0
 offset_bottom = 124.0
 theme_type_variation = &"Label_36"
-text = "FPS: 60"
+text = "FPS: ---"
 
 [node name="TimerLabel" type="Label" parent="Control" unique_id=79192600]
 visible = false

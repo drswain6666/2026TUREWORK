@@ -4,6 +4,10 @@ import re
 import sys
 from pathlib import Path
 
+_TOOLS_LUBAN_DIR = Path(__file__).resolve().parent
+if str(_TOOLS_LUBAN_DIR) not in sys.path:
+    sys.path.insert(0, str(_TOOLS_LUBAN_DIR))
+
 from stats_level_entry_contract import (
     LEVEL_ENTRY_FLOAT_KEYS,
     LEVEL_ENTRY_INT_KEYS,

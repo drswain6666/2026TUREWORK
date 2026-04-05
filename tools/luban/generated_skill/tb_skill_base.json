@@ -558,7 +558,7 @@
     "can_move_during_recovery": true,
     "energy_cost": 0,
     "tracking_range": 170,
-    "ability_range": 0,
+    "ability_range": 170,
     "range_authority": "cast",
     "icon_path": "res://assets/icon/Separated Files/64x64/fc1234.png",
     "stats_path": "res://resources/stats/abilities/vayne/20011.tres",
@@ -1467,7 +1467,7 @@
     "stats_path": "res://resources/stats/abilities/20990.tres",
     "ability_scene_path": "res://src/content/abilities/instances/enemy/enemy_summon_ability.tscn",
     "damage_strategy_json": "{\"sub_resource_id\":\"DamageCalculationStrategy_1\",\"scalings\":[{\"sub_resource_id\":\"DamageScaling_1\",\"coefficient\":0.0}]}",
-    "parameters_json": "{\"summon_monster_id\":40008,\"summon_count\":2,\"summon_monster_level\":1}"
+    "parameters_json": "{}"
   },
   {
     "skill_id": "20991",
@@ -1509,6 +1509,6 @@
     "stats_path": "res://resources/stats/abilities/20016.tres",
     "ability_scene_path": "res://src/content/abilities/instances/enemy/bomber_death_passive.tscn",
     "damage_strategy_json": "{\"sub_resource_id\":\"DamageCalculationStrategy_1\",\"scalings\":[{\"sub_resource_id\":\"DamageScaling_1\",\"coefficient\":45.0}]}",
-    "parameters_json": "{\"knockback_force\":300.0}"
+    "parameters_json": "{\"knockback_force\": 320.0}"
   }
 ]

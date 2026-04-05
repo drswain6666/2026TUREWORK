@@ -323,6 +323,8 @@ func _execute_spawn_queue(monster_spawn_queue: Array[Dictionary]) -> void:
 		push_warning("[EnemyLevelManager] 未配置手动刷怪点")
 		return
 
+	var existing_world: Array[Vector2] = _collect_alive_enemy_world_positions()
+
 	var positions: Array[Vector2] = _spawn_solver.find_spawn_positions(
 		spawn_points,
 		monster_spawn_queue.size(),
@@ -331,7 +333,8 @@ func _execute_spawn_queue(monster_spawn_queue: Array[Dictionary]) -> void:
 		min_spacing,
 		safe_radius,
 		adjust_range,
-		timeout_seconds
+		timeout_seconds,
+		existing_world
 	)
 	if positions.is_empty():
 		if debug_spawn_logs:
@@ -509,6 +512,14 @@ func _get_alive_enemies_sorted() -> Array[Node]:
 	return _alive_enemy_cache
 
 
+func _collect_alive_enemy_world_positions() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for node: Node in _get_alive_enemies_sorted():
+		if node is Node2D:
+			out.append((node as Node2D).global_position)
+	return out
+
+
 func _get_alive_enemy_count() -> int:
 	return _get_alive_enemies_sorted().size()
 
@@ -562,7 +573,7 @@ func _avoid_repeat_with_last_position(
 	if first_pos.distance_to(_last_spawn_position) >= maxf(1.0, min_spacing):
 		return result
 
-	var existing_points: Array[Vector2] = []
+	var existing_points: Array[Vector2] = _collect_alive_enemy_world_positions()
 	existing_points.append(_last_spawn_position)
 	for i: int in range(1, result.size()):
 		existing_points.append(result[i])

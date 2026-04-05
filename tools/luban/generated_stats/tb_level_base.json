@@ -11,10 +11,10 @@
     "global_screen_hard_limit": 100,
     "global_spawn_warning_seconds": 1.2,
     "global_min_face_distance": 320,
-    "global_min_monster_spacing": 48,
+    "global_min_monster_spacing": 80,
     "global_safe_zone_radius": 110,
     "global_face_adjust_range": 160,
-    "global_spawn_timeout_seconds": 0.06,
+    "global_spawn_timeout_seconds": 0.12,
     "spawn_interval_seconds": 2,
     "auto_complete_after_seconds": 0
   },
@@ -30,10 +30,10 @@
     "global_screen_hard_limit": 120,
     "global_spawn_warning_seconds": 1.2,
     "global_min_face_distance": 320,
-    "global_min_monster_spacing": 48,
+    "global_min_monster_spacing": 80,
     "global_safe_zone_radius": 110,
     "global_face_adjust_range": 160,
-    "global_spawn_timeout_seconds": 0.06,
+    "global_spawn_timeout_seconds": 0.12,
     "spawn_interval_seconds": 2.5,
     "auto_complete_after_seconds": 0
   },
@@ -49,10 +49,10 @@
     "global_screen_hard_limit": 120,
     "global_spawn_warning_seconds": 1.2,
     "global_min_face_distance": 320,
-    "global_min_monster_spacing": 48,
+    "global_min_monster_spacing": 80,
     "global_safe_zone_radius": 110,
     "global_face_adjust_range": 160,
-    "global_spawn_timeout_seconds": 0.06,
+    "global_spawn_timeout_seconds": 0.12,
     "spawn_interval_seconds": 2.5,
     "auto_complete_after_seconds": 0
   }

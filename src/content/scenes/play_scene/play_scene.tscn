@@ -7,8 +7,8 @@
 [ext_resource type="Script" uid="uid://xr56x4pcgnxs" path="res://src/content/scenes/play_scene/levels/enemy_level_manager.gd" id="21_wave_manager"]
 [ext_resource type="Resource" uid="uid://pesaqypa406m" path="res://resources/stats/levels/50001.tres" id="22_level_cfg"]
 [ext_resource type="Script" uid="uid://ourg48q38a82" path="res://src/content/scenes/play_scene/levels/spawn_points_preview.gd" id="24_spawn_preview"]
-[ext_resource type="Script" path="res://src/content/scenes/play_scene/levels/level_task_manager.gd" id="25_task_manager"]
-[ext_resource type="Script" path="res://src/content/scenes/play_scene/levels/reach_task_zone_visuals.gd" id="26_reach_viz"]
+[ext_resource type="Script" uid="uid://dkw1232nqab7l" path="res://src/content/scenes/play_scene/levels/level_task_manager.gd" id="25_task_manager"]
+[ext_resource type="Script" uid="uid://cuc7yc14na7qm" path="res://src/content/scenes/play_scene/levels/reach_task_zone_visuals.gd" id="26_reach_viz"]
 [ext_resource type="PackedScene" uid="uid://d2yqw3orkhukl" path="res://src/content/scenes/play_scene/map/map_root.tscn" id="99_map_root"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y8go1"]
@@ -21,7 +21,9 @@ hero_select_scene = ExtResource("18_hero_select")
 [node name="Camera2D" type="Camera2D" parent="." unique_id=191542217]
 zoom = Vector2(3, 3)
 script = ExtResource("2_iwtdr")
-smooth_speed = 10.0
+smooth_speed = 5.0
+dead_zone_half_size = Vector2(10, 10)
+use_look_ahead = true
 
 [node name="Map" parent="." unique_id=1748475296 instance=ExtResource("99_map_root")]
 z_index = -100

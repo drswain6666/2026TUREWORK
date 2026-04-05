@@ -85,6 +85,14 @@ var _last_damage_skill_id: StringName = &""
 
 ## 僵直计时器
 var stun_timer: float = 0.0
+## 短窗去重：同源同技能同数额在若干物理帧内重复 [method apply_damage]（多为 Area2D / 信号重复投递或 hitbox 关开二次重叠）。
+var _damage_dedup_active: bool = false
+var _damage_dedup_phys_frame: int = 0
+var _damage_dedup_key: int = 0
+## 默认同帧/邻帧双投递；玩家对怪仍用此短窗，避免吞合法高频普攻。
+const DAMAGE_DEDUP_PHYS_FRAME_SPAN_DEFAULT: int = 3
+## 怪→玩家：同刀二次命中可相隔约 46 物理帧（中间夹 hitbox_toggle false）；窗略大于该值以吞重复，过大会误吞冷却较短的多段同额伤害。
+const DAMAGE_DEDUP_PHYS_FRAME_SPAN_ENEMY_VS_PLAYER: int = 60
 var current_level: int = 1
 var max_level: int = 1
 var current_exp: int = 0
@@ -417,7 +425,37 @@ func _on_component_tree_changed(_node: Node) -> void:
 	_descendants_flat_valid = false
 
 func apply_damage(damage: float, damage_data: DamageData = null) -> void:
+	if damage > 0.0 and damage_data != null and is_instance_valid(damage_data.source_node):
+		var dedup_key: int = _compute_damage_dedup_key(damage, damage_data)
+		var pf: int = Engine.get_physics_frames()
+		var span: int = _damage_dedup_phys_frame_span(damage_data)
+		if (
+			_damage_dedup_active
+			and dedup_key == _damage_dedup_key
+			and pf >= _damage_dedup_phys_frame
+			and pf <= _damage_dedup_phys_frame + span
+		):
+			return
+		_damage_dedup_active = true
+		_damage_dedup_key = dedup_key
+		_damage_dedup_phys_frame = pf
 	_EntityLifecycleRuntimeScript.apply_damage(self, damage, damage_data)
+
+
+func _damage_dedup_phys_frame_span(damage_data: DamageData) -> int:
+	if damage_data == null or not is_instance_valid(damage_data.source_node):
+		return DAMAGE_DEDUP_PHYS_FRAME_SPAN_DEFAULT
+	var src: Node = damage_data.source_node
+	if is_in_group("character") and src.is_in_group("enemy"):
+		return DAMAGE_DEDUP_PHYS_FRAME_SPAN_ENEMY_VS_PLAYER
+	return DAMAGE_DEDUP_PHYS_FRAME_SPAN_DEFAULT
+
+
+func _compute_damage_dedup_key(damage: float, damage_data: DamageData) -> int:
+	var amt: int = int(round(damage))
+	var src_id: int = damage_data.source_node.get_instance_id()
+	var sk_h: int = hash(damage_data.source_skill_id)
+	return hash(Vector3i(src_id, sk_h, amt))
 
 
 func heal(amount: float) -> void:

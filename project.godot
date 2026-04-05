@@ -13,6 +13,7 @@ config_version=5
 config/name="Test_1"
 run/main_scene="uid://did67af7jfllu"
 config/features=PackedStringArray("4.6", "GL Compatibility")
+run/max_fps=120
 
 [audio]
 
@@ -41,6 +42,8 @@ DebugConsoleHost="*res://src/core/autoload/debug_console_host.gd"
 
 window/size/viewport_width=1980
 window/size/viewport_height=1080
+; 关闭垂直同步后实际帧率可超过 60Hz 屏的同步上限（配合 run/max_fps=120）；否则 UI 上 FPS 常会停在约 60。
+window/vsync/vsync_mode=0
 window/subwindows/embed_subwindows=false
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"

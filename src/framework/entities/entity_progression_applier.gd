@@ -112,9 +112,10 @@ static func _debug_validate_enemy_level_stats(stats: EntityStats, entry: LevelBa
 			"Enemy LevelEntry 异常：monster_id=%s 应用等级=%s speed=%s（<0）。请检查 resources/stats/enemies 与导表同步。"
 			% [es.monster_id, applied_level, entry.speed]
 		)
-	## 常见事故：子资源缺 speed 时落回 [LevelBaseStatsEntry] 默认 300；若表内多为低速怪，便于立刻察觉（误报时以合并 JSON 对账为准）。
-	if is_equal_approx(entry.speed, 300.0):
-		push_warning(
-			"Enemy 移速为 300（与 LevelBaseStatsEntry 脚本默认相同）monster_id=%s 应用等级=%s。若配置非 300，多为 level_entries 未显式写出 speed，请导表或运行 sync_stats_json_to_tres。"
+	## LevelBaseStatsEntry 默认 speed=0，与「表配移速 0」（宝箱等静止单位）在数值上相同，无法区分是否缺字段。
+	## 仅对非宝箱职业做哨兵：移速为 0 时提示可能未跑 sync_stats_json_to_tres。
+	if is_zero_approx(entry.speed) and es.profession_id != &"chest_basic":
+		push_error(
+			"Enemy 移速为 0（可能未同步）monster_id=%s 应用等级=%s。若 LevelEntry 缺 speed 字段请运行 sync_stats_json_to_tres.py。"
 			% [es.monster_id, applied_level]
 		)

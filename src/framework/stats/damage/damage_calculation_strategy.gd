@@ -56,30 +56,45 @@ func requires_target() -> bool:
 
 ## 计算静态伤害（只需要攻击者信息）
 ## [br]用于 Hitbox 生成时预计算伤害值
-## @param caster: 攻击者实体
+## @param caster: 攻击者实体；为 null 时仍累计 [enum DamageScaling.ScalingSource.BASE_DAMAGE]，攻击力项跳过（死亡自爆盒延迟结算等路径）
 ## @return: 计算后的伤害值
 func calculate_static_damage(caster: Entity) -> float:
-	if not caster:
-		return 0.0
-	
 	var total_damage: float = 0.0
-	
+
 	for scaling in scalings:
 		match scaling.source:
 			DamageScaling.ScalingSource.BASE_DAMAGE:
 				# 基础伤害：coefficient 就是伤害值本身
 				total_damage += scaling.coefficient
-			
+
 			DamageScaling.ScalingSource.ATTACK_POWER:
 				# 攻击力加成：攻击力 × 系数
+				if not caster:
+					continue
 				var attack_power: float = caster.get_stat(StatType.Type.ATTACK_POWER)
 				total_damage += attack_power * scaling.coefficient
-			
+
 			# 需要目标信息的加成项在静态计算中跳过
 			DamageScaling.ScalingSource.TARGET_MISSING_HEALTH:
 				# 动态策略，静态计算时跳过
 				pass
-	
+
+	return max(0.0, total_damage)
+
+
+## 仅结算依赖目标生命值的动态项（与 [method calculate_static_damage] 互补，供施法者已释放时的兜底）。
+func calculate_target_missing_health_contribution(target: Entity) -> float:
+	if not target:
+		return 0.0
+	var total_damage: float = 0.0
+	for scaling in scalings:
+		if scaling.source != DamageScaling.ScalingSource.TARGET_MISSING_HEALTH:
+			continue
+		var target_health = target.get_component(HealthComponent)
+		if not target_health:
+			continue
+		var missing_hp: float = target_health.max_health - target_health.current_health
+		total_damage += missing_hp * scaling.coefficient
 	return max(0.0, total_damage)
 
 
