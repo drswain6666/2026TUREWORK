@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/framework/abilities/base/ability.gd" id="1_ab"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/shared/21120.tres" id="2_st"]
+[ext_resource type="Script" path="res://src/framework/abilities/components/ability_request_reload.gd" id="3_req"]
+
+[node name="ReloadAbility" type="Node"]
+script = ExtResource("1_ab")
+stats = ExtResource("2_st")
+
+[node name="AbilityRequestReload" type="Node" parent="."]
+script = ExtResource("3_req")

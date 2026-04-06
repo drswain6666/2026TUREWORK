@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ConsumableData" format=3]
+
+[ext_resource type="Script" path="res://src/framework/items/consumable_data.gd" id="1_con"]
+
+[resource]
+script = ExtResource("1_con")
+item_id = &"2004"
+item_name = "弹匣包"
+use_cooldown = 0
+buff_id = &""
+
+consumable_type = 1
+
+reserve_ammo_add = 30

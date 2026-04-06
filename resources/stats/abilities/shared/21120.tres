@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://bwy2crhxcare7"]
+
+[ext_resource type="Texture2D" uid="uid://d0qe6xlf1yq7p" path="res://assets/icon/Separated Files/64x64/fc1255.png" id="1_ic"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_st"]
+[ext_resource type="Resource" uid="uid://bq5sbypvk2n8f" path="res://resources/stats/abilities/levels/shared_21120_lv1.tres" id="lvl_sync_1"]
+
+[resource]
+script = ExtResource("1_st")
+inspector_growth_mode = true
+skill_id = &"21120"
+ability_name = "换弹"
+icon = ExtResource("1_ic")
+description = "从备弹装填弹匣"
+cooldown = 0.0
+tracking_range = 0.0
+ability_range = 0.0
+fixed_skill_level_no_points = true
+level_stats = {
+1: ExtResource("lvl_sync_1")
+}

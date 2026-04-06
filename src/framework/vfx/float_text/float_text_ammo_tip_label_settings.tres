@@ -1,0 +1,10 @@
+[gd_resource type="LabelSettings" load_steps=2 format=3 uid="uid://b7n4nsmjfnj13"]
+
+[ext_resource type="FontFile" uid="uid://cejhtej7rxu0q" path="res://assets/fonts/third_party/unifont/unifont_t-17.0.04.otf" id="1_font"]
+
+[resource]
+font = ExtResource("1_font")
+font_size = 30
+font_color = Color(1, 1, 1, 1)
+outline_size = 6
+outline_color = Color(0.9372549, 0.16470589, 0.17254902, 1)
