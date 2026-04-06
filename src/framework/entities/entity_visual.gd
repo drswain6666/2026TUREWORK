@@ -3,6 +3,8 @@
 class_name EntityVisual
 extends Node2D
 
+const _AmmoReloadScr = preload("res://src/framework/components/ammo_reload_component.gd")
+
 @onready var entity: Node = NodeUtils.get_first_parent_of_type(self, CharacterBody2D)
 @onready var weapon_animation: AnimationPlayer = get_node_or_null("WeaponAnimation")
 
@@ -17,6 +19,10 @@ var _is_high_priority_playing: bool = false
 ## 武器在场景中的初始旋转（非攻击状态下保持此角度）
 var _weapon_default_rotation: float = 0.0
 
+## 换弹期间每帧叠加的转角（弧度/秒），表现为快速转枪；换弹一结束即清零，避免大角度靠衰减「转个不停」。
+@export var reload_weapon_spin_radians_per_second: float = 30.0
+var _reload_spin_extra: float = 0.0
+
 ## 本段攻击使用的朝向角（触发攻击时算一次，离开 attack 时清空，避免每帧重算）
 var _attack_weapon_base_angle: float = NAN
 
@@ -25,6 +31,10 @@ var _attack_weapon_base_angle: float = NAN
 ## 例如: { "slash": { 3: "impact" } }
 var frame_event_map: Dictionary = {}
 @export var hurt_sound: AudioConfig = preload("res://resources/audio/configs/entity_hurt_common.tres")
+
+## 受击抖动应回到的本地坐标（场景里 Visual 相对父节点的默认位移）。多段 tween 重叠时若每次以「当前 position」为原点回弹，会累计偏移，导致贴图与影子、技能特效错位。
+var _hurt_shake_rest_position: Vector2 = Vector2.ZERO
+var _hurt_shake_tween: Tween = null
 
 
 func _ready() -> void:
@@ -61,9 +71,24 @@ func _ready() -> void:
 	var weapon_node = get_weapon_node()
 	if weapon_node:
 		_weapon_default_rotation = weapon_node.rotation
+	## 子节点 [code]Visual._ready[/code] 先于父 [code]Entity._ready[/code]；弹药组件在 [code]EntityComponentRuntime.setup_components[/code] 里添加，须延后启用 [code]_physics_process[/code] 以驱动换弹转枪角。
+	call_deferred("_deferred_enable_ammo_reload_physics")
+	_hurt_shake_rest_position = position
+
+
+func _deferred_enable_ammo_reload_physics() -> void:
+	if not is_inside_tree() or entity == null or not entity.has_method("get_component"):
+		return
+	if entity.get_component(_AmmoReloadScr) == null:
+		return
+	set_physics_process(true)
 
 
 func _exit_tree() -> void:
+	if _hurt_shake_tween != null and is_instance_valid(_hurt_shake_tween):
+		_hurt_shake_tween.kill()
+		_hurt_shake_tween = null
+	position = _hurt_shake_rest_position
 	_disconnect_entity_signals()
 	_disconnect_visual_node_signals()
 
@@ -135,6 +160,22 @@ func _on_weapon_animation_finished(_anim_name: String) -> void:
 	if entity:
 		entity.on_action_finished()
 
+
+func _physics_process(delta: float) -> void:
+	if entity == null or entity.is_dead:
+		_reload_spin_extra = 0.0
+		return
+	var ammo: Node = entity.get_component(_AmmoReloadScr)
+	if ammo == null:
+		_reload_spin_extra = 0.0
+		return
+	if ammo.is_reloading():
+		_reload_spin_extra += delta * reload_weapon_spin_radians_per_second
+	else:
+		## 累加量可达数十弧度，若用 move_toward 向 0 衰减会拖很久，看起来像换弹结束后枪还在转。
+		_reload_spin_extra = 0.0
+
+
 ## 供外部（如 AnimationPlayer 的方法轨道）调用，用于同步逻辑事件
 func trigger_visual_event(event_name: String) -> void:
 	if entity:
@@ -142,6 +183,11 @@ func trigger_visual_event(event_name: String) -> void:
 
 func _on_health_changed(_current: float, _max: float) -> void:
 	pass
+
+func _on_hurt_shake_tween_finished(finished_tween: Tween) -> void:
+	if _hurt_shake_tween == finished_tween:
+		_hurt_shake_tween = null
+
 
 func _on_damaged(amount: float, damage_data: DamageData = null) -> void:
 	# 触发受击视觉反馈（闪白、抖动、定向粒子）
@@ -174,12 +220,17 @@ func _show_hurt_effect(damage_data: DamageData = null) -> void:
 	# 2. 快速抖动反馈 (Hit Shake)；带击退时不摇整棵 Visual，避免与位移叠加成「摇头」感（闪白/粒子仍保留）
 	var skip_pos_shake: bool = damage_data != null and damage_data.knockback_force > 0.0
 	if not skip_pos_shake:
-		var tween: Tween = create_tween()
-		var original_pos: Vector2 = position
+		if _hurt_shake_tween != null and is_instance_valid(_hurt_shake_tween):
+			_hurt_shake_tween.kill()
+		position = _hurt_shake_rest_position
+		var rest: Vector2 = _hurt_shake_rest_position
 		var shake_offset: Vector2 = Vector2(randf_range(-shake_val, shake_val), randf_range(-shake_val * 0.5, shake_val * 0.5))
-		tween.tween_property(self, "position", original_pos + shake_offset, shake_dur * 0.33)
-		tween.tween_property(self, "position", original_pos - shake_offset * 0.5, shake_dur * 0.33)
-		tween.tween_property(self, "position", original_pos, shake_dur * 0.33)
+		_hurt_shake_tween = create_tween()
+		_hurt_shake_tween.tween_property(self, "position", rest + shake_offset, shake_dur * 0.33)
+		_hurt_shake_tween.tween_property(self, "position", rest - shake_offset * 0.5, shake_dur * 0.33)
+		_hurt_shake_tween.tween_property(self, "position", rest, shake_dur * 0.33)
+		var tw: Tween = _hurt_shake_tween
+		_hurt_shake_tween.finished.connect(_on_hurt_shake_tween_finished.bind(tw), CONNECT_ONE_SHOT)
 
 	# 3. 定向粒子噴出 (Directional Hit Particles)；DoT 等在 DamageData 上置 suppress_hit_particles 跳过
 	var skip_hit_particles: bool = damage_data != null and damage_data.suppress_hit_particles
@@ -224,7 +275,7 @@ func update_weapon_rotation() -> void:
 		return
 	var command_receiver: CommandReceiverComponent = entity.get_component(CommandReceiverComponent)
 	if not command_receiver:
-		weapon_node.rotation = _weapon_default_rotation
+		weapon_node.rotation = _weapon_default_rotation + _reload_spin_extra
 		return
 	var target_entity: Node = command_receiver.get_target_entity()
 	var state_machine: FiniteStateMachine = entity.get_component(FiniteStateMachine)
@@ -249,7 +300,7 @@ func update_weapon_rotation() -> void:
 			from_pos = entity.global_position
 		var global_dir := (target_pos - from_pos).normalized()
 		if global_dir.length() < 0.01:
-			weapon_node.rotation = _weapon_default_rotation
+			weapon_node.rotation = _weapon_default_rotation + _reload_spin_extra
 			return
 
 		var base_angle: float
@@ -266,9 +317,9 @@ func update_weapon_rotation() -> void:
 		var offset_node: Node = weapon_node.get_node_or_null("RotationOffset")
 		if offset_node and "rotation_offset" in offset_node:
 			offset = offset_node.rotation_offset
-		weapon_node.rotation = base_angle + offset
+		weapon_node.rotation = base_angle + offset + _reload_spin_extra
 	else:
-		weapon_node.rotation = _weapon_default_rotation
+		weapon_node.rotation = _weapon_default_rotation + _reload_spin_extra
 
 func get_sprite_node() -> AnimatedSprite2D:
 	return NodeUtils.get_child_of_type(self, AnimatedSprite2D, true) as AnimatedSprite2D
