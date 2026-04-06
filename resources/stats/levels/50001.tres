@@ -1,14 +1,45 @@
 [gd_resource type="Resource" script_class="LevelConfig" format=3 uid="uid://pesaqypa406m"]
 
-[ext_resource type="Script" path="res://src/framework/level/level_config.gd" id="1_level"]
-[ext_resource type="Script" path="res://src/framework/level/wave_condition_config.gd" id="2_wc"]
-[ext_resource type="Script" path="res://src/framework/level/monster_pool_config.gd" id="3_pool"]
-[ext_resource type="Script" path="res://src/framework/level/monster_pool_entry_config.gd" id="4_pentry"]
-[ext_resource type="Script" path="res://src/framework/level/monster_group_config.gd" id="5_group"]
-[ext_resource type="Script" path="res://src/framework/level/monster_group_entry_config.gd" id="6_gentry"]
-[ext_resource type="Script" path="res://src/framework/level/spawn_point_config.gd" id="7_spawn"]
-[ext_resource type="PackedScene" path="res://src/content/scenes/play_scene/map/map_root.tscn" id="8_map"]
-[ext_resource type="Script" path="res://src/framework/level/chest_spawn_schedule_config.gd" id="9_chsch"]
+[ext_resource type="Script" uid="uid://dlugfbotg4l23" path="res://src/framework/level/level_config.gd" id="1_level"]
+[ext_resource type="Script" uid="uid://xuoupruiqk5v" path="res://src/framework/level/wave_condition_config.gd" id="2_wc"]
+[ext_resource type="Script" uid="uid://cfqgni5xt3yik" path="res://src/framework/level/monster_pool_config.gd" id="3_pool"]
+[ext_resource type="Script" uid="uid://bvkpbfe784rh0" path="res://src/framework/level/monster_pool_entry_config.gd" id="4_pentry"]
+[ext_resource type="Script" uid="uid://soyw2iiriotg" path="res://src/framework/level/monster_group_config.gd" id="5_group"]
+[ext_resource type="Script" uid="uid://dy2sodg3vcp4d" path="res://src/framework/level/monster_group_entry_config.gd" id="6_gentry"]
+[ext_resource type="Script" uid="uid://dw2ing07of2c2" path="res://src/framework/level/spawn_point_config.gd" id="7_spawn"]
+[ext_resource type="PackedScene" uid="uid://d2yqw3orkhukl" path="res://src/content/scenes/play_scene/map/map_root.tscn" id="8_map"]
+[ext_resource type="Script" uid="uid://dw0cvrcc7x0bv" path="res://src/framework/level/chest_spawn_schedule_config.gd" id="9_chsch"]
+
+[sub_resource type="Resource" id="ChSch_1"]
+script = ExtResource("9_chsch")
+schedule_id = 1
+spawn_point_ids = "chest_spawn_a"
+chest_scene_path = "res://src/content/entities/enemies/chest/chest.tscn"
+
+[sub_resource type="Resource" id="ChSch_2"]
+script = ExtResource("9_chsch")
+schedule_id = 2
+spawn_point_ids = "chest_spawn_b,chest_spawn_c"
+time_mode = 1
+time_value = 20
+spawn_mode = 1
+probability = 0.55
+chest_scene_path = "res://src/content/entities/enemies/chest/chest.tscn"
+
+[sub_resource type="Resource" id="ChestPt_chest_spawn_a"]
+script = ExtResource("7_spawn")
+point_id = "chest_spawn_a"
+position = Vector2(0, 180)
+
+[sub_resource type="Resource" id="ChestPt_chest_spawn_b"]
+script = ExtResource("7_spawn")
+point_id = "chest_spawn_b"
+position = Vector2(-220, 200)
+
+[sub_resource type="Resource" id="ChestPt_chest_spawn_c"]
+script = ExtResource("7_spawn")
+point_id = "chest_spawn_c"
+position = Vector2(220, 200)
 
 [sub_resource type="Resource" id="Spawn_bottom"]
 script = ExtResource("7_spawn")
@@ -50,87 +81,15 @@ script = ExtResource("7_spawn")
 point_id = "top_right"
 position = Vector2(420, -420)
 
-[sub_resource type="Resource" id="ChestPt_chest_spawn_a"]
-script = ExtResource("7_spawn")
-point_id = "chest_spawn_a"
-position = Vector2(0, 180)
-
-[sub_resource type="Resource" id="ChestPt_chest_spawn_b"]
-script = ExtResource("7_spawn")
-point_id = "chest_spawn_b"
-position = Vector2(-220, 200)
-
-[sub_resource type="Resource" id="ChestPt_chest_spawn_c"]
-script = ExtResource("7_spawn")
-point_id = "chest_spawn_c"
-position = Vector2(220, 200)
-
 [sub_resource type="Resource" id="Mg55101_1"]
 script = ExtResource("6_gentry")
 monster_type_id = 40001
-monster_level = 1
 spawn_count = 2
 
 [sub_resource type="Resource" id="Grp55101"]
 script = ExtResource("5_group")
 group_id = 55101
-entries = Array[ExtResource("6_gentry")]([SubResource("Mg55101_1")])
-
-[sub_resource type="Resource" id="Mg55102_1"]
-script = ExtResource("6_gentry")
-monster_type_id = 40004
-monster_level = 1
-spawn_count = 2
-
-[sub_resource type="Resource" id="Grp55102"]
-script = ExtResource("5_group")
-group_id = 55102
-entries = Array[ExtResource("6_gentry")]([SubResource("Mg55102_1")])
-
-[sub_resource type="Resource" id="Mg55103_1"]
-script = ExtResource("6_gentry")
-monster_type_id = 40005
-monster_level = 1
-spawn_count = 2
-
-[sub_resource type="Resource" id="Grp55103"]
-script = ExtResource("5_group")
-group_id = 55103
-entries = Array[ExtResource("6_gentry")]([SubResource("Mg55103_1")])
-
-[sub_resource type="Resource" id="Mg55104_1"]
-script = ExtResource("6_gentry")
-monster_type_id = 40006
-monster_level = 1
-spawn_count = 2
-
-[sub_resource type="Resource" id="Mg55104_2"]
-script = ExtResource("6_gentry")
-monster_type_id = 40007
-monster_level = 1
-spawn_count = 2
-
-[sub_resource type="Resource" id="Grp55104"]
-script = ExtResource("5_group")
-group_id = 55104
-entries = Array[ExtResource("6_gentry")]([SubResource("Mg55104_1"), SubResource("Mg55104_2")])
-
-[sub_resource type="Resource" id="Mg55105_1"]
-script = ExtResource("6_gentry")
-monster_type_id = 40008
-monster_level = 1
-spawn_count = 2
-
-[sub_resource type="Resource" id="Mg55105_2"]
-script = ExtResource("6_gentry")
-monster_type_id = 40002
-monster_level = 1
-spawn_count = 2
-
-[sub_resource type="Resource" id="Grp55105"]
-script = ExtResource("5_group")
-group_id = 55105
-entries = Array[ExtResource("6_gentry")]([SubResource("Mg55105_1"), SubResource("Mg55105_2")])
+entries = Array[Resource]([SubResource("Mg55101_1")])
 
 [sub_resource type="Resource" id="Pe61101_1"]
 script = ExtResource("4_pentry")
@@ -140,7 +99,27 @@ monster_group = SubResource("Grp55101")
 [sub_resource type="Resource" id="Pool61101"]
 script = ExtResource("3_pool")
 pool_id = 61101
-entries = Array[ExtResource("4_pentry")]([SubResource("Pe61101_1")])
+entries = Array[Resource]([SubResource("Pe61101_1")])
+
+[sub_resource type="Resource" id="Wave52101"]
+script = ExtResource("2_wc")
+wave_id = 52101
+priority = 100
+progress_min = 1
+progress_max = 1
+corruption_max = 49
+pool = SubResource("Pool61101")
+draw_count = 2
+
+[sub_resource type="Resource" id="Mg55102_1"]
+script = ExtResource("6_gentry")
+monster_type_id = 40004
+spawn_count = 2
+
+[sub_resource type="Resource" id="Grp55102"]
+script = ExtResource("5_group")
+group_id = 55102
+entries = Array[Resource]([SubResource("Mg55102_1")])
 
 [sub_resource type="Resource" id="Pe61102_1"]
 script = ExtResource("4_pentry")
@@ -150,7 +129,28 @@ monster_group = SubResource("Grp55102")
 [sub_resource type="Resource" id="Pool61102"]
 script = ExtResource("3_pool")
 pool_id = 61102
-entries = Array[ExtResource("4_pentry")]([SubResource("Pe61102_1")])
+entries = Array[Resource]([SubResource("Pe61102_1")])
+
+[sub_resource type="Resource" id="Wave52102"]
+script = ExtResource("2_wc")
+wave_id = 52102
+priority = 100
+progress_min = 1
+progress_max = 1
+corruption_min = 50
+corruption_max = 1000000000.0
+pool = SubResource("Pool61102")
+draw_count = 2
+
+[sub_resource type="Resource" id="Mg55103_1"]
+script = ExtResource("6_gentry")
+monster_type_id = 40005
+spawn_count = 2
+
+[sub_resource type="Resource" id="Grp55103"]
+script = ExtResource("5_group")
+group_id = 55103
+entries = Array[Resource]([SubResource("Mg55103_1")])
 
 [sub_resource type="Resource" id="Pe61103_1"]
 script = ExtResource("4_pentry")
@@ -160,12 +160,52 @@ monster_group = SubResource("Grp55103")
 [sub_resource type="Resource" id="Pool61103"]
 script = ExtResource("3_pool")
 pool_id = 61103
-entries = Array[ExtResource("4_pentry")]([SubResource("Pe61103_1")])
+entries = Array[Resource]([SubResource("Pe61103_1")])
+
+[sub_resource type="Resource" id="Wave52103"]
+script = ExtResource("2_wc")
+wave_id = 52103
+priority = 100
+progress_min = 2
+progress_max = 2
+corruption_max = 1000000000.0
+pool = SubResource("Pool61103")
+draw_count = 2
+
+[sub_resource type="Resource" id="Mg55104_1"]
+script = ExtResource("6_gentry")
+monster_type_id = 40006
+spawn_count = 2
+
+[sub_resource type="Resource" id="Mg55104_2"]
+script = ExtResource("6_gentry")
+monster_type_id = 40007
+spawn_count = 2
+
+[sub_resource type="Resource" id="Grp55104"]
+script = ExtResource("5_group")
+group_id = 55104
+entries = Array[Resource]([SubResource("Mg55104_1"), SubResource("Mg55104_2")])
 
 [sub_resource type="Resource" id="Pe61104_1"]
 script = ExtResource("4_pentry")
 weight = 90
 monster_group = SubResource("Grp55104")
+
+[sub_resource type="Resource" id="Mg55105_1"]
+script = ExtResource("6_gentry")
+monster_type_id = 40008
+spawn_count = 2
+
+[sub_resource type="Resource" id="Mg55105_2"]
+script = ExtResource("6_gentry")
+monster_type_id = 40002
+spawn_count = 2
+
+[sub_resource type="Resource" id="Grp55105"]
+script = ExtResource("5_group")
+group_id = 55105
+entries = Array[Resource]([SubResource("Mg55105_1"), SubResource("Mg55105_2")])
 
 [sub_resource type="Resource" id="Pe61104_2"]
 script = ExtResource("4_pentry")
@@ -175,40 +215,7 @@ monster_group = SubResource("Grp55105")
 [sub_resource type="Resource" id="Pool61104"]
 script = ExtResource("3_pool")
 pool_id = 61104
-entries = Array[ExtResource("4_pentry")]([SubResource("Pe61104_1"), SubResource("Pe61104_2")])
-
-[sub_resource type="Resource" id="Wave52101"]
-script = ExtResource("2_wc")
-wave_id = 52101
-priority = 100
-progress_min = 1
-progress_max = 1
-corruption_min = 0
-corruption_max = 49
-draw_count = 2
-pool = SubResource("Pool61101")
-
-[sub_resource type="Resource" id="Wave52102"]
-script = ExtResource("2_wc")
-wave_id = 52102
-priority = 100
-progress_min = 1
-progress_max = 1
-corruption_min = 50
-corruption_max = 1e+09
-draw_count = 2
-pool = SubResource("Pool61102")
-
-[sub_resource type="Resource" id="Wave52103"]
-script = ExtResource("2_wc")
-wave_id = 52103
-priority = 100
-progress_min = 2
-progress_max = 2
-corruption_min = 0
-corruption_max = 1e+09
-draw_count = 2
-pool = SubResource("Pool61103")
+entries = Array[Resource]([SubResource("Pe61104_1"), SubResource("Pe61104_2")])
 
 [sub_resource type="Resource" id="Wave52104"]
 script = ExtResource("2_wc")
@@ -216,67 +223,22 @@ wave_id = 52104
 priority = 100
 progress_min = 3
 progress_max = 3
-corruption_min = 0
-corruption_max = 1e+09
-draw_count = 3
+corruption_max = 1000000000.0
 pool = SubResource("Pool61104")
-
-[sub_resource type="Resource" id="ChSch_1"]
-script = ExtResource("9_chsch")
-schedule_id = 1
-spawn_point_ids = "chest_spawn_a"
-time_mode = 0
-time_value = 0
-spawn_mode = 0
-probability = 1
-chest_scene_path = "res://src/content/entities/enemies/chest/chest.tscn"
-
-[sub_resource type="Resource" id="ChSch_2"]
-script = ExtResource("9_chsch")
-schedule_id = 2
-spawn_point_ids = "chest_spawn_b,chest_spawn_c"
-time_mode = 1
-time_value = 20
-spawn_mode = 1
-probability = 0.55
-chest_scene_path = "res://src/content/entities/enemies/chest/chest.tscn"
+draw_count = 3
 
 [resource]
 script = ExtResource("1_level")
 level_name = "monster_spawn_test_all"
-spawn_interval_seconds = 2
-auto_complete_after_seconds = 0
 map_scene = ExtResource("8_map")
+spawn_interval_seconds = 2
 global_screen_hard_limit = 100
 global_spawn_warning_seconds = 1.2
 global_min_monster_spacing = 48
 global_safe_zone_radius = 110
 global_face_adjust_range = 160
 global_spawn_timeout_seconds = 0.06
-max_alive_enemies = 100
-max_active_enemies = 60
-inactive_enemy_interval = 24
-enemy_near_radius = 500
-enemy_medium_radius = 1200
-enemy_near_interval = 1
-enemy_medium_interval = 4
-enemy_far_interval = 16
-enemy_crowd_collision_radius = 260
-enemy_visual_range_margin = 320
-enemy_full_detail_radius = 200
-enemy_max_full_detail_visible = 12
-enemy_max_medium_detail_visible = 24
-enemy_max_collision_visible = 8
-enemy_visual_medium_interval = 2
-enemy_visual_crowd_interval = 6
-freeze_inactive_enemy_motion = true
-disable_inactive_enemy_sensor = true
-waves = Array[Resource]([SubResource("Wave52101"), SubResource("Wave52102"), SubResource("Wave52103"), SubResource("Wave52104")])
+waves = Array[ExtResource("2_wc")]([SubResource("Wave52101"), SubResource("Wave52102"), SubResource("Wave52103"), SubResource("Wave52104")])
 configured_spawn_points = Array[Resource]([SubResource("Spawn_bottom"), SubResource("Spawn_bottom_left"), SubResource("Spawn_bottom_right"), SubResource("Spawn_left"), SubResource("Spawn_right"), SubResource("Spawn_top"), SubResource("Spawn_top_left"), SubResource("Spawn_top_right")])
 configured_chest_spawn_points = Array[Resource]([SubResource("ChestPt_chest_spawn_a"), SubResource("ChestPt_chest_spawn_b"), SubResource("ChestPt_chest_spawn_c")])
 chest_schedules = Array[Resource]([SubResource("ChSch_1"), SubResource("ChSch_2")])
-x_min = -500
-x_max = 500
-y_min = -500
-y_max = 500
-global_min_face_distance = 320

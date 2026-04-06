@@ -229,7 +229,9 @@ static func emit_cast_failed(
 					return
 				controller._last_ammo_gate_warning_time = now
 			AbilityController.CastFailReason.RELOADING:
-				var ammo_reload: Node = controller.entity.get_component(_AmmoReloadScr) if controller.entity else null
+				var ammo_reload: Node = null
+				if controller.entity != null and controller.entity.has_method("get_component"):
+					ammo_reload = controller.entity.get_component(_AmmoReloadScr)
 				if ammo_reload and ammo_reload.has_method("consume_reload_cast_fail_float_pending"):
 					if not ammo_reload.consume_reload_cast_fail_float_pending():
 						return

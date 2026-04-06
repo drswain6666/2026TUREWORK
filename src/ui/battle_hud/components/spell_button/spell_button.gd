@@ -458,7 +458,7 @@ func _show_cooldown_block_hint() -> void:
 	if not _tracked_character or not (_tracked_character is Node2D):
 		return
 	var pos: Vector2 = (_tracked_character as Node2D).global_position
-	FloatText.show("技能冷却中", pos, Color.CORAL)
+	FloatText.show("技能冷却中", pos, Color.WHITE)
 
 
 func _show_energy_block_hint() -> void:

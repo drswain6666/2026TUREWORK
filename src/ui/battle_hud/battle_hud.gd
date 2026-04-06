@@ -69,7 +69,9 @@ const UE_NORMAL: float = 0.12
 const UE_SLOW: float = 0.18
 const NEXT_WAVE_HOVER_SCALE: Vector2 = Vector2(1.04, 1.04)
 const NEXT_WAVE_PRESSED_SCALE: Vector2 = Vector2(0.97, 0.97)
+## 无 [member exp_text_label] 时经验飘字回退到角色头顶偏移
 const EXP_FLOAT_OFFSET_Y: float = 0.0
+## 无 [member level_inline_label] 时升级飘字回退到角色头顶偏移
 const LEVEL_UP_FLOAT_OFFSET_Y: float = -50.0
 const UI_CLICK_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_click.tres")
 const UI_HOVER_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_hover.tres")
@@ -334,12 +336,12 @@ func _update_task_guide_markers() -> void:
 
 func _resolve_task_guide_world(marker: Dictionary) -> Vector2:
 	var off_var: Variant = marker.get("offset", Vector2.ZERO)
-	var guide_offset: Vector2 = off_var as Vector2 if off_var is Vector2 else Vector2.ZERO
+	var guide_offset: Vector2 = (off_var as Vector2) if off_var is Vector2 else Vector2.ZERO
 	var follow_var: Variant = marker.get("follow", null)
 	if follow_var is Node2D and is_instance_valid(follow_var):
 		return (follow_var as Node2D).global_position + guide_offset
 	var fixed_var: Variant = marker.get("fixed", Vector2.ZERO)
-	var fixed_xy: Vector2 = fixed_var as Vector2 if fixed_var is Vector2 else Vector2.ZERO
+	var fixed_xy: Vector2 = (fixed_var as Vector2) if fixed_var is Vector2 else Vector2.ZERO
 	return fixed_xy + guide_offset
 
 
@@ -589,15 +591,28 @@ func _is_character_entity(entity: Node) -> bool:
 
 
 func _get_exp_float_text_spawn_pos() -> Vector2:
-	if not _tracked_character or not (_tracked_character is Node2D):
-		return Vector2.ZERO
-	return (_tracked_character as Node2D).global_position + Vector2(0, EXP_FLOAT_OFFSET_Y)
+	if exp_text_label != null and exp_text_label.is_inside_tree():
+		return _float_text_spawn_from_ui_control(exp_text_label)
+	if _tracked_character != null and _tracked_character is Node2D:
+		return (_tracked_character as Node2D).global_position + Vector2(0.0, EXP_FLOAT_OFFSET_Y)
+	return Vector2.ZERO
 
 
 func _get_level_up_float_text_spawn_pos() -> Vector2:
-	if not _tracked_character or not (_tracked_character is Node2D):
-		return Vector2.ZERO
-	return (_tracked_character as Node2D).global_position + Vector2(0, LEVEL_UP_FLOAT_OFFSET_Y)
+	if level_inline_label != null and level_inline_label.is_inside_tree():
+		return _float_text_spawn_from_ui_control(level_inline_label)
+	if _tracked_character != null and _tracked_character is Node2D:
+		return (_tracked_character as Node2D).global_position + Vector2(0.0, LEVEL_UP_FLOAT_OFFSET_Y)
+	return Vector2.ZERO
+
+
+## [FloatText] 内部会对 spawn 做 [method Viewport.get_canvas_transform]；UI 控件中心在视口空间，需逆变换后再传入。
+func _float_text_spawn_from_ui_control(ctrl: Control) -> Vector2:
+	var center: Vector2 = ctrl.get_global_rect().get_center()
+	var vp: Viewport = get_viewport()
+	if vp == null:
+		return center
+	return vp.get_canvas_transform().affine_inverse() * center
 
 
 func _on_character_ready(character: Node) -> void:
@@ -655,7 +670,7 @@ func _on_cast_failed(reason: int, _ability: Ability, hint: int) -> void:
 		AbilityController.CastFailReason.ENERGY_NOT_ENOUGH:
 			FloatText.show("能量不足", pos, Color.CORAL)
 		AbilityController.CastFailReason.COOLDOWN:
-			FloatText.show("技能冷却中", pos, Color.CORAL)
+			FloatText.show("技能冷却中", pos, Color.WHITE)
 		AbilityController.CastFailReason.SKILL_NOT_ACTIVATED:
 			FloatText.show("技能未激活", pos, Color.LIGHT_YELLOW)
 		AbilityController.CastFailReason.NO_AMMO:

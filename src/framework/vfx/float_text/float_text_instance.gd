@@ -113,7 +113,9 @@ func _play_fallback_animation() -> void:
 	var tween := create_tween()
 	tween.set_parallel(true)
 	tween.tween_property(self, "position:y", position.y - 30.0, 0.8).set_ease(Tween.EASE_OUT)
-	var fade_target: CanvasItem = anim_offset if anim_offset else label
+	var fade_target: CanvasItem = label
+	if anim_offset != null:
+		fade_target = anim_offset
 	tween.tween_property(fade_target, "modulate:a", 0.0, 0.4).set_delay(0.4)
 	tween.chain().tween_callback(_on_animation_finished.bind(""))
 

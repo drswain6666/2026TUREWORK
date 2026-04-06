@@ -89,7 +89,7 @@ func _spawn_splash(world_pos: Vector2) -> void:
 		caster_team = hb.team
 	elif _caster.is_in_group("character"):
 		caster_team = "Character"
-	var caster_entity: Entity = _caster as Entity if _caster is Entity else null
+	var caster_entity: Entity = (_caster as Entity) if _caster is Entity else null
 	var explosion: Hitbox = sp.spawn_hitbox(caster_team, _host, caster_entity, true)
 	if explosion == null:
 		holder.queue_free()

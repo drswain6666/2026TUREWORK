@@ -1,22 +1,23 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://ctq1ageu333r3"]
 
 [ext_resource type="PackedScene" uid="uid://brr8e8tplesch" path="res://src/ui/battle_hud/components/attribute_upgrade_button/attribute_upgrade_button.tscn" id="1_attr_up_btn"]
 
-[node name="CenterPanel" type="PanelContainer"]
+[node name="CenterPanel" type="PanelContainer" unique_id=483787908]
 custom_minimum_size = Vector2(130, 130)
-layout_mode = 2
+offset_right = 130.0
+offset_bottom = 157.0
 theme_type_variation = &"PanelRound"
 
-[node name="CenterVBox" type="VBoxContainer" parent="."]
+[node name="CenterVBox" type="VBoxContainer" parent="." unique_id=818054588]
 layout_mode = 2
 theme_override_constants/separation = 6
 alignment = 1
 
-[node name="AvatarWrap" type="Control" parent="CenterVBox"]
+[node name="AvatarWrap" type="Control" parent="CenterVBox" unique_id=74095035]
 custom_minimum_size = Vector2(112, 90)
 layout_mode = 2
 
-[node name="AttributeUpgradeButton" parent="CenterVBox/AvatarWrap" instance=ExtResource("1_attr_up_btn")]
+[node name="AttributeUpgradeButton" parent="CenterVBox/AvatarWrap" unique_id=799318998 instance=ExtResource("1_attr_up_btn")]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -30,7 +31,7 @@ offset_bottom = -92.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="AvatarOuter" type="PanelContainer" parent="CenterVBox/AvatarWrap"]
+[node name="AvatarOuter" type="PanelContainer" parent="CenterVBox/AvatarWrap" unique_id=2134591346]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -45,7 +46,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"PanelRound"
 
-[node name="ExpRing" type="TextureProgressBar" parent="CenterVBox/AvatarWrap"]
+[node name="ExpRing" type="TextureProgressBar" parent="CenterVBox/AvatarWrap" unique_id=1953631791]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -65,7 +66,7 @@ radial_initial_angle = 270.0
 tint_under = Color(0.2, 0.2, 0.23, 0.95)
 tint_progress = Color(0.87, 0.72, 0.28, 1)
 
-[node name="AvatarMark" type="Label" parent="CenterVBox/AvatarWrap"]
+[node name="AvatarMark" type="Label" parent="CenterVBox/AvatarWrap" unique_id=790809677]
 layout_mode = 0
 offset_left = 20.0
 offset_top = 26.0
@@ -76,19 +77,19 @@ text = "Hero"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ExpInfoRow" type="HBoxContainer" parent="CenterVBox"]
-layout_mode = 2
-theme_override_constants/separation = 12
-alignment = 1
-
-[node name="LevelText" type="Label" parent="CenterVBox/ExpInfoRow"]
+[node name="LevelText" type="Label" parent="CenterVBox" unique_id=1682847749]
 layout_mode = 2
 theme_type_variation = &"Label_20"
 text = "Lv.1"
 horizontal_alignment = 1
 
-[node name="ExpText" type="Label" parent="CenterVBox/ExpInfoRow"]
+[node name="ExpText" type="Label" parent="CenterVBox" unique_id=583132499]
 layout_mode = 2
 theme_type_variation = &"Label_16"
 text = "0 / 0"
 horizontal_alignment = 1
+
+[node name="ExpInfoRow" type="HBoxContainer" parent="CenterVBox" unique_id=55015803]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1

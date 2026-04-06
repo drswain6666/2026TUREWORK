@@ -100,7 +100,7 @@ func _apply_editor_stay_from_level_task_defaults() -> void:
 
 func apply_state(z: Dictionary) -> void:
 	var c: Variant = z.get("center", Vector2.ZERO)
-	global_position = c as Vector2 if c is Vector2 else Vector2.ZERO
+	global_position = (c as Vector2) if c is Vector2 else Vector2.ZERO
 	var r_in: float = _to_f(z.get("radius", 0.0), 0.0)
 	if r_in <= 0.0:
 		_zone_radius = gameplay_reach_radius_from_ring_exports(任务地点环横向半径, 任务地点环纵向半径)
