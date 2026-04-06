@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" uid="uid://byte8ph7wdpdh" path="res://src/content/heroes/vayne/abilities/condemn.tscn" id="34_e_skill"]
 [ext_resource type="Texture2D" uid="uid://cvbntofh73tkm" path="res://assets/character/vayne/alchemist_11_5.png" id="35_lm0gm"]
 [ext_resource type="PackedScene" uid="uid://ci4gfpyltosyf" path="res://src/content/heroes/vayne/abilities/final_hour.tscn" id="35_r_skill"]
+[ext_resource type="PackedScene" path="res://src/framework/abilities/instances/player/reload_ability.tscn" id="50_reload_skill"]
 [ext_resource type="Texture2D" uid="uid://dwaxlw40w1bwd" path="res://assets/character/vayne/alchemist_11_6.png" id="36_cn4im"]
 [ext_resource type="Shader" uid="uid://blbv87jhxqw1y" path="res://src/framework/shaders/outline.gdshader" id="36_outline"]
 [ext_resource type="Texture2D" uid="uid://r5p7he6ekfmo" path="res://assets/character/vayne/alchemist_11_7.png" id="37_7wuyy"]
@@ -171,7 +172,7 @@ target_mask = 32
 [node name="PathfindingComponent" type="Node2D" parent="Components" unique_id=1821442184]
 script = ExtResource("27_path")
 
-[node name="AbilityController" type="Node" parent="Components" unique_id=375160650 node_paths=PackedStringArray("basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4")]
+[node name="AbilityController" type="Node" parent="Components" unique_id=375160650 node_paths=PackedStringArray("basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4", "slot_reload")]
 script = ExtResource("3_u4c7w")
 basic_attack = NodePath("VayneAttack")
 passive_ability = NodePath("PassiveNightHunter")
@@ -179,6 +180,7 @@ slot_1 = NodePath("Tumble")
 slot_2 = NodePath("SilverBolts")
 slot_3 = NodePath("Condemn")
 slot_4 = NodePath("FinalHour")
+slot_reload = NodePath("ReloadAbility")
 
 [node name="VayneAttack" parent="Components/AbilityController" unique_id=1606331870 instance=ExtResource("31_basic_attack")]
 
@@ -191,6 +193,8 @@ slot_4 = NodePath("FinalHour")
 [node name="Condemn" parent="Components/AbilityController" unique_id=853405298 instance=ExtResource("34_e_skill")]
 
 [node name="FinalHour" parent="Components/AbilityController" unique_id=532090832 instance=ExtResource("35_r_skill")]
+
+[node name="ReloadAbility" parent="Components/AbilityController" instance=ExtResource("50_reload_skill")]
 
 [node name="Hurtbox" type="Area2D" parent="Components" unique_id=1982641597]
 collision_layer = 2

@@ -4,13 +4,14 @@
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
 [ext_resource type="PackedScene" uid="uid://d125bdculmnui" path="res://src/ui/battle_hud/components/target_info/target_info_panel.tscn" id="4_target_panel"]
 [ext_resource type="PackedScene" uid="uid://bxm4n8k2p0q1r" path="res://src/ui/battle_hud/bottom_main_hud/bottom_main_hud.tscn" id="5_bottom_main"]
+[ext_resource type="PackedScene" uid="uid://euu3dtk4u3vx" path="res://src/ui/battle_hud/components/ammo_hud_row/ammo_hud_row.tscn" id="6b_ammo_hud"]
 [ext_resource type="PackedScene" uid="uid://orl8u3sphcw4" path="res://src/ui/battle_hud/components/buff_bar/buff_bar.tscn" id="6_buff_bar"]
 [ext_resource type="PackedScene" uid="uid://bsa3idlfo5o1" path="res://src/ui/common_components/shadow_text_button/shadow_text_button.tscn" id="7_shadow_text_button"]
 [ext_resource type="PackedScene" uid="uid://d3og0ovfds1vc" path="res://src/ui/battle_hud/components/inventory/item_tooltip/item_tooltip.tscn" id="10_item_tooltip"]
 [ext_resource type="PackedScene" uid="uid://djnjxcynifwk8" path="res://src/ui/battle_hud/components/inventory_bag_window/inventory_bag_window.tscn" id="11_inv_bag"]
 [ext_resource type="PackedScene" uid="uid://blitbjreh3yhc" path="res://src/ui/attribute_select/attribute_select_ui.tscn" id="12_attr_select"]
 [ext_resource type="PackedScene" uid="uid://cotumtq7hvu4g" path="res://src/ui/battle_hud/components/corruption_panel/corruption_panel.tscn" id="13_corruption"]
-[ext_resource type="PackedScene" path="res://src/ui/battle_hud/components/task_hint_panel/task_hint_panel.tscn" id="14_task_hint"]
+[ext_resource type="PackedScene" uid="uid://bpp3s87o78nvc" path="res://src/ui/battle_hud/components/task_hint_panel/task_hint_panel.tscn" id="14_task_hint"]
 
 [node name="BattleHUD" type="CanvasLayer" unique_id=1642506468 node_paths=PackedStringArray("fps_label", "spell_bar", "inventory_panel", "inventory_bag_window", "item_tooltip_panel", "screen_transition", "timer_label", "exp_bar", "level_inline_label", "exp_text_label", "stats_panel", "player_vitals_panel", "upgrade_hint_label", "next_wave_panel", "next_wave_label", "next_wave_button", "task_hint_panel", "task_guide_layer", "task_guide_top_label", "task_guide_bottom_label", "task_guide_left_label", "task_guide_right_label")]
 layer = 100
@@ -186,10 +187,25 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -606.0
-offset_top = -264.0
-offset_right = -406.0
-offset_bottom = -208.0
+offset_left = -590.0
+offset_top = -296.0
+offset_right = -390.0
+offset_bottom = -240.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="AmmoHudRow" parent="Control" unique_id=1264918300 instance=ExtResource("6b_ammo_hud")]
+custom_minimum_size = Vector2(320, 22)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -590.0
+offset_top = -232.0
+offset_right = -270.0
+offset_bottom = -206.0
 grow_horizontal = 2
 grow_vertical = 0
 

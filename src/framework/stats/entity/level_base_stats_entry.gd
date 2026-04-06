@@ -31,6 +31,14 @@ extends Resource
 ## 全职业可配；固定非零值可用于「缩小技能表基础射程后」仍保持与旧版相同的实际距离（如近战补偿）。
 @export var attack_range_points: float = 0.0
 
+@export_group("弹药（等级表，玩家）")
+## 弹匣容量（当前最大子弹）
+@export var magazine_max: float = 0.0
+## 备弹上限
+@export var reserve_ammo_max: float = 0.0
+## 换弹时长（秒）
+@export var reload_time_seconds: float = 0.0
+
 @export_group("能量属性")
 @export var energy_max: float = 0.0
 @export var energy_current: float = 0.0

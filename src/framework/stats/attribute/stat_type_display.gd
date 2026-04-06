@@ -35,6 +35,12 @@ static func _stat_name(stat_type: StatType.Type) -> String:
 			return "生命回复"
 		StatType.Type.ATTACK_RANGE_POINTS:
 			return "普攻射程点数"
+		StatType.Type.MAGAZINE_MAX:
+			return "弹匣容量"
+		StatType.Type.RESERVE_AMMO_MAX:
+			return "备弹上限"
+		StatType.Type.RELOAD_TIME_SECONDS:
+			return "换弹时间"
 		_:
 			return "属性"
 

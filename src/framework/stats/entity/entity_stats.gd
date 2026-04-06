@@ -67,6 +67,11 @@ extends Resource
 ## 与当前等级 [LevelBaseStatsEntry.attack_range_points] 一致；运行时最终值见 StatType.Type.ATTACK_RANGE_POINTS
 @export_storage var attack_range_points: float = 0.0
 
+@export_group("弹药（与等级表同步，玩家）")
+@export_storage var magazine_max: float = 0.0
+@export_storage var reserve_ammo_max: float = 0.0
+@export_storage var reload_time_seconds: float = 0.0
+
 @export_group("护盾预留接口")
 ## 特殊效果键（预留，不参与当前逻辑）。
 @export_storage var shield_special_effect_key: String = ""

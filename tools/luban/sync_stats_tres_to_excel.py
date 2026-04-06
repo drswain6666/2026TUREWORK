@@ -261,6 +261,7 @@ _STAT_COLUMNS_OWNED_BY_EXCEL: frozenset[str] = frozenset([
     "shield_broken_recovery_delay", "shield_type", "shield_priority",
     "energy_max", "energy_current", "energy_regen_per_second",
     "health_regen_per_second", "attack_range_points",
+    "magazine_max", "reserve_ammo_max", "reload_time_seconds",
     "corruption_value", "exp_reward", "footstep_interval",
 ])
 
@@ -429,6 +430,15 @@ def _parse_stat_values(block: str) -> dict:
     m = re.search(r"attack_range_points\s*=\s*([-\d.]+)", block, re.MULTILINE)
     if m:
         out["attack_range_points"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"magazine_max\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["magazine_max"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"reserve_ammo_max\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["reserve_ammo_max"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"reload_time_seconds\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["reload_time_seconds"] = _safe_float(m.group(1), 0.0)
     return out
 
 

@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://cc2v7nq5h0s3d"]
 
-[ext_resource type="Script" path="res://src/content/heroes/xiaopao/entity/xiaopao.gd" id="1_7omxl"]
+[ext_resource type="Script" uid="uid://b2f8ia1wmd6ra" path="res://src/content/heroes/xiaopao/entity/xiaopao.gd" id="1_7omxl"]
 [ext_resource type="Shader" uid="uid://d36k77idc43f0" path="res://src/framework/shaders/entity.gdshader" id="2_hp4bs"]
-[ext_resource type="Script" path="res://src/content/heroes/xiaopao/entity/xiaopao_visual.gd" id="2_visual"]
+[ext_resource type="Script" uid="uid://d1k6r4qas03uv" path="res://src/content/heroes/xiaopao/entity/xiaopao_visual.gd" id="2_visual"]
 [ext_resource type="Script" uid="uid://dml80icbdg7ls" path="res://src/framework/abilities/base/ability_controller.gd" id="3_u4c7w"]
 [ext_resource type="Script" uid="uid://bpuvnxlh6vwu6" path="res://src/content/vfx/footstep_effect.gd" id="12_dk1vr"]
 [ext_resource type="Resource" uid="uid://bbfgc4uxm6uoj" path="res://resources/stats/characters/30004.tres" id="14_stats_res"]
@@ -45,7 +45,8 @@
 [ext_resource type="Texture2D" uid="uid://b0qudokld2pjo" path="res://assets/character/xiaopao/Doctor_0_14.png" id="42_70qqp"]
 [ext_resource type="Texture2D" uid="uid://nbnaenoe6wu3" path="res://assets/character/xiaopao/Doctor_0_15.png" id="43_2loiw"]
 [ext_resource type="Texture2D" uid="uid://cgc4vy5ubwdgu" path="res://assets/weapons/weapon_1.png" id="45_y0rlp"]
-[ext_resource type="Resource" path="res://resources/audio/configs/footstep_default.tres" id="48_footstep"]
+[ext_resource type="Resource" uid="uid://cjr52aq0sfjqs" path="res://resources/audio/configs/footstep_default.tres" id="48_footstep"]
+[ext_resource type="PackedScene" path="res://src/framework/abilities/instances/player/reload_ability.tscn" id="50_reload_skill"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_roy55"]
 
@@ -164,7 +165,7 @@ target_mask = 32
 [node name="PathfindingComponent" type="Node2D" parent="Components" unique_id=1821442184]
 script = ExtResource("27_path")
 
-[node name="AbilityController" type="Node" parent="Components" unique_id=375160650 node_paths=PackedStringArray("basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4")]
+[node name="AbilityController" type="Node" parent="Components" unique_id=375160650 node_paths=PackedStringArray("basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4", "slot_reload")]
 script = ExtResource("3_u4c7w")
 basic_attack = NodePath("XiaopaoAttack")
 passive_ability = NodePath("XiaopaoPassiveStub")
@@ -172,6 +173,7 @@ slot_1 = NodePath("RapidFire")
 slot_2 = NodePath("RocketJump")
 slot_3 = NodePath("ExplosiveCharge")
 slot_4 = NodePath("DevastatingShot")
+slot_reload = NodePath("ReloadAbility")
 
 [node name="XiaopaoAttack" parent="Components/AbilityController" unique_id=1606331870 instance=ExtResource("31_basic_attack")]
 
@@ -184,6 +186,8 @@ slot_4 = NodePath("DevastatingShot")
 [node name="ExplosiveCharge" parent="Components/AbilityController" unique_id=853405298 instance=ExtResource("34_e_skill")]
 
 [node name="DevastatingShot" parent="Components/AbilityController" unique_id=532090832 instance=ExtResource("35_r_skill")]
+
+[node name="ReloadAbility" parent="Components/AbilityController" unique_id=260673448 instance=ExtResource("50_reload_skill")]
 
 [node name="Hurtbox" type="Area2D" parent="Components" unique_id=1982641597]
 collision_layer = 2

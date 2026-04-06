@@ -24,7 +24,10 @@
     "energy_current": 100,
     "energy_regen_per_second": 12,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30001,
@@ -51,7 +54,10 @@
     "energy_current": 103,
     "energy_regen_per_second": 12.5,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30001,
@@ -78,7 +84,10 @@
     "energy_current": 106,
     "energy_regen_per_second": 13,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30001,
@@ -105,7 +114,10 @@
     "energy_current": 109,
     "energy_regen_per_second": 13.5,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30001,
@@ -132,7 +144,10 @@
     "energy_current": 112,
     "energy_regen_per_second": 14,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30001,
@@ -159,7 +174,10 @@
     "energy_current": 115,
     "energy_regen_per_second": 14.5,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30001,
@@ -186,7 +204,10 @@
     "energy_current": 118,
     "energy_regen_per_second": 15,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30001,
@@ -213,7 +234,10 @@
     "energy_current": 121,
     "energy_regen_per_second": 15.5,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30001,
@@ -240,7 +264,10 @@
     "energy_current": 124,
     "energy_regen_per_second": 16,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30001,
@@ -267,7 +294,10 @@
     "energy_current": 127,
     "energy_regen_per_second": 16.5,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30001,
@@ -294,7 +324,10 @@
     "energy_current": 130,
     "energy_regen_per_second": 17,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30001,
@@ -321,7 +354,10 @@
     "energy_current": 133,
     "energy_regen_per_second": 17.5,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30001,
@@ -348,7 +384,10 @@
     "energy_current": 136,
     "energy_regen_per_second": 18,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30001,
@@ -375,7 +414,10 @@
     "energy_current": 139,
     "energy_regen_per_second": 18.5,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30001,
@@ -402,7 +444,10 @@
     "energy_current": 142,
     "energy_regen_per_second": 19,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30001,
@@ -429,7 +474,10 @@
     "energy_current": 145,
     "energy_regen_per_second": 19.5,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30001,
@@ -456,7 +504,10 @@
     "energy_current": 148,
     "energy_regen_per_second": 20,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30001,
@@ -483,7 +534,10 @@
     "energy_current": 151,
     "energy_regen_per_second": 20.5,
     "health_regen_per_second": 0,
-    "attack_range_points": 1
+    "attack_range_points": 1,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -510,7 +564,10 @@
     "energy_current": 100,
     "energy_regen_per_second": 12,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -537,7 +594,10 @@
     "energy_current": 104,
     "energy_regen_per_second": 12.8,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -564,7 +624,10 @@
     "energy_current": 108,
     "energy_regen_per_second": 13.6,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -591,7 +654,10 @@
     "energy_current": 112,
     "energy_regen_per_second": 14.4,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -618,7 +684,10 @@
     "energy_current": 116,
     "energy_regen_per_second": 15.2,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -645,7 +714,10 @@
     "energy_current": 120,
     "energy_regen_per_second": 16,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -672,7 +744,10 @@
     "energy_current": 124,
     "energy_regen_per_second": 16.8,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -699,7 +774,10 @@
     "energy_current": 128,
     "energy_regen_per_second": 17.6,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -726,7 +804,10 @@
     "energy_current": 132,
     "energy_regen_per_second": 18.4,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -753,7 +834,10 @@
     "energy_current": 136,
     "energy_regen_per_second": 19.2,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -780,7 +864,10 @@
     "energy_current": 140,
     "energy_regen_per_second": 20,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -807,7 +894,10 @@
     "energy_current": 144,
     "energy_regen_per_second": 20.8,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -834,7 +924,10 @@
     "energy_current": 148,
     "energy_regen_per_second": 21.6,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -861,7 +954,10 @@
     "energy_current": 152,
     "energy_regen_per_second": 22.4,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -888,7 +984,10 @@
     "energy_current": 156,
     "energy_regen_per_second": 23.2,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -915,7 +1014,10 @@
     "energy_current": 160,
     "energy_regen_per_second": 24,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -942,7 +1044,10 @@
     "energy_current": 164,
     "energy_regen_per_second": 24.8,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30002,
@@ -969,7 +1074,10 @@
     "energy_current": 168,
     "energy_regen_per_second": 25.6,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 0,
+    "reserve_ammo_max": 0,
+    "reload_time_seconds": 0
   },
   {
     "profession_id": 30003,
@@ -996,7 +1104,10 @@
     "energy_current": 120,
     "energy_regen_per_second": 15,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1023,7 +1134,10 @@
     "energy_current": 122,
     "energy_regen_per_second": 15.3,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1050,7 +1164,10 @@
     "energy_current": 124,
     "energy_regen_per_second": 15.6,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1077,7 +1194,10 @@
     "energy_current": 126,
     "energy_regen_per_second": 15.9,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1104,7 +1224,10 @@
     "energy_current": 128,
     "energy_regen_per_second": 16.2,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1131,7 +1254,10 @@
     "energy_current": 130,
     "energy_regen_per_second": 16.5,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1158,7 +1284,10 @@
     "energy_current": 132,
     "energy_regen_per_second": 16.8,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1185,7 +1314,10 @@
     "energy_current": 134,
     "energy_regen_per_second": 17.1,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1212,7 +1344,10 @@
     "energy_current": 136,
     "energy_regen_per_second": 17.4,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1239,7 +1374,10 @@
     "energy_current": 138,
     "energy_regen_per_second": 17.7,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1266,7 +1404,10 @@
     "energy_current": 140,
     "energy_regen_per_second": 18,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1293,7 +1434,10 @@
     "energy_current": 142,
     "energy_regen_per_second": 18.3,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1320,7 +1464,10 @@
     "energy_current": 144,
     "energy_regen_per_second": 18.6,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1347,7 +1494,10 @@
     "energy_current": 146,
     "energy_regen_per_second": 18.9,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1374,7 +1524,10 @@
     "energy_current": 148,
     "energy_regen_per_second": 19.2,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1401,7 +1554,10 @@
     "energy_current": 150,
     "energy_regen_per_second": 19.5,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1428,7 +1584,10 @@
     "energy_current": 152,
     "energy_regen_per_second": 19.8,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1455,7 +1614,10 @@
     "energy_current": 154,
     "energy_regen_per_second": 20.1,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1482,7 +1644,10 @@
     "energy_current": 156,
     "energy_regen_per_second": 20.4,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1509,7 +1674,10 @@
     "energy_current": 158,
     "energy_regen_per_second": 20.7,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1536,7 +1704,10 @@
     "energy_current": 160,
     "energy_regen_per_second": 21,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1563,7 +1734,10 @@
     "energy_current": 162,
     "energy_regen_per_second": 21.3,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1590,7 +1764,10 @@
     "energy_current": 164,
     "energy_regen_per_second": 21.6,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1617,7 +1794,10 @@
     "energy_current": 166,
     "energy_regen_per_second": 21.9,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1644,7 +1824,10 @@
     "energy_current": 168,
     "energy_regen_per_second": 22.2,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1671,7 +1854,10 @@
     "energy_current": 170,
     "energy_regen_per_second": 22.5,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1698,7 +1884,10 @@
     "energy_current": 172,
     "energy_regen_per_second": 22.8,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1725,7 +1914,10 @@
     "energy_current": 174,
     "energy_regen_per_second": 23.1,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1752,7 +1944,10 @@
     "energy_current": 176,
     "energy_regen_per_second": 23.4,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30003,
@@ -1779,7 +1974,10 @@
     "energy_current": 178,
     "energy_regen_per_second": 23.7,
     "health_regen_per_second": 0,
-    "attack_range_points": 0
+    "attack_range_points": 0,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 2
   },
   {
     "profession_id": 30004,
@@ -1806,7 +2004,10 @@
     "energy_current": 100,
     "energy_regen_per_second": 12,
     "health_regen_per_second": 0,
-    "attack_range_points": 3
+    "attack_range_points": 3,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   },
   {
     "profession_id": 30004,
@@ -1833,7 +2034,10 @@
     "energy_current": 104,
     "energy_regen_per_second": 12.8,
     "health_regen_per_second": 0,
-    "attack_range_points": 4
+    "attack_range_points": 4,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   },
   {
     "profession_id": 30004,
@@ -1860,7 +2064,10 @@
     "energy_current": 108,
     "energy_regen_per_second": 13.6,
     "health_regen_per_second": 0,
-    "attack_range_points": 5
+    "attack_range_points": 5,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   },
   {
     "profession_id": 30004,
@@ -1887,7 +2094,10 @@
     "energy_current": 112,
     "energy_regen_per_second": 14.4,
     "health_regen_per_second": 0,
-    "attack_range_points": 6
+    "attack_range_points": 6,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   },
   {
     "profession_id": 30004,
@@ -1914,7 +2124,10 @@
     "energy_current": 116,
     "energy_regen_per_second": 15.2,
     "health_regen_per_second": 0,
-    "attack_range_points": 7
+    "attack_range_points": 7,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   },
   {
     "profession_id": 30004,
@@ -1941,7 +2154,10 @@
     "energy_current": 120,
     "energy_regen_per_second": 16,
     "health_regen_per_second": 0,
-    "attack_range_points": 8
+    "attack_range_points": 8,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   },
   {
     "profession_id": 30004,
@@ -1968,7 +2184,10 @@
     "energy_current": 124,
     "energy_regen_per_second": 16.8,
     "health_regen_per_second": 0,
-    "attack_range_points": 9
+    "attack_range_points": 9,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   },
   {
     "profession_id": 30004,
@@ -1995,7 +2214,10 @@
     "energy_current": 128,
     "energy_regen_per_second": 17.6,
     "health_regen_per_second": 0,
-    "attack_range_points": 10
+    "attack_range_points": 10,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   },
   {
     "profession_id": 30004,
@@ -2022,7 +2244,10 @@
     "energy_current": 132,
     "energy_regen_per_second": 18.4,
     "health_regen_per_second": 0,
-    "attack_range_points": 11
+    "attack_range_points": 11,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   },
   {
     "profession_id": 30004,
@@ -2049,7 +2274,10 @@
     "energy_current": 136,
     "energy_regen_per_second": 19.2,
     "health_regen_per_second": 0,
-    "attack_range_points": 12
+    "attack_range_points": 12,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   },
   {
     "profession_id": 30004,
@@ -2076,7 +2304,10 @@
     "energy_current": 140,
     "energy_regen_per_second": 20,
     "health_regen_per_second": 0,
-    "attack_range_points": 13
+    "attack_range_points": 13,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   },
   {
     "profession_id": 30004,
@@ -2103,7 +2334,10 @@
     "energy_current": 144,
     "energy_regen_per_second": 20.8,
     "health_regen_per_second": 0,
-    "attack_range_points": 14
+    "attack_range_points": 14,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   },
   {
     "profession_id": 30004,
@@ -2130,7 +2364,10 @@
     "energy_current": 148,
     "energy_regen_per_second": 21.6,
     "health_regen_per_second": 0,
-    "attack_range_points": 15
+    "attack_range_points": 15,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   },
   {
     "profession_id": 30004,
@@ -2157,7 +2394,10 @@
     "energy_current": 152,
     "energy_regen_per_second": 22.4,
     "health_regen_per_second": 0,
-    "attack_range_points": 16
+    "attack_range_points": 16,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   },
   {
     "profession_id": 30004,
@@ -2184,7 +2424,10 @@
     "energy_current": 156,
     "energy_regen_per_second": 23.2,
     "health_regen_per_second": 0,
-    "attack_range_points": 17
+    "attack_range_points": 17,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   },
   {
     "profession_id": 30004,
@@ -2211,7 +2454,10 @@
     "energy_current": 160,
     "energy_regen_per_second": 24,
     "health_regen_per_second": 0,
-    "attack_range_points": 18
+    "attack_range_points": 18,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   },
   {
     "profession_id": 30004,
@@ -2238,7 +2484,10 @@
     "energy_current": 164,
     "energy_regen_per_second": 24.8,
     "health_regen_per_second": 0,
-    "attack_range_points": 19
+    "attack_range_points": 19,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   },
   {
     "profession_id": 30004,
@@ -2265,6 +2514,9 @@
     "energy_current": 168,
     "energy_regen_per_second": 25.6,
     "health_regen_per_second": 0,
-    "attack_range_points": 20
+    "attack_range_points": 20,
+    "magazine_max": 30,
+    "reserve_ammo_max": 120,
+    "reload_time_seconds": 1
   }
 ]

@@ -98,6 +98,7 @@ func _spawn_splash(world_pos: Vector2) -> void:
 		explosion.damage_source_skill_id = _host.stats.skill_id
 	await tree.process_frame
 	await tree.physics_frame
+	await tree.physics_frame
 	if is_instance_valid(explosion):
 		explosion.apply_overlapping_hurtboxes_now()
 	await tree.create_timer(0.12, false).timeout

@@ -81,6 +81,8 @@ var _inspector_growth_mode: bool = false
 @export var initial_level: int = 1
 ## 技能最大等级（由 skill_base 配置驱动）
 @export var max_level: int = 1
+## 为 true：开局即为 [member initial_level] 且不可用技能点升级（固定等级主动，如换弹）。
+@export var fixed_skill_level_no_points: bool = false
 ## 技能等级数值映射：key=技能等级，value=该等级使用的 AbilityStats 资源
 @export var level_stats: Dictionary = {}
 

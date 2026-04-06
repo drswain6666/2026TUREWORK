@@ -387,9 +387,25 @@ func set_upgrade_state(current_level: int, max_level: int, can_upgrade: bool) ->
 		var show_passive_ring: bool = (_is_passive_skill or (_is_sustained_skill and _sustained_active)) and enable_passive_ring and not _is_skill_unactivated
 		passive_ring.visible = show_passive_ring
 	if upgrade_button:
-		upgrade_button.visible = can_upgrade and safe_current < safe_max and ability != null
-		upgrade_button.disabled = not can_upgrade
-	var new_can_upgrade: bool = can_upgrade and safe_current < safe_max and ability != null and not _is_skill_unactivated
+		var fixed_no_points: bool = (
+			ability != null
+			and ability.stats != null
+			and ability.stats.fixed_skill_level_no_points
+		)
+		upgrade_button.visible = (
+			not fixed_no_points
+			and can_upgrade
+			and safe_current < safe_max
+			and ability != null
+		)
+		upgrade_button.disabled = not can_upgrade or fixed_no_points
+	var new_can_upgrade: bool = (
+		not (ability != null and ability.stats != null and ability.stats.fixed_skill_level_no_points)
+		and can_upgrade
+		and safe_current < safe_max
+		and ability != null
+		and not _is_skill_unactivated
+	)
 	if new_can_upgrade and not _can_upgrade_now:
 		_play_upgrade_available_feedback()
 	_can_upgrade_now = new_can_upgrade

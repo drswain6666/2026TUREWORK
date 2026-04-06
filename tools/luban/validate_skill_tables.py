@@ -52,7 +52,15 @@ REQUIRED_CONSTANTS_COLUMNS = [
     "attribute_select_unlock_level",
 ]
 
-VALID_SLOT_NAMES = {"basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4"}
+VALID_SLOT_NAMES = {
+    "basic_attack",
+    "passive_ability",
+    "slot_1",
+    "slot_2",
+    "slot_3",
+    "slot_4",
+    "slot_reload",
+}
 VALID_SKILL_TYPES = {
     "basic_attack",
     "passive_ability",
@@ -510,7 +518,7 @@ def validate_skill_bindings(bindings_path: Path, skill_ids: set[str], skill_type
                     "skill_id",
                     "slot passive_ability requires skill_type passive_ability or hero_passive_skill",
                 )
-            if slot_name in {"slot_1", "slot_2", "slot_3", "slot_4"} and skill_type in {
+            if slot_name in {"slot_1", "slot_2", "slot_3", "slot_4", "slot_reload"} and skill_type in {
                 "basic_attack",
                 "passive_ability",
                 "hero_passive_skill",

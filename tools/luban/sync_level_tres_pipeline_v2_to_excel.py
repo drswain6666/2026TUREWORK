@@ -1,10 +1,13 @@
 ## 将 LevelConfig 管线 v2（条件波次 + 怪物池 + 组）从 .tres 回写到 tables/levels/*.xlsx
 from __future__ import annotations
 
+import os
 import re
+import tempfile
 from pathlib import Path
 
 from openpyxl import load_workbook
+from openpyxl.workbook import Workbook
 
 ## 与 level_performance_defaults.xlsx / LevelPerformanceDefaultsRow 一致；回写时写入该表而非 level_base
 PERFORMANCE_SYNC_KEYS: tuple[str, ...] = (
@@ -68,6 +71,24 @@ def _header_map(ws) -> dict[str, int]:
         for col in range(2, ws.max_column + 1)
         if ws.cell(row=1, column=col).value
     }
+
+
+def _atomic_workbook_save(wb: Workbook, path: Path) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(suffix=".xlsx.tmp", dir=str(path.parent))
+    os.close(fd)
+    tmp_path = Path(tmp_name)
+    try:
+        wb.save(tmp_path)
+        os.replace(tmp_path, path)
+    except BaseException:
+        if tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+        raise
 
 
 def _split_subresource_blocks(text: str) -> dict[str, str]:
@@ -172,11 +193,9 @@ def _parse_resource_section(text: str) -> dict[str, object]:
 
 
 def _parse_subresource_refs_array(line: str) -> list[str]:
-    m = re.search(r"\[([^\]]*)\]", line)
-    if not m:
-        return []
-    inner = m.group(1)
-    return re.findall(r'SubResource\("([^"]+)"\)', inner)
+    ## Godot 4 常见：entries = Array[Resource]([SubResource("Mg1_1"), ...])
+    ## 若只取首个 [...]，会误匹配 Array[Resource] 且 inner 中无 SubResource，导致 groups 为空、回写删光组表。
+    return re.findall(r'SubResource\("([^"]+)"\)', line)
 
 
 def is_level_config_pipeline_v2(text: str) -> bool:
@@ -476,6 +495,16 @@ def sync_level_pipeline_v2_from_tres(repo_root: Path) -> int:
         old_group_ids = _collect_group_ids_for_pools(
             ws_pool_pre, pool_cols_pre, old_pool_ids - protected_pools
         )
+        ## 受保护池在 Excel 中不随本关 .tres 重写；其 group_id 不得从 level_monster_group 删除，
+        ## 否则 pool_entry 仍引用已删组，validate_stats_tables 会报 group_id 不存在。
+        parsed_nonprotected_group_ids: set[int] = set()
+        for pid, lst in parsed["pool_entries"].items():
+            if pid in protected_pools:
+                continue
+            for r in lst:
+                g = int(r.get("group_id", 0))
+                if g > 0:
+                    parsed_nonprotected_group_ids.add(g)
         wb_pool_pre.close()
 
         overlap = protected_pools & (old_pool_ids | parsed["pool_ids_used"])
@@ -502,7 +531,7 @@ def sync_level_pipeline_v2_from_tres(repo_root: Path) -> int:
                     "draw_count": w["draw_count"],
                 },
             )
-        wb_wave.save(wave_path)
+        _atomic_workbook_save(wb_wave, wave_path)
         wb_wave.close()
         touch_count += 1
 
@@ -518,20 +547,22 @@ def sync_level_pipeline_v2_from_tres(repo_root: Path) -> int:
                 continue
             for r in parsed["pool_entries"].get(pid, []):
                 _append_row(ws_pool, pool_cols, r)
-        wb_pool.save(pool_path)
+        _atomic_workbook_save(wb_pool, pool_path)
         wb_pool.close()
         touch_count += 1
 
-        groups_to_clear = set(old_group_ids) | set(parsed["group_ids_used"])
+        groups_to_clear = set(old_group_ids) | parsed_nonprotected_group_ids
         wb_group = load_workbook(group_path)
         ws_group = wb_group.active
         group_cols = _header_map(ws_group)
         for gid in sorted(groups_to_clear):
             _delete_rows_where(ws_group, group_cols, "group_id", gid)
         for gid in sorted(parsed["groups"].keys()):
+            if gid not in parsed_nonprotected_group_ids:
+                continue
             for grow in parsed["groups"][gid]:
                 _append_row(ws_group, group_cols, grow)
-        wb_group.save(group_path)
+        _atomic_workbook_save(wb_group, group_path)
         wb_group.close()
         touch_count += 1
 
@@ -547,8 +578,12 @@ def sync_level_pipeline_v2_from_tres(repo_root: Path) -> int:
                         sp_cols,
                         {"level_id": level_id, "point_id": sp["point_id"], "x": sp["x"], "y": sp["y"]},
                     )
-                wb_sp.save(spawn_path)
-                touch_count += 1
+                try:
+                    _atomic_workbook_save(wb_sp, spawn_path)
+                except OSError as exc:
+                    print(f"[WARN] level_spawn_point.xlsx save failed ({exc}); wave/pool/group 已保存，请关闭占用该文件的程序后重试回写")
+                else:
+                    touch_count += 1
             wb_sp.close()
 
     perf_path = levels_dir / "level_performance_defaults.xlsx"
@@ -571,14 +606,14 @@ def sync_level_pipeline_v2_from_tres(repo_root: Path) -> int:
                 c.value = perf_master[key]
                 perf_row_dirty = True
         if perf_row_dirty:
-            wb_perf.save(perf_path)
+            _atomic_workbook_save(wb_perf, perf_path)
             touch_count += 1
         wb_perf.close()
     elif perf_master is not None:
         print("[WARN] level_performance_defaults.xlsx 不存在，已跳过将性能参数写回 Excel")
 
     if base_dirty:
-        wb_base.save(level_base_path)
+        _atomic_workbook_save(wb_base, level_base_path)
         touch_count += 1
     wb_base.close()
     return touch_count

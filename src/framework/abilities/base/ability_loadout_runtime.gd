@@ -21,7 +21,8 @@ static func auto_fill_slots(controller: AbilityController) -> void:
 		controller.slot_1,
 		controller.slot_2,
 		controller.slot_3,
-		controller.slot_4
+		controller.slot_4,
+		controller.slot_reload
 	]:
 		if slot_ability != null:
 			used[slot_ability] = true
@@ -46,6 +47,9 @@ static func auto_fill_slots(controller: AbilityController) -> void:
 		idx += 1
 	if controller.slot_4 == null and idx < candidates.size():
 		controller.slot_4 = candidates[idx]
+		idx += 1
+	if controller.slot_reload == null and idx < candidates.size():
+		controller.slot_reload = candidates[idx]
 
 
 static func get_ability_by_slot(controller: AbilityController, slot: AbilityController.Slot) -> Ability:
@@ -60,6 +64,8 @@ static func get_ability_by_slot(controller: AbilityController, slot: AbilityCont
 			return controller.slot_3
 		AbilityController.Slot.SLOT_4:
 			return controller.slot_4
+		AbilityController.Slot.SLOT_RELOAD:
+			return controller.slot_reload
 		_:
 			return null
 
@@ -74,6 +80,8 @@ static func get_key_for_slot(controller: AbilityController, slot: AbilityControl
 			return controller.key_3
 		AbilityController.Slot.SLOT_4:
 			return controller.key_4
+		AbilityController.Slot.SLOT_RELOAD:
+			return controller.key_reload
 		_:
 			return &""
 
@@ -92,6 +100,7 @@ static func get_ui_slot_data(controller: AbilityController) -> Array[Dictionary]
 		[AbilityController.Slot.SLOT_2, controller.slot_2],
 		[AbilityController.Slot.SLOT_3, controller.slot_3],
 		[AbilityController.Slot.SLOT_4, controller.slot_4],
+		[AbilityController.Slot.SLOT_RELOAD, controller.slot_reload],
 	]
 
 	for item in slots:
@@ -118,7 +127,8 @@ static func get_all_abilities(controller: AbilityController) -> Array[Ability]:
 		controller.slot_1,
 		controller.slot_2,
 		controller.slot_3,
-		controller.slot_4
+		controller.slot_4,
+		controller.slot_reload
 	]:
 		var ability: Ability = slot
 		if ability and not list.has(ability):

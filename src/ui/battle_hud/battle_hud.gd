@@ -6,6 +6,8 @@ class_name BattleHUD
 extends CanvasLayer
 
 const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime.gd")
+const AbilityControllerScript = preload("res://src/framework/abilities/base/ability_controller.gd")
+const AbilityProgressionRuntimeScript = preload("res://src/framework/abilities/base/ability_progression_runtime.gd")
 
 signal next_wave_confirmed()
 
@@ -90,7 +92,6 @@ var _required_exp: int = 0
 var _tracked_character: Entity = null
 var _tracked_ability_controller: AbilityController = null
 var _available_skill_points: int = 0
-var _can_upgrade_any: bool = false
 var _last_upgrade_hint_visible: bool = false
 var _upgrade_hint_pulse_time: float = 0.0
 var _upgrade_hint_base_scale: Vector2 = Vector2.ONE
@@ -173,6 +174,8 @@ func _bind_event_bus() -> void:
 		ProgressionEventBus.level_up.connect(_on_level_up)
 	if not CombatEventBus.character_ready.is_connected(_on_character_ready):
 		CombatEventBus.character_ready.connect(_on_character_ready)
+	if not CombatEventBus.combat_ui_float_text.is_connected(_on_combat_ui_float_text):
+		CombatEventBus.combat_ui_float_text.connect(_on_combat_ui_float_text)
 	if not ProgressionEventBus.skill_points_changed.is_connected(_on_skill_points_changed):
 		ProgressionEventBus.skill_points_changed.connect(_on_skill_points_changed)
 	if not ProgressionEventBus.global_skill_upgrade_state_changed.is_connected(_on_global_skill_upgrade_state_changed):
@@ -188,6 +191,8 @@ func _unbind_event_bus() -> void:
 		ProgressionEventBus.level_up.disconnect(_on_level_up)
 	if CombatEventBus.character_ready.is_connected(_on_character_ready):
 		CombatEventBus.character_ready.disconnect(_on_character_ready)
+	if CombatEventBus.combat_ui_float_text.is_connected(_on_combat_ui_float_text):
+		CombatEventBus.combat_ui_float_text.disconnect(_on_combat_ui_float_text)
 	if ProgressionEventBus.skill_points_changed.is_connected(_on_skill_points_changed):
 		ProgressionEventBus.skill_points_changed.disconnect(_on_skill_points_changed)
 	if ProgressionEventBus.global_skill_upgrade_state_changed.is_connected(_on_global_skill_upgrade_state_changed):
@@ -607,13 +612,6 @@ func _on_character_ready(character: Node) -> void:
 	_refresh_exp_text()
 	_set_exp_ratio(_tracked_character.get_exp_fill_ratio())
 	_available_skill_points = int(_tracked_character.get_available_skill_points())
-	_can_upgrade_any = false
-	var all_states: Dictionary = _tracked_character.get_all_skill_states()
-	for skill_id in all_states.keys():
-		var state: Dictionary = all_states[skill_id]
-		if bool(state.get("can_upgrade", false)):
-			_can_upgrade_any = true
-			break
 	_refresh_upgrade_hint()
 
 	InventoryRuntimeScript.set_owner_entity(_tracked_character)
@@ -660,6 +658,16 @@ func _on_cast_failed(reason: int, _ability: Ability, hint: int) -> void:
 			FloatText.show("技能冷却中", pos, Color.CORAL)
 		AbilityController.CastFailReason.SKILL_NOT_ACTIVATED:
 			FloatText.show("技能未激活", pos, Color.LIGHT_YELLOW)
+		AbilityController.CastFailReason.NO_AMMO:
+			FloatText.show_danger_tip("子弹不足", pos)
+		AbilityController.CastFailReason.NO_RESERVE_AMMO:
+			FloatText.show_danger_tip("备弹不足", pos)
+		AbilityController.CastFailReason.RELOADING:
+			FloatText.show("换子弹中", pos, Color.WHITE)
+
+
+func _on_combat_ui_float_text(world_position: Vector2, message: String, color: Color) -> void:
+	FloatText.show(message, world_position, color)
 
 
 func _on_skill_points_changed(entity: Node, available_points: int) -> void:
@@ -671,19 +679,39 @@ func _on_skill_points_changed(entity: Node, available_points: int) -> void:
 	_refresh_upgrade_hint()
 
 
-func _on_global_skill_upgrade_state_changed(entity: Node, can_upgrade_any: bool) -> void:
+func _on_global_skill_upgrade_state_changed(entity: Node, _can_upgrade_any: bool) -> void:
 	if not _is_character_entity(entity):
 		return
 	if _tracked_character and entity != _tracked_character:
 		return
-	_can_upgrade_any = can_upgrade_any
 	_refresh_upgrade_hint()
+
+
+## 「升级！」浮字仅在有**可消耗技能点升级**的槽位时显示；换弹等 [member AbilityStats.fixed_skill_level_no_points] 技能不参与判断，避免误盖在 X 槽上。
+func _entity_has_point_spending_skill_upgrade(ent: Entity) -> bool:
+	if ent == null:
+		return false
+	var ac: Node = ent.get_component(AbilityControllerScript)
+	if ac == null:
+		return false
+	var states: Dictionary = ent.get_all_skill_states()
+	for skill_id in states.keys():
+		if not bool((states[skill_id] as Dictionary).get("can_upgrade", false)):
+			continue
+		if AbilityProgressionRuntimeScript._skill_has_fixed_level_no_points(ac, skill_id):
+			continue
+		return true
+	return false
 
 
 func _refresh_upgrade_hint() -> void:
 	if not upgrade_hint_label:
 		return
-	var should_show: bool = _available_skill_points > 0 and _can_upgrade_any
+	var eligible: bool = (
+		_tracked_character != null
+		and _entity_has_point_spending_skill_upgrade(_tracked_character)
+	)
+	var should_show: bool = _available_skill_points > 0 and eligible
 	upgrade_hint_label.text = "升级！+%d" % _available_skill_points
 	if _last_upgrade_hint_visible != should_show:
 		_last_upgrade_hint_visible = should_show

@@ -6,6 +6,7 @@ extends Resource
 
 enum ConsumableType {
 	POTION,
+	MAGAZINE,
 }
 
 @export var item_id: StringName = &""
@@ -19,3 +20,5 @@ enum ConsumableType {
 @export var consumable_type: ConsumableType = ConsumableType.POTION
 @export var use_cooldown: float = 0.0
 @export var buff_id: StringName = &""
+## [ConsumableType.MAGAZINE] 时增加备弹数量
+@export var reserve_ammo_add: int = 0

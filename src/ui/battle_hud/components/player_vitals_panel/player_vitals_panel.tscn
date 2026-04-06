@@ -4,7 +4,7 @@
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
 
 [node name="PlayerVitalsPanel" type="PanelContainer" unique_id=1911293414 node_paths=PackedStringArray("health_fill", "energy_fill", "health_label", "energy_label")]
-custom_minimum_size = Vector2(450, 50)
+custom_minimum_size = Vector2(540, 50)
 mouse_filter = 2
 theme = ExtResource("2_pixel_theme")
 theme_type_variation = &"PanelPrimary"

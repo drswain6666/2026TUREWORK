@@ -7,7 +7,7 @@ extends PanelContainer
 ## 被动技能按钮（单独显示在左侧）
 @export var passive_button: Control
 
-## 主动技能按钮数组（Q/W/E/R 对应 0-3）
+## 主动技能按钮数组（Q/W/E/R/X 对应 0–4）
 @export var spell_buttons: Array[Control] = []
 
 var _last_character: Entity = null
@@ -67,6 +67,7 @@ func _on_character_ready(character: Entity) -> void:
 		AbilityController.Slot.SLOT_2: 1,
 		AbilityController.Slot.SLOT_3: 2,
 		AbilityController.Slot.SLOT_4: 3,
+		AbilityController.Slot.SLOT_RELOAD: 4,
 	}
 
 	for data in slot_data:
@@ -94,6 +95,11 @@ func _on_character_ready(character: Entity) -> void:
 			btn.hide_level_dots = false
 		if "enable_passive_ring" in btn:
 			btn.enable_passive_ring = true
+		if slot == AbilityController.Slot.SLOT_RELOAD:
+			if "hide_level_dots" in btn:
+				btn.hide_level_dots = true
+			if "upgrade_button" in btn and btn.upgrade_button:
+				btn.upgrade_button.visible = false
 
 		# 设置技能内容
 		if btn.has_method("set_ability"):

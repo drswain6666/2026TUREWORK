@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://bvtc5b10pbyb1"]
 
-[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc990.png" id="0_icon"]
+[ext_resource type="Texture2D" uid="uid://ddxtboiekyq8s" path="res://assets/icon/Separated Files/64x64/fc990.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
 [ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
 [ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]
@@ -25,41 +25,12 @@ icon = ExtResource("0_icon")
 description = "对单体造成巨额伤害，扇形击退并眩晕周围敌人。"
 cooldown = 2.0
 energy_cost = 11.0
+tracking_range = 170.0
 ability_range = 170.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
-parameters = {}
-"高级属性/战斗通用/击退力度" = 0.0
-"高级属性/范围与速度/通用半径" = 50.0
-"高级属性/范围与速度/范围半径" = 50.0
-"高级属性/范围与速度/速度" = 100.0
-"高级属性/范围与速度/持续时间" = 0.5
-"高级属性/护盾/护盾量" = 0.0
-"高级属性/护盾/持续时间" = -1.0
-"高级属性/推离位移/推离距离" = 30.0
-"高级属性/推离位移/推离时长" = 0.1
-"高级属性/召唤/怪物编号" = 0
-"高级属性/召唤/召唤数量" = 1
-"高级属性/召唤/召唤等级" = 1
-"高级属性/被动溅射/溅射半径" = 80.0
-
-skill_type = &"active_skill"
-
-is_passive = false
-
-windup_duration = 0.0
-
-active_duration = 0.0
-
-recovery_duration = 0.0
-
-can_move_during_recovery = true
-
-sustained_energy_drain_per_second = 0.0
-
-sustained_energy_drain_per_basic_attack = 0.0
-
-tracking_range = 170.0
-
-inspector_growth_mode = false
-
-range_authority = &"cast"
+parameters = {
+"knockback_force": 0.0,
+"summon_count": 1,
+"summon_monster_id": 0,
+"summon_monster_level": 1
+}

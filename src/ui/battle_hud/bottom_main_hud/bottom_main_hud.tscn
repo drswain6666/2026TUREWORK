@@ -35,7 +35,7 @@ layout_mode = 2
 [node name="CenterPanel" parent="BottomContent" unique_id=1033339962 instance=ExtResource("6_bottom_center")]
 
 [node name="RightPanel" type="PanelContainer" parent="BottomContent" unique_id=888683719]
-custom_minimum_size = Vector2(450, 108)
+custom_minimum_size = Vector2(540, 108)
 layout_mode = 2
 theme_type_variation = &"PanelPrimary"
 

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-05T09:06:34.799265+00:00",
+  "generated_at": "2026-04-06T04:23:47.021926+00:00",
   "progression_constants": {
     "upgrade_cost_constant": 1,
     "initial_skill_points": 1,
@@ -905,6 +905,34 @@
       "parameters": {
         "knockback_force": 320.0
       }
+    },
+    "21120": {
+      "skill_id": "21120",
+      "initial_level": 1,
+      "max_level": 1,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/shared_21120_lv1.tres"
+      },
+      "skill_type": "active_skill",
+      "skill_name": "换弹",
+      "description": "从备弹装填弹匣",
+      "is_passive": false,
+      "cooldown": 0.0,
+      "windup_duration": 0.0,
+      "active_duration": 0.0,
+      "recovery_duration": 0.0,
+      "can_move_during_recovery": true,
+      "energy_cost": 0.0,
+      "sustained_energy_drain_per_second": 0.0,
+      "sustained_energy_drain_per_basic_attack": 0.0,
+      "tracking_range": 0.0,
+      "ability_range": 0.0,
+      "range_authority": "cast",
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc1255.png",
+      "stats_path": "res://resources/stats/abilities/shared/21120.tres",
+      "ability_scene_path": "res://src/framework/abilities/instances/player/reload_ability.tscn",
+      "damage_strategy": {},
+      "parameters": {}
     }
   },
   "bindings": [
@@ -1122,6 +1150,38 @@
       "slot_name": "passive_ability",
       "skill_id": "20016",
       "skill_scene_path": "res://src/content/abilities/instances/enemy/bomber_death_passive.tscn",
+      "min_learn_level": 0
+    },
+    {
+      "owner_id": "garen",
+      "owner_scene_path": "",
+      "slot_name": "slot_reload",
+      "skill_id": "21120",
+      "skill_scene_path": "",
+      "min_learn_level": 0
+    },
+    {
+      "owner_id": "vayne",
+      "owner_scene_path": "",
+      "slot_name": "slot_reload",
+      "skill_id": "21120",
+      "skill_scene_path": "",
+      "min_learn_level": 0
+    },
+    {
+      "owner_id": "character",
+      "owner_scene_path": "",
+      "slot_name": "slot_reload",
+      "skill_id": "21120",
+      "skill_scene_path": "",
+      "min_learn_level": 0
+    },
+    {
+      "owner_id": "xiaopao",
+      "owner_scene_path": "",
+      "slot_name": "slot_reload",
+      "skill_id": "21120",
+      "skill_scene_path": "",
       "min_learn_level": 0
     }
   ],

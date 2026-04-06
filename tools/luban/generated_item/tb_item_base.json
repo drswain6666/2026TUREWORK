@@ -48,5 +48,15 @@
     "rarity": 5,
     "is_stackable": false,
     "max_stack": 1
+  },
+  {
+    "item_id": "2004",
+    "item_name": "弹匣包",
+    "description": "增加备弹存储",
+    "icon_path": "res://assets/icon/Separated Files/64x64/fc61.png",
+    "item_type": 1,
+    "rarity": 1,
+    "is_stackable": true,
+    "max_stack": 20
   }
 ]

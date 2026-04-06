@@ -24,6 +24,9 @@ energy_current = 100
 energy_regen_per_second = 12
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 
@@ -48,6 +51,9 @@ energy_current = 104
 energy_regen_per_second = 12.8
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 
@@ -72,6 +78,9 @@ energy_current = 108
 energy_regen_per_second = 13.6
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 
@@ -96,6 +105,9 @@ energy_current = 112
 energy_regen_per_second = 14.4
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 
@@ -120,6 +132,9 @@ energy_current = 116
 energy_regen_per_second = 15.2
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 
@@ -144,6 +159,9 @@ energy_current = 120
 energy_regen_per_second = 16
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 
@@ -168,6 +186,9 @@ energy_current = 124
 energy_regen_per_second = 16.8
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 
@@ -192,6 +213,9 @@ energy_current = 128
 energy_regen_per_second = 17.6
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 
@@ -216,6 +240,9 @@ energy_current = 132
 energy_regen_per_second = 18.4
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 
@@ -240,6 +267,9 @@ energy_current = 136
 energy_regen_per_second = 19.2
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 
@@ -264,6 +294,9 @@ energy_current = 140
 energy_regen_per_second = 20
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 
@@ -288,6 +321,9 @@ energy_current = 144
 energy_regen_per_second = 20.8
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 
@@ -312,6 +348,9 @@ energy_current = 148
 energy_regen_per_second = 21.6
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 
@@ -336,6 +375,9 @@ energy_current = 152
 energy_regen_per_second = 22.4
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 
@@ -360,6 +402,9 @@ energy_current = 156
 energy_regen_per_second = 23.2
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 
@@ -384,6 +429,9 @@ energy_current = 160
 energy_regen_per_second = 24
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 
@@ -408,6 +456,9 @@ energy_current = 164
 energy_regen_per_second = 24.8
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 
@@ -432,6 +483,9 @@ energy_current = 168
 energy_regen_per_second = 25.6
 health_regen_per_second = 0
 attack_range_points = 3
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 

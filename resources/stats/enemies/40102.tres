@@ -25,6 +25,9 @@ energy_current = 0
 energy_regen_per_second = 0
 health_regen_per_second = 0
 attack_range_points = 0
+magazine_max = 0
+reserve_ammo_max = 0
+reload_time_seconds = 0
 shield_type = 0
 shield_priority = 0
 

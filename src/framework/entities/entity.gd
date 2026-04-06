@@ -174,6 +174,12 @@ func get_stat(stat_type: int) -> float:
 				return stats.health_regen_per_second if "health_regen_per_second" in stats else 0.0
 			StatType.Type.ATTACK_RANGE_POINTS:
 				return float(stats.attack_range_points) if "attack_range_points" in stats else 0.0
+			StatType.Type.MAGAZINE_MAX:
+				return float(stats.magazine_max) if "magazine_max" in stats else 0.0
+			StatType.Type.RESERVE_AMMO_MAX:
+				return float(stats.reserve_ammo_max) if "reserve_ammo_max" in stats else 0.0
+			StatType.Type.RELOAD_TIME_SECONDS:
+				return float(stats.reload_time_seconds) if "reload_time_seconds" in stats else 0.0
 	return 0.0
 
 

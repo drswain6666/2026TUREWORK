@@ -227,8 +227,9 @@ func _deferred_apply_explosion_hits() -> void:
 	var tree: SceneTree = get_tree()
 	if tree == null:
 		return
-	# 脉冲爆炸：Hitbox 未连接 area_entered，仅此路径结算。先等 idle 让 set_deferred(monitoring) 生效，再跑一帧物理取重叠。
+	# 脉冲爆炸：Hitbox 经 call_deferred 入树并开 monitoring 后，首帧物理步可能尚未登记重叠（与 [HitboxSpawner._pulse_resolve_overlaps_after_spawn] 一致）。
 	await tree.process_frame
+	await tree.physics_frame
 	await tree.physics_frame
 	if is_instance_valid(_explosion_hitbox):
 		_explosion_hitbox.apply_overlapping_hurtboxes_now()

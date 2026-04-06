@@ -40,6 +40,8 @@ static func try_spend_skill_points(controller: AbilityController, amount: int) -
 static func try_upgrade_skill(controller: AbilityController, skill_id: StringName) -> bool:
 	if skill_id.is_empty() or not controller._skill_states.has(skill_id):
 		return false
+	if _skill_has_fixed_level_no_points(controller, skill_id):
+		return false
 	var state: Dictionary = controller._skill_states[skill_id]
 	var current_skill_level: int = int(state.get("current_level", 0))
 	var skill_max_level: int = int(state.get("max_level", 1))
@@ -105,6 +107,8 @@ static func apply_skill_level_stats(
 		duplicated_stats.initial_level = source_stats.initial_level
 		duplicated_stats.max_level = source_stats.max_level
 		duplicated_stats.level_stats = source_stats.level_stats.duplicate(true)
+		## 等级子资源 .tres 通常不含该标记；须从成长根 [source_stats] 保留，否则 [method build_skill_states] 会误判为未学技能。
+		duplicated_stats.fixed_skill_level_no_points = source_stats.fixed_skill_level_no_points
 		ability.stats = duplicated_stats
 		if ability == controller.basic_attack:
 			touched_basic_attack = true
@@ -136,6 +140,9 @@ static func build_skill_states(controller: AbilityController) -> void:
 		if skill_type == &"passive_ability" or skill_type == &"hero_passive_skill":
 			current_skill_level = maxi(1, init_level)
 			max_skill_level = current_skill_level
+		elif ability.stats.fixed_skill_level_no_points:
+			current_skill_level = maxi(1, init_level)
+			max_skill_level = maxi(1, max_skill_level)
 		else:
 			current_skill_level = 0
 		if current_skill_level <= 0 and controller.entity is Enemy:
@@ -165,7 +172,8 @@ static func recompute_upgrade_states(controller: AbilityController, should_emit:
 			min_learn = skill_repo.get_skill_min_learn_level(owner_id, skill_id)
 		var level_ok: bool = min_learn <= 0 or controller.entity == null or controller.entity.current_level >= min_learn
 		var can_upgrade: bool = (
-			current_skill_level < skill_max_level
+			not _skill_has_fixed_level_no_points(controller, skill_id)
+			and current_skill_level < skill_max_level
 			and controller.available_skill_points >= need_cost
 			and level_ok
 		)
@@ -186,3 +194,15 @@ static func recompute_upgrade_states(controller: AbilityController, should_emit:
 			controller.entity,
 			controller.global_can_upgrade
 		)
+
+
+static func _skill_has_fixed_level_no_points(controller: AbilityController, skill_id: StringName) -> bool:
+	if skill_id.is_empty():
+		return false
+	for ability in controller._get_all_abilities():
+		if ability == null or ability.stats == null:
+			continue
+		if ability.stats.skill_id != skill_id:
+			continue
+		return ability.stats.fixed_skill_level_no_points
+	return false

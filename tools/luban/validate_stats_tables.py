@@ -40,6 +40,9 @@ CHARACTER_LEVEL_STAT_COLUMNS: list[str] = [
     "energy_regen_per_second",
     "health_regen_per_second",
     "attack_range_points",
+    "magazine_max",
+    "reserve_ammo_max",
+    "reload_time_seconds",
 ]
 
 ## 与 stats_schema.xml EnemySkillPriorityRow 一致

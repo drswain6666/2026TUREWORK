@@ -88,6 +88,19 @@ func initialize(stats) -> void:
 		_base_stats[StatType.Type.ATTACK_RANGE_POINTS] = float(stats.attack_range_points)
 	else:
 		_base_stats[StatType.Type.ATTACK_RANGE_POINTS] = 0.0
+
+	if "magazine_max" in stats:
+		_base_stats[StatType.Type.MAGAZINE_MAX] = float(stats.magazine_max)
+	else:
+		_base_stats[StatType.Type.MAGAZINE_MAX] = 0.0
+	if "reserve_ammo_max" in stats:
+		_base_stats[StatType.Type.RESERVE_AMMO_MAX] = float(stats.reserve_ammo_max)
+	else:
+		_base_stats[StatType.Type.RESERVE_AMMO_MAX] = 0.0
+	if "reload_time_seconds" in stats:
+		_base_stats[StatType.Type.RELOAD_TIME_SECONDS] = float(stats.reload_time_seconds)
+	else:
+		_base_stats[StatType.Type.RELOAD_TIME_SECONDS] = 0.0
 	
 	# 初始化所有属性的脏标记
 	for stat_type in _base_stats.keys():

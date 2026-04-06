@@ -24,6 +24,9 @@ LEVEL_ENTRY_FLOAT_KEYS: list[str] = [
     "energy_regen_per_second",
     "health_regen_per_second",
     "attack_range_points",
+    "magazine_max",
+    "reserve_ammo_max",
+    "reload_time_seconds",
 ]
 LEVEL_ENTRY_INT_KEYS: list[str] = ["shield_type", "shield_priority"]
 ## 与 _build_level_entry_block 中 level / required_exp 行一致。

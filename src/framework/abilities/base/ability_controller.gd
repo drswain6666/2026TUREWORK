@@ -23,6 +23,7 @@ const AbilityAIRuntimeScript = preload("res://src/framework/abilities/base/abili
 const AbilitySessionRuntimeScript = preload("res://src/framework/abilities/base/ability_session_runtime.gd")
 const AbilitySetupRuntimeScript = preload("res://src/framework/abilities/base/ability_setup_runtime.gd")
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
+const _AmmoReloadScr = preload("res://src/framework/components/ammo_reload_component.gd")
 const NO_TARGET_TYPE: int = AbilityTargetSearcher.TargetType.NONE
 ## [StatType.Type.ATTACK_RANGE_POINTS] 每 1 点折算的普攻额外射程（像素）
 const ATTACK_RANGE_PIXELS_PER_POINT: float = 10.0
@@ -34,6 +35,7 @@ enum Slot {
 	SLOT_2,   ## 技能槽2
 	SLOT_3,   ## 技能槽3
 	SLOT_4,   ## 技能槽4（大招）
+	SLOT_RELOAD, ## 换弹槽（默认 X）
 }
 
 ## 施放失败原因枚举
@@ -43,6 +45,9 @@ enum CastFailReason {
 	ENERGY_NOT_ENOUGH,   ## 能量不足
 	COOLDOWN,            ## 技能冷却中
 	SKILL_NOT_ACTIVATED, ## 技能未激活（等级为 0）
+	NO_AMMO,             ## 匣内无弹（无法普攻）
+	RELOADING,           ## 换弹中无法普攻
+	NO_RESERVE_AMMO,     ## 备弹不足以换弹（按换弹键时）
 }
 
 ## 技能施放失败信号：逻辑层发出，表现层（BattleHUD）负责飘字展示。
@@ -69,6 +74,9 @@ var _last_out_of_range_warning_time: int = 0
 ## 防抖时间间隔（毫秒）
 var _warning_debounce_ms: int = 500
 var _last_not_activated_warning_time: int = 0
+## 由 [AbilityCastRuntime] 读写，用于弹药/换弹门控飘字防抖；勿删。
+@warning_ignore("unused_private_class_variable")
+var _last_ammo_gate_warning_time: int = 0
 var _active_ability: Ability = null
 ## 敌人 AI 当前锁定的主动技能（意图提交）；玩家实体始终为 null。
 var _enemy_skill_lock: Ability = null
@@ -114,6 +122,9 @@ const _APPROACH_MOVE_MATCH_EPS_PX: float = 28.0
 ## 技能槽4 对应的 InputMap action
 @export var key_4: StringName = KeybindManager.SKILL_SLOT_4
 
+## 换弹槽对应的 InputMap action
+@export var key_reload: StringName = KeybindManager.SKILL_SLOT_RELOAD
+
 @export_group("技能槽位配置")
 
 ## 普攻技能（鼠标右键触发）
@@ -133,6 +144,9 @@ const _APPROACH_MOVE_MATCH_EPS_PX: float = 28.0
 
 ## 技能槽4（大招）
 @export var slot_4: Ability
+
+## 换弹技能（填充弹匣）
+@export var slot_reload: Ability
 
 @export_group("敌人技能AI")
 ## 敌人自动施法优先配置；未配置时回退为 slot_1 -> slot_4 的旧顺序。
@@ -411,6 +425,10 @@ func _try_consume_energy_for_ability(ability: Ability) -> bool:
 ## 技能结束回调：设置冷却时间
 func _on_ability_finished(ability: Ability) -> void:
 	AbilityCooldownRuntimeScript.on_ability_finished(self, ability)
+	if entity:
+		var ammo: Node = entity.get_component(_AmmoReloadScr)
+		if ammo and ability == basic_attack:
+			ammo.notify_basic_attack_finished()
 
 
 ## 应用冷却时间，并注册 SceneTreeTimer 到期事件。

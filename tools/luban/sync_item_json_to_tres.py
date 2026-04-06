@@ -74,6 +74,7 @@ def _sync_consumable_tres(tres_path: Path, row: dict) -> bool:
     bid = str(row.get("buff_id", "") or "").strip()
     buff_rhs = f'&"{_escape_gd_string(bid)}"' if bid else '&""'
     updated = _replace_line(updated, "buff_id", buff_rhs)
+    updated = _replace_line(updated, "reserve_ammo_add", str(int(row.get("reserve_ammo_add", 0))))
     if updated != original:
         tres_path.write_text(updated, encoding="utf-8")
         return True

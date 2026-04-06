@@ -11,6 +11,126 @@ const AbilityControllerScript: Script = preload("res://src/framework/abilities/b
 const _EntityProgressionResolverScript = preload("res://src/framework/entities/entity_progression_resolver.gd")
 
 
+## 英雄等级表行常为「增量覆盖」：未写的字段会落在 [LevelBaseStatsEntry] 脚本默认值上（与 [code]level_base_stats_entry.gd[/code] 一致，如 max_health=100、attack_power=10、speed=0）。
+## [br]若直接 [method sync_stats_resource] 会把 [CharacterStats] 根上已配好的攻击/生命等整表冲掉，表现为攻击力变 10、血条 100、弹药与能量被清零等。
+## [br]规则：当本行某字段仍等于等级行脚本默认值、且 [CharacterStats] 当前值与该默认值不同，则保留资源基线（根或上一级已写入 [member EntityStats] 的值）。
+## [br]弹药/能量：若根与本行均为 0，再尝试从 [member CharacterStats.level_entries] 中扫描非零行作为后备（仍全 0 则需补表）。
+## [br]仅对 [CharacterStats] 生效；敌人仍完全信任表行（见 [method _debug_validate_enemy_level_stats]）。
+static func _effective_level_entry_for_character(stats: EntityStats, entry: LevelBaseStatsEntry) -> LevelBaseStatsEntry:
+	var eff: LevelBaseStatsEntry = entry.duplicate() as LevelBaseStatsEntry
+	if stats == null or not (stats is CharacterStats):
+		return eff
+	var cs: CharacterStats = stats as CharacterStats
+	_merge_character_sparse_level_row_from_stats_baseline(cs, eff)
+	_fill_character_ammo_baseline_from_level_table(cs, eff)
+	_fill_character_energy_baseline_from_level_table(cs, eff)
+	return eff
+
+
+static func _merge_character_sparse_level_row_from_stats_baseline(cs: CharacterStats, eff: LevelBaseStatsEntry) -> void:
+	if is_equal_approx(eff.max_health, 100.0) and not is_equal_approx(cs.max_health, eff.max_health):
+		eff.max_health = cs.max_health
+	if is_equal_approx(eff.speed, 0.0) and not is_equal_approx(cs.speed, eff.speed):
+		eff.speed = cs.speed
+	if is_equal_approx(eff.attack_power, 10.0) and not is_equal_approx(cs.attack_power, eff.attack_power):
+		eff.attack_power = cs.attack_power
+	if is_equal_approx(eff.attack_speed, 1.0) and not is_equal_approx(cs.attack_speed, eff.attack_speed):
+		eff.attack_speed = cs.attack_speed
+	if is_equal_approx(eff.defense, 0.0) and not is_equal_approx(cs.defense, eff.defense):
+		eff.defense = cs.defense
+	if is_equal_approx(eff.crit_rate, 0.0) and not is_equal_approx(cs.crit_rate, eff.crit_rate):
+		eff.crit_rate = cs.crit_rate
+	if is_equal_approx(eff.crit_damage, 1.5) and not is_equal_approx(cs.crit_damage, eff.crit_damage):
+		eff.crit_damage = cs.crit_damage
+	if is_equal_approx(eff.shield_max, 0.0) and not is_equal_approx(cs.shield_max, eff.shield_max):
+		eff.shield_max = cs.shield_max
+	if is_equal_approx(eff.shield_current, 0.0) and not is_equal_approx(cs.shield_current, eff.shield_current):
+		eff.shield_current = cs.shield_current
+	if is_equal_approx(eff.shield_regen_per_second, 0.0) and not is_equal_approx(
+		cs.shield_regen_per_second, eff.shield_regen_per_second
+	):
+		eff.shield_regen_per_second = cs.shield_regen_per_second
+	if is_equal_approx(eff.shield_unbroken_recovery_delay, 0.0) and not is_equal_approx(
+		cs.shield_unbroken_recovery_delay, eff.shield_unbroken_recovery_delay
+	):
+		eff.shield_unbroken_recovery_delay = cs.shield_unbroken_recovery_delay
+	if is_equal_approx(eff.shield_broken_recovery_delay, 0.0) and not is_equal_approx(
+		cs.shield_broken_recovery_delay, eff.shield_broken_recovery_delay
+	):
+		eff.shield_broken_recovery_delay = cs.shield_broken_recovery_delay
+	if eff.shield_type == 0 and cs.shield_type != 0:
+		eff.shield_type = cs.shield_type
+	if eff.shield_priority == 0 and cs.shield_priority != 0:
+		eff.shield_priority = cs.shield_priority
+	if is_equal_approx(eff.attack_range_points, 0.0) and not is_equal_approx(
+		cs.attack_range_points, eff.attack_range_points
+	):
+		eff.attack_range_points = cs.attack_range_points
+	if is_equal_approx(eff.magazine_max, 0.0) and not is_equal_approx(cs.magazine_max, eff.magazine_max):
+		eff.magazine_max = cs.magazine_max
+	if is_equal_approx(eff.reserve_ammo_max, 0.0) and not is_equal_approx(cs.reserve_ammo_max, eff.reserve_ammo_max):
+		eff.reserve_ammo_max = cs.reserve_ammo_max
+	if is_equal_approx(eff.reload_time_seconds, 0.0) and not is_equal_approx(
+		cs.reload_time_seconds, eff.reload_time_seconds
+	):
+		eff.reload_time_seconds = cs.reload_time_seconds
+	if is_equal_approx(eff.energy_max, 0.0) and not is_equal_approx(cs.energy_max, eff.energy_max):
+		eff.energy_max = cs.energy_max
+	if is_equal_approx(eff.energy_current, 0.0) and not is_equal_approx(cs.energy_current, eff.energy_current):
+		eff.energy_current = cs.energy_current
+	if is_equal_approx(eff.energy_regen_per_second, 0.0) and not is_equal_approx(
+		cs.energy_regen_per_second, eff.energy_regen_per_second
+	):
+		eff.energy_regen_per_second = cs.energy_regen_per_second
+	if is_equal_approx(eff.health_regen_per_second, 0.0) and not is_equal_approx(
+		cs.health_regen_per_second, eff.health_regen_per_second
+	):
+		eff.health_regen_per_second = cs.health_regen_per_second
+
+
+static func _fill_character_ammo_baseline_from_level_table(cs: CharacterStats, eff: LevelBaseStatsEntry) -> void:
+	var best_m: float = 0.0
+	var best_r: float = 0.0
+	var best_reload: float = 0.0
+	for item: Variant in _EntityProgressionResolverScript.get_level_entries(cs):
+		var row: LevelBaseStatsEntry = item as LevelBaseStatsEntry
+		if row == null:
+			continue
+		if row.magazine_max > best_m:
+			best_m = row.magazine_max
+		if row.reserve_ammo_max > best_r:
+			best_r = row.reserve_ammo_max
+		if row.reload_time_seconds > best_reload:
+			best_reload = row.reload_time_seconds
+	if eff.magazine_max <= 0.0 and best_m > 0.0:
+		eff.magazine_max = best_m
+	if eff.reserve_ammo_max <= 0.0 and best_r > 0.0:
+		eff.reserve_ammo_max = best_r
+	if eff.reload_time_seconds <= 0.0 and best_reload > 0.0:
+		eff.reload_time_seconds = best_reload
+
+
+static func _fill_character_energy_baseline_from_level_table(cs: CharacterStats, eff: LevelBaseStatsEntry) -> void:
+	if eff.energy_max > 0.0 or cs.energy_max > 0.0:
+		return
+	var best_row: LevelBaseStatsEntry = null
+	for item: Variant in _EntityProgressionResolverScript.get_level_entries(cs):
+		var row: LevelBaseStatsEntry = item as LevelBaseStatsEntry
+		if row == null or row.energy_max <= 0.0:
+			continue
+		if best_row == null or row.energy_max > best_row.energy_max:
+			best_row = row
+	if best_row == null:
+		return
+	eff.energy_max = best_row.energy_max
+	if best_row.energy_current > 0.0:
+		eff.energy_current = best_row.energy_current
+	else:
+		eff.energy_current = best_row.energy_max
+	if best_row.energy_regen_per_second > 0.0:
+		eff.energy_regen_per_second = best_row.energy_regen_per_second
+
+
 static func sync_stats_resource(stats: EntityStats, entry: LevelBaseStatsEntry) -> void:
 	if stats == null:
 		return
@@ -33,6 +153,9 @@ static func sync_stats_resource(stats: EntityStats, entry: LevelBaseStatsEntry) 
 	stats.energy_regen_per_second = entry.energy_regen_per_second
 	stats.health_regen_per_second = entry.health_regen_per_second
 	stats.attack_range_points = entry.attack_range_points
+	stats.magazine_max = entry.magazine_max
+	stats.reserve_ammo_max = entry.reserve_ammo_max
+	stats.reload_time_seconds = entry.reload_time_seconds
 
 
 static func apply_level(
@@ -44,32 +167,36 @@ static func apply_level(
 	var stats_entry: LevelBaseStatsEntry = _EntityProgressionResolverScript.get_level_entry(stats, level)
 	if stats_entry == null:
 		return
+	var eff_entry: LevelBaseStatsEntry = _effective_level_entry_for_character(stats, stats_entry)
 	var hp: HealthComponent = entity.get_component(HealthComponent) as HealthComponent
 	var shield: Node = entity.get_component(ShieldComponentScript) as Node
 	var energy: Node = entity.get_component(EnergyComponentScript) as Node
 	var preserved_hp_current: float = hp.current_health if (preserve_current_vitals and hp) else 0.0
 	var preserved_energy_current: float = energy.get_current_energy() if (preserve_current_vitals and energy and energy.has_method("get_current_energy")) else 0.0
-	sync_stats_resource(stats, stats_entry)
+	sync_stats_resource(stats, eff_entry)
 	var stat_container: StatContainer = entity.get_component(StatContainer) as StatContainer
 	if stat_container:
-		stat_container.set_base_stat(StatType.Type.MAX_HEALTH, stats_entry.max_health)
-		stat_container.set_base_stat(StatType.Type.MAX_ENERGY, stats_entry.energy_max)
-		var current_energy_base: float = stats_entry.energy_current
+		stat_container.set_base_stat(StatType.Type.MAX_HEALTH, eff_entry.max_health)
+		stat_container.set_base_stat(StatType.Type.MAX_ENERGY, eff_entry.energy_max)
+		var current_energy_base: float = eff_entry.energy_current
 		if preserve_current_vitals and energy:
 			current_energy_base = preserved_energy_current
 		stat_container.set_base_stat(StatType.Type.CURRENT_ENERGY, current_energy_base)
-		stat_container.set_base_stat(StatType.Type.ENERGY_REGEN, stats_entry.energy_regen_per_second)
-		stat_container.set_base_stat(StatType.Type.HEALTH_REGEN, stats_entry.health_regen_per_second)
-		stat_container.set_base_stat(StatType.Type.MOVE_SPEED, stats_entry.speed)
-		stat_container.set_base_stat(StatType.Type.ATTACK_POWER, stats_entry.attack_power)
-		stat_container.set_base_stat(StatType.Type.ATTACK_SPEED, stats_entry.attack_speed)
-		stat_container.set_base_stat(StatType.Type.DEFENSE, stats_entry.defense)
-		stat_container.set_base_stat(StatType.Type.CRIT_RATE, stats_entry.crit_rate)
-		stat_container.set_base_stat(StatType.Type.CRIT_DAMAGE, stats_entry.crit_damage)
-		stat_container.set_base_stat(StatType.Type.ATTACK_RANGE_POINTS, stats_entry.attack_range_points)
-		ProgressionEventBus.emit_character_stat_changed(StatType.Type.MAX_HEALTH, 0.0, stats_entry.max_health)
+		stat_container.set_base_stat(StatType.Type.ENERGY_REGEN, eff_entry.energy_regen_per_second)
+		stat_container.set_base_stat(StatType.Type.HEALTH_REGEN, eff_entry.health_regen_per_second)
+		stat_container.set_base_stat(StatType.Type.MOVE_SPEED, eff_entry.speed)
+		stat_container.set_base_stat(StatType.Type.ATTACK_POWER, eff_entry.attack_power)
+		stat_container.set_base_stat(StatType.Type.ATTACK_SPEED, eff_entry.attack_speed)
+		stat_container.set_base_stat(StatType.Type.DEFENSE, eff_entry.defense)
+		stat_container.set_base_stat(StatType.Type.CRIT_RATE, eff_entry.crit_rate)
+		stat_container.set_base_stat(StatType.Type.CRIT_DAMAGE, eff_entry.crit_damage)
+		stat_container.set_base_stat(StatType.Type.ATTACK_RANGE_POINTS, eff_entry.attack_range_points)
+		stat_container.set_base_stat(StatType.Type.MAGAZINE_MAX, eff_entry.magazine_max)
+		stat_container.set_base_stat(StatType.Type.RESERVE_AMMO_MAX, eff_entry.reserve_ammo_max)
+		stat_container.set_base_stat(StatType.Type.RELOAD_TIME_SECONDS, eff_entry.reload_time_seconds)
+		ProgressionEventBus.emit_character_stat_changed(StatType.Type.MAX_HEALTH, 0.0, eff_entry.max_health)
 	if hp:
-		hp.max_health = maxf(1.0, stats_entry.max_health)
+		hp.max_health = maxf(1.0, eff_entry.max_health)
 		if preserve_current_vitals:
 			hp.current_health = clampf(preserved_hp_current, 0.0, hp.max_health)
 		else:

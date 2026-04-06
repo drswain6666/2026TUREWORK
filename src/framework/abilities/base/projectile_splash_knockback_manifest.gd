@@ -145,6 +145,7 @@ func _deferred_splash_resolve(splash_hb: Hitbox) -> void:
 		return
 	await tree.process_frame
 	await tree.physics_frame
+	await tree.physics_frame
 	if is_instance_valid(splash_hb):
 		splash_hb.apply_overlapping_hurtboxes_now()
 	await tree.create_timer(splash_hitbox_lifetime, false).timeout

@@ -7,6 +7,8 @@ extends RefCounted
 
 const ShieldComponentScript = preload("res://src/framework/components/shield_component.gd")
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
+const AmmoReloadComponentScript = preload("res://src/framework/components/ammo_reload_component.gd")
+const ReloadProgressOverlayScene: PackedScene = preload("res://src/framework/components/reload_progress_overlay.tscn")
 
 
 static func setup_components(entity: Entity) -> void:
@@ -18,6 +20,7 @@ static func setup_components(entity: Entity) -> void:
 	setup_buff_component(entity)
 	setup_shield_component(entity)
 	setup_energy_component(entity)
+	setup_ammo_reload_component(entity)
 
 
 static func create_sensor(entity: Entity) -> SensorComponent:
@@ -110,6 +113,22 @@ static func setup_energy_component(entity: Entity) -> void:
 
 	if not comp.energy_changed.is_connected(entity._forward_energy_changed):
 		comp.energy_changed.connect(entity._forward_energy_changed)
+
+
+static func setup_ammo_reload_component(entity: Entity) -> void:
+	if not entity.is_in_group("character"):
+		return
+	if entity.get_component(AmmoReloadComponentScript) != null:
+		return
+	var comp: Node = AmmoReloadComponentScript.new()
+	comp.name = "AmmoReloadComponent"
+	entity.add_child(comp)
+	if entity.get_node_or_null("ReloadProgressOverlay") == null:
+		var overlay: Node = ReloadProgressOverlayScene.instantiate()
+		overlay.name = "ReloadProgressOverlay"
+		entity.add_child(overlay)
+		if overlay.has_method("setup"):
+			overlay.setup(comp)
 
 
 static func sync_collision_shapes(entity: Entity) -> void:

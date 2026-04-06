@@ -10,3 +10,5 @@ use_cooldown = 30
 buff_id = &"1011"
 
 consumable_type = 0
+
+reserve_ammo_add = 0

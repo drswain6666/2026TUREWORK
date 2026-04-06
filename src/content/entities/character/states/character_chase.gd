@@ -63,6 +63,7 @@ func physics_update(_delta: float) -> void:
 			fsm.change_state("attack")
 			return
 		else:
+			AbilityCooldownRuntime.try_emit_basic_attack_ammo_gate_feedback(_ability_controller)
 			entity.play_anim("idle")
 			if _mover:
 				_mover.stop()

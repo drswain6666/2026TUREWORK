@@ -17,6 +17,7 @@ class_name Ability
 extends Node
 
 const _AbilitySustainedToggleScr = preload("res://src/framework/abilities/components/ability_sustained_toggle.gd")
+const _AmmoReloadScr = preload("res://src/framework/components/ammo_reload_component.gd")
 
 enum CastPhase {
 	IDLE,
@@ -259,6 +260,9 @@ func _run_cast_timeline(serial: int) -> void:
 		return
 
 	_set_phase(CastPhase.ACTIVE)
+	_consume_basic_attack_ammo_if_needed(serial)
+	if not _is_serial_valid(serial):
+		return
 	await _activate_phase_components(_cached_context, CastPhase.ACTIVE)
 	if not _is_serial_valid(serial):
 		return
@@ -353,6 +357,25 @@ func find_sustained_toggle_component() -> Node:
 		if child is _AbilitySustainedToggleScr:
 			return child
 	return null
+
+
+func _consume_basic_attack_ammo_if_needed(_serial: int) -> void:
+	if stats == null or not stats.is_basic_attack_skill():
+		return
+	if _cached_context == null:
+		return
+	var caster: Node = _cached_context.caster
+	if caster == null or not is_instance_valid(caster):
+		return
+	if not caster.has_method("get_component"):
+		return
+	var ammo: Node = caster.get_component(_AmmoReloadScr)
+	if ammo == null:
+		return
+	if not ammo.consume_one_round():
+		interrupt(true)
+		return
+	ammo.mark_pending_auto_reload_if_empty()
 
 
 func register_embedded_passives(caster: Node) -> void:

@@ -5,6 +5,8 @@
 class_name AbilityCooldownRuntime
 extends RefCounted
 
+const _AmmoReloadScr = preload("res://src/framework/components/ammo_reload_component.gd")
+
 
 static func process(controller: AbilityController, delta: float) -> void:
 	controller._tick_sustained_energy_drains(delta)
@@ -106,6 +108,7 @@ static func on_owner_died(controller: AbilityController) -> void:
 		controller.slot_2,
 		controller.slot_3,
 		controller.slot_4,
+		controller.slot_reload,
 	]:
 		if ability:
 			ability.unregister_embedded_passives()
@@ -138,6 +141,30 @@ static func get_basic_attack_lock_remaining(controller: AbilityController) -> fl
 	return float(controller._basic_attack_lock_end_msec - now_msec) / 1000.0
 
 
+## 已在普攻射程内但 [method is_basic_attack_ready] 为 false 时由追击态调用：若仅因弹药/换弹（且职业启用弹药，[method AmmoReloadComponent.get_magazine_max] > 0），则走 [signal AbilityController.cast_failed] 飘字（与门控共用防抖）。
+static func try_emit_basic_attack_ammo_gate_feedback(controller: AbilityController) -> void:
+	if controller.basic_attack == null or not is_instance_valid(controller.basic_attack):
+		return
+	if controller.entity == null or not is_instance_valid(controller.entity):
+		return
+	if controller.basic_attack.is_casting:
+		return
+	if get_basic_attack_lock_remaining(controller) > 0.0:
+		return
+	if controller.cooldowns.get(controller.basic_attack, 0.0) > 0.0:
+		return
+	var ammo: Node = controller.entity.get_component(_AmmoReloadScr)
+	if ammo == null:
+		return
+	if ammo.get_magazine_max() <= 0:
+		return
+	if ammo.is_reloading():
+		controller._emit_cast_failed(AbilityController.CastFailReason.RELOADING, controller.basic_attack, 0, true)
+		return
+	if ammo.get_current_magazine() <= 0:
+		controller._emit_cast_failed(AbilityController.CastFailReason.NO_AMMO, controller.basic_attack, 0, true)
+
+
 static func is_basic_attack_ready(controller: AbilityController) -> bool:
 	if controller.basic_attack == null:
 		return false
@@ -145,6 +172,13 @@ static func is_basic_attack_ready(controller: AbilityController) -> bool:
 		return false
 	if get_basic_attack_lock_remaining(controller) > 0.0:
 		return false
+	if controller.entity:
+		var ammo: Node = controller.entity.get_component(_AmmoReloadScr)
+		if ammo:
+			if ammo.is_reloading():
+				return false
+			if ammo.get_current_magazine() <= 0:
+				return false
 	return controller.cooldowns.get(controller.basic_attack, 0.0) <= 0.0
 
 

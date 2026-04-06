@@ -33,8 +33,15 @@
 | `shield_priority` | int | 护盾优先级 |
 | `energy_max` / `energy_current` | float | 能量上限/初始 |
 | `energy_regen_per_second` | float | 能量每秒恢复 |
+| `health_regen_per_second` | float | 生命每秒恢复 |
+| `attack_range_points` | float | 普攻射程相关（与关卡点值折算一致） |
+| `magazine_max` | float | 弹匣容量（最大子弹数；**0** 表示该职业不走弹药/换弹） |
+| `reserve_ammo_max` | float | 备弹上限 |
+| `reload_time_seconds` | float | 换弹时长（秒） |
 
 **约束**：`(profession_id, level)` 组合唯一。
+
+弹药三列与 `stats_schema.xml` 的 `ProfessionBaseRow`、`LevelBaseStatsEntry`、运行时 `AmmoReloadComponent` 一致；改表后请跑 **`tools/luban/gen_stats.bat`**。编辑器改 `.tres` 回写主表请用 **`tools/luban/run_all_tres_sync.bat`**（或 `sync_stats_tres_to_excel.py`），再导表校验。
 
 ---
 

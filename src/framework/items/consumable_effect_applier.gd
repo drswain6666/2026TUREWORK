@@ -5,6 +5,7 @@ class_name ConsumableEffectApplier
 extends RefCounted
 
 const GameDataScript = preload("res://src/core/runtime/game_data.gd")
+const _AmmoReloadScr = preload("res://src/framework/components/ammo_reload_component.gd")
 
 
 ## 对 [param holder]（须实现 [method Node.get_component]）执行药水：施加 [member ConsumableData.buff_id]。
@@ -29,3 +30,15 @@ static func try_apply_potion_buff(holder: Node, cons: ConsumableData) -> bool:
 	var to_apply: BuffData = buff_data.duplicate(true) as BuffData
 	buff_comp.apply_buff(to_apply, holder)
 	return true
+
+
+## [ConsumableType.MAGAZINE]：增加备弹，返回实际增加量（已满时为 0）。
+static func try_apply_magazine(holder: Node, cons: ConsumableData) -> int:
+	if cons.consumable_type != ConsumableData.ConsumableType.MAGAZINE:
+		return 0
+	if not holder.has_method("get_component"):
+		return 0
+	var ammo: Node = holder.get_component(_AmmoReloadScr)
+	if ammo == null:
+		return 0
+	return ammo.try_add_reserve(maxi(0, cons.reserve_ammo_add))

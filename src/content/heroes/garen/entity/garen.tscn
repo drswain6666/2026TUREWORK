@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" uid="uid://7y1p5p45k4ww" path="res://src/content/heroes/garen/abilities/judgment.tscn" id="33_e_skill"]
 [ext_resource type="Texture2D" path="res://assets/character/garen/airbender_8_4.png" id="34_eh5p7"]
 [ext_resource type="PackedScene" uid="uid://bu1vsprmfg11w" path="res://src/content/heroes/garen/abilities/demacian_justice.tscn" id="34_r_skill"]
+[ext_resource type="PackedScene" path="res://src/framework/abilities/instances/player/reload_ability.tscn" id="36_reload_skill"]
 [ext_resource type="Texture2D" path="res://assets/character/garen/airbender_8_5.png" id="35_5i3eq"]
 [ext_resource type="Shader" uid="uid://blbv87jhxqw1y" path="res://src/framework/shaders/outline.gdshader" id="35_outline_shader"]
 [ext_resource type="Texture2D" path="res://assets/character/garen/airbender_8_6.png" id="36_oxrvb"]
@@ -225,7 +226,7 @@ target_mask = 32
 [node name="PathfindingComponent" type="Node2D" parent="Components" unique_id=80004140]
 script = ExtResource("27_path")
 
-[node name="AbilityController" type="Node" parent="Components" unique_id=282616530 node_paths=PackedStringArray("basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4")]
+[node name="AbilityController" type="Node" parent="Components" unique_id=282616530 node_paths=PackedStringArray("basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4", "slot_reload")]
 script = ExtResource("3_u4c7w")
 basic_attack = NodePath("Slash")
 passive_ability = NodePath("PassivePerseverance")
@@ -233,6 +234,7 @@ slot_1 = NodePath("DecisiveStrike")
 slot_2 = NodePath("Courage")
 slot_3 = NodePath("Judgment")
 slot_4 = NodePath("DemacianJustice")
+slot_reload = NodePath("ReloadAbility")
 
 [node name="Slash" parent="Components/AbilityController" unique_id=170464494 instance=ExtResource("4_hsluc")]
 
@@ -245,6 +247,8 @@ slot_4 = NodePath("DemacianJustice")
 [node name="Judgment" parent="Components/AbilityController" unique_id=1348201133 instance=ExtResource("33_e_skill")]
 
 [node name="DemacianJustice" parent="Components/AbilityController" unique_id=1993131527 instance=ExtResource("34_r_skill")]
+
+[node name="ReloadAbility" parent="Components/AbilityController" instance=ExtResource("36_reload_skill")]
 
 [node name="Hurtbox" type="Area2D" parent="Components" unique_id=529190475]
 collision_layer = 2

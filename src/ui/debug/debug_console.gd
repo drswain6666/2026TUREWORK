@@ -42,6 +42,7 @@ const ITEM_PICK_ENTRIES: Array[Dictionary] = [
 	{"id": &"2001", "count": 3},
 	{"id": &"2002", "count": 3},
 	{"id": &"2003", "count": 3},
+	{"id": &"2004", "count": 5},
 	{"id": &"2101", "count": 1},
 	{"id": &"2102", "count": 1},
 ]

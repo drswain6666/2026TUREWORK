@@ -31,7 +31,8 @@ EQUIPMENT_COMMENTS: dict[str, str] = {
 CONSUMABLE_COMMENTS: dict[str, str] = {
     "item_id": "与 item_base 一致；item_base 须 item_type=1。",
     "item_name": "仅备注给人看，不参与逻辑；勿当 ID 使用。",
-    "consumable_type": "消耗品子类：当前仅 0=药水(POTION)，预留扩展。",
+    "consumable_type": "消耗品子类：0=药水(POTION)，1=弹匣(MAGAZINE)。",
+    "reserve_ammo_add": "MAGAZINE 时增加的备弹数；POTION 填 0。",
     "use_cooldown": "使用冷却（秒）；0 表示无冷却。",
     "buff_id": "使用后对自身施加的 Buff ID（须在 buff 表配置完整效果）。",
 }

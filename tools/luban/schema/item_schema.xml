@@ -25,6 +25,7 @@
     <var name="consumable_type" type="int" />
     <var name="use_cooldown" type="float" />
     <var name="buff_id" type="string" />
+    <var name="reserve_ammo_add" type="int" />
   </bean>
 
   <bean name="ItemWorldConstantsRow">

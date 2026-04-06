@@ -20,10 +20,15 @@ data_path = "res://resources/stats/items/base/2003.tres"
 
 [sub_resource type="Resource" id="item_3"]
 script = ExtResource("2_entry")
+item_id = &"2004"
+data_path = "res://resources/stats/items/base/2004.tres"
+
+[sub_resource type="Resource" id="item_4"]
+script = ExtResource("2_entry")
 item_id = &"2101"
 data_path = "res://resources/stats/items/base/2101.tres"
 
-[sub_resource type="Resource" id="item_4"]
+[sub_resource type="Resource" id="item_5"]
 script = ExtResource("2_entry")
 item_id = &"2102"
 data_path = "res://resources/stats/items/base/2102.tres"
@@ -53,9 +58,14 @@ script = ExtResource("2_entry")
 item_id = &"2003"
 data_path = "res://resources/stats/items/consumable/2003.tres"
 
+[sub_resource type="Resource" id="consumable_3"]
+script = ExtResource("2_entry")
+item_id = &"2004"
+data_path = "res://resources/stats/items/consumable/2004.tres"
+
 [resource]
 script = ExtResource("1_cat")
-item_entries = [SubResource("item_0"), SubResource("item_1"), SubResource("item_2"), SubResource("item_3"), SubResource("item_4")]
+item_entries = [SubResource("item_0"), SubResource("item_1"), SubResource("item_2"), SubResource("item_3"), SubResource("item_4"), SubResource("item_5")]
 equipment_entries = [SubResource("equipment_0"), SubResource("equipment_1")]
-consumable_entries = [SubResource("consumable_0"), SubResource("consumable_1"), SubResource("consumable_2")]
+consumable_entries = [SubResource("consumable_0"), SubResource("consumable_1"), SubResource("consumable_2"), SubResource("consumable_3")]
 world_drop_config_path = "res://resources/stats/world_drop_config.tres"

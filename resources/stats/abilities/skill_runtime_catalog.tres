@@ -124,6 +124,11 @@ script = ExtResource("3_entry")
 skill_id = &"21115"
 stats_path = "res://resources/stats/abilities/xiaopao/21115.tres"
 
+[sub_resource type="Resource" id="skill_24"]
+script = ExtResource("3_entry")
+skill_id = &"21120"
+stats_path = "res://resources/stats/abilities/shared/21120.tres"
+
 [sub_resource type="Resource" id="binding_0"]
 script = ExtResource("2_bind")
 owner_id = "bomber"
@@ -189,6 +194,15 @@ min_learn_level = 6
 
 [sub_resource type="Resource" id="binding_7"]
 script = ExtResource("2_bind")
+owner_id = "character"
+owner_scene_path = ""
+slot_name = "slot_reload"
+skill_id = "21120"
+skill_scene_path = ""
+min_learn_level = 0
+
+[sub_resource type="Resource" id="binding_8"]
+script = ExtResource("2_bind")
 owner_id = "garen"
 owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
 slot_name = "basic_attack"
@@ -196,7 +210,7 @@ skill_id = "20009"
 skill_scene_path = "res://src/content/heroes/garen/abilities/slash_ability.tscn"
 min_learn_level = 0
 
-[sub_resource type="Resource" id="binding_8"]
+[sub_resource type="Resource" id="binding_9"]
 script = ExtResource("2_bind")
 owner_id = "garen"
 owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
@@ -205,7 +219,7 @@ skill_id = "20004"
 skill_scene_path = "res://src/content/heroes/garen/abilities/passive_perseverance.tscn"
 min_learn_level = 0
 
-[sub_resource type="Resource" id="binding_9"]
+[sub_resource type="Resource" id="binding_10"]
 script = ExtResource("2_bind")
 owner_id = "garen"
 owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
@@ -214,7 +228,7 @@ skill_id = "20005"
 skill_scene_path = "res://src/content/heroes/garen/abilities/decisive_strike.tscn"
 min_learn_level = 0
 
-[sub_resource type="Resource" id="binding_10"]
+[sub_resource type="Resource" id="binding_11"]
 script = ExtResource("2_bind")
 owner_id = "garen"
 owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
@@ -223,7 +237,7 @@ skill_id = "20006"
 skill_scene_path = "res://src/content/heroes/garen/abilities/courage.tscn"
 min_learn_level = 0
 
-[sub_resource type="Resource" id="binding_11"]
+[sub_resource type="Resource" id="binding_12"]
 script = ExtResource("2_bind")
 owner_id = "garen"
 owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
@@ -232,7 +246,7 @@ skill_id = "20007"
 skill_scene_path = "res://src/content/heroes/garen/abilities/judgment.tscn"
 min_learn_level = 0
 
-[sub_resource type="Resource" id="binding_12"]
+[sub_resource type="Resource" id="binding_13"]
 script = ExtResource("2_bind")
 owner_id = "garen"
 owner_scene_path = "res://src/content/heroes/garen/entity/garen.tscn"
@@ -241,7 +255,16 @@ skill_id = "20008"
 skill_scene_path = "res://src/content/heroes/garen/abilities/demacian_justice.tscn"
 min_learn_level = 6
 
-[sub_resource type="Resource" id="binding_13"]
+[sub_resource type="Resource" id="binding_14"]
+script = ExtResource("2_bind")
+owner_id = "garen"
+owner_scene_path = ""
+slot_name = "slot_reload"
+skill_id = "21120"
+skill_scene_path = ""
+min_learn_level = 0
+
+[sub_resource type="Resource" id="binding_15"]
 script = ExtResource("2_bind")
 owner_id = "skeleton"
 owner_scene_path = "res://src/content/entities/enemies/skeleton/skeleton.tscn"
@@ -250,7 +273,7 @@ skill_id = "20016"
 skill_scene_path = "res://src/content/abilities/instances/enemy/bomber_death_passive.tscn"
 min_learn_level = 0
 
-[sub_resource type="Resource" id="binding_14"]
+[sub_resource type="Resource" id="binding_16"]
 script = ExtResource("2_bind")
 owner_id = "skeleton_corruption"
 owner_scene_path = "res://src/content/entities/enemies/skeleton/skeleton_corruption.tscn"
@@ -259,7 +282,7 @@ skill_id = "20016"
 skill_scene_path = "res://src/content/abilities/instances/enemy/bomber_death_passive.tscn"
 min_learn_level = 0
 
-[sub_resource type="Resource" id="binding_15"]
+[sub_resource type="Resource" id="binding_17"]
 script = ExtResource("2_bind")
 owner_id = "vayne"
 owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
@@ -268,7 +291,7 @@ skill_id = "20011"
 skill_scene_path = "res://src/content/heroes/vayne/abilities/vayne_attack.tscn"
 min_learn_level = 0
 
-[sub_resource type="Resource" id="binding_16"]
+[sub_resource type="Resource" id="binding_18"]
 script = ExtResource("2_bind")
 owner_id = "vayne"
 owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
@@ -277,7 +300,7 @@ skill_id = "20010"
 skill_scene_path = "res://src/content/heroes/vayne/abilities/passive_night_hunter.tscn"
 min_learn_level = 0
 
-[sub_resource type="Resource" id="binding_17"]
+[sub_resource type="Resource" id="binding_19"]
 script = ExtResource("2_bind")
 owner_id = "vayne"
 owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
@@ -286,7 +309,7 @@ skill_id = "20012"
 skill_scene_path = "res://src/content/heroes/vayne/abilities/tumble.tscn"
 min_learn_level = 0
 
-[sub_resource type="Resource" id="binding_18"]
+[sub_resource type="Resource" id="binding_20"]
 script = ExtResource("2_bind")
 owner_id = "vayne"
 owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
@@ -295,7 +318,7 @@ skill_id = "20013"
 skill_scene_path = "res://src/content/heroes/vayne/abilities/silver_bolts.tscn"
 min_learn_level = 0
 
-[sub_resource type="Resource" id="binding_19"]
+[sub_resource type="Resource" id="binding_21"]
 script = ExtResource("2_bind")
 owner_id = "vayne"
 owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
@@ -304,7 +327,7 @@ skill_id = "20014"
 skill_scene_path = "res://src/content/heroes/vayne/abilities/condemn.tscn"
 min_learn_level = 0
 
-[sub_resource type="Resource" id="binding_20"]
+[sub_resource type="Resource" id="binding_22"]
 script = ExtResource("2_bind")
 owner_id = "vayne"
 owner_scene_path = "res://src/content/heroes/vayne/entity/vayne.tscn"
@@ -313,7 +336,16 @@ skill_id = "20015"
 skill_scene_path = "res://src/content/heroes/vayne/abilities/final_hour.tscn"
 min_learn_level = 6
 
-[sub_resource type="Resource" id="binding_21"]
+[sub_resource type="Resource" id="binding_23"]
+script = ExtResource("2_bind")
+owner_id = "vayne"
+owner_scene_path = ""
+slot_name = "slot_reload"
+skill_id = "21120"
+skill_scene_path = ""
+min_learn_level = 0
+
+[sub_resource type="Resource" id="binding_24"]
 script = ExtResource("2_bind")
 owner_id = "xiaopao"
 owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
@@ -322,7 +354,7 @@ skill_id = "21111"
 skill_scene_path = "res://src/content/heroes/xiaopao/abilities/xiaopao_attack.tscn"
 min_learn_level = 0
 
-[sub_resource type="Resource" id="binding_22"]
+[sub_resource type="Resource" id="binding_25"]
 script = ExtResource("2_bind")
 owner_id = "xiaopao"
 owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
@@ -331,7 +363,7 @@ skill_id = "21110"
 skill_scene_path = "res://src/content/heroes/xiaopao/abilities/xiaopao_passive_stub.tscn"
 min_learn_level = 0
 
-[sub_resource type="Resource" id="binding_23"]
+[sub_resource type="Resource" id="binding_26"]
 script = ExtResource("2_bind")
 owner_id = "xiaopao"
 owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
@@ -340,7 +372,7 @@ skill_id = "21112"
 skill_scene_path = "res://src/content/heroes/xiaopao/abilities/rapid_fire.tscn"
 min_learn_level = 0
 
-[sub_resource type="Resource" id="binding_24"]
+[sub_resource type="Resource" id="binding_27"]
 script = ExtResource("2_bind")
 owner_id = "xiaopao"
 owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
@@ -349,7 +381,7 @@ skill_id = "21113"
 skill_scene_path = "res://src/content/heroes/xiaopao/abilities/rocket_jump.tscn"
 min_learn_level = 0
 
-[sub_resource type="Resource" id="binding_25"]
+[sub_resource type="Resource" id="binding_28"]
 script = ExtResource("2_bind")
 owner_id = "xiaopao"
 owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
@@ -358,7 +390,7 @@ skill_id = "21114"
 skill_scene_path = "res://src/content/heroes/xiaopao/abilities/explosive_charge.tscn"
 min_learn_level = 0
 
-[sub_resource type="Resource" id="binding_26"]
+[sub_resource type="Resource" id="binding_29"]
 script = ExtResource("2_bind")
 owner_id = "xiaopao"
 owner_scene_path = "res://src/content/heroes/xiaopao/entity/xiaopao.tscn"
@@ -367,6 +399,15 @@ skill_id = "21115"
 skill_scene_path = "res://src/content/heroes/xiaopao/abilities/devastating_shot.tscn"
 min_learn_level = 6
 
+[sub_resource type="Resource" id="binding_30"]
+script = ExtResource("2_bind")
+owner_id = "xiaopao"
+owner_scene_path = ""
+slot_name = "slot_reload"
+skill_id = "21120"
+skill_scene_path = ""
+min_learn_level = 0
+
 [resource]
 script = ExtResource("1_cat")
 initial_skill_points = 1
@@ -374,5 +415,5 @@ skill_points_per_level = 1
 upgrade_cost_constant = 1
 attribute_select_unlock_level = 6
 attribute_pool_db_path = "res://resources/luban_json/attribute_pool_db.json"
-skill_entries = [SubResource("skill_0"), SubResource("skill_1"), SubResource("skill_2"), SubResource("skill_3"), SubResource("skill_4"), SubResource("skill_5"), SubResource("skill_6"), SubResource("skill_7"), SubResource("skill_8"), SubResource("skill_9"), SubResource("skill_10"), SubResource("skill_11"), SubResource("skill_12"), SubResource("skill_13"), SubResource("skill_14"), SubResource("skill_15"), SubResource("skill_16"), SubResource("skill_17"), SubResource("skill_18"), SubResource("skill_19"), SubResource("skill_20"), SubResource("skill_21"), SubResource("skill_22"), SubResource("skill_23")]
-slot_bindings = [SubResource("binding_0"), SubResource("binding_1"), SubResource("binding_2"), SubResource("binding_3"), SubResource("binding_4"), SubResource("binding_5"), SubResource("binding_6"), SubResource("binding_7"), SubResource("binding_8"), SubResource("binding_9"), SubResource("binding_10"), SubResource("binding_11"), SubResource("binding_12"), SubResource("binding_13"), SubResource("binding_14"), SubResource("binding_15"), SubResource("binding_16"), SubResource("binding_17"), SubResource("binding_18"), SubResource("binding_19"), SubResource("binding_20"), SubResource("binding_21"), SubResource("binding_22"), SubResource("binding_23"), SubResource("binding_24"), SubResource("binding_25"), SubResource("binding_26")]
+skill_entries = [SubResource("skill_0"), SubResource("skill_1"), SubResource("skill_2"), SubResource("skill_3"), SubResource("skill_4"), SubResource("skill_5"), SubResource("skill_6"), SubResource("skill_7"), SubResource("skill_8"), SubResource("skill_9"), SubResource("skill_10"), SubResource("skill_11"), SubResource("skill_12"), SubResource("skill_13"), SubResource("skill_14"), SubResource("skill_15"), SubResource("skill_16"), SubResource("skill_17"), SubResource("skill_18"), SubResource("skill_19"), SubResource("skill_20"), SubResource("skill_21"), SubResource("skill_22"), SubResource("skill_23"), SubResource("skill_24")]
+slot_bindings = [SubResource("binding_0"), SubResource("binding_1"), SubResource("binding_2"), SubResource("binding_3"), SubResource("binding_4"), SubResource("binding_5"), SubResource("binding_6"), SubResource("binding_7"), SubResource("binding_8"), SubResource("binding_9"), SubResource("binding_10"), SubResource("binding_11"), SubResource("binding_12"), SubResource("binding_13"), SubResource("binding_14"), SubResource("binding_15"), SubResource("binding_16"), SubResource("binding_17"), SubResource("binding_18"), SubResource("binding_19"), SubResource("binding_20"), SubResource("binding_21"), SubResource("binding_22"), SubResource("binding_23"), SubResource("binding_24"), SubResource("binding_25"), SubResource("binding_26"), SubResource("binding_27"), SubResource("binding_28"), SubResource("binding_29"), SubResource("binding_30")]

@@ -6,6 +6,7 @@ class_name AbilityCastRuntime
 extends RefCounted
 
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
+const _AmmoReloadScr = preload("res://src/framework/components/ammo_reload_component.gd")
 
 
 static func trigger_ability_by_idx(controller: AbilityController, idx: int) -> void:
@@ -37,6 +38,16 @@ static func trigger_ability(
 
 	if controller._is_basic_attack_ability(ability) and controller._get_basic_attack_lock_remaining() > 0.0:
 		return
+
+	if controller._is_basic_attack_ability(ability) and controller.entity:
+		var ammo_gate: Node = controller.entity.get_component(_AmmoReloadScr)
+		if ammo_gate:
+			if ammo_gate.is_reloading():
+				controller._emit_cast_failed(AbilityController.CastFailReason.RELOADING, ability, 0, true)
+				return
+			if ammo_gate.get_current_magazine() <= 0:
+				controller._emit_cast_failed(AbilityController.CastFailReason.NO_AMMO, ability, 0, true)
+				return
 
 	if ability.stats:
 		var current_skill_level: int = controller.get_skill_level(ability.stats.skill_id)
@@ -213,4 +224,20 @@ static func emit_cast_failed(
 				if now - controller._last_not_activated_warning_time < controller._warning_debounce_ms:
 					return
 				controller._last_not_activated_warning_time = now
+			AbilityController.CastFailReason.NO_AMMO:
+				if now - controller._last_ammo_gate_warning_time < controller._warning_debounce_ms:
+					return
+				controller._last_ammo_gate_warning_time = now
+			AbilityController.CastFailReason.RELOADING:
+				var ammo_reload: Node = controller.entity.get_component(_AmmoReloadScr) if controller.entity else null
+				if ammo_reload and ammo_reload.has_method("consume_reload_cast_fail_float_pending"):
+					if not ammo_reload.consume_reload_cast_fail_float_pending():
+						return
+				elif now - controller._last_ammo_gate_warning_time < controller._warning_debounce_ms:
+					return
+				controller._last_ammo_gate_warning_time = now
+			AbilityController.CastFailReason.NO_RESERVE_AMMO:
+				if now - controller._last_ammo_gate_warning_time < controller._warning_debounce_ms:
+					return
+				controller._last_ammo_gate_warning_time = now
 	controller.cast_failed.emit(reason, ability, hint)

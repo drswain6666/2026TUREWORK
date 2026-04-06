@@ -36,4 +36,10 @@ enum Type {
 	HEALTH_REGEN,
 	## 普攻射程点数：最终额外攻击/索敌距离 = 点数 × 10（像素）；基础值由等级表 [LevelBaseStatsEntry.attack_range_points] 提供，可被 Buff 修饰
 	ATTACK_RANGE_POINTS,
+	## 弹匣容量（当前最大子弹），等级表 [LevelBaseStatsEntry.magazine_max]
+	MAGAZINE_MAX,
+	## 备弹上限，等级表 [LevelBaseStatsEntry.reserve_ammo_max]
+	RESERVE_AMMO_MAX,
+	## 换弹时长（秒），等级表 [LevelBaseStatsEntry.reload_time_seconds]
+	RELOAD_TIME_SECONDS,
 }

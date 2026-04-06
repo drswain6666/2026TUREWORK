@@ -7,7 +7,7 @@
 ## [codeblock]
 ## FloatText.show("勇气!", position, Color.GREEN)
 ## FloatText.show_buff("坚韧", position, BuffData.BuffType.BUFF)
-## FloatText.show_damage_text("-50", position, Color.RED)
+## FloatText.show_damage_text("-50", position)  # 默认白字+主题描边；需强调时再传颜色
 ## [/codeblock]
 extends Node
 
@@ -19,14 +19,15 @@ const EXP_TEXT_SCENE_PATH := "res://src/framework/vfx/float_text/exp_text_instan
 const LEVEL_UP_TEXT_SCENE_PATH := "res://src/framework/vfx/float_text/level_up_text_instance.tscn"
 
 ## Buff/Debuff 默认颜色
-const BUFF_COLOR := Color(0.4, 1.0, 0.4, 1.0)      # 绿色
-const DEBUFF_COLOR := Color(1.0, 0.4, 0.3, 1.0)    # 红色
+## Buff 飘字默认用白字（主题描边）；需在表 [member BuffData.float_text_color] 里单独配色。
+const BUFF_COLOR := Color.WHITE
+const DEBUFF_COLOR := Color(1.0, 0.4, 0.3, 1.0)
 
 ## 拾取物品飘字字号（颜色由 float_text_instance 的 item_pickup_pop 动画轨道保证）
 const ITEM_PICKUP_FONT_SIZE := 26
 
-## 伤害飘字默认颜色（由飘字管理器统一管理，不再放在角色属性下）
-const DEFAULT_DAMAGE_COLOR := Color(0.7, 0.13, 0.13, 1.0)  # FIREBRICK 风格红
+## 伤害飘字默认 [code]modulate[/code]（不染色，字形颜色由 [code]FloatTextDamage[/code] 主题白字+黑描边决定）
+const DEFAULT_DAMAGE_COLOR := Color.WHITE
 
 ## X轴随机偏移范围（屏幕像素）
 const X_OFFSET_RANGE: float = 10.0
@@ -90,7 +91,8 @@ func show(
 	color: Color = Color.WHITE,
 	animation: String = "",
 	custom_scene: PackedScene = null,
-	font_size: int = 0
+	font_size: int = 0,
+	danger_white_outline: bool = false
 ) -> void:
 	var scene: PackedScene = _float_text_scene
 	if custom_scene:
@@ -112,9 +114,14 @@ func show(
 	
 	# 配置并播放
 	if instance.has_method("setup"):
-		instance.setup(text, color, font_size)
+		instance.setup(text, color, font_size, danger_white_outline)
 	if instance.has_method("play"):
 		instance.play(animation)
+
+
+## 弹药不足类提示：白字 + 描边色（默认红），使用独立 [LabelSettings]，不修改共享 Theme。
+func show_danger_tip(text: String, spawn_pos: Vector2, outline_color: Color = Color.RED) -> void:
+	show(text, spawn_pos, outline_color, "", null, 0, true)
 
 
 ## 将世界坐标转换为屏幕坐标
@@ -152,7 +159,7 @@ func show_buff(text: String, spawn_pos: Vector2, buff_type: BuffData.BuffType = 
 ## [br][br]
 ## @param damage 伤害数值文本
 ## @param spawn_pos 生成位置（世界坐标）
-## @param color 文字颜色（可选，不传或传 null 时使用 DEFAULT_DAMAGE_COLOR；Color 分量会被钳制到 0–1，不能用负值做哨兵）
+## @param color 可选叠色（[code]modulate[/code]）；不传或 [code]null[/code] 时为白（沿用主题）；暴击等可传非白
 func show_damage_text(damage: String, spawn_pos: Vector2, color: Variant = null) -> void:
 	var use_color: Color
 	if color == null:

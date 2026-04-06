@@ -160,7 +160,27 @@ func try_use_slot(slot_index: int) -> bool:
 	if owner_entity == null:
 		push_warning("[PlayerInventoryRuntime] owner_entity is missing; cannot use item")
 		return false
-	if not ConsumableEffectApplier.try_apply_potion_buff(owner_entity, cons):
+	var applied: bool = false
+	match cons.consumable_type:
+		ConsumableData.ConsumableType.POTION:
+			applied = ConsumableEffectApplier.try_apply_potion_buff(owner_entity, cons)
+		ConsumableData.ConsumableType.MAGAZINE:
+			var added: int = ConsumableEffectApplier.try_apply_magazine(owner_entity, cons)
+			if added > 0:
+				applied = true
+				var pos: Vector2 = Vector2.ZERO
+				if owner_entity is Node2D:
+					pos = (owner_entity as Node2D).global_position
+				CombatEventBus.emit_combat_ui_float_text(pos, "备弹+%d" % added, Color(0.45, 1.0, 0.55))
+			else:
+				var pos2: Vector2 = Vector2.ZERO
+				if owner_entity is Node2D:
+					pos2 = (owner_entity as Node2D).global_position
+				CombatEventBus.emit_combat_ui_float_text(pos2, "备弹已满", Color.CORAL)
+				return false
+		_:
+			return false
+	if not applied:
 		return false
 	_slot_count[slot_index] -= 1
 	if _slot_count[slot_index] <= 0:

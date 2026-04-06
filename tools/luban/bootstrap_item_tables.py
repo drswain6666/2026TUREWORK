@@ -106,7 +106,7 @@ def main() -> int:
     ws_c.title = "consumable"
     _write_luban_sheet(
         ws_c,
-        headers=["item_id", "item_name", "consumable_type", "use_cooldown", "buff_id"],
+        headers=["item_id", "item_name", "consumable_type", "use_cooldown", "buff_id", "reserve_ammo_add"],
         types=["string", "string", "int", "float", "string"],
         groups=["base"] * 5,
         data_rows=[
