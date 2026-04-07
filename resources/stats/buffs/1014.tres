@@ -44,7 +44,7 @@ stack_behavior = 0
 
 is_dispellable = true
 
-show_float_text = true
+show_float_text = false
 
 float_text_content = ""
 

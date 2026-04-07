@@ -7,7 +7,7 @@ extends PanelContainer
 ## 被动技能按钮（单独显示在左侧）
 @export var passive_button: Control
 
-## 主动技能按钮数组（Q/W/E/R/X 对应 0–4）
+## 主动技能按钮数组（Q/W/E/R/X/F/D 对应 0–6）
 @export var spell_buttons: Array[Control] = []
 
 var _last_character: Entity = null
@@ -60,6 +60,16 @@ func _on_character_ready(character: Entity) -> void:
 	# 使用槽位数据驱动 UI 绑定
 	var slot_data = ac.get_ui_slot_data()
 	_skill_to_button.clear()
+	# 未配置 F（interaction）槽时隐藏第 6 格，避免空图标占位。
+	if spell_buttons.size() > 5:
+		var f_btn: Control = spell_buttons[5]
+		if f_btn:
+			f_btn.visible = ac.slot_interaction != null
+	# 未配置 D 槽时隐藏第 7 格。
+	if spell_buttons.size() > 6:
+		var d_btn: Control = spell_buttons[6]
+		if d_btn:
+			d_btn.visible = ac.slot_d != null
 
 	# 槽位到按钮索引的映射
 	var slot_to_index: Dictionary = {
@@ -68,6 +78,8 @@ func _on_character_ready(character: Entity) -> void:
 		AbilityController.Slot.SLOT_3: 2,
 		AbilityController.Slot.SLOT_4: 3,
 		AbilityController.Slot.SLOT_RELOAD: 4,
+		AbilityController.Slot.SLOT_INTERACTION: 5,
+		AbilityController.Slot.SLOT_D: 6,
 	}
 
 	for data in slot_data:
@@ -95,7 +107,7 @@ func _on_character_ready(character: Entity) -> void:
 			btn.hide_level_dots = false
 		if "enable_passive_ring" in btn:
 			btn.enable_passive_ring = true
-		if slot == AbilityController.Slot.SLOT_RELOAD:
+		if slot == AbilityController.Slot.SLOT_RELOAD or slot == AbilityController.Slot.SLOT_D:
 			if "hide_level_dots" in btn:
 				btn.hide_level_dots = true
 			if "upgrade_button" in btn and btn.upgrade_button:

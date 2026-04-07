@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://c6gvvb4smk7y0"]
+
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc986.png" id="1_ic"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+skill_id = &"19001"
+ability_name = "战斗专注"
+icon = ExtResource("1_ic")
+description = "开关：提升攻速，开启时持续消耗体力。"
+skill_type = &"sustained_skill"
+is_passive = false
+cooldown = 0.5
+windup_duration = 0.0
+active_duration = 0.0
+recovery_duration = 0.0
+can_move_during_recovery = true
+energy_cost = 0.0
+sustained_energy_drain_per_second = 0.0
+sustained_energy_drain_per_basic_attack = 0.0
+sustained_stamina_drain_per_second = 10.0
+tracking_range = 0.0
+ability_range = 0.0
+range_authority = &"cast"
+parameters = {}
+fixed_skill_level_no_points = true
+inspector_growth_mode = false

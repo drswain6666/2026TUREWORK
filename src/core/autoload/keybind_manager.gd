@@ -8,6 +8,8 @@ const SKILL_SLOT_2: StringName = &"skill_slot_2"
 const SKILL_SLOT_3: StringName = &"skill_slot_3"
 const SKILL_SLOT_4: StringName = &"skill_slot_4"
 const SKILL_SLOT_RELOAD: StringName = &"skill_slot_reload"
+const SKILL_SLOT_INTERACTION: StringName = &"skill_slot_interaction"
+const SKILL_SLOT_D: StringName = &"skill_slot_d"
 
 const ITEM_SLOT_1: StringName = &"inventory_bar_1"
 const ITEM_SLOT_2: StringName = &"inventory_bar_2"

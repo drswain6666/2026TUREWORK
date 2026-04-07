@@ -59,6 +59,14 @@ extends Resource
 ## 基础能量每秒恢复值。
 @export_storage var energy_regen_per_second: float = 0.0
 
+@export_group("体力属性（玩家通用 F 技等）")
+## 体力上限（与能量独立）。
+@export_storage var stamina_max: float = 0.0
+## 体力初始当前值。
+@export_storage var stamina_current: float = 0.0
+## 体力每秒恢复。
+@export_storage var stamina_regen_per_second: float = 0.0
+
 @export_group("生命恢复")
 ## 基础生命每秒恢复值（不含 Buff；最终值见 StatType.Type.HEALTH_REGEN）。
 @export_storage var health_regen_per_second: float = 0.0

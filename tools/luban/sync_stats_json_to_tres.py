@@ -251,6 +251,10 @@ def _last_resort_level_float(key: str, is_enemy: bool) -> float:
         return 0.0
     if key == "energy_regen_per_second":
         return 0.0 if is_enemy else 10.0
+    if key in ("stamina_max", "stamina_current"):
+        return 0.0 if is_enemy else 100.0
+    if key == "stamina_regen_per_second":
+        return 0.0 if is_enemy else 10.0
     if key == "health_regen_per_second":
         return 0.0
     if key == "attack_range_points":
@@ -373,6 +377,9 @@ def _sync_stats_tres(path: Path, row: dict, extra_int_fields: list[str] | None =
         "energy_max",
         "energy_current",
         "energy_regen_per_second",
+        "stamina_max",
+        "stamina_current",
+        "stamina_regen_per_second",
         "health_regen_per_second",
         "attack_range_points",
         "magazine_max",

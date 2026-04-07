@@ -5,10 +5,12 @@
 ## [b]槽位系统：[/b]
 ## [br]• 被动技能槽（自动激活）
 ## [br]• 4个主动技能槽（slot_1 ~ slot_4）
+## [br]• 通用交互槽（默认 F，跨职业体力开关技等）
+## [br]• 通用 D 槽（默认 D，可选姿态/蹲下等；未配置则空置）
 ## [br]• 普攻槽（鼠标右键）
 ## [br][br]
 ## [b]键位配置：[/b]
-## [br]通过 key_1 ~ key_4 配置每个槽位的快捷键，默认为 Q/W/E/R
+## [br]通过 key_1 ~ key_4、key_interaction、key_d 配置槽位快捷键，默认为 Q/W/E/R/F/D
 class_name AbilityController
 extends Node
 
@@ -36,6 +38,8 @@ enum Slot {
 	SLOT_3,   ## 技能槽3
 	SLOT_4,   ## 技能槽4（大招）
 	SLOT_RELOAD, ## 换弹槽（默认 X）
+	SLOT_INTERACTION, ## 通用 F 槽（跨职业）
+	SLOT_D, ## 通用 D 槽（跨职业可选）
 }
 
 ## 施放失败原因枚举
@@ -48,6 +52,7 @@ enum CastFailReason {
 	NO_AMMO,             ## 匣内无弹（无法普攻）
 	RELOADING,           ## 换弹中无法普攻
 	NO_RESERVE_AMMO,     ## 备弹不足以换弹（按换弹键时）
+	STAMINA_NOT_ENOUGH,  ## 体力不足（持续技开启门槛等）；置末以免改动既有枚举数值
 }
 
 ## 技能施放失败信号：逻辑层发出，表现层（BattleHUD）负责飘字展示。
@@ -125,6 +130,12 @@ const _APPROACH_MOVE_MATCH_EPS_PX: float = 28.0
 ## 换弹槽对应的 InputMap action
 @export var key_reload: StringName = KeybindManager.SKILL_SLOT_RELOAD
 
+## 通用交互槽（默认 F）
+@export var key_interaction: StringName = KeybindManager.SKILL_SLOT_INTERACTION
+
+## 通用 D 槽（默认 D）
+@export var key_d: StringName = KeybindManager.SKILL_SLOT_D
+
 @export_group("技能槽位配置")
 
 ## 普攻技能（鼠标右键触发）
@@ -147,6 +158,12 @@ const _APPROACH_MOVE_MATCH_EPS_PX: float = 28.0
 
 ## 换弹技能（填充弹匣）
 @export var slot_reload: Ability
+
+## 通用 F 槽技能（全英雄可挂同一实例场景）
+@export var slot_interaction: Ability
+
+## 通用 D 槽技能（未配置则技能栏该位空置）
+@export var slot_d: Ability
 
 @export_group("敌人技能AI")
 ## 敌人自动施法优先配置；未配置时回退为 slot_1 -> slot_4 的旧顺序。

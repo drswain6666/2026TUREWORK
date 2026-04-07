@@ -64,18 +64,11 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BottomMainHud" parent="Control" unique_id=1634152595 instance=ExtResource("5_bottom_main")]
-layout_mode = 0
-anchors_preset = 0
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_left = 376.0
-offset_top = 872.0
-offset_right = 1733.0
-offset_bottom = 1079.0
-grow_horizontal = 1
-grow_vertical = 1
+layout_mode = 1
+offset_left = -729.5
+offset_top = -208.0
+offset_right = 729.5
+offset_bottom = -1.0
 
 [node name="FPSLabel" type="Label" parent="Control" unique_id=188705140]
 layout_mode = 0
@@ -187,10 +180,10 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -590.0
-offset_top = -296.0
-offset_right = -390.0
-offset_bottom = -240.0
+offset_left = -742.0
+offset_top = -288.0
+offset_right = -542.0
+offset_bottom = -232.0
 grow_horizontal = 2
 grow_vertical = 0
 
@@ -202,9 +195,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -590.0
+offset_left = -742.0
 offset_top = -232.0
-offset_right = -270.0
+offset_right = -422.0
 offset_bottom = -206.0
 grow_horizontal = 2
 grow_vertical = 0

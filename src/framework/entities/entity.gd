@@ -38,6 +38,7 @@ const DEFAULT_SENSOR_RADIUS: float = 100.0
 const VISUAL_MOVE_SPEED_THRESHOLD: float = 10.0
 const ShieldComponentScript = preload("res://src/framework/components/shield_component.gd")
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
+const StaminaComponentScript = preload("res://src/framework/components/stamina_component.gd")
 const AbilityControllerScript = preload("res://src/framework/abilities/base/ability_controller.gd")
 const _EntityProgressionRuntimeScript = preload("res://src/framework/entities/entity_progression_runtime.gd")
 const _EntityLifecycleRuntimeScript = preload("res://src/framework/entities/entity_lifecycle_runtime.gd")
@@ -273,6 +274,9 @@ func _ready() -> void:
 	var energy_comp = get_component(EnergyComponentScript)
 	if energy_comp:
 		energy_comp.initialize_from_stats(stats)
+	var stamina_comp = get_component(StaminaComponentScript)
+	if stamina_comp:
+		stamina_comp.initialize_from_stats(stats)
 	var spawn_level_override: int = -1
 	if has_meta("spawn_level_override"):
 		spawn_level_override = int(get_meta("spawn_level_override"))
@@ -329,6 +333,21 @@ func _forward_fsm_state_changed(new_state_name: String, old_state_name: String) 
 
 func _forward_shield_changed(current_shield: float, max_shield: float) -> void:
 	shield_changed.emit(current_shield, max_shield)
+
+
+func _on_sprint_stamina_component_depleted() -> void:
+	var ac: AbilityController = get_component(AbilityControllerScript) as AbilityController
+	if ac == null or ac.slot_interaction == null:
+		return
+	var ab: Ability = ac.slot_interaction
+	if ab == null or ab.stats == null or ab.stats.sustained_stamina_drain_per_second <= 0.0:
+		return
+	var toggle: Node = ab.find_sustained_toggle_component()
+	if toggle == null or not toggle.is_active(self):
+		return
+	AbilitySustainedRuntime.stop_sustained_skill_due_to_energy(ac, ab)
+	# 与 [BattleHUD._on_cast_failed] 对齐：局内体力耗尽自动关闭 F 槽时也要飘字，勿仅静默关技。
+	ac._emit_cast_failed(AbilityController.CastFailReason.STAMINA_NOT_ENOUGH, ab, 0, false)
 
 
 func _forward_energy_changed(current_energy: float, max_energy: float) -> void:

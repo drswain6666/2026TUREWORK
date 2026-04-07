@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="LevelEntry_1"]
 script = ExtResource("2_level_entry")
 required_exp = 100
-max_health = 99999
+max_health = 3000
 speed = 100
 attack_power = 100
 shield_max = 120
@@ -21,6 +21,9 @@ reload_time_seconds = 1
 energy_max = 100
 energy_current = 100
 energy_regen_per_second = 12
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [sub_resource type="Resource" id="LevelEntry_2"]
 script = ExtResource("2_level_entry")
@@ -43,6 +46,9 @@ reload_time_seconds = 1
 energy_max = 104
 energy_current = 104
 energy_regen_per_second = 12.8
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [sub_resource type="Resource" id="LevelEntry_3"]
 script = ExtResource("2_level_entry")
@@ -65,6 +71,9 @@ reload_time_seconds = 1
 energy_max = 108
 energy_current = 108
 energy_regen_per_second = 13.6
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [sub_resource type="Resource" id="LevelEntry_4"]
 script = ExtResource("2_level_entry")
@@ -87,6 +96,9 @@ reload_time_seconds = 1
 energy_max = 112
 energy_current = 112
 energy_regen_per_second = 14.4
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [sub_resource type="Resource" id="LevelEntry_5"]
 script = ExtResource("2_level_entry")
@@ -109,6 +121,9 @@ reload_time_seconds = 1
 energy_max = 116
 energy_current = 116
 energy_regen_per_second = 15.2
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [sub_resource type="Resource" id="LevelEntry_6"]
 script = ExtResource("2_level_entry")
@@ -131,6 +146,9 @@ reload_time_seconds = 1
 energy_max = 120
 energy_current = 120
 energy_regen_per_second = 16
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [sub_resource type="Resource" id="LevelEntry_7"]
 script = ExtResource("2_level_entry")
@@ -153,6 +171,9 @@ reload_time_seconds = 1
 energy_max = 124
 energy_current = 124
 energy_regen_per_second = 16.8
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [sub_resource type="Resource" id="LevelEntry_8"]
 script = ExtResource("2_level_entry")
@@ -175,6 +196,9 @@ reload_time_seconds = 1
 energy_max = 128
 energy_current = 128
 energy_regen_per_second = 17.6
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [sub_resource type="Resource" id="LevelEntry_9"]
 script = ExtResource("2_level_entry")
@@ -197,6 +221,9 @@ reload_time_seconds = 1
 energy_max = 132
 energy_current = 132
 energy_regen_per_second = 18.4
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [sub_resource type="Resource" id="LevelEntry_10"]
 script = ExtResource("2_level_entry")
@@ -219,6 +246,9 @@ reload_time_seconds = 1
 energy_max = 136
 energy_current = 136
 energy_regen_per_second = 19.2
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [sub_resource type="Resource" id="LevelEntry_11"]
 script = ExtResource("2_level_entry")
@@ -241,6 +271,9 @@ reload_time_seconds = 1
 energy_max = 140
 energy_current = 140
 energy_regen_per_second = 20
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [sub_resource type="Resource" id="LevelEntry_12"]
 script = ExtResource("2_level_entry")
@@ -263,6 +296,9 @@ reload_time_seconds = 1
 energy_max = 144
 energy_current = 144
 energy_regen_per_second = 20.8
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [sub_resource type="Resource" id="LevelEntry_13"]
 script = ExtResource("2_level_entry")
@@ -285,6 +321,9 @@ reload_time_seconds = 1
 energy_max = 148
 energy_current = 148
 energy_regen_per_second = 21.6
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [sub_resource type="Resource" id="LevelEntry_14"]
 script = ExtResource("2_level_entry")
@@ -307,6 +346,9 @@ reload_time_seconds = 1
 energy_max = 152
 energy_current = 152
 energy_regen_per_second = 22.4
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [sub_resource type="Resource" id="LevelEntry_15"]
 script = ExtResource("2_level_entry")
@@ -329,6 +371,9 @@ reload_time_seconds = 1
 energy_max = 156
 energy_current = 156
 energy_regen_per_second = 23.2
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [sub_resource type="Resource" id="LevelEntry_16"]
 script = ExtResource("2_level_entry")
@@ -351,6 +396,9 @@ reload_time_seconds = 1
 energy_max = 160
 energy_current = 160
 energy_regen_per_second = 24
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [sub_resource type="Resource" id="LevelEntry_17"]
 script = ExtResource("2_level_entry")
@@ -373,6 +421,9 @@ reload_time_seconds = 1
 energy_max = 164
 energy_current = 164
 energy_regen_per_second = 24.8
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [sub_resource type="Resource" id="LevelEntry_18"]
 script = ExtResource("2_level_entry")
@@ -395,6 +446,9 @@ reload_time_seconds = 1
 energy_max = 168
 energy_current = 168
 energy_regen_per_second = 25.6
+stamina_max = 100
+stamina_current = 100
+stamina_regen_per_second = 10
 
 [resource]
 script = ExtResource("1_stats")

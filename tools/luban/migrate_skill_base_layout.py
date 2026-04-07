@@ -107,7 +107,7 @@ def _migrate_row(row_vals: list, name_to_col: dict[str, int]) -> dict[str, objec
                 s2 = f
     st = str(out.get("skill_type") or "").strip()
     if st == "sustained_skill" or s1 != 0.0 or s2 != 0.0:
-        merge_sustained_into_params(pj, s1, s2)
+        merge_sustained_into_params(pj, s1, s2, 0.0)
     out["parameters_json"] = json.dumps(pj, ensure_ascii=False, separators=(",", ":")) if pj else "{}"
     # skill_type 若空，由旧 is_passive 推断（仅迁移辅助）
     if not str(out.get("skill_type") or "").strip():

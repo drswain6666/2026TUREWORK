@@ -1512,12 +1512,12 @@
     "parameters_json": "{\"knockback_force\": 320.0}"
   },
   {
-    "skill_id": "21120",
+    "skill_id": "19001",
     "level": 1,
-    "skill_name": "换弹",
-    "description": "从备弹装填弹匣",
-    "skill_type": "active_skill",
-    "cooldown": 0,
+    "skill_name": "战斗专注",
+    "description": "开关：提升攻速，开启时持续消耗体力。",
+    "skill_type": "sustained_skill",
+    "cooldown": 0.5,
     "windup_duration": 0,
     "active_duration": 0,
     "recovery_duration": 0,
@@ -1526,10 +1526,31 @@
     "tracking_range": 0,
     "ability_range": 0,
     "range_authority": "cast",
-    "icon_path": "res://assets/icon/Separated Files/64x64/fc1255.png",
-    "stats_path": "res://resources/stats/abilities/shared/21120.tres",
-    "ability_scene_path": "res://src/framework/abilities/instances/player/reload_ability.tscn",
+    "icon_path": "res://assets/icon/Separated Files/64x64/fc986.png",
+    "stats_path": "res://resources/stats/abilities/common/19001.tres",
+    "ability_scene_path": "res://src/content/shared/abilities/universal_stance.tscn",
     "damage_strategy_json": "{}",
-    "parameters_json": "{}"
+    "parameters_json": "{\"sustained_energy_drain_per_second\":0,\"sustained_energy_drain_per_basic_attack\":0,\"sustained_stamina_drain_per_second\":10}"
+  },
+  {
+    "skill_id": "21116",
+    "level": 1,
+    "skill_name": "蹲下",
+    "description": "开关：降低移速、提高暴击与射程，持续消耗能量。",
+    "skill_type": "sustained_skill",
+    "cooldown": 1,
+    "windup_duration": 0,
+    "active_duration": 0,
+    "recovery_duration": 0,
+    "can_move_during_recovery": true,
+    "energy_cost": 10,
+    "tracking_range": 0,
+    "ability_range": 0,
+    "range_authority": "cast",
+    "icon_path": "res://assets/icon/Separated Files/64x64/fc1234.png",
+    "stats_path": "res://resources/stats/abilities/xiaopao/21116.tres",
+    "ability_scene_path": "res://src/content/heroes/xiaopao/abilities/xiaopao_crouch.tscn",
+    "damage_strategy_json": "{}",
+    "parameters_json": "{\"sustained_energy_drain_per_second\":3.0,\"sustained_energy_drain_per_basic_attack\":0.0}"
   }
 ]

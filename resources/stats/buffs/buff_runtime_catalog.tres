@@ -78,6 +78,16 @@ script = ExtResource("2_entry")
 buff_id = &"1016"
 data_path = "res://resources/stats/buffs/1016.tres"
 
+[sub_resource type="Resource" id="buff_15"]
+script = ExtResource("2_entry")
+buff_id = &"1017"
+data_path = "res://resources/stats/buffs/1017.tres"
+
+[sub_resource type="Resource" id="buff_16"]
+script = ExtResource("2_entry")
+buff_id = &"1018"
+data_path = "res://resources/stats/buffs/1018.tres"
+
 [resource]
 script = ExtResource("1_cat")
-buff_entries = [SubResource("buff_0"), SubResource("buff_1"), SubResource("buff_2"), SubResource("buff_3"), SubResource("buff_4"), SubResource("buff_5"), SubResource("buff_6"), SubResource("buff_7"), SubResource("buff_8"), SubResource("buff_9"), SubResource("buff_10"), SubResource("buff_11"), SubResource("buff_12"), SubResource("buff_13"), SubResource("buff_14")]
+buff_entries = [SubResource("buff_0"), SubResource("buff_1"), SubResource("buff_2"), SubResource("buff_3"), SubResource("buff_4"), SubResource("buff_5"), SubResource("buff_6"), SubResource("buff_7"), SubResource("buff_8"), SubResource("buff_9"), SubResource("buff_10"), SubResource("buff_11"), SubResource("buff_12"), SubResource("buff_13"), SubResource("buff_14"), SubResource("buff_15"), SubResource("buff_16")]

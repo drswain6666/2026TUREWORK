@@ -116,10 +116,10 @@ def main() -> int:
         skill_type: str = _normalize_skill_type(base_row.get("skill_type", "active_skill"))
         params: dict = parse_parameters_dict(base_row.get("parameters_json", ""))
         params = dict(params)
-        s1, s2 = pop_sustained_from_params(params)
+        s1, s2, s3 = pop_sustained_from_params(params)
         # 兼容旧版 Excel/Luban 行内顶栏 sustained_*（迁移前中间 JSON）
-        os1, os2 = sustained_from_flat_row(base_row)
-        s1, s2 = max(s1, os1), max(s2, os2)
+        os1, os2, os3 = sustained_from_flat_row(base_row)
+        s1, s2, s3 = max(s1, os1), max(s2, os2), max(s3, os3)
         skills[skill_id] = {
             "skill_id": skill_id,
             "initial_level": initial_level,
@@ -137,6 +137,7 @@ def main() -> int:
             "energy_cost": energy_cost,
             "sustained_energy_drain_per_second": s1,
             "sustained_energy_drain_per_basic_attack": s2,
+            "sustained_stamina_drain_per_second": s3,
             "tracking_range": float(base_row.get("tracking_range", 0.0)),
             "ability_range": float(base_row.get("ability_range", 0.0)),
             "range_authority": _normalize_range_authority(base_row.get("range_authority", "cast")),

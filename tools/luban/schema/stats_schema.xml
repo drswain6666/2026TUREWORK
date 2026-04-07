@@ -23,6 +23,9 @@
     <var name="energy_max" type="float" />
     <var name="energy_current" type="float" />
     <var name="energy_regen_per_second" type="float" />
+    <var name="stamina_max" type="float" />
+    <var name="stamina_current" type="float" />
+    <var name="stamina_regen_per_second" type="float" />
     <var name="health_regen_per_second" type="float" />
     <var name="attack_range_points" type="float" />
     <var name="magazine_max" type="float" />

@@ -669,6 +669,8 @@ func _on_cast_failed(reason: int, _ability: Ability, hint: int) -> void:
 			FloatText.show("目标超出范围", pos, Color.ORANGE)
 		AbilityController.CastFailReason.ENERGY_NOT_ENOUGH:
 			FloatText.show("能量不足", pos, Color.CORAL)
+		AbilityController.CastFailReason.STAMINA_NOT_ENOUGH:
+			FloatText.show("体力不足", pos, Color(0.95, 0.2, 0.22, 1.0))
 		AbilityController.CastFailReason.COOLDOWN:
 			FloatText.show("技能冷却中", pos, Color.WHITE)
 		AbilityController.CastFailReason.SKILL_NOT_ACTIVATED:

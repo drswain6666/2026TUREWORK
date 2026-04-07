@@ -188,6 +188,9 @@ def parse_tres_skill(path: Path) -> dict | None:
         "sustained_energy_drain_per_basic_attack": float(
             _pick(text, r"sustained_energy_drain_per_basic_attack\s*=\s*([-\d.]+)", "0")
         ),
+        "sustained_stamina_drain_per_second": float(
+            _pick(text, r"sustained_stamina_drain_per_second\s*=\s*([-\d.]+)", "0")
+        ),
         "tracking_range": float(_pick(text, r"tracking_range\s*=\s*([-\d.]+)", "300")),
         "ability_range": float(_pick(text, r"ability_range\s*=\s*([-\d.]+)", "100")),
         "range_authority": _pick(text, r'range_authority\s*=\s*&"([^"]+)"', "cast"),
@@ -203,14 +206,16 @@ def _excel_row_dict_from_tres(data: dict) -> dict:
     pj = parse_parameters_dict(out.get("parameters_json", ""))
     s1 = float(out.get("sustained_energy_drain_per_second", 0.0))
     s2 = float(out.get("sustained_energy_drain_per_basic_attack", 0.0))
+    s3 = float(out.get("sustained_stamina_drain_per_second", 0.0))
     st = str(out.get("skill_type") or "").strip()
     # 避免非持续技在回写时把 sustained_*=0 写满整张 parameters_json（与 Excel 导表噪音）
-    if st == "sustained_skill" or abs(s1) > 1e-9 or abs(s2) > 1e-9:
-        merge_sustained_into_params(pj, s1, s2)
+    if st == "sustained_skill" or abs(s1) > 1e-9 or abs(s2) > 1e-9 or abs(s3) > 1e-9:
+        merge_sustained_into_params(pj, s1, s2, s3)
     else:
         for k in (
             "sustained_energy_drain_per_second",
             "sustained_energy_drain_per_basic_attack",
+            "sustained_stamina_drain_per_second",
             "sustained_open_min_energy",
         ):
             pj.pop(k, None)
@@ -218,6 +223,7 @@ def _excel_row_dict_from_tres(data: dict) -> dict:
     for k in (
         "sustained_energy_drain_per_second",
         "sustained_energy_drain_per_basic_attack",
+        "sustained_stamina_drain_per_second",
         "is_passive",
     ):
         out.pop(k, None)

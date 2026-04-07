@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://24r2vtubes78"]
+
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1234.png" id="1_ic"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/xiaopao_21116_lv1.tres" id="lvl_sync_1"]
+
+[resource]
+script = ExtResource("1_stats")
+inspector_growth_mode = true
+skill_id = &"21116"
+ability_name = "蹲下"
+icon = ExtResource("1_ic")
+description = "开关：降低移速、提高暴击与射程，持续消耗能量。"
+skill_type = &"sustained_skill"
+energy_cost = 10.0
+sustained_energy_drain_per_second = 3.0
+tracking_range = 0.0
+ability_range = 0.0
+fixed_skill_level_no_points = true
+level_stats = {1: ExtResource("lvl_sync_1")}
+
+initial_level = 1
+
+max_level = 1
+
+is_passive = false
+
+cooldown = 1.0
+
+windup_duration = 0.0
+
+active_duration = 0.0
+
+recovery_duration = 0.0
+
+can_move_during_recovery = true
+
+sustained_energy_drain_per_basic_attack = 0.0
+
+sustained_stamina_drain_per_second = 0.0
+
+range_authority = &"cast"

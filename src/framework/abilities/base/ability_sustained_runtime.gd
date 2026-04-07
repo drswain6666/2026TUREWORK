@@ -1,11 +1,32 @@
 ## Ability sustained-mode helpers.
 ##
-## Keeps sustained-skill detection, energy drain, and basic-attack-linked
+## Keeps sustained-skill detection, energy/stamina drain, and basic-attack-linked
 ## sustained side effects outside the main controller.
 class_name AbilitySustainedRuntime
 extends RefCounted
 
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
+const StaminaComponentScript = preload("res://src/framework/components/stamina_component.gd")
+
+
+## 持续技开关成功时头顶飘字（经 [CombatEventBus] 由 BattleHUD 表现层展示，与换弹飘字同路径）。
+static func _emit_sustained_toggle_float_text(entity: Node, ability: Ability, opened: bool) -> void:
+	if entity == null or ability == null:
+		return
+	var display: String = ability.name
+	if ability.stats != null:
+		var n: String = String(ability.stats.ability_name).strip_edges()
+		if not n.is_empty():
+			display = n
+	var msg: String = ("开启：%s" % display) if opened else ("关闭：%s" % display)
+	var caster2d: Node2D = entity as Node2D
+	if caster2d == null:
+		return
+	var float_pos: Vector2 = caster2d.global_position + Vector2(0.0, -18.0)
+	var vis: Node = caster2d.get_node_or_null("Visual")
+	if vis is Node2D:
+		float_pos = (vis as Node2D).global_position + Vector2(0.0, -10.0)
+	CombatEventBus.emit_combat_ui_float_text(float_pos, msg, Color.WHITE)
 
 
 static func is_sustained_skill(controller: AbilityController, ability: Ability) -> bool:
@@ -18,20 +39,33 @@ static func is_sustained_skill(controller: AbilityController, ability: Ability) 
 
 
 static func try_sustained_open_energy(controller: AbilityController, ability: Ability) -> bool:
+	return try_sustained_open_resources(controller, ability)
+
+
+static func try_sustained_open_resources(controller: AbilityController, ability: Ability) -> bool:
 	if controller.entity == null or ability.stats == null:
 		return true
-	var energy_comp: Node = controller.entity.get_component(EnergyComponentScript)
-	if energy_comp == null:
-		return true
-	var min_need: float = 0.0
-	if ability.stats.sustained_energy_drain_per_second > 0.0:
-		min_need = float(ability.stats.sustained_energy_drain_per_second)
-	if min_need > 0.0 and energy_comp.get_current_energy() < min_need:
-		return false
+	var st_dps: float = maxf(0.0, float(ability.stats.sustained_stamina_drain_per_second))
+	var en_dps: float = maxf(0.0, float(ability.stats.sustained_energy_drain_per_second))
+	if st_dps > 0.0:
+		var stamina_comp: Node = controller.entity.get_component(StaminaComponentScript)
+		if stamina_comp == null:
+			return false
+		if stamina_comp.get_current_stamina() < st_dps:
+			return false
+	elif en_dps > 0.0:
+		var energy_comp: Node = controller.entity.get_component(EnergyComponentScript)
+		if energy_comp == null:
+			return true
+		if energy_comp.get_current_energy() < en_dps:
+			return false
 	var upfront: float = maxf(0.0, float(ability.stats.energy_cost))
 	if upfront > 0.0:
-		energy_comp.set_reference_cost(upfront)
-		return energy_comp.try_consume(upfront)
+		var energy_up: Node = controller.entity.get_component(EnergyComponentScript)
+		if energy_up == null:
+			return false
+		energy_up.set_reference_cost(upfront)
+		return energy_up.try_consume(upfront)
 	return true
 
 
@@ -48,6 +82,18 @@ static func try_consume_sustained_energy(controller: AbilityController, amount: 
 	return energy_comp.try_consume(cost)
 
 
+static func try_consume_sustained_stamina(controller: AbilityController, amount: float) -> bool:
+	if controller.entity == null:
+		return true
+	var stamina_comp: Node = controller.entity.get_component(StaminaComponentScript)
+	if stamina_comp == null:
+		return false
+	var cost: float = maxf(0.0, amount)
+	if cost <= 0.0:
+		return true
+	return stamina_comp.try_consume(cost)
+
+
 static func stop_sustained_skill_due_to_energy(controller: AbilityController, ability: Ability) -> void:
 	var toggle: Node = ability.find_sustained_toggle_component()
 	if toggle == null or controller.entity == null:
@@ -55,7 +101,40 @@ static func stop_sustained_skill_due_to_energy(controller: AbilityController, ab
 	toggle.turn_off(controller.entity)
 	ability.sustained_state_changed.emit(false)
 	controller._sustained_drain_accum_sec.erase(ability)
+	_sync_stamina_component_drain(controller, ability, false)
 	controller._apply_cooldown(ability)
+	_emit_sustained_toggle_float_text(controller.entity, ability, false)
+
+
+static func _sync_stamina_component_drain(controller: AbilityController, ability: Ability, draining: bool) -> void:
+	if controller.entity == null or ability == null or ability.stats == null:
+		return
+	var st_dps: float = maxf(0.0, float(ability.stats.sustained_stamina_drain_per_second))
+	if st_dps <= 0.0:
+		return
+	var sc: Node = controller.entity.get_component(StaminaComponentScript)
+	if sc == null:
+		return
+	if draining:
+		if sc.has_method("begin_sustained_stamina_drain"):
+			sc.call("begin_sustained_stamina_drain", st_dps)
+	else:
+		if sc.has_method("end_sustained_stamina_drain"):
+			sc.call("end_sustained_stamina_drain")
+
+
+static func _slotted_sustained_abilities(controller: AbilityController) -> Array[Ability]:
+	var out: Array[Ability] = [
+		controller.slot_1,
+		controller.slot_2,
+		controller.slot_3,
+		controller.slot_4,
+	]
+	if controller.slot_interaction != null:
+		out.append(controller.slot_interaction)
+	if controller.slot_d != null:
+		out.append(controller.slot_d)
+	return out
 
 
 static func tick_sustained_energy_drains(controller: AbilityController, delta: float) -> void:
@@ -73,7 +152,13 @@ static func tick_sustained_energy_drains(controller: AbilityController, delta: f
 		if ability.stats == null:
 			continue
 
-		var dps: float = maxf(0.0, float(ability.stats.sustained_energy_drain_per_second))
+		var en_dps: float = maxf(0.0, float(ability.stats.sustained_energy_drain_per_second))
+		var st_dps: float = maxf(0.0, float(ability.stats.sustained_stamina_drain_per_second))
+		if st_dps > 0.0:
+			controller._sustained_drain_accum_sec.erase(ability)
+			continue
+
+		var dps: float = en_dps
 		if dps <= 0.0:
 			controller._sustained_drain_accum_sec.erase(ability)
 			continue
@@ -86,7 +171,8 @@ static func tick_sustained_energy_drains(controller: AbilityController, delta: f
 		var acc: float = float(controller._sustained_drain_accum_sec.get(ability, 0.0)) + delta
 		while acc >= 1.0:
 			acc -= 1.0
-			if not try_consume_sustained_energy(controller, dps):
+			var ok: bool = try_consume_sustained_energy(controller, dps)
+			if not ok:
 				stop_sustained_skill_due_to_energy(controller, ability)
 				acc = 0.0
 				break
@@ -97,13 +183,15 @@ static func tick_sustained_energy_drains(controller: AbilityController, delta: f
 static func drain_sustained_skills_on_basic_attack_active(controller: AbilityController) -> void:
 	if controller.entity == null:
 		return
-	for ability in [controller.slot_1, controller.slot_2, controller.slot_3, controller.slot_4]:
+	for ability in _slotted_sustained_abilities(controller):
 		if ability == null or not is_instance_valid(ability):
 			continue
 		if not is_sustained_skill(controller, ability) or ability.stats == null:
 			continue
 		var per_hit: float = maxf(0.0, float(ability.stats.sustained_energy_drain_per_basic_attack))
 		if per_hit <= 0.0:
+			continue
+		if ability.stats.sustained_stamina_drain_per_second > 0.0:
 			continue
 		var toggle: Node = ability.find_sustained_toggle_component()
 		if toggle == null or not toggle.is_active(controller.entity):
@@ -117,7 +205,7 @@ static func stop_all_sustained_skills_on_death(controller: AbilityController) ->
 		controller._sustained_drain_accum_sec.clear()
 		return
 
-	for ability in [controller.slot_1, controller.slot_2, controller.slot_3, controller.slot_4]:
+	for ability in _slotted_sustained_abilities(controller):
 		if ability == null or not is_instance_valid(ability):
 			continue
 		if not is_sustained_skill(controller, ability):
@@ -126,6 +214,7 @@ static func stop_all_sustained_skills_on_death(controller: AbilityController) ->
 		if toggle and toggle.is_active(controller.entity):
 			toggle.turn_off(controller.entity)
 			ability.sustained_state_changed.emit(false)
+			_sync_stamina_component_drain(controller, ability, false)
 		controller._sustained_drain_accum_sec.erase(ability)
 
 
@@ -146,7 +235,9 @@ static func try_handle_sustained_skill_trigger(
 		toggle.turn_off(controller.entity)
 		ability.sustained_state_changed.emit(false)
 		controller._sustained_drain_accum_sec.erase(ability)
+		_sync_stamina_component_drain(controller, ability, false)
 		controller._apply_cooldown(ability)
+		_emit_sustained_toggle_float_text(controller.entity, ability, false)
 		if not controller._needs_cooldown_display_process():
 			controller.set_process(false)
 		else:
@@ -196,13 +287,23 @@ static func try_handle_sustained_skill_trigger(
 			context.targets.assign(found)
 		injected_context = context
 
-	if not try_sustained_open_energy(controller, ability):
-		controller._emit_cast_failed(AbilityController.CastFailReason.ENERGY_NOT_ENOUGH, ability, 0, false)
+	if not try_sustained_open_resources(controller, ability):
+		var fail_reason: int = AbilityController.CastFailReason.ENERGY_NOT_ENOUGH
+		if ability.stats.sustained_stamina_drain_per_second > 0.0:
+			var st_need: float = maxf(0.0, float(ability.stats.sustained_stamina_drain_per_second))
+			var sc: Node = controller.entity.get_component(StaminaComponentScript)
+			if sc == null or (st_need > 0.0 and sc.get_current_stamina() < st_need):
+				fail_reason = AbilityController.CastFailReason.STAMINA_NOT_ENOUGH
+		controller._emit_cast_failed(fail_reason, ability, 0, false)
 		return true
 
 	toggle.turn_on(controller.entity)
 	ability.sustained_state_changed.emit(true)
-	if ability.stats.sustained_energy_drain_per_second > 0.0:
+	_emit_sustained_toggle_float_text(controller.entity, ability, true)
+	var en_dps: float = maxf(0.0, float(ability.stats.sustained_energy_drain_per_second))
+	var st_dps: float = maxf(0.0, float(ability.stats.sustained_stamina_drain_per_second))
+	_sync_stamina_component_drain(controller, ability, st_dps > 0.0)
+	if en_dps > 0.0:
 		controller._sustained_drain_accum_sec[ability] = 0.0
 	else:
 		controller._sustained_drain_accum_sec.erase(ability)

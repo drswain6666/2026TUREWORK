@@ -65,3 +65,5 @@ ability_range = 170.0
 inspector_growth_mode = false
 
 range_authority = &"cast"
+
+sustained_stamina_drain_per_second = 0.0

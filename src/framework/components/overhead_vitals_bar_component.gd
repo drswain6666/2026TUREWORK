@@ -366,6 +366,53 @@ func _find_entity() -> Node2D:
 	return null
 
 
+## 与 [method _resolve_bars_root] 中「当前场景 + WorldUI / OverheadBarCanvas」分支一致，供其它头顶世界 UI（如体力弧）复用同一 [member _shared_bars_root]。
+static func ensure_shared_bars_root(from_node: Node) -> Control:
+	if is_instance_valid(_shared_bars_root):
+		return _shared_bars_root
+	if from_node == null or not is_instance_valid(from_node):
+		return null
+	var tree := from_node.get_tree()
+	if tree == null:
+		return null
+	var current_scene := tree.current_scene
+	if current_scene == null:
+		return null
+	var world_bars := current_scene.get_node_or_null("WorldUI/BarsRoot") as Control
+	if world_bars:
+		_shared_bars_root = world_bars
+		return world_bars
+	var canvas := current_scene.get_node_or_null("OverheadBarCanvas") as CanvasLayer
+	if not canvas:
+		canvas = CanvasLayer.new()
+		canvas.name = "OverheadBarCanvas"
+		# 场景内头顶条应位于战斗HUD之下，避免遮挡底部属性/技能UI。
+		canvas.layer = OVERHEAD_UI_LAYER
+		current_scene.add_child(canvas)
+	elif canvas.layer != OVERHEAD_UI_LAYER:
+		canvas.layer = OVERHEAD_UI_LAYER
+	var bars := canvas.get_node_or_null("BarsRoot") as Control
+	if not bars:
+		bars = Control.new()
+		bars.name = "BarsRoot"
+		bars.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		canvas.add_child(bars)
+	_shared_canvas_layer = canvas
+	_shared_bars_root = bars
+	return bars
+
+
+## 将世界坐标映射到承载头顶条的 Viewport 画布像素（与 [method _world_to_screen] 一致）。
+static func world_to_screen_for_entity(entity: Node2D, world_pos: Vector2) -> Vector2:
+	var viewport: Viewport = null
+	if is_instance_valid(entity):
+		viewport = entity.get_viewport()
+	if viewport == null:
+		return world_pos
+	return viewport.get_canvas_transform() * world_pos
+
+
 func _resolve_bars_root() -> Control:
 	if is_instance_valid(_shared_bars_root):
 		return _shared_bars_root
@@ -376,35 +423,7 @@ func _resolve_bars_root() -> Control:
 			_shared_bars_root = root
 			return root
 	
-	var current_scene := get_tree().current_scene
-	if current_scene:
-		var world_bars := current_scene.get_node_or_null("WorldUI/BarsRoot") as Control
-		if world_bars:
-			_shared_bars_root = world_bars
-			return world_bars
-		var canvas := current_scene.get_node_or_null("OverheadBarCanvas") as CanvasLayer
-		if not canvas:
-			canvas = CanvasLayer.new()
-			canvas.name = "OverheadBarCanvas"
-			# 场景内头顶条应位于战斗HUD之下，避免遮挡底部属性/技能UI。
-			canvas.layer = OVERHEAD_UI_LAYER
-			current_scene.add_child(canvas)
-		elif canvas.layer != OVERHEAD_UI_LAYER:
-			canvas.layer = OVERHEAD_UI_LAYER
-		
-		var bars := canvas.get_node_or_null("BarsRoot") as Control
-		if not bars:
-			bars = Control.new()
-			bars.name = "BarsRoot"
-			bars.set_anchors_preset(Control.PRESET_FULL_RECT)
-			bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			canvas.add_child(bars)
-		
-		_shared_canvas_layer = canvas
-		_shared_bars_root = bars
-		return bars
-	
-	return null
+	return ensure_shared_bars_root(self)
 
 
 func _get_bar_world_pos() -> Vector2:
@@ -420,11 +439,9 @@ func _apply_bar_size(target_bar: Control) -> void:
 
 
 func _world_to_screen(world_pos: Vector2) -> Vector2:
-	var viewport: Viewport = null
 	if is_instance_valid(_entity):
-		viewport = _entity.get_viewport()
-	if viewport == null:
-		viewport = get_viewport()
+		return world_to_screen_for_entity(_entity, world_pos)
+	var viewport: Viewport = get_viewport()
 	if viewport == null:
 		return world_pos
 	return viewport.get_canvas_transform() * world_pos

@@ -58,6 +58,8 @@ var _inspector_growth_mode: bool = false
 @export var sustained_energy_drain_per_second: float = 0.0
 ## 持续技能：每次普攻生效阶段额外消耗的能量（0 表示不按普攻扣）。表驱动见 [member parameters]。
 @export var sustained_energy_drain_per_basic_attack: float = 0.0
+## 持续技能：开启时每秒消耗的体力（与能量独立；0 表示不按时间扣体力）。
+@export var sustained_stamina_drain_per_second: float = 0.0
 ## 追踪范围：传感器发现敌人的距离，决定了角色开始追踪/产生反应的半径。
 ## [br][b]注意：[/b]此属性仅用于普攻技能，其他技能配置此值无效。
 @export var tracking_range: float = 300.0
@@ -152,6 +154,7 @@ func _validate_property(property: Dictionary) -> void:
 		"energy_cost",
 		"sustained_energy_drain_per_second",
 		"sustained_energy_drain_per_basic_attack",
+		"sustained_stamina_drain_per_second",
 		"tracking_range",
 		"ability_range",
 		"range_authority",

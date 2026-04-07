@@ -7,6 +7,7 @@ extends RefCounted
 
 const ShieldComponentScript = preload("res://src/framework/components/shield_component.gd")
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
+const StaminaComponentScript = preload("res://src/framework/components/stamina_component.gd")
 const AmmoReloadComponentScript = preload("res://src/framework/components/ammo_reload_component.gd")
 const ReloadProgressOverlayScene: PackedScene = preload("res://src/framework/components/reload_progress_overlay.tscn")
 
@@ -20,6 +21,7 @@ static func setup_components(entity: Entity) -> void:
 	setup_buff_component(entity)
 	setup_shield_component(entity)
 	setup_energy_component(entity)
+	setup_stamina_component(entity)
 	setup_ammo_reload_component(entity)
 
 
@@ -113,6 +115,20 @@ static func setup_energy_component(entity: Entity) -> void:
 
 	if not comp.energy_changed.is_connected(entity._forward_energy_changed):
 		comp.energy_changed.connect(entity._forward_energy_changed)
+
+
+static func setup_stamina_component(entity: Entity) -> void:
+	if not entity.is_in_group("character"):
+		return
+	var comp = entity.get_component(StaminaComponentScript)
+	if not comp:
+		comp = StaminaComponentScript.new()
+		comp.name = "StaminaComponent"
+		entity.add_child(comp)
+	if comp.has_signal("sprint_stamina_depleted") and not comp.sprint_stamina_depleted.is_connected(
+		entity._on_sprint_stamina_component_depleted
+	):
+		comp.sprint_stamina_depleted.connect(entity._on_sprint_stamina_component_depleted)
 
 
 static func setup_ammo_reload_component(entity: Entity) -> void:

@@ -44,3 +44,5 @@ tracking_range = 300.0
 ability_range = 0.0
 
 range_authority = &"cast"
+
+sustained_stamina_drain_per_second = 0.0

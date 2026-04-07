@@ -44,12 +44,28 @@ unicode = 120
 [sub_resource type="Shortcut" id="Shortcut_x"]
 events = [SubResource("InputEventKey_x")]
 
+[sub_resource type="InputEventKey" id="InputEventKey_f"]
+device = -1
+keycode = 70
+unicode = 102
+
+[sub_resource type="Shortcut" id="Shortcut_f"]
+events = [SubResource("InputEventKey_f")]
+
+[sub_resource type="InputEventKey" id="InputEventKey_d"]
+device = -1
+keycode = 68
+unicode = 100
+
+[sub_resource type="Shortcut" id="Shortcut_d"]
+events = [SubResource("InputEventKey_d")]
+
 [node name="SpellBar" type="PanelContainer" unique_id=1350013600 node_paths=PackedStringArray("passive_button", "spell_buttons")]
-custom_minimum_size = Vector2(540, 96)
+custom_minimum_size = Vector2(0, 96)
 theme = ExtResource("3_pixel_theme")
 script = ExtResource("1_script")
 passive_button = NodePath("MarginContainer/HBoxContainer/PassiveButton")
-spell_buttons = [NodePath("MarginContainer/HBoxContainer/SpellButton1"), NodePath("MarginContainer/HBoxContainer/SpellButton2"), NodePath("MarginContainer/HBoxContainer/SpellButton3"), NodePath("MarginContainer/HBoxContainer/SpellButton4"), NodePath("MarginContainer/HBoxContainer/SpellButton5")]
+spell_buttons = [NodePath("MarginContainer/HBoxContainer/SpellButton1"), NodePath("MarginContainer/HBoxContainer/SpellButton2"), NodePath("MarginContainer/HBoxContainer/SpellButton3"), NodePath("MarginContainer/HBoxContainer/SpellButton4"), NodePath("MarginContainer/HBoxContainer/SpellButton5"), NodePath("MarginContainer/HBoxContainer/SpellButton6"), NodePath("MarginContainer/HBoxContainer/SpellButton7")]
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=1360036502]
 layout_mode = 2
@@ -87,3 +103,11 @@ shortcut = SubResource("Shortcut_r")
 [node name="SpellButton5" parent="MarginContainer/HBoxContainer" instance=ExtResource("2_spell_button")]
 layout_mode = 2
 shortcut = SubResource("Shortcut_x")
+
+[node name="SpellButton6" parent="MarginContainer/HBoxContainer" instance=ExtResource("2_spell_button")]
+layout_mode = 2
+shortcut = SubResource("Shortcut_f")
+
+[node name="SpellButton7" parent="MarginContainer/HBoxContainer" instance=ExtResource("2_spell_button")]
+layout_mode = 2
+shortcut = SubResource("Shortcut_d")

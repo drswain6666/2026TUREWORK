@@ -47,6 +47,9 @@
 [ext_resource type="Texture2D" uid="uid://cgc4vy5ubwdgu" path="res://assets/weapons/weapon_1.png" id="45_y0rlp"]
 [ext_resource type="Resource" uid="uid://cjr52aq0sfjqs" path="res://resources/audio/configs/footstep_default.tres" id="48_footstep"]
 [ext_resource type="PackedScene" path="res://src/framework/abilities/instances/player/reload_ability.tscn" id="50_reload_skill"]
+[ext_resource type="PackedScene" path="res://src/content/shared/abilities/universal_stance.tscn" id="51_universal_stance"]
+[ext_resource type="PackedScene" path="res://src/content/heroes/xiaopao/abilities/xiaopao_crouch.tscn" id="53_xiaopao_crouch"]
+[ext_resource type="Script" uid="uid://dhkjyy8fljf01" path="res://src/framework/components/overhead_stamina_arc_component.gd" id="52_stamina_arc_comp"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_roy55"]
 
@@ -165,7 +168,7 @@ target_mask = 32
 [node name="PathfindingComponent" type="Node2D" parent="Components" unique_id=1821442184]
 script = ExtResource("27_path")
 
-[node name="AbilityController" type="Node" parent="Components" unique_id=375160650 node_paths=PackedStringArray("basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4", "slot_reload")]
+[node name="AbilityController" type="Node" parent="Components" unique_id=375160650 node_paths=PackedStringArray("basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4", "slot_reload", "slot_interaction", "slot_d")]
 script = ExtResource("3_u4c7w")
 basic_attack = NodePath("XiaopaoAttack")
 passive_ability = NodePath("XiaopaoPassiveStub")
@@ -174,6 +177,8 @@ slot_2 = NodePath("RocketJump")
 slot_3 = NodePath("ExplosiveCharge")
 slot_4 = NodePath("DevastatingShot")
 slot_reload = NodePath("ReloadAbility")
+slot_interaction = NodePath("UniversalStance")
+slot_d = NodePath("XiaopaoCrouch")
 
 [node name="XiaopaoAttack" parent="Components/AbilityController" unique_id=1606331870 instance=ExtResource("31_basic_attack")]
 
@@ -188,6 +193,10 @@ slot_reload = NodePath("ReloadAbility")
 [node name="DevastatingShot" parent="Components/AbilityController" unique_id=532090832 instance=ExtResource("35_r_skill")]
 
 [node name="ReloadAbility" parent="Components/AbilityController" unique_id=260673448 instance=ExtResource("50_reload_skill")]
+
+[node name="UniversalStance" parent="Components/AbilityController" unique_id=142465126 instance=ExtResource("51_universal_stance")]
+
+[node name="XiaopaoCrouch" parent="Components/AbilityController" instance=ExtResource("53_xiaopao_crouch")]
 
 [node name="Hurtbox" type="Area2D" parent="Components" unique_id=1982641597]
 collision_layer = 2
@@ -210,6 +219,14 @@ height_offset = -1.0
 script = ExtResource("29_overhead_bar_comp")
 bar_offset = Vector2(0, -30)
 shield_segment_mode = 0
+
+[node name="OverheadStaminaArcComponent" type="Node" parent="Components" unique_id=1663082578]
+script = ExtResource("52_stamina_arc_comp")
+editor_preview_fill = 0.5
+arc_offset = Vector2(-15, 0)
+arc_center_x = 100.0
+arc_radius_scale = 3.5
+arc_angle_span_scale = 0.25
 
 [node name="PhysicsCollision" type="CollisionShape2D" parent="." unique_id=16522610]
 position = Vector2(0, 7)

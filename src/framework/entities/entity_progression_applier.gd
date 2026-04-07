@@ -7,6 +7,7 @@ extends RefCounted
 
 const ShieldComponentScript: Script = preload("res://src/framework/components/shield_component.gd")
 const EnergyComponentScript: Script = preload("res://src/framework/components/energy_component.gd")
+const StaminaComponentScript: Script = preload("res://src/framework/components/stamina_component.gd")
 const AbilityControllerScript: Script = preload("res://src/framework/abilities/base/ability_controller.gd")
 const _EntityProgressionResolverScript = preload("res://src/framework/entities/entity_progression_resolver.gd")
 
@@ -24,6 +25,7 @@ static func _effective_level_entry_for_character(stats: EntityStats, entry: Leve
 	_merge_character_sparse_level_row_from_stats_baseline(cs, eff)
 	_fill_character_ammo_baseline_from_level_table(cs, eff)
 	_fill_character_energy_baseline_from_level_table(cs, eff)
+	_fill_character_stamina_baseline_from_level_table(cs, eff)
 	return eff
 
 
@@ -82,6 +84,14 @@ static func _merge_character_sparse_level_row_from_stats_baseline(cs: CharacterS
 		cs.energy_regen_per_second, eff.energy_regen_per_second
 	):
 		eff.energy_regen_per_second = cs.energy_regen_per_second
+	if is_equal_approx(eff.stamina_max, 0.0) and not is_equal_approx(cs.stamina_max, eff.stamina_max):
+		eff.stamina_max = cs.stamina_max
+	if is_equal_approx(eff.stamina_current, 0.0) and not is_equal_approx(cs.stamina_current, eff.stamina_current):
+		eff.stamina_current = cs.stamina_current
+	if is_equal_approx(eff.stamina_regen_per_second, 0.0) and not is_equal_approx(
+		cs.stamina_regen_per_second, eff.stamina_regen_per_second
+	):
+		eff.stamina_regen_per_second = cs.stamina_regen_per_second
 	if is_equal_approx(eff.health_regen_per_second, 0.0) and not is_equal_approx(
 		cs.health_regen_per_second, eff.health_regen_per_second
 	):
@@ -131,6 +141,27 @@ static func _fill_character_energy_baseline_from_level_table(cs: CharacterStats,
 		eff.energy_regen_per_second = best_row.energy_regen_per_second
 
 
+static func _fill_character_stamina_baseline_from_level_table(cs: CharacterStats, eff: LevelBaseStatsEntry) -> void:
+	if eff.stamina_max > 0.0 or cs.stamina_max > 0.0:
+		return
+	var best_row: LevelBaseStatsEntry = null
+	for item: Variant in _EntityProgressionResolverScript.get_level_entries(cs):
+		var row: LevelBaseStatsEntry = item as LevelBaseStatsEntry
+		if row == null or row.stamina_max <= 0.0:
+			continue
+		if best_row == null or row.stamina_max > best_row.stamina_max:
+			best_row = row
+	if best_row == null:
+		return
+	eff.stamina_max = best_row.stamina_max
+	if best_row.stamina_current > 0.0:
+		eff.stamina_current = best_row.stamina_current
+	else:
+		eff.stamina_current = best_row.stamina_max
+	if best_row.stamina_regen_per_second > 0.0:
+		eff.stamina_regen_per_second = best_row.stamina_regen_per_second
+
+
 static func sync_stats_resource(stats: EntityStats, entry: LevelBaseStatsEntry) -> void:
 	if stats == null:
 		return
@@ -151,6 +182,9 @@ static func sync_stats_resource(stats: EntityStats, entry: LevelBaseStatsEntry) 
 	stats.energy_max = entry.energy_max
 	stats.energy_current = entry.energy_current
 	stats.energy_regen_per_second = entry.energy_regen_per_second
+	stats.stamina_max = entry.stamina_max
+	stats.stamina_current = entry.stamina_current
+	stats.stamina_regen_per_second = entry.stamina_regen_per_second
 	stats.health_regen_per_second = entry.health_regen_per_second
 	stats.attack_range_points = entry.attack_range_points
 	stats.magazine_max = entry.magazine_max
@@ -171,6 +205,7 @@ static func apply_level(
 	var hp: HealthComponent = entity.get_component(HealthComponent) as HealthComponent
 	var shield: Node = entity.get_component(ShieldComponentScript) as Node
 	var energy: Node = entity.get_component(EnergyComponentScript) as Node
+	var stamina: Node = entity.get_component(StaminaComponentScript) as Node
 	var preserved_hp_current: float = hp.current_health if (preserve_current_vitals and hp) else 0.0
 	var preserved_energy_current: float = energy.get_current_energy() if (preserve_current_vitals and energy and energy.has_method("get_current_energy")) else 0.0
 	sync_stats_resource(stats, eff_entry)
@@ -212,6 +247,11 @@ static func apply_level(
 			energy.apply_level_stats_preserve_current(stats)
 		else:
 			energy.initialize_from_stats(stats)
+	if stamina and stats:
+		if preserve_current_vitals and stamina.has_method("apply_level_stats_preserve_current"):
+			stamina.apply_level_stats_preserve_current(stats)
+		else:
+			stamina.initialize_from_stats(stats)
 	var ability_controller: Node = entity.get_component(AbilityControllerScript) as Node
 	if ability_controller and ability_controller.has_method("_sync_sensor_range"):
 		ability_controller._sync_sensor_range()

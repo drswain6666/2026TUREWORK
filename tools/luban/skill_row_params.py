@@ -7,6 +7,7 @@ from typing import Any
 SUSTAINED_PARAM_KEYS: tuple[str, ...] = (
     "sustained_energy_drain_per_second",
     "sustained_energy_drain_per_basic_attack",
+    "sustained_stamina_drain_per_second",
 )
 
 # 旧版 parameters_json 可能含此键；读取时剔除，不再写回。
@@ -24,7 +25,7 @@ def parse_parameters_dict(raw: Any) -> dict:
     return dict(obj) if isinstance(obj, dict) else {}
 
 
-def pop_sustained_from_params(pj: dict) -> tuple[float, float]:
+def pop_sustained_from_params(pj: dict) -> tuple[float, float, float]:
     for k in _LEGACY_SUSTAINED_KEYS:
         pj.pop(k, None)
     out: list[float] = []
@@ -36,15 +37,16 @@ def pop_sustained_from_params(pj: dict) -> tuple[float, float]:
             out.append(float(pj.pop(k)))
         except (TypeError, ValueError):
             out.append(0.0)
-    return (out[0], out[1])
+    return (out[0], out[1], out[2])
 
 
-def merge_sustained_into_params(pj: dict, s1: float, s2: float) -> None:
+def merge_sustained_into_params(pj: dict, s1: float, s2: float, s3: float = 0.0) -> None:
     pj["sustained_energy_drain_per_second"] = float(s1)
     pj["sustained_energy_drain_per_basic_attack"] = float(s2)
+    pj["sustained_stamina_drain_per_second"] = float(s3)
 
 
-def sustained_from_flat_row(row: dict) -> tuple[float, float]:
+def sustained_from_flat_row(row: dict) -> tuple[float, float, float]:
     """兼容旧 Luban 行内仍带 sustained_* 顶栏字段的导出。"""
     def f(key: str) -> float:
         try:
@@ -55,6 +57,7 @@ def sustained_from_flat_row(row: dict) -> tuple[float, float]:
     return (
         f("sustained_energy_drain_per_second"),
         f("sustained_energy_drain_per_basic_attack"),
+        f("sustained_stamina_drain_per_second"),
     )
 
 

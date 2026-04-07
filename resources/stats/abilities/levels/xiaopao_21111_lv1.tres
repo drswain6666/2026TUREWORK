@@ -30,9 +30,3 @@ recovery_duration = 1.0
 tracking_range = 170.0
 ability_range = 170.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
-parameters = {
-"knockback_force": 0.0,
-"summon_count": 1,
-"summon_monster_id": 0,
-"summon_monster_level": 1
-}

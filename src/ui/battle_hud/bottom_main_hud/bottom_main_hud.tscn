@@ -14,9 +14,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -449.0
+offset_left = -485.0
 offset_top = -213.0
-offset_right = 449.0
+offset_right = 485.0
 offset_bottom = -18.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -35,7 +35,7 @@ layout_mode = 2
 [node name="CenterPanel" parent="BottomContent" unique_id=1033339962 instance=ExtResource("6_bottom_center")]
 
 [node name="RightPanel" type="PanelContainer" parent="BottomContent" unique_id=888683719]
-custom_minimum_size = Vector2(540, 108)
+custom_minimum_size = Vector2(0, 108)
 layout_mode = 2
 theme_type_variation = &"PanelPrimary"
 

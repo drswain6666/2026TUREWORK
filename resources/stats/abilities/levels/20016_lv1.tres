@@ -45,3 +45,5 @@ tracking_range = 300.0
 range_authority = &"cast"
 
 inspector_growth_mode = false
+
+sustained_stamina_drain_per_second = 0.0

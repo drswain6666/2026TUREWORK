@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/worldspace_ui/stamina_arc/stamina_arc_hud.gd" id="1_script"]
+
+[node name="StaminaArcHud" type="Control"]
+layout_mode = 0
+mouse_filter = 2
+custom_minimum_size = Vector2(44, 100)
+script = ExtResource("1_script")

@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" uid="uid://df7mjlhl8x386" path="res://src/content/vfx/hit_particles.tscn" id="28_hit_vfx"]
 [ext_resource type="Texture2D" path="res://assets/character/garen/airbender_8_16.png" id="29_262c1"]
 [ext_resource type="Script" uid="uid://cr4aa6ueqcrpw" path="res://src/framework/components/overhead_vitals_bar_component.gd" id="29_overhead_bar_comp"]
+[ext_resource type="Script" path="res://src/framework/components/overhead_stamina_arc_component.gd" id="52_stamina_arc_comp"]
 [ext_resource type="Script" uid="uid://dxe6yvkhcqq17" path="res://src/framework/components/shadow_component.gd" id="29_shadow"]
 [ext_resource type="Texture2D" path="res://assets/character/garen/airbender_8_0.png" id="30_kfcim"]
 [ext_resource type="PackedScene" path="res://src/content/heroes/garen/abilities/passive_perseverance.tscn" id="30_passive_ability"]
@@ -34,6 +35,7 @@
 [ext_resource type="Texture2D" path="res://assets/character/garen/airbender_8_4.png" id="34_eh5p7"]
 [ext_resource type="PackedScene" uid="uid://bu1vsprmfg11w" path="res://src/content/heroes/garen/abilities/demacian_justice.tscn" id="34_r_skill"]
 [ext_resource type="PackedScene" path="res://src/framework/abilities/instances/player/reload_ability.tscn" id="36_reload_skill"]
+[ext_resource type="PackedScene" path="res://src/content/shared/abilities/universal_stance.tscn" id="37_universal_stance"]
 [ext_resource type="Texture2D" path="res://assets/character/garen/airbender_8_5.png" id="35_5i3eq"]
 [ext_resource type="Shader" uid="uid://blbv87jhxqw1y" path="res://src/framework/shaders/outline.gdshader" id="35_outline_shader"]
 [ext_resource type="Texture2D" path="res://assets/character/garen/airbender_8_6.png" id="36_oxrvb"]
@@ -226,7 +228,7 @@ target_mask = 32
 [node name="PathfindingComponent" type="Node2D" parent="Components" unique_id=80004140]
 script = ExtResource("27_path")
 
-[node name="AbilityController" type="Node" parent="Components" unique_id=282616530 node_paths=PackedStringArray("basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4", "slot_reload")]
+[node name="AbilityController" type="Node" parent="Components" unique_id=282616530 node_paths=PackedStringArray("basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4", "slot_reload", "slot_interaction")]
 script = ExtResource("3_u4c7w")
 basic_attack = NodePath("Slash")
 passive_ability = NodePath("PassivePerseverance")
@@ -235,6 +237,7 @@ slot_2 = NodePath("Courage")
 slot_3 = NodePath("Judgment")
 slot_4 = NodePath("DemacianJustice")
 slot_reload = NodePath("ReloadAbility")
+slot_interaction = NodePath("UniversalStance")
 
 [node name="Slash" parent="Components/AbilityController" unique_id=170464494 instance=ExtResource("4_hsluc")]
 
@@ -249,6 +252,8 @@ slot_reload = NodePath("ReloadAbility")
 [node name="DemacianJustice" parent="Components/AbilityController" unique_id=1993131527 instance=ExtResource("34_r_skill")]
 
 [node name="ReloadAbility" parent="Components/AbilityController" instance=ExtResource("36_reload_skill")]
+
+[node name="UniversalStance" parent="Components/AbilityController" instance=ExtResource("37_universal_stance")]
 
 [node name="Hurtbox" type="Area2D" parent="Components" unique_id=529190475]
 collision_layer = 2
@@ -269,6 +274,9 @@ shadow_width_ratio = 1.0
 [node name="OverheadVitalsBarComponent" type="Node" parent="Components" unique_id=126901951]
 script = ExtResource("29_overhead_bar_comp")
 bar_offset = Vector2(0, -30)
+
+[node name="OverheadStaminaArcComponent" type="Node" parent="Components"]
+script = ExtResource("52_stamina_arc_comp")
 
 [node name="PhysicsCollision" type="CollisionShape2D" parent="." unique_id=221153413]
 position = Vector2(0, 7)

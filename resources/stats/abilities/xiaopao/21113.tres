@@ -41,3 +41,5 @@ sustained_energy_drain_per_second = 0.0
 sustained_energy_drain_per_basic_attack = 0.0
 
 range_authority = &"cast"
+
+sustained_stamina_drain_per_second = 0.0

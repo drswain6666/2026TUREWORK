@@ -216,35 +216,11 @@
     "min_learn_level": 0
   },
   {
-    "owner_id": "garen",
-    "owner_scene_path": "",
-    "slot_name": "slot_reload",
-    "skill_id": "21120",
-    "skill_scene_path": "",
-    "min_learn_level": 0
-  },
-  {
-    "owner_id": "vayne",
-    "owner_scene_path": "",
-    "slot_name": "slot_reload",
-    "skill_id": "21120",
-    "skill_scene_path": "",
-    "min_learn_level": 0
-  },
-  {
-    "owner_id": "character",
-    "owner_scene_path": "",
-    "slot_name": "slot_reload",
-    "skill_id": "21120",
-    "skill_scene_path": "",
-    "min_learn_level": 0
-  },
-  {
     "owner_id": "xiaopao",
-    "owner_scene_path": "",
-    "slot_name": "slot_reload",
-    "skill_id": "21120",
-    "skill_scene_path": "",
+    "owner_scene_path": "res://src/content/heroes/xiaopao/entity/xiaopao.tscn",
+    "slot_name": "slot_d",
+    "skill_id": "21116",
+    "skill_scene_path": "res://src/content/heroes/xiaopao/abilities/xiaopao_crouch.tscn",
     "min_learn_level": 0
   }
 ]

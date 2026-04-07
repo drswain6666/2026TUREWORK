@@ -260,6 +260,7 @@ _STAT_COLUMNS_OWNED_BY_EXCEL: frozenset[str] = frozenset([
     "shield_regen_per_second", "shield_unbroken_recovery_delay",
     "shield_broken_recovery_delay", "shield_type", "shield_priority",
     "energy_max", "energy_current", "energy_regen_per_second",
+    "stamina_max", "stamina_current", "stamina_regen_per_second",
     "health_regen_per_second", "attack_range_points",
     "magazine_max", "reserve_ammo_max", "reload_time_seconds",
     "corruption_value", "exp_reward", "footstep_interval",
@@ -424,6 +425,15 @@ def _parse_stat_values(block: str) -> dict:
     m = re.search(r"energy_regen_per_second\s*=\s*([-\d.]+)", block, re.MULTILINE)
     if m:
         out["energy_regen_per_second"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"stamina_max\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["stamina_max"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"stamina_current\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["stamina_current"] = _safe_float(m.group(1), 0.0)
+    m = re.search(r"stamina_regen_per_second\s*=\s*([-\d.]+)", block, re.MULTILINE)
+    if m:
+        out["stamina_regen_per_second"] = _safe_float(m.group(1), 0.0)
     m = re.search(r"health_regen_per_second\s*=\s*([-\d.]+)", block, re.MULTILINE)
     if m:
         out["health_regen_per_second"] = _safe_float(m.group(1), 0.0)

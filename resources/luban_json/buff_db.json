@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-03T06:39:49.710381+00:00",
+  "generated_at": "2026-04-07T03:46:42.198352+00:00",
   "buffs": {
     "1001": {
       "buff_id": "1001",
@@ -676,7 +676,7 @@
       "max_stacks": 1,
       "stack_behavior": "REFRESH",
       "is_dispellable": true,
-      "show_float_text": true,
+      "show_float_text": false,
       "float_text_content": "",
       "float_text_animation": "",
       "float_text_color": "",
@@ -772,6 +772,62 @@
           "effect_type": "duration_vfx_effect",
           "enabled": true,
           "params": {}
+        }
+      ]
+    },
+    "1018": {
+      "buff_id": "1018",
+      "buff_name": "蹲下",
+      "description": "降低移速，提高暴击与普攻射程。",
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc1234.png",
+      "buff_type": "BUFF",
+      "duration": -1.0,
+      "max_stacks": 1,
+      "stack_behavior": "REFRESH",
+      "is_dispellable": true,
+      "show_float_text": false,
+      "float_text_content": "",
+      "float_text_animation": "",
+      "float_text_color": "",
+      "vfx_scene": "",
+      "vfx_scene_path": "",
+      "vfx_offset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "vfx_scale": {
+        "x": 1.0,
+        "y": 1.0
+      },
+      "sfx_apply": "",
+      "sfx_remove": "",
+      "effects": [
+        {
+          "effect_order": 1,
+          "effect_type": "stat_modifier_effect",
+          "enabled": true,
+          "params": {
+            "modifiers": {
+              "type": "json",
+              "value": [
+                {
+                  "stat_type": "MOVE_SPEED",
+                  "layer": "PERCENT_ADD",
+                  "value": -0.15
+                },
+                {
+                  "stat_type": "CRIT_RATE",
+                  "layer": "FLAT_ADD",
+                  "value": 0.12
+                },
+                {
+                  "stat_type": "ATTACK_RANGE_POINTS",
+                  "layer": "FLAT_ADD",
+                  "value": 3.0
+                }
+              ]
+            }
+          }
         }
       ]
     }

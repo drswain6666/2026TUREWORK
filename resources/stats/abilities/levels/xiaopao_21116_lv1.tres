@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://uecf7d328af1d"]
+
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1234.png" id="1_ic"]
+[ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+skill_id = &"21116"
+ability_name = "蹲下"
+icon = ExtResource("1_ic")
+description = "开关：降低移速、提高暴击与射程，持续消耗能量。"
+skill_type = &"sustained_skill"
+energy_cost = 10.0
+sustained_energy_drain_per_second = 3.0
+tracking_range = 0.0
+ability_range = 0.0
+parameters = {}
+is_passive = false
+cooldown = 1.0
+windup_duration = 0.0
+active_duration = 0.0
+recovery_duration = 0.0
+can_move_during_recovery = true
+sustained_energy_drain_per_basic_attack = 0.0
+inspector_growth_mode = false
+range_authority = &"cast"
+sustained_stamina_drain_per_second = 0.0

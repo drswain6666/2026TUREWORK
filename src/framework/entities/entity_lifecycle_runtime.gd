@@ -7,6 +7,7 @@ extends RefCounted
 
 const ShieldComponentScript: Script = preload("res://src/framework/components/shield_component.gd")
 const EnergyComponentScript: Script = preload("res://src/framework/components/energy_component.gd")
+const StaminaComponentScript: Script = preload("res://src/framework/components/stamina_component.gd")
 const AbilityControllerScript: Script = preload("res://src/framework/abilities/base/ability_controller.gd")
 const _EntityCollisionLifecycleScript = preload("res://src/framework/entities/entity_collision_lifecycle.gd")
 const _EntityDamageApplierScript = preload("res://src/framework/entities/entity_damage_applier.gd")
@@ -48,6 +49,9 @@ static func die(entity: Entity, entity_ref: Node = null) -> void:
 	var energy_comp: Node = entity.get_component(EnergyComponentScript)
 	if energy_comp:
 		energy_comp.on_owner_died()
+	var stamina_comp: Node = entity.get_component(StaminaComponentScript)
+	if stamina_comp:
+		stamina_comp.on_owner_died()
 	var hp_comp: HealthComponent = entity.get_component(HealthComponent) as HealthComponent
 	if hp_comp and hp_comp.has_method("on_owner_died"):
 		hp_comp.on_owner_died()
@@ -80,6 +84,9 @@ static func revive(entity: Entity) -> void:
 	var energy_comp: Node = entity.get_component(EnergyComponentScript)
 	if energy_comp:
 		energy_comp.on_owner_revived()
+	var stamina_comp: Node = entity.get_component(StaminaComponentScript)
+	if stamina_comp:
+		stamina_comp.on_owner_revived()
 
 	entity._setup_collision_identity()
 	_EntityCollisionLifecycleScript.restore_after_revive(entity)

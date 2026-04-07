@@ -60,6 +60,7 @@ VALID_SLOT_NAMES = {
     "slot_3",
     "slot_4",
     "slot_reload",
+    "slot_d",
 }
 VALID_SKILL_TYPES = {
     "basic_attack",
@@ -370,13 +371,15 @@ def validate_skill_base(base_path: Path) -> tuple[set[str], dict[str, str], list
                 pj = {}
             if not isinstance(pj, dict):
                 pj = {}
-            if "sustained_energy_drain_per_second" not in pj:
+            has_en = "sustained_energy_drain_per_second" in pj
+            has_st = "sustained_stamina_drain_per_second" in pj
+            if not has_en and not has_st:
                 _err(
                     errors,
                     "skill_base.xlsx",
                     row,
                     "parameters_json",
-                    "sustained_skill 应在 parameters_json 中提供 sustained_energy_drain_per_second 等键（持续技参数不入通用列）",
+                    "sustained_skill 应在 parameters_json 中提供 sustained_energy_drain_per_second 或 sustained_stamina_drain_per_second（持续技参数不入通用列）",
                     skill_id=skill_id,
                     col_index=cols["parameters_json"],
                 )
@@ -518,7 +521,7 @@ def validate_skill_bindings(bindings_path: Path, skill_ids: set[str], skill_type
                     "skill_id",
                     "slot passive_ability requires skill_type passive_ability or hero_passive_skill",
                 )
-            if slot_name in {"slot_1", "slot_2", "slot_3", "slot_4", "slot_reload"} and skill_type in {
+            if slot_name in {"slot_1", "slot_2", "slot_3", "slot_4", "slot_reload", "slot_d"} and skill_type in {
                 "basic_attack",
                 "passive_ability",
                 "hero_passive_skill",

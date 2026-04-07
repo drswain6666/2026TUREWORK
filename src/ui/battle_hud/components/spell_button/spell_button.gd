@@ -10,6 +10,7 @@ class_name SpellButton
 extends TextureButton
 
 const GameDataScript = preload("res://src/core/runtime/game_data.gd")
+const StaminaComponentScript = preload("res://src/framework/components/stamina_component.gd")
 
 signal upgrade_requested(skill_id: StringName)
 
@@ -163,6 +164,7 @@ func _exit_tree() -> void:
 		ability.sustained_state_changed.disconnect(_on_sustained_state_changed)
 	if CombatEventBus.character_ready.is_connected(_on_character_ready):
 		CombatEventBus.character_ready.disconnect(_on_character_ready)
+	_unbind_stamina_listener()
 	if _scale_tween and _scale_tween.is_valid():
 		_scale_tween.kill()
 	if _tooltip_tween and _tooltip_tween.is_valid():
@@ -347,14 +349,29 @@ func set_ability(_ability: Ability) -> void:
 			passive_ring_mat.set_shader_parameter("angle_deg", _passive_ring_angle_deg)
 	_refresh_keybind_visibility()
 
-	# 仅展示有实际消耗的技能；被动技能和 0 消耗技能隐藏
+	# 仅展示有实际消耗的技能；被动技能和 0 消耗技能隐藏。
+	# 纯体力开关持续技（F 槽疾跑等）角标不显示每秒体力，避免误读为能量；消耗见悬停说明。
 	if energy_cost_label:
-		var dps: float = 0.0
+		var en_dps: float = 0.0
 		var dpa: float = 0.0
+		var st_dps: float = 0.0
 		if _ability.stats:
-			dps = maxf(0.0, float(_ability.stats.sustained_energy_drain_per_second))
+			en_dps = maxf(0.0, float(_ability.stats.sustained_energy_drain_per_second))
 			dpa = maxf(0.0, float(_ability.stats.sustained_energy_drain_per_basic_attack))
-		var show_energy_cost: bool = (not is_passive) and (energy_cost > 0.0 or dps > 0.0 or dpa > 0.0)
+			st_dps = maxf(0.0, float(_ability.stats.sustained_stamina_drain_per_second))
+		var dps: float = st_dps if st_dps > 0.0 else en_dps
+		var hide_stamina_toggle_corner_cost: bool = (
+			_is_sustained_skill
+			and st_dps > 0.0
+			and energy_cost <= 0.0
+			and en_dps <= 0.0
+			and dpa <= 0.0
+		)
+		var show_energy_cost: bool = (
+			(not is_passive)
+			and not hide_stamina_toggle_corner_cost
+			and (energy_cost > 0.0 or dps > 0.0 or dpa > 0.0)
+		)
 		energy_cost_label.visible = show_energy_cost
 		if show_energy_cost:
 			if dps > 0.0 and energy_cost <= 0.0 and dpa <= 0.0:
@@ -447,7 +464,7 @@ func _on_pressed() -> void:
 
 	if not _can_afford_energy():
 		_play_blocked_feedback(Color(1.0, 0.62, 0.62, 1.0))
-		_show_energy_block_hint()
+		_show_resource_block_hint()
 		return
 
 	CombatEventBus.emit_play_cast_ability(ability)
@@ -461,10 +478,22 @@ func _show_cooldown_block_hint() -> void:
 	FloatText.show("技能冷却中", pos, Color.WHITE)
 
 
-func _show_energy_block_hint() -> void:
+func _show_resource_block_hint() -> void:
 	if not _tracked_character or not (_tracked_character is Node2D):
 		return
 	var pos: Vector2 = (_tracked_character as Node2D).global_position
+	if _is_sustained_skill and ability != null and ability.stats != null:
+		if ability.stats.sustained_stamina_drain_per_second > 0.0:
+			var need: float = maxf(0.0, float(ability.stats.sustained_stamina_drain_per_second))
+			var sc: Node = _tracked_character.get_component(StaminaComponentScript)
+			var cur: float = (
+				sc.get_current_stamina()
+				if sc != null and sc.has_method("get_current_stamina")
+				else 0.0
+			)
+			if need > 0.0 and cur + 0.001 < need:
+				FloatText.show("体力不足", pos, Color(0.95, 0.2, 0.22, 1.0))
+				return
 	FloatText.show("能量不足", pos, Color.CORAL)
 
 
@@ -557,8 +586,30 @@ func _sync_sustained_active_from_controller() -> void:
 
 func _on_character_ready(character: Node) -> void:
 	if character is Entity:
+		_unbind_stamina_listener()
 		_tracked_character = character as Entity
+		_bind_stamina_listener_for_character()
 		_sync_sustained_active_from_controller()
+
+
+func _bind_stamina_listener_for_character() -> void:
+	if _tracked_character == null or not _tracked_character.has_method("get_component"):
+		return
+	var sc: Node = _tracked_character.get_component(StaminaComponentScript)
+	if sc != null and sc.has_signal("stamina_changed") and not sc.stamina_changed.is_connected(_on_tracked_stamina_changed):
+		sc.stamina_changed.connect(_on_tracked_stamina_changed)
+
+
+func _unbind_stamina_listener() -> void:
+	if _tracked_character == null or not _tracked_character.has_method("get_component"):
+		return
+	var sc: Node = _tracked_character.get_component(StaminaComponentScript)
+	if sc != null and sc.stamina_changed.is_connected(_on_tracked_stamina_changed):
+		sc.stamina_changed.disconnect(_on_tracked_stamina_changed)
+
+
+func _on_tracked_stamina_changed(_c: float, _m: float) -> void:
+	_refresh_energy_cost_visual()
 
 
 func _on_character_energy_changed(entity: Node, current_energy: float, _max_energy: float) -> void:
@@ -575,10 +626,16 @@ func _can_afford_energy() -> bool:
 		return true
 	if _is_sustained_skill:
 		var min_need: float = 0.0
-		if ability.stats.sustained_energy_drain_per_second > 0.0:
+		if ability.stats.sustained_stamina_drain_per_second > 0.0:
+			min_need = float(ability.stats.sustained_stamina_drain_per_second)
+			var sc: Node = _tracked_character.get_component(StaminaComponentScript) if _tracked_character else null
+			var st_cur: float = sc.get_current_stamina() if sc and sc.has_method("get_current_stamina") else 0.0
+			if min_need > 0.0 and st_cur + 0.001 < min_need:
+				return false
+		elif ability.stats.sustained_energy_drain_per_second > 0.0:
 			min_need = float(ability.stats.sustained_energy_drain_per_second)
-		if min_need > 0.0 and _current_energy + 0.001 < min_need:
-			return false
+			if min_need > 0.0 and _current_energy + 0.001 < min_need:
+				return false
 	var cost: float = maxf(0.0, float(ability.stats.energy_cost))
 	if cost <= 0.0:
 		return true
@@ -655,10 +712,13 @@ func _update_tooltip_content() -> void:
 	elif _is_sustained_skill:
 		var parts: Array[String] = []
 		var dps2: float = maxf(0.0, float(ability.stats.sustained_energy_drain_per_second))
+		var st_dps2: float = maxf(0.0, float(ability.stats.sustained_stamina_drain_per_second))
 		var dpa2: float = maxf(0.0, float(ability.stats.sustained_energy_drain_per_basic_attack))
 		if energy_cost > 0.0:
 			parts.append("开启消耗 %d" % int(round(energy_cost)))
-		if dps2 > 0.0:
+		if st_dps2 > 0.0:
+			parts.append("每秒体力 %d" % int(round(st_dps2)))
+		elif dps2 > 0.0:
 			parts.append("每秒 %d" % int(round(dps2)))
 		if dpa2 > 0.0:
 			parts.append("每次普攻 %d" % int(round(dpa2)))

@@ -34,7 +34,15 @@ static func register_embedded_passive_hooks(controller: AbilityController) -> vo
 	if controller.basic_attack:
 		controller.basic_attack.register_embedded_passives(controller.entity)
 
-	for ability in [controller.slot_1, controller.slot_2, controller.slot_3, controller.slot_4, controller.slot_reload]:
+	for ability in [
+		controller.slot_1,
+		controller.slot_2,
+		controller.slot_3,
+		controller.slot_4,
+		controller.slot_reload,
+		controller.slot_interaction,
+		controller.slot_d,
+	]:
 		if ability == null or ability.stats == null:
 			continue
 		var skill_id: StringName = ability.stats.skill_id
