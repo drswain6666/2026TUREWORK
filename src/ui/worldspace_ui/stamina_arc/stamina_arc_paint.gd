@@ -29,14 +29,16 @@ static func paint(ci: CanvasItem, pixel_size: Vector2, ratio: float, s: StaminaA
 	var span: float = total_span * ratio
 	if span > 0.001:
 		var pc: int = maxi(s.fill_point_count_min, int(s.fill_point_count_scale * maxf(ratio, 0.08)))
-		ci.draw_arc(c, r, start_a, start_a + span, pc, fill_col, s.fill_line_width, true)
+		# 与背景、刻度同一中线半径；若用内圈 r 画填充，会与 r_bg 轨条横向错开。
+		ci.draw_arc(c, r_bg, start_a, start_a + span, pc, fill_col, s.fill_line_width, true)
+	var r_tick: float = r_bg
 	var tick_n: int = s.tick_line_count
 	if tick_n > 0:
 		for i in range(1, tick_n + 1):
 			var t: float = float(i) / float(tick_n + 1)
 			var ang: float = lerpf(end_a, start_a, t)
-			var inner: float = r - s.tick_inner_from_radius
-			var outer: float = r + s.tick_outer_from_radius
+			var inner: float = r_tick - s.tick_inner_from_radius
+			var outer: float = r_tick + s.tick_outer_from_radius
 			ci.draw_line(
 				c + Vector2(cos(ang), sin(ang)) * inner,
 				c + Vector2(cos(ang), sin(ang)) * outer,
