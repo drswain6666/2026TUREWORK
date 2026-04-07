@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-07T03:46:42.198352+00:00",
+  "generated_at": "2026-04-07T06:42:44.011353+00:00",
   "buffs": {
     "1001": {
       "buff_id": "1001",
@@ -826,6 +826,17 @@
                   "value": 3.0
                 }
               ]
+            }
+          }
+        },
+        {
+          "effect_order": 2,
+          "effect_type": "follow_camera_zoom_effect",
+          "enabled": true,
+          "params": {
+            "zoom_delta": {
+              "type": "float",
+              "value": "-0.35"
             }
           }
         }

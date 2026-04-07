@@ -1,9 +1,11 @@
-[gd_resource type="Resource" script_class="BuffData" format=3]
-[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1234.png" id="0_icon"]
+[gd_resource type="Resource" script_class="BuffData" format=3 uid="uid://cg4hm0u7g3phh"]
+
+[ext_resource type="Texture2D" uid="uid://bbevc0xxdvdpj" path="res://assets/icon/Separated Files/64x64/fc1234.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2"]
 [ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3"]
 [ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/modifier/stat_modifier.gd" id="4"]
+[ext_resource type="Script" uid="uid://bvn8rcam0oom1" path="res://src/framework/buffs/effects/follow_camera_zoom_effect.gd" id="5_fcze"]
 
 [sub_resource type="Resource" id="sb_m0_0"]
 script = ExtResource("4")
@@ -25,6 +27,10 @@ value = 3
 script = ExtResource("3")
 modifiers = Array[ExtResource("4")]([SubResource("sb_m0_0"), SubResource("sb_m0_1"), SubResource("sb_m0_2")])
 
+[sub_resource type="Resource" id="sb_e1"]
+script = ExtResource("5_fcze")
+zoom_delta = -0.35
+
 [resource]
 script = ExtResource("1")
 buff_id = &"1018"
@@ -33,18 +39,5 @@ description = "降低移速，提高暴击与普攻射程。"
 icon = ExtResource("0_icon")
 icon_path = "res://assets/icon/Separated Files/64x64/fc1234.png"
 duration = -1
-effects = Array[ExtResource("2")]([SubResource("sb_e0")])
-vfx_offset = Vector2(0, 0)
-buff_type = 0
-max_stacks = 1
-stack_behavior = 0
-is_dispellable = true
+effects = Array[ExtResource("2")]([SubResource("sb_e0"), SubResource("sb_e1")])
 show_float_text = false
-float_text_content = ""
-float_text_animation = ""
-float_text_color = Color(-1, -1, -1, -1)
-vfx_scene = ""
-vfx_scale = Vector2(1, 1)
-sfx_apply = ""
-sfx_remove = ""
-vfx_scene_path = ""

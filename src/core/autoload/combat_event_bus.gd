@@ -48,6 +48,10 @@ signal enemy_slain(victim: Node, killer: Node, killed_by_basic_attack: bool)
 @warning_ignore("unused_signal")
 signal combat_ui_float_text(world_position: Vector2, message: String, style_id: FloatTextStyleTypes.Id)
 
+## 跟随相机 zoom 增量（与 [Camera2D.zoom] 一致：加负值拉远）；由表现层桥接累加到本地玩家镜头。
+@warning_ignore("unused_signal")
+signal follow_camera_zoom_delta(entity_instance_id: int, delta: float)
+
 
 func emit_play_cast_ability(ability: Ability) -> void:
 	if ability == null:
@@ -127,4 +131,13 @@ func emit_combat_ui_float_text(world_position: Vector2, message: String, style_i
 	if message.is_empty():
 		return
 	combat_ui_float_text.emit(world_position, message, style_id)
+
+
+func emit_follow_camera_zoom_delta(entity_instance_id: int, delta: float) -> void:
+	if entity_instance_id == 0:
+		push_warning("[CombatEventBus] follow_camera_zoom_delta ignored: invalid instance id")
+		return
+	if delta == 0.0:
+		return
+	follow_camera_zoom_delta.emit(entity_instance_id, delta)
 

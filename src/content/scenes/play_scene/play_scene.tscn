@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://dkw1232nqab7l" path="res://src/content/scenes/play_scene/levels/level_task_manager.gd" id="25_task_manager"]
 [ext_resource type="Script" uid="uid://cuc7yc14na7qm" path="res://src/content/scenes/play_scene/levels/reach_task_zone_visuals.gd" id="26_reach_viz"]
 [ext_resource type="PackedScene" uid="uid://d2yqw3orkhukl" path="res://src/content/scenes/play_scene/map/map_root.tscn" id="99_map_root"]
+[ext_resource type="Script" path="res://src/content/scenes/play_scene/play_scene_camera_zoom_bridge.gd" id="27_cam_zoom"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y8go1"]
 size = Vector2(1214.5, 30.970139)
@@ -24,6 +25,9 @@ script = ExtResource("2_iwtdr")
 smooth_speed = 5.0
 dead_zone_half_size = Vector2(10, 10)
 use_look_ahead = true
+
+[node name="CameraZoomBridge" type="Node" parent="."]
+script = ExtResource("27_cam_zoom")
 
 [node name="Map" parent="." unique_id=1748475296 instance=ExtResource("99_map_root")]
 z_index = -100

@@ -47,6 +47,7 @@ _EFFECT_SCRIPT: dict[str, str] = {
     "cleanse_debuff_effect": "res://src/framework/buffs/effects/cleanse_debuff_effect.gd",
     "silver_bolts_effect": "res://src/framework/buffs/effects/silver_bolts_effect.gd",
     "stacked_ring_visual_effect": "res://src/framework/buffs/effects/stacked_ring_visual_effect.gd",
+    "follow_camera_zoom_effect": "res://src/framework/buffs/effects/follow_camera_zoom_effect.gd",
 }
 
 _BUFF_DATA_PATH = "res://src/framework/buffs/buff_data.gd"
@@ -384,6 +385,15 @@ def _build_effect_subresources(
                             rct = f"Color({rct})"
                         prop_lines.append(f"ring_color = {rct}")
 
+            sub_blocks.append("\n".join(prop_lines))
+        elif etype == "follow_camera_zoom_effect":
+            prop_lines: list[str] = [
+                f'[sub_resource type="Resource" id="{sub_id}"]',
+                f'script = ExtResource("{eff_script_id}")',
+            ]
+            zd = _get_param(params, "zoom_delta", 0.0)
+            if zd is not None:
+                prop_lines.append(f"zoom_delta = {_format_float_gd(float(zd))}")
             sub_blocks.append("\n".join(prop_lines))
         else:
             # duration_vfx, consume_on_hit, cleanse_debuff: 无导出字段

@@ -313,5 +313,14 @@
     "param_key": "modifiers",
     "param_type": "json",
     "param_value": "[{\"stat_type\": \"MOVE_SPEED\", \"layer\": \"PERCENT_ADD\", \"value\": -0.15}, {\"stat_type\": \"CRIT_RATE\", \"layer\": \"FLAT_ADD\", \"value\": 0.12}, {\"stat_type\": \"ATTACK_RANGE_POINTS\", \"layer\": \"FLAT_ADD\", \"value\": 3.0}]"
+  },
+  {
+    "buff_id": "1018",
+    "effect_order": 2,
+    "effect_type": "follow_camera_zoom_effect",
+    "enabled": true,
+    "param_key": "zoom_delta",
+    "param_type": "float",
+    "param_value": "-0.35"
   }
 ]

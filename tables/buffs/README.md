@@ -54,6 +54,7 @@
 | `cleanse_debuff_effect` | 驱散可驱散 DEBUFF（一般无参） |
 | `consume_on_hit_effect` | 命中消耗层数等 |
 | `duration_vfx_effect` / `weapon_glow_effect` / `trail_effect` | 表现类 |
+| `follow_camera_zoom_effect` | 本地玩家跟随相机缩放（经总线）；`zoom_delta`（float），**加在场景基础 zoom 上**；**负值拉远**、正值拉近（与 `Camera2D.zoom` 一致） |
 
 具体 `param_key` 以各效果脚本的导出字段为准，可参考 `resources/stats/buffs/*.tres` 或导表回写结果。
 

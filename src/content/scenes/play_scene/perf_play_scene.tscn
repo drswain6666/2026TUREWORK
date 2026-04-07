@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://ourg48q38a82" path="res://src/content/scenes/play_scene/levels/spawn_points_preview.gd" id="6_spawn_preview"]
 [ext_resource type="PackedScene" uid="uid://nvj664kywky8" path="res://src/content/scenes/play_scene/map/map_perf_complex.tscn" id="7_map_perf"]
 [ext_resource type="Script" uid="uid://denemyperf01" path="res://src/content/scenes/play_scene/enemy_perf_harness.gd" id="8_harness"]
+[ext_resource type="Script" path="res://src/content/scenes/play_scene/play_scene_camera_zoom_bridge.gd" id="9_cam_zoom"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bounds"]
 size = Vector2(1214.5, 30.970139)
@@ -20,6 +21,9 @@ zoom = Vector2(3, 3)
 script = ExtResource("2_iwtdr")
 smooth_speed = 10.0
 use_look_ahead = false
+
+[node name="CameraZoomBridge" type="Node" parent="."]
+script = ExtResource("9_cam_zoom")
 
 [node name="Map" parent="." unique_id=761617882 instance=ExtResource("7_map_perf")]
 z_index = -100
