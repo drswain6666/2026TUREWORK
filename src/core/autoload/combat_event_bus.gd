@@ -44,9 +44,9 @@ signal entity_deselected()
 @warning_ignore("unused_signal")
 signal enemy_slain(victim: Node, killer: Node, killed_by_basic_attack: bool)
 
-## 战斗内通用飘字（如弹匣道具备弹变化）；由 [BattleHUD] 订阅并调用 [FloatText]。
+## 战斗内通用飘字（如弹匣道具备弹变化）；由 [BattleHUD] 订阅并调用 [FloatText.show_with_style]。
 @warning_ignore("unused_signal")
-signal combat_ui_float_text(world_position: Vector2, message: String, color: Color)
+signal combat_ui_float_text(world_position: Vector2, message: String, style_id: FloatTextStyleTypes.Id)
 
 
 func emit_play_cast_ability(ability: Ability) -> void:
@@ -123,8 +123,8 @@ func emit_enemy_slain(victim: Node, killer: Node, killed_by_basic_attack: bool) 
 	enemy_slain.emit(victim, killer, killed_by_basic_attack)
 
 
-func emit_combat_ui_float_text(world_position: Vector2, message: String, color: Color) -> void:
+func emit_combat_ui_float_text(world_position: Vector2, message: String, style_id: FloatTextStyleTypes.Id) -> void:
 	if message.is_empty():
 		return
-	combat_ui_float_text.emit(world_position, message, color)
+	combat_ui_float_text.emit(world_position, message, style_id)
 

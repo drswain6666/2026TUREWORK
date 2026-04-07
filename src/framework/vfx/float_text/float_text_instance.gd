@@ -28,6 +28,12 @@ func _ready() -> void:
 		animation_player.animation_finished.connect(_on_animation_finished)
 
 
+## 由 [FloatText] 在 [method Node.add_child] 之后 [code]call_deferred[/code] 调用，确保本节点与子节点已 [code]_ready[/code] 后再 [method setup]/[method play]。
+func begin_float_show(text: String, animation: String) -> void:
+	setup(text)
+	play(animation)
+
+
 func _apply_ammo_tip_label_settings(requested_font_size: int, outline_color: Color) -> void:
 	var ls: LabelSettings = _AMMO_TIP_LABEL_SETTINGS.duplicate(true) as LabelSettings
 	if requested_font_size > 0:

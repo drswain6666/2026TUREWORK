@@ -69,9 +69,9 @@ const UE_NORMAL: float = 0.12
 const UE_SLOW: float = 0.18
 const NEXT_WAVE_HOVER_SCALE: Vector2 = Vector2(1.04, 1.04)
 const NEXT_WAVE_PRESSED_SCALE: Vector2 = Vector2(0.97, 0.97)
-## 无 [member exp_text_label] 时经验飘字回退到角色头顶偏移
+## 经验飘字相对实体 [member Node2D.global_position] 的垂直偏移（锚在角色身上，与重构前一致）
 const EXP_FLOAT_OFFSET_Y: float = 0.0
-## 无 [member level_inline_label] 时升级飘字回退到角色头顶偏移
+## 升级飘字相对实体 [member Node2D.global_position] 的垂直偏移（锚在角色身上，与重构前一致）
 const LEVEL_UP_FLOAT_OFFSET_Y: float = -50.0
 const UI_CLICK_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_click.tres")
 const UI_HOVER_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_hover.tres")
@@ -549,11 +549,19 @@ func _on_progression_initialized(entity: Node, current_level: int, _max_level: i
 
 
 func _on_experience_changed(entity: Node, current_exp: int, required_exp: int, fill_ratio: float) -> void:
-	if not _is_character_entity(entity):
+	# 与 [_on_level_up] 一致：主控实体可能尚未加入「character」组，仅用组判断会静默丢弃整条经验更新（含飘字）。
+	var in_char_group: bool = _is_character_entity(entity)
+	var tracked_match: bool = _tracked_character != null and entity == _tracked_character
+	var accept_exp: bool = in_char_group or tracked_match
+	if not accept_exp:
 		return
 	var gained_exp: int = maxi(0, current_exp - _current_exp)
 	if gained_exp > 0:
-		FloatText.show_experience_gain_text(gained_exp, _get_exp_float_text_spawn_pos())
+		var exp_spawn: Vector2 = _float_text_spawn_over_entity(entity, EXP_FLOAT_OFFSET_Y)
+		var has_anchor: bool = _has_float_text_world_anchor(entity)
+		# 勿用 [code]spawn != Vector2.ZERO[/code]：角色在世界原点且偏移为 0 时合法，会被误跳过。
+		if has_anchor:
+			FloatText.show_experience_gain_text(gained_exp, exp_spawn, false)
 	_current_exp = maxi(0, current_exp)
 	_required_exp = maxi(0, required_exp)
 	_refresh_exp_text()
@@ -561,11 +569,19 @@ func _on_experience_changed(entity: Node, current_exp: int, required_exp: int, f
 
 
 func _on_level_up(entity: Node, _old_level: int, new_level: int) -> void:
-	if not _is_character_entity(entity):
+	if entity == null:
+		return
+	# 与分组双重校验：避免仅依赖「character」组时，主控实体未入组或引用不一致导致静默 return、飘字永远不播。
+	var accept: bool = _is_character_entity(entity)
+	if _tracked_character != null:
+		accept = accept or (entity == _tracked_character)
+	if not accept:
 		return
 	_current_level = maxi(1, new_level)
 	_refresh_exp_text()
-	FloatText.show_level_up_text(_current_level, _get_level_up_float_text_spawn_pos())
+	var spawn_pos: Vector2 = _float_text_spawn_over_entity(entity, LEVEL_UP_FLOAT_OFFSET_Y)
+	if _has_float_text_world_anchor(entity):
+		FloatText.show_level_up_text(_current_level, spawn_pos, false)
 
 
 func _refresh_exp_text() -> void:
@@ -590,29 +606,18 @@ func _is_character_entity(entity: Node) -> bool:
 	return entity != null and entity.is_in_group("character")
 
 
-func _get_exp_float_text_spawn_pos() -> Vector2:
-	if exp_text_label != null and exp_text_label.is_inside_tree():
-		return _float_text_spawn_from_ui_control(exp_text_label)
-	if _tracked_character != null and _tracked_character is Node2D:
-		return (_tracked_character as Node2D).global_position + Vector2(0.0, EXP_FLOAT_OFFSET_Y)
+## 是否存在可用于世界坐标飘字的 [Node2D]（事件实体或已跟踪主控）；与 [method _float_text_spawn_over_entity] 的回落一致。
+func _has_float_text_world_anchor(entity: Node) -> bool:
+	return entity is Node2D or (_tracked_character is Node2D)
+
+
+## 经验/升级飘字：锚在**实体世界坐标**（与重构前使用角色头顶回退路径一致），经 [FloatText._world_to_screen] 转到屏幕；[param offset_y] 沿用 [constant EXP_FLOAT_OFFSET_Y] / [constant LEVEL_UP_FLOAT_OFFSET_Y]。
+func _float_text_spawn_over_entity(target: Node, offset_y: float) -> Vector2:
+	if target is Node2D:
+		return (target as Node2D).global_position + Vector2(0.0, offset_y)
+	if _tracked_character is Node2D:
+		return (_tracked_character as Node2D).global_position + Vector2(0.0, offset_y)
 	return Vector2.ZERO
-
-
-func _get_level_up_float_text_spawn_pos() -> Vector2:
-	if level_inline_label != null and level_inline_label.is_inside_tree():
-		return _float_text_spawn_from_ui_control(level_inline_label)
-	if _tracked_character != null and _tracked_character is Node2D:
-		return (_tracked_character as Node2D).global_position + Vector2(0.0, LEVEL_UP_FLOAT_OFFSET_Y)
-	return Vector2.ZERO
-
-
-## [FloatText] 内部会对 spawn 做 [method Viewport.get_canvas_transform]；UI 控件中心在视口空间，需逆变换后再传入。
-func _float_text_spawn_from_ui_control(ctrl: Control) -> Vector2:
-	var center: Vector2 = ctrl.get_global_rect().get_center()
-	var vp: Viewport = get_viewport()
-	if vp == null:
-		return center
-	return vp.get_canvas_transform().affine_inverse() * center
 
 
 func _on_character_ready(character: Node) -> void:
@@ -664,27 +669,27 @@ func _on_cast_failed(reason: int, _ability: Ability, hint: int) -> void:
 					msg = "请选择方向"
 				_:
 					msg = "无法施放"
-			FloatText.show(msg, pos, Color.YELLOW)
+			FloatText.show_with_style(FloatTextStyleTypes.Id.CAST_FAIL_NO_TARGET, msg, pos)
 		AbilityController.CastFailReason.TARGET_OUT_OF_RANGE:
-			FloatText.show("目标超出范围", pos, Color.ORANGE)
+			FloatText.show_with_style(FloatTextStyleTypes.Id.CAST_FAIL_OUT_OF_RANGE, "目标超出范围", pos)
 		AbilityController.CastFailReason.ENERGY_NOT_ENOUGH:
-			FloatText.show("能量不足", pos, Color.CORAL)
+			FloatText.show_with_style(FloatTextStyleTypes.Id.CAST_FAIL_ENERGY, "能量不足", pos)
 		AbilityController.CastFailReason.STAMINA_NOT_ENOUGH:
-			FloatText.show("体力不足", pos, Color(0.95, 0.2, 0.22, 1.0))
+			FloatText.show_with_style(FloatTextStyleTypes.Id.CAST_FAIL_STAMINA, "体力不足", pos)
 		AbilityController.CastFailReason.COOLDOWN:
-			FloatText.show("技能冷却中", pos, Color.WHITE)
+			FloatText.show_with_style(FloatTextStyleTypes.Id.CAST_FAIL_COOLDOWN, "技能冷却中", pos)
 		AbilityController.CastFailReason.SKILL_NOT_ACTIVATED:
-			FloatText.show("技能未激活", pos, Color.LIGHT_YELLOW)
+			FloatText.show_with_style(FloatTextStyleTypes.Id.CAST_FAIL_SKILL_NOT_ACTIVATED, "技能未激活", pos)
 		AbilityController.CastFailReason.NO_AMMO:
-			FloatText.show_danger_tip("子弹不足", pos)
+			FloatText.show_with_style(FloatTextStyleTypes.Id.CAST_FAIL_NO_AMMO, "子弹不足", pos)
 		AbilityController.CastFailReason.NO_RESERVE_AMMO:
-			FloatText.show_danger_tip("备弹不足", pos)
+			FloatText.show_with_style(FloatTextStyleTypes.Id.CAST_FAIL_NO_RESERVE_AMMO, "备弹不足", pos)
 		AbilityController.CastFailReason.RELOADING:
-			FloatText.show("换子弹中", pos, Color.WHITE)
+			FloatText.show_with_style(FloatTextStyleTypes.Id.CAST_FAIL_RELOADING, "换子弹中", pos)
 
 
-func _on_combat_ui_float_text(world_position: Vector2, message: String, color: Color) -> void:
-	FloatText.show(message, world_position, color)
+func _on_combat_ui_float_text(world_position: Vector2, message: String, style_id: FloatTextStyleTypes.Id) -> void:
+	FloatText.show_with_style(style_id, message, world_position)
 
 
 func _on_skill_points_changed(entity: Node, available_points: int) -> void:

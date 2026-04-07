@@ -18,11 +18,7 @@ func resolve_item_display_name(item_id: StringName) -> String:
 
 
 func show_inventory_full_at(world_position: Vector2) -> void:
-	FloatText.show(
-		"当前物品栏已满",
-		world_position,
-		Color(1.0, 0.35, 0.35, 1.0),
-	)
+	FloatText.show_with_style(FloatTextStyleTypes.Id.INVENTORY_FULL, "当前物品栏已满", world_position)
 
 
 func show_item_obtained(display_name: String, picked_count: int, world_position: Vector2) -> void:

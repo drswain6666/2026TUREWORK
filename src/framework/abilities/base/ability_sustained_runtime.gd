@@ -26,7 +26,7 @@ static func _emit_sustained_toggle_float_text(entity: Node, ability: Ability, op
 	var vis: Node = caster2d.get_node_or_null("Visual")
 	if vis is Node2D:
 		float_pos = (vis as Node2D).global_position + Vector2(0.0, -10.0)
-	CombatEventBus.emit_combat_ui_float_text(float_pos, msg, Color.WHITE)
+	CombatEventBus.emit_combat_ui_float_text(float_pos, msg, FloatTextStyleTypes.Id.COMBAT_UI_NEUTRAL)
 
 
 static func is_sustained_skill(controller: AbilityController, ability: Ability) -> bool:

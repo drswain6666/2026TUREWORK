@@ -171,12 +171,12 @@ func try_use_slot(slot_index: int) -> bool:
 				var pos: Vector2 = Vector2.ZERO
 				if owner_entity is Node2D:
 					pos = (owner_entity as Node2D).global_position
-				CombatEventBus.emit_combat_ui_float_text(pos, "备弹+%d" % added, Color(0.45, 1.0, 0.55))
+				CombatEventBus.emit_combat_ui_float_text(pos, "备弹+%d" % added, FloatTextStyleTypes.Id.AMMO_RESERVE_ADD)
 			else:
 				var pos2: Vector2 = Vector2.ZERO
 				if owner_entity is Node2D:
 					pos2 = (owner_entity as Node2D).global_position
-				CombatEventBus.emit_combat_ui_float_text(pos2, "备弹已满", Color.CORAL)
+				CombatEventBus.emit_combat_ui_float_text(pos2, "备弹已满", FloatTextStyleTypes.Id.AMMO_RESERVE_FULL)
 				return false
 		_:
 			return false

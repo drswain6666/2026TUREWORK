@@ -43,4 +43,4 @@ func _emit_reload_float_text(caster: Node, message: String) -> void:
 	var vis: Node = caster2d.get_node_or_null("Visual")
 	if vis is Node2D:
 		float_pos = (vis as Node2D).global_position + Vector2(0.0, -10.0)
-	CombatEventBus.emit_combat_ui_float_text(float_pos, message, Color.WHITE)
+	CombatEventBus.emit_combat_ui_float_text(float_pos, message, FloatTextStyleTypes.Id.COMBAT_UI_NEUTRAL)

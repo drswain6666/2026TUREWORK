@@ -475,7 +475,7 @@ func _show_cooldown_block_hint() -> void:
 	if not _tracked_character or not (_tracked_character is Node2D):
 		return
 	var pos: Vector2 = (_tracked_character as Node2D).global_position
-	FloatText.show("技能冷却中", pos, Color.WHITE)
+	FloatText.show_with_style(FloatTextStyleTypes.Id.CAST_FAIL_COOLDOWN, "技能冷却中", pos)
 
 
 func _show_resource_block_hint() -> void:
@@ -492,9 +492,9 @@ func _show_resource_block_hint() -> void:
 				else 0.0
 			)
 			if need > 0.0 and cur + 0.001 < need:
-				FloatText.show("体力不足", pos, Color(0.95, 0.2, 0.22, 1.0))
+				FloatText.show_with_style(FloatTextStyleTypes.Id.CAST_FAIL_STAMINA, "体力不足", pos)
 				return
-	FloatText.show("能量不足", pos, Color.CORAL)
+	FloatText.show_with_style(FloatTextStyleTypes.Id.CAST_FAIL_ENERGY, "能量不足", pos)
 
 
 func _on_upgrade_button_pressed() -> void:
