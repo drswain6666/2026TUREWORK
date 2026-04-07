@@ -48,8 +48,8 @@
 [ext_resource type="Resource" uid="uid://cjr52aq0sfjqs" path="res://resources/audio/configs/footstep_default.tres" id="48_footstep"]
 [ext_resource type="PackedScene" path="res://src/framework/abilities/instances/player/reload_ability.tscn" id="50_reload_skill"]
 [ext_resource type="PackedScene" path="res://src/content/shared/abilities/universal_stance.tscn" id="51_universal_stance"]
-[ext_resource type="PackedScene" path="res://src/content/heroes/xiaopao/abilities/xiaopao_crouch.tscn" id="53_xiaopao_crouch"]
 [ext_resource type="Script" uid="uid://dhkjyy8fljf01" path="res://src/framework/components/overhead_stamina_arc_component.gd" id="52_stamina_arc_comp"]
+[ext_resource type="PackedScene" path="res://src/content/heroes/xiaopao/abilities/xiaopao_crouch.tscn" id="53_xiaopao_crouch"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_roy55"]
 
@@ -196,7 +196,7 @@ slot_d = NodePath("XiaopaoCrouch")
 
 [node name="UniversalStance" parent="Components/AbilityController" unique_id=142465126 instance=ExtResource("51_universal_stance")]
 
-[node name="XiaopaoCrouch" parent="Components/AbilityController" instance=ExtResource("53_xiaopao_crouch")]
+[node name="XiaopaoCrouch" parent="Components/AbilityController" unique_id=1173074913 instance=ExtResource("53_xiaopao_crouch")]
 
 [node name="Hurtbox" type="Area2D" parent="Components" unique_id=1982641597]
 collision_layer = 2
@@ -225,8 +225,13 @@ script = ExtResource("52_stamina_arc_comp")
 editor_preview_fill = 0.5
 arc_offset = Vector2(-15, 0)
 arc_center_x = 100.0
+arc_start_angle_deg = 112.0
+arc_end_angle_deg = 248.0
 arc_radius_scale = 3.5
 arc_angle_span_scale = 0.25
+tick_inner_from_radius = 3.0
+tick_outer_from_radius = 3.0
+tick_width = 2.0
 
 [node name="PhysicsCollision" type="CollisionShape2D" parent="." unique_id=16522610]
 position = Vector2(0, 7)
