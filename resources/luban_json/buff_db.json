@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-07T06:42:44.011353+00:00",
+  "generated_at": "2026-04-08T06:25:03.105264+00:00",
   "buffs": {
     "1001": {
       "buff_id": "1001",
@@ -709,7 +709,7 @@
                 {
                   "stat_type": "MOVE_SPEED",
                   "layer": "PERCENT_ADD",
-                  "value": -0.12
+                  "value": -0.8
                 }
               ]
             }
@@ -761,7 +761,7 @@
                 {
                   "stat_type": "MOVE_SPEED",
                   "layer": "PERCENT_ADD",
-                  "value": 0.5
+                  "value": 0.6
                 }
               ]
             }

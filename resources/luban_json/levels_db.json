@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-07T03:46:38.329739+00:00",
+  "generated_at": "2026-04-08T06:25:04.576481+00:00",
   "levels": {
     "50001": {
       "level_id": 50001,
@@ -18,7 +18,7 @@
       "global_safe_zone_radius": 110,
       "global_face_adjust_range": 160,
       "global_spawn_timeout_seconds": 0.06,
-      "spawn_interval_seconds": 2,
+      "spawn_interval_seconds": 30,
       "auto_complete_after_seconds": 0
     },
     "50002": {
@@ -112,7 +112,7 @@
       "corruption_min": 0,
       "corruption_max": 1000000000.0,
       "pool_id": 61103,
-      "draw_count": 2
+      "draw_count": 10
     },
     {
       "level_id": 50001,
