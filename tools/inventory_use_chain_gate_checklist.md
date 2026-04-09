@@ -34,3 +34,11 @@
   - `InventoryGateway -> InventoryIntent.discard_slot -> InventoryArbiter -> InventoryCommand.discard_slot -> InventoryCommandExecutor`
   - `InventoryRuntime.discard_slot`
 - Verify world drop event is emitted and no direct UI->Runtime discard call exists.
+
+## Scenario F: Add Item Request Path
+- Trigger item pickup or task reward item grant.
+- Expect request path:
+  - `StandardWorldItemPickupPort / LevelTaskManager -> InventoryGateway.request_add_item`
+  - `InventoryIntent.add_item -> InventoryArbiter -> InventoryCommand.add_item -> InventoryCommandExecutor`
+  - `InventoryRuntime.add_item`
+- Verify return value carries `left_count` semantics and no non-debug direct writer bypasses gateway.

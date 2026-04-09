@@ -7,8 +7,13 @@ const InventoryRejectReasonScript = preload("res://src/core/inventory/inventory_
 
 
 static func execute(command: Variant) -> bool:
+	var result: Dictionary = execute_with_result(command)
+	return bool(result.get("ok", false))
+
+
+static func execute_with_result(command: Variant) -> Dictionary:
 	if command == null:
-		return false
+		return {"ok": false}
 	match command.type:
 		InventoryCommandScript.Type.USE_SLOT:
 			var ok: bool = InventoryRuntimeScript.try_use_slot(command.slot_index)
@@ -18,7 +23,7 @@ static func execute(command: Variant) -> bool:
 					InventoryRejectReasonScript.RequestKind.USE_SLOT,
 					command.slot_index
 				)
-			return ok
+			return {"ok": ok}
 		InventoryCommandScript.Type.MOVE_SLOT:
 			var move_ok: bool = InventoryRuntimeScript.try_merge_or_move(command.from_slot, command.to_slot)
 			if not move_ok:
@@ -27,7 +32,7 @@ static func execute(command: Variant) -> bool:
 					InventoryRejectReasonScript.RequestKind.MOVE_SLOT,
 					command.from_slot
 				)
-			return move_ok
+			return {"ok": move_ok}
 		InventoryCommandScript.Type.DISCARD_SLOT:
 			var discard_ok: bool = InventoryRuntimeScript.discard_slot(command.slot_index, command.world_position)
 			if not discard_ok:
@@ -36,6 +41,21 @@ static func execute(command: Variant) -> bool:
 					InventoryRejectReasonScript.RequestKind.DISCARD_SLOT,
 					command.slot_index
 				)
-			return discard_ok
+			return {"ok": discard_ok}
+		InventoryCommandScript.Type.ADD_ITEM:
+			var left_count: int = InventoryRuntimeScript.add_item(command.item_id, command.count)
+			var added_count: int = command.count - left_count
+			var add_ok: bool = added_count > 0
+			if not add_ok:
+				InventoryEventBus.emit_inventory_request_rejected(
+					InventoryRejectReasonScript.Type.ADD_FAILED,
+					InventoryRejectReasonScript.RequestKind.ADD_ITEM,
+					-1
+				)
+			return {
+				"ok": add_ok,
+				"left_count": left_count,
+				"added_count": added_count,
+			}
 		_:
-			return false
+			return {"ok": false}

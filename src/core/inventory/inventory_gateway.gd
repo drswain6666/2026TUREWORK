@@ -38,7 +38,17 @@ func _on_player_item_discard_requested(slot_index: int, world_position: Vector2)
 	_submit_intent(InventoryIntentScript.discard_slot(slot_index, world_position))
 
 
+func request_add_item(item_id: StringName, count: int) -> int:
+	var intent = InventoryIntentScript.add_item(item_id, count)
+	var result: Dictionary = _submit_intent_with_result(intent)
+	return int(result.get("left_count", count))
+
+
 func _submit_intent(intent: Variant) -> void:
+	_submit_intent_with_result(intent)
+
+
+func _submit_intent_with_result(intent: Variant) -> Dictionary:
 	var result: Dictionary = InventoryArbiterScript.arbitrate(intent)
 	if not bool(result.get("ok", false)):
 		var request_kind: int = _request_kind_for_intent(intent)
@@ -48,9 +58,12 @@ func _submit_intent(intent: Variant) -> void:
 			request_kind,
 			slot_for_reject
 		)
-		return
+		return {
+			"ok": false,
+			"left_count": int(intent.count) if intent != null and int(intent.kind) == InventoryIntentScript.Kind.ADD_ITEM else 0,
+		}
 	var command: Variant = result.get("command")
-	InventoryCommandExecutorScript.execute(command)
+	return InventoryCommandExecutorScript.execute_with_result(command)
 
 
 func _request_kind_for_intent(intent: Variant) -> int:
@@ -63,6 +76,8 @@ func _request_kind_for_intent(intent: Variant) -> int:
 			return InventoryRejectReasonScript.RequestKind.MOVE_SLOT
 		InventoryIntentScript.Kind.DISCARD_SLOT:
 			return InventoryRejectReasonScript.RequestKind.DISCARD_SLOT
+		InventoryIntentScript.Kind.ADD_ITEM:
+			return InventoryRejectReasonScript.RequestKind.ADD_ITEM
 		_:
 			return InventoryRejectReasonScript.RequestKind.NONE
 

@@ -34,7 +34,7 @@ Assert-Contains -Path $eventBus -Pattern "signal player_item_pickup_requested(" 
 Assert-Contains -Path $worldItems -Pattern "InventoryEventBus.player_item_pickup_requested.connect(_on_player_item_pickup_requested)" -Message "World item runtime subscribes pickup request"
 Assert-Contains -Path $worldItems -Pattern "_pickup_port.call(" -Message "World item runtime uses pickup port for inventory write"
 Assert-Contains -Path $pickupPort -Pattern "func try_add_item(" -Message "Pickup port exposes add-item boundary"
-Assert-Contains -Path $standardPort -Pattern "return InventoryRuntimeScript.add_item(item_id, count)" -Message "Standard pickup port routes through inventory runtime"
+Assert-Contains -Path $standardPort -Pattern "return InventoryGateway.request_add_item(item_id, count)" -Message "Standard pickup port routes through inventory gateway"
 Assert-Contains -Path $inventoryRt -Pattern "InventoryEventBus.emit_player_item_dropped(" -Message "Inventory runtime emits drop event instead of direct spawn"
 Assert-Contains -Path $checklist -Pattern "Scenario A: Right-Click Pickup Request" -Message "Pickup behavior checklist exists"
 

@@ -42,6 +42,10 @@ static func arbitrate(intent: Variant) -> Dictionary:
 			if discard_item_id.is_empty():
 				return _reject(InventoryRejectReasonScript.Type.EMPTY_SLOT)
 			return _ok(InventoryCommandScript.discard_slot(intent.slot_index, intent.world_position))
+		InventoryIntentScript.Kind.ADD_ITEM:
+			if intent.item_id.is_empty() or intent.count <= 0:
+				return _reject(InventoryRejectReasonScript.Type.ADD_FAILED)
+			return _ok(InventoryCommandScript.add_item(intent.item_id, intent.count))
 		_:
 			return _reject(InventoryRejectReasonScript.Type.NONE)
 

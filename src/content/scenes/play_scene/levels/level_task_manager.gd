@@ -8,7 +8,6 @@ signal task_guide_markers_changed(markers: Array, edge_padding: float)
 ## 到达类任务：地图上范围圈与圈内倒计时的表现数据（仅当前为到达任务且运行时每帧更新；否则发空数组）。
 signal reach_zone_visuals_updated(zones: Array)
 
-const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime.gd")
 
 const TASK_DB_PATH: String = "res://resources/luban_json/tasks_db.json"
 const _REACH_ZONE_PREVIEW_SCENE: PackedScene = preload(
@@ -619,7 +618,7 @@ func _grant_task_reward() -> void:
 					actor.call("add_experience", exp_amount)
 		"ITEM":
 			if reward_value_1 != "":
-				InventoryRuntimeScript.add_item(StringName(reward_value_1), maxi(1, reward_value_2))
+				InventoryGateway.request_add_item(StringName(reward_value_1), maxi(1, reward_value_2))
 		"PROGRESS":
 			var delta: float = float(reward_value_2)
 			if absf(delta) <= 0.0001:

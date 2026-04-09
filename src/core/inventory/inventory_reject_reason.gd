@@ -9,6 +9,7 @@ enum Type {
 	USE_FAILED = 4,
 	MOVE_FAILED = 5,
 	DISCARD_FAILED = 6,
+	ADD_FAILED = 7,
 }
 
 enum RequestKind {
@@ -16,4 +17,5 @@ enum RequestKind {
 	USE_SLOT = 1,
 	MOVE_SLOT = 2,
 	DISCARD_SLOT = 3,
+	ADD_ITEM = 4,
 }
