@@ -1,9 +1,11 @@
 ## Progression request gateway:
-## owns request bus subscription and routes to progression runtimes.
+## Input -> Intent -> Arbiter -> Command -> Executor
 extends Node
 
 const ProgressionRejectReasonScript = preload("res://src/core/progression/progression_reject_reason.gd")
-const AttributeProgressionRuntimeScript = preload("res://src/framework/stats/attribute/attribute_progression_runtime.gd")
+const ProgressionIntentScript = preload("res://src/core/progression/progression_intent.gd")
+const ProgressionArbiterScript = preload("res://src/core/progression/progression_arbiter.gd")
+const ProgressionCommandExecutorScript = preload("res://src/core/progression/progression_command_executor.gd")
 
 
 func _ready() -> void:
@@ -11,6 +13,8 @@ func _ready() -> void:
 		ProgressionEventBus.request_upgrade_skill.connect(_on_request_upgrade_skill)
 	if not ProgressionEventBus.request_attribute_select.is_connected(_on_request_attribute_select):
 		ProgressionEventBus.request_attribute_select.connect(_on_request_attribute_select)
+	if not ProgressionEventBus.request_attribute_apply.is_connected(_on_request_attribute_apply):
+		ProgressionEventBus.request_attribute_apply.connect(_on_request_attribute_apply)
 
 
 func _exit_tree() -> void:
@@ -18,42 +22,53 @@ func _exit_tree() -> void:
 		ProgressionEventBus.request_upgrade_skill.disconnect(_on_request_upgrade_skill)
 	if ProgressionEventBus.request_attribute_select.is_connected(_on_request_attribute_select):
 		ProgressionEventBus.request_attribute_select.disconnect(_on_request_attribute_select)
+	if ProgressionEventBus.request_attribute_apply.is_connected(_on_request_attribute_apply):
+		ProgressionEventBus.request_attribute_apply.disconnect(_on_request_attribute_apply)
 
 
 func _on_request_upgrade_skill(target_entity: Node, skill_id: StringName) -> void:
-	var ent: Entity = _resolve_character_entity(target_entity)
-	if ent == null:
-		_emit_invalid_entity_reject(target_entity, ProgressionRejectReasonScript.RequestKind.SKILL_UPGRADE, skill_id)
-		return
-	ent.try_upgrade_skill(skill_id)
+	var actor_id: int = 0
+	if target_entity != null and is_instance_valid(target_entity):
+		actor_id = target_entity.get_instance_id()
+	_submit_intent(ProgressionIntentScript.upgrade_skill(actor_id, skill_id))
 
 
 func _on_request_attribute_select(target_entity: Node) -> void:
-	var ent: Entity = _resolve_character_entity(target_entity)
-	if ent == null:
-		_emit_invalid_entity_reject(target_entity, ProgressionRejectReasonScript.RequestKind.ATTRIBUTE_SELECT_OPEN)
-		return
-	AttributeProgressionRuntimeScript.try_open_attribute_select(ent)
-
-
-func _resolve_character_entity(target_entity: Node) -> Entity:
-	if target_entity == null:
-		return null
-	if not (target_entity is Entity):
-		return null
-	var ent: Entity = target_entity as Entity
-	if not ent.is_in_group("character"):
-		return null
-	return ent
-
-
-func _emit_invalid_entity_reject(target_entity: Node, request_kind: int, payload_key: StringName = &"") -> void:
-	var instance_id: int = 0
+	var actor_id: int = 0
 	if target_entity != null and is_instance_valid(target_entity):
-		instance_id = target_entity.get_instance_id()
-	ProgressionEventBus.emit_progression_request_rejected(
-		instance_id,
-		ProgressionRejectReasonScript.Type.INVALID_ENTITY,
-		request_kind,
-		payload_key
-	)
+		actor_id = target_entity.get_instance_id()
+	_submit_intent(ProgressionIntentScript.open_attribute_select(actor_id))
+
+
+func _on_request_attribute_apply(target_entity: Node, option: Variant) -> void:
+	var actor_id: int = 0
+	if target_entity != null and is_instance_valid(target_entity):
+		actor_id = target_entity.get_instance_id()
+	_submit_intent(ProgressionIntentScript.apply_attribute_option(actor_id, option))
+
+
+func _submit_intent(intent: Variant) -> void:
+	var result: Dictionary = ProgressionArbiterScript.arbitrate(intent)
+	if not bool(result.get("ok", false)):
+		ProgressionEventBus.emit_progression_request_rejected(
+			intent.actor_id,
+			int(result.get("reason", ProgressionRejectReasonScript.Type.INVALID_ENTITY)),
+			_map_request_kind(intent.kind),
+			intent.skill_id
+		)
+		return
+	var ent: Entity = result.get("entity") as Entity
+	var command: Variant = result.get("command")
+	ProgressionCommandExecutorScript.execute(ent, command)
+
+
+func _map_request_kind(intent_kind: int) -> int:
+	match intent_kind:
+		ProgressionIntentScript.Kind.UPGRADE_SKILL:
+			return ProgressionRejectReasonScript.RequestKind.SKILL_UPGRADE
+		ProgressionIntentScript.Kind.OPEN_ATTRIBUTE_SELECT:
+			return ProgressionRejectReasonScript.RequestKind.ATTRIBUTE_SELECT_OPEN
+		ProgressionIntentScript.Kind.APPLY_ATTRIBUTE_OPTION:
+			return ProgressionRejectReasonScript.RequestKind.ATTRIBUTE_SELECT_APPLY
+		_:
+			return ProgressionRejectReasonScript.RequestKind.NONE

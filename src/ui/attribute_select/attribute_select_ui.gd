@@ -3,13 +3,13 @@ class_name AttributeSelectUI
 extends CanvasLayer
 
 const OptionCardScene: PackedScene = preload("res://src/ui/attribute_select/attribute_option_card.tscn")
-const _OPTION_SCRIPT: Script = preload("res://src/framework/stats/attribute/attribute_option.gd")
-const _AttrProg = preload("res://src/framework/stats/attribute/attribute_progression_runtime.gd")
+const OptionScript: Script = preload("res://src/framework/stats/attribute/attribute_option.gd")
 
 @export var dimmer: ColorRect
 @export var card_container: HBoxContainer
 
 var _pending_entity: Entity = null
+var _pending_option: Variant = null
 
 
 func _ready() -> void:
@@ -17,20 +17,25 @@ func _ready() -> void:
 	visible = false
 	if not ProgressionEventBus.attribute_select_requested.is_connected(_on_attribute_select_requested):
 		ProgressionEventBus.attribute_select_requested.connect(_on_attribute_select_requested)
+	if not ProgressionEventBus.attribute_selected.is_connected(_on_attribute_selected):
+		ProgressionEventBus.attribute_selected.connect(_on_attribute_selected)
 
 
 func _exit_tree() -> void:
 	if ProgressionEventBus.attribute_select_requested.is_connected(_on_attribute_select_requested):
 		ProgressionEventBus.attribute_select_requested.disconnect(_on_attribute_select_requested)
+	if ProgressionEventBus.attribute_selected.is_connected(_on_attribute_selected):
+		ProgressionEventBus.attribute_selected.disconnect(_on_attribute_selected)
 
 
 func _on_attribute_select_requested(entity: Node, options: Array) -> void:
 	if entity == null or not (entity is Entity):
 		return
 	_pending_entity = entity as Entity
+	_pending_option = null
 	_clear_cards()
 	for item in options:
-		if item is RefCounted and (item as RefCounted).get_script() == _OPTION_SCRIPT:
+		if item is RefCounted and (item as RefCounted).get_script() == OptionScript:
 			var card: Node = OptionCardScene.instantiate()
 			card_container.add_child(card)
 			if card.has_method("setup"):
@@ -54,11 +59,19 @@ func _on_option_chosen(option: Variant) -> void:
 	if _pending_entity == null:
 		_close()
 		return
-	if not (option is RefCounted and (option as RefCounted).get_script() == _OPTION_SCRIPT):
-		push_warning("[AttributeSelectUI] 选项类型不匹配，未应用（请检查 AttributeOption 脚本是否一致）")
+	if not (option is RefCounted and (option as RefCounted).get_script() == OptionScript):
+		push_warning("[AttributeSelectUI] Invalid attribute option payload")
 		return
-	if not _AttrProg.apply_attribute_option(_pending_entity, option):
-		push_warning("[AttributeSelectUI] apply_attribute_option 失败（技能点、AbilityController 或 StatContainer 异常），界面保持打开")
+	_pending_option = option
+	ProgressionEventBus.emit_request_attribute_apply(_pending_entity, option)
+
+
+func _on_attribute_selected(entity: Node, option: Variant) -> void:
+	if _pending_entity == null:
+		return
+	if entity != _pending_entity:
+		return
+	if option != _pending_option:
 		return
 	_close()
 
@@ -66,6 +79,7 @@ func _on_option_chosen(option: Variant) -> void:
 func _close() -> void:
 	get_tree().paused = false
 	_pending_entity = null
+	_pending_option = null
 	_clear_cards()
 	if dimmer:
 		dimmer.visible = false

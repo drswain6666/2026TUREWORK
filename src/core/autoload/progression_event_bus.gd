@@ -6,6 +6,8 @@ signal request_upgrade_skill(entity: Node, skill_id: StringName)
 @warning_ignore("unused_signal")
 signal request_attribute_select(entity: Node)
 @warning_ignore("unused_signal")
+signal request_attribute_apply(entity: Node, option: Variant)
+@warning_ignore("unused_signal")
 signal progression_request_rejected(entity_instance_id: int, reason: int, request_kind: int, payload_key: StringName)
 
 @warning_ignore("unused_signal")
@@ -47,6 +49,16 @@ func emit_request_attribute_select(entity: Node) -> void:
 		push_warning("[ProgressionEventBus] request_attribute_select ignored: entity is null")
 		return
 	request_attribute_select.emit(entity)
+
+
+func emit_request_attribute_apply(entity: Node, option: Variant) -> void:
+	if entity == null:
+		push_warning("[ProgressionEventBus] request_attribute_apply ignored: entity is null")
+		return
+	if option == null:
+		push_warning("[ProgressionEventBus] request_attribute_apply ignored: option is null")
+		return
+	request_attribute_apply.emit(entity, option)
 
 
 func emit_progression_request_rejected(entity_instance_id: int, reason: int, request_kind: int, payload_key: StringName = &"") -> void:

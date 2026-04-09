@@ -13,6 +13,11 @@
 - Expect request path: `AttributeUpgradeButton -> ProgressionEventBus.request_attribute_select -> AttributeProgressionRuntime.try_open_attribute_select`.
 - Verify attribute selection UI opens and 3 options are shown.
 
+## Scenario B2: Attribute Apply Request Path
+- In attribute selection UI, click one option card.
+- Expect request path: `AttributeSelectUI -> ProgressionEventBus.request_attribute_apply -> ProgressionGateway -> ProgressionIntent -> ProgressionArbiter -> ProgressionCommandExecutor -> AttributeProgressionRuntime.apply_attribute_option`.
+- Verify UI only closes after `ProgressionEventBus.attribute_selected` is emitted.
+
 ## Scenario C: Invalid Request Is Rejected Safely
 - Trigger upgrade request with empty skill id (debug/manual call).
 - Trigger attribute request with null entity (debug/manual call).
