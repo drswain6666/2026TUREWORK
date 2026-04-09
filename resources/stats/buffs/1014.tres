@@ -16,7 +16,7 @@ value = 0.25
 script = ExtResource("4")
 stat_type = 4
 layer = 1
-value = -0.12
+value = -0.8
 
 [sub_resource type="Resource" id="sb_e0"]
 script = ExtResource("3")

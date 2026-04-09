@@ -11,13 +11,21 @@
 # 本地临时目录（如 xlsx 解包、校验脚本输出）
 tmp/
 
-# 工具链：Luban 用本地 .NET（tools/luban/.dotnet）与便携 Python（tools/python/py312），已纳入仓库以便 clone 即可导表。
-# 仍忽略下载包、缓存与无关目录。
+# 工具链：便携 Python 等可按需纳入仓库。
+# Luban：Release 预编译（Luban.dll、依赖 DLL 等）放在 src/.../bin/Release/net8.0/ 仅供本机导表，勿提交 Git；忽略规则不会删除你磁盘上的文件，只是不让 git add/commit 跟踪。
+# 便携 .NET SDK（tools/luban/.dotnet）文件量极大、且随本机/版本变化，勿纳入版本库；本地保留即可。
 tools/python/python-*.zip
 tools/python/**/__pycache__/
 tools/luban/luban-v4.5.0.zip
+tools/luban/**/*.7z
+tools/luban/.dotnet/
+tools/luban/**/bin/
+tools/luban/**/obj/
 tools/luban/**/__pycache__/
 tools/_vendor/
+
+# Excel 打开表时产生的临时锁文件（勿提交）
+**/~$*.xlsx
 
 # 调试日志（本地产物）
 *.log

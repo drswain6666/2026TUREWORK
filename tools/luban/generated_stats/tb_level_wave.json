@@ -30,7 +30,7 @@
     "corruption_min": 0,
     "corruption_max": 1E+09,
     "pool_id": 61103,
-    "draw_count": 2
+    "draw_count": 10
   },
   {
     "level_id": 50001,

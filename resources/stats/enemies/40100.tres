@@ -8,7 +8,7 @@
 script = ExtResource("2_level_entry")
 level = 1
 required_exp = 0
-max_health = 100
+max_health = 600
 speed = 0
 attack_power = 0
 attack_speed = 0

@@ -276,7 +276,7 @@
     "enabled": true,
     "param_key": "modifiers",
     "param_type": "json",
-    "param_value": "[{\"stat_type\": \"ATTACK_SPEED\", \"layer\": \"PERCENT_ADD\", \"value\": 0.25}, {\"stat_type\": \"MOVE_SPEED\", \"layer\": \"PERCENT_ADD\", \"value\": -0.12}]"
+    "param_value": "[{\"stat_type\": \"ATTACK_SPEED\", \"layer\": \"PERCENT_ADD\", \"value\": 0.25}, {\"stat_type\": \"MOVE_SPEED\", \"layer\": \"PERCENT_ADD\", \"value\": -0.80}]"
   },
   {
     "buff_id": "1014",
@@ -294,7 +294,7 @@
     "enabled": true,
     "param_key": "modifiers",
     "param_type": "json",
-    "param_value": "[{\"stat_type\": \"MOVE_SPEED\", \"layer\": \"PERCENT_ADD\", \"value\": 0.5}]"
+    "param_value": "[{\"stat_type\": \"MOVE_SPEED\", \"layer\": \"PERCENT_ADD\", \"value\": 0.6}]"
   },
   {
     "buff_id": "1016",
