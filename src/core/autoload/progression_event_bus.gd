@@ -1,48 +1,36 @@
 ## 成长 / 技能养成域事件总线（经验、等级、技能点、属性选择）
 extends Node
 
-## 请求升级技能（来自技能栏 UI）
 @warning_ignore("unused_signal")
 signal request_upgrade_skill(entity: Node, skill_id: StringName)
-## 请求打开 3 选 1 属性界面（来自 HUD 入口）
 @warning_ignore("unused_signal")
 signal request_attribute_select(entity: Node)
+@warning_ignore("unused_signal")
+signal progression_request_rejected(entity_instance_id: int, reason: int, request_kind: int, payload_key: StringName)
 
-## 成长初始化完成
 @warning_ignore("unused_signal")
 signal progression_initialized(entity: Node, current_level: int, max_level: int, current_exp: int, required_exp: int)
-## 经验变化
 @warning_ignore("unused_signal")
 signal experience_changed(entity: Node, current_exp: int, required_exp: int, fill_ratio: float)
-## 等级提升
 @warning_ignore("unused_signal")
 signal level_up(entity: Node, old_level: int, new_level: int)
-## 技能点变化
 @warning_ignore("unused_signal")
 signal skill_points_changed(entity: Node, available_points: int)
-## 技能等级变化
 @warning_ignore("unused_signal")
 signal skill_level_changed(entity: Node, skill_id: StringName, old_level: int, new_level: int)
-## 单技能可升级状态变化
 @warning_ignore("unused_signal")
 signal skill_upgrade_state_changed(entity: Node, skill_id: StringName, can_upgrade: bool, current_level: int, max_level: int)
-## 全局可升级状态变化
 @warning_ignore("unused_signal")
 signal global_skill_upgrade_state_changed(entity: Node, can_upgrade_any: bool)
-## 请求打开 3 选 1 属性界面（选项为 Array[AttributeOption]）
 @warning_ignore("unused_signal")
 signal attribute_select_requested(entity: Node, options: Array)
-## 玩家确认一条属性选择并已应用（payload 为 AttributeOption）
 @warning_ignore("unused_signal")
 signal attribute_selected(entity: Node, option: Variant)
 
-## 角色属性变化（用于调试面板等）
 @warning_ignore("unused_signal")
 signal character_stat_changed(stat_type: int, old_value: float, new_value: float)
-## 当前关卡地图腐蚀度（场上怪物 corruption_value 之和）
 @warning_ignore("unused_signal")
 signal map_corruption_changed(new_total: float)
-## 关卡进度（由 LevelProgressionRuntime 写入）
 @warning_ignore("unused_signal")
 signal level_progress_changed(new_value: float)
 
@@ -59,6 +47,23 @@ func emit_request_attribute_select(entity: Node) -> void:
 		push_warning("[ProgressionEventBus] request_attribute_select ignored: entity is null")
 		return
 	request_attribute_select.emit(entity)
+
+
+func emit_progression_request_rejected(entity_instance_id: int, reason: int, request_kind: int, payload_key: StringName = &"") -> void:
+	if entity_instance_id == 0:
+		return
+	if OS.is_debug_build():
+		print(
+			"[ProgressionRequestRejected] actor=",
+			entity_instance_id,
+			" reason=",
+			reason,
+			" kind=",
+			request_kind,
+			" key=",
+			payload_key
+		)
+	progression_request_rejected.emit(entity_instance_id, reason, request_kind, payload_key)
 
 
 func emit_progression_initialized(entity: Node, current_level: int, max_level: int, current_exp: int, required_exp: int) -> void:

@@ -8,6 +8,7 @@ extends CanvasLayer
 const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime.gd")
 const AbilityControllerScript = preload("res://src/framework/abilities/base/ability_controller.gd")
 const AbilityProgressionRuntimeScript = preload("res://src/framework/abilities/base/ability_progression_runtime.gd")
+const ProgressionRejectReasonScript = preload("res://src/core/progression/progression_reject_reason.gd")
 
 signal next_wave_confirmed()
 
@@ -182,6 +183,8 @@ func _bind_event_bus() -> void:
 		ProgressionEventBus.skill_points_changed.connect(_on_skill_points_changed)
 	if not ProgressionEventBus.global_skill_upgrade_state_changed.is_connected(_on_global_skill_upgrade_state_changed):
 		ProgressionEventBus.global_skill_upgrade_state_changed.connect(_on_global_skill_upgrade_state_changed)
+	if not ProgressionEventBus.progression_request_rejected.is_connected(_on_progression_request_rejected):
+		ProgressionEventBus.progression_request_rejected.connect(_on_progression_request_rejected)
 
 
 func _unbind_event_bus() -> void:
@@ -199,6 +202,8 @@ func _unbind_event_bus() -> void:
 		ProgressionEventBus.skill_points_changed.disconnect(_on_skill_points_changed)
 	if ProgressionEventBus.global_skill_upgrade_state_changed.is_connected(_on_global_skill_upgrade_state_changed):
 		ProgressionEventBus.global_skill_upgrade_state_changed.disconnect(_on_global_skill_upgrade_state_changed)
+	if ProgressionEventBus.progression_request_rejected.is_connected(_on_progression_request_rejected):
+		ProgressionEventBus.progression_request_rejected.disconnect(_on_progression_request_rejected)
 
 
 func _process(_delta: float) -> void:
@@ -707,6 +712,53 @@ func _on_global_skill_upgrade_state_changed(entity: Node, _can_upgrade_any: bool
 	if _tracked_character and entity != _tracked_character:
 		return
 	_refresh_upgrade_hint()
+
+
+func _on_progression_request_rejected(entity_instance_id: int, reason: int, request_kind: int, _payload_key: StringName) -> void:
+	if _tracked_character == null:
+		return
+	if _tracked_character.get_instance_id() != entity_instance_id:
+		return
+	var pos: Vector2 = (_tracked_character as Node2D).global_position
+	var msg: String = ""
+	match request_kind:
+		ProgressionRejectReasonScript.RequestKind.SKILL_UPGRADE:
+			match reason:
+				ProgressionRejectReasonScript.Type.SKILL_POINTS_NOT_ENOUGH:
+					msg = "技能点不足"
+				ProgressionRejectReasonScript.Type.SKILL_MAX_LEVEL:
+					msg = "技能已满级"
+				ProgressionRejectReasonScript.Type.SKILL_FIXED_LEVEL:
+					msg = "该技能不可升级"
+				ProgressionRejectReasonScript.Type.SKILL_NOT_FOUND:
+					msg = "技能不存在"
+				_:
+					msg = "升级失败"
+		ProgressionRejectReasonScript.RequestKind.ATTRIBUTE_SELECT_OPEN:
+			match reason:
+				ProgressionRejectReasonScript.Type.SKILL_POINTS_NOT_ENOUGH:
+					msg = "技能点不足"
+				ProgressionRejectReasonScript.Type.ATTRIBUTE_NOT_UNLOCKED:
+					msg = "等级不足，暂未解锁"
+				ProgressionRejectReasonScript.Type.ATTRIBUTE_POOL_EMPTY, ProgressionRejectReasonScript.Type.ATTRIBUTE_OPTIONS_EMPTY:
+					msg = "暂无可选属性"
+				_:
+					msg = "属性选择不可用"
+		ProgressionRejectReasonScript.RequestKind.ATTRIBUTE_SELECT_APPLY:
+			match reason:
+				ProgressionRejectReasonScript.Type.SKILL_POINTS_NOT_ENOUGH:
+					msg = "技能点不足"
+				ProgressionRejectReasonScript.Type.MISSING_STAT_CONTAINER:
+					msg = "属性应用失败"
+				ProgressionRejectReasonScript.Type.INVALID_OPTION:
+					msg = "无效的属性选项"
+				_:
+					msg = "属性应用失败"
+		_:
+			msg = "养成请求失败"
+	if msg.is_empty():
+		return
+	FloatText.show_with_style(FloatTextStyleTypes.Id.COMBAT_UI_NEUTRAL, msg, pos)
 
 
 ## 「升级！」浮字仅在有**可消耗技能点升级**的槽位时显示；换弹等 [member AbilityStats.fixed_skill_level_no_points] 技能不参与判断，避免误盖在 X 槽上。

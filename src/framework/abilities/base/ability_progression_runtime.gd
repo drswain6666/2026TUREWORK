@@ -5,6 +5,8 @@
 class_name AbilityProgressionRuntime
 extends RefCounted
 
+const ProgressionRejectReasonScript = preload("res://src/core/progression/progression_reject_reason.gd")
+
 
 static func initialize_skill_progression(
 	controller: AbilityController,
@@ -38,17 +40,44 @@ static func try_spend_skill_points(controller: AbilityController, amount: int) -
 
 
 static func try_upgrade_skill(controller: AbilityController, skill_id: StringName) -> bool:
-	if skill_id.is_empty() or not controller._skill_states.has(skill_id):
+	if skill_id.is_empty():
+		_emit_upgrade_reject(
+			controller,
+			ProgressionRejectReasonScript.Type.INVALID_SKILL_ID,
+			skill_id
+		)
+		return false
+	if not controller._skill_states.has(skill_id):
+		_emit_upgrade_reject(
+			controller,
+			ProgressionRejectReasonScript.Type.SKILL_NOT_FOUND,
+			skill_id
+		)
 		return false
 	if _skill_has_fixed_level_no_points(controller, skill_id):
+		_emit_upgrade_reject(
+			controller,
+			ProgressionRejectReasonScript.Type.SKILL_FIXED_LEVEL,
+			skill_id
+		)
 		return false
 	var state: Dictionary = controller._skill_states[skill_id]
 	var current_skill_level: int = int(state.get("current_level", 0))
 	var skill_max_level: int = int(state.get("max_level", 1))
 	if current_skill_level >= skill_max_level:
+		_emit_upgrade_reject(
+			controller,
+			ProgressionRejectReasonScript.Type.SKILL_MAX_LEVEL,
+			skill_id
+		)
 		return false
 	var cost: int = maxi(0, controller.upgrade_cost_constant)
 	if controller.available_skill_points < cost:
+		_emit_upgrade_reject(
+			controller,
+			ProgressionRejectReasonScript.Type.SKILL_POINTS_NOT_ENOUGH,
+			skill_id
+		)
 		return false
 
 	controller.available_skill_points = maxi(0, controller.available_skill_points - cost)
@@ -62,6 +91,20 @@ static func try_upgrade_skill(controller: AbilityController, skill_id: StringNam
 	recompute_upgrade_states(controller, true)
 	controller.register_embedded_passive_hooks()
 	return true
+
+
+static func _emit_upgrade_reject(controller: AbilityController, reason: int, skill_id: StringName) -> void:
+	if controller == null:
+		return
+	var entity_instance_id: int = 0
+	if controller.entity != null and is_instance_valid(controller.entity):
+		entity_instance_id = controller.entity.get_instance_id()
+	ProgressionEventBus.emit_progression_request_rejected(
+		entity_instance_id,
+		reason,
+		ProgressionRejectReasonScript.RequestKind.SKILL_UPGRADE,
+		skill_id
+	)
 
 
 static func get_all_skill_states(controller: AbilityController) -> Dictionary:

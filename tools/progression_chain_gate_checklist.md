@@ -25,3 +25,9 @@
   - `CombatEventBus.emit_request_attribute_select` must not exist.
   - `CombatEventBus.request_upgrade_skill` signal must not exist.
   - `CombatEventBus.request_attribute_select` signal must not exist.
+
+## Scenario E: Structured Reject Observability
+- Trigger skill upgrade when no skill points are available.
+- Trigger attribute open when level is below unlock or points are 0.
+- Verify `ProgressionEventBus.progression_request_rejected` is emitted with structured `reason` and `request_kind`.
+- Verify BattleHUD receives this signal and shows readable failure float text.

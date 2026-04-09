@@ -49,6 +49,7 @@ const _CombatArbiterScript = preload("res://src/core/combat/combat_arbiter.gd")
 const _CombatCommandExecutorScript = preload("res://src/core/combat/combat_command_executor.gd")
 const _CombatActorStateMachineScript = preload("res://src/core/combat/combat_actor_state_machine.gd")
 const _CombatBlackboardScript = preload("res://src/core/combat/combat_blackboard.gd")
+const _ProgressionRejectReasonScript = preload("res://src/core/progression/progression_reject_reason.gd")
 
 ## 默认击退阻力（决定推力衰减速度）
 const DEFAULT_KNOCKBACK_DRAG: float = 12.0
@@ -467,6 +468,12 @@ func add_experience(amount: int) -> void:
 func try_upgrade_skill(skill_id: StringName) -> bool:
 	var ac = get_component(AbilityControllerScript)
 	if ac == null or not ac.has_method("try_upgrade_skill"):
+		ProgressionEventBus.emit_progression_request_rejected(
+			get_instance_id(),
+			_ProgressionRejectReasonScript.Type.MISSING_CONTROLLER,
+			_ProgressionRejectReasonScript.RequestKind.SKILL_UPGRADE,
+			skill_id
+		)
 		return false
 	return ac.try_upgrade_skill(skill_id)
 
