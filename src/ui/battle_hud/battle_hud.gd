@@ -7,7 +7,6 @@ extends CanvasLayer
 
 const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime.gd")
 const AbilityControllerScript = preload("res://src/framework/abilities/base/ability_controller.gd")
-const AbilityProgressionRuntimeScript = preload("res://src/framework/abilities/base/ability_progression_runtime.gd")
 const ProgressionRejectReasonScript = preload("res://src/core/progression/progression_reject_reason.gd")
 
 signal next_wave_confirmed()
@@ -814,16 +813,8 @@ func _refresh_progression_debug_overlay() -> void:
 func _entity_has_point_spending_skill_upgrade(ent: Entity) -> bool:
 	if ent == null:
 		return false
-	var ac: Node = ent.get_component(AbilityControllerScript)
-	if ac == null:
-		return false
-	var states: Dictionary = ent.get_all_skill_states()
-	for skill_id in states.keys():
-		if not bool((states[skill_id] as Dictionary).get("can_upgrade", false)):
-			continue
-		if AbilityProgressionRuntimeScript._skill_has_fixed_level_no_points(ac, skill_id):
-			continue
-		return true
+	if ent.has_method("has_point_spending_skill_upgrade_available"):
+		return bool(ent.call("has_point_spending_skill_upgrade_available"))
 	return false
 
 

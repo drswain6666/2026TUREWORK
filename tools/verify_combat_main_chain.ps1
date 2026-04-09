@@ -160,6 +160,7 @@ $ac = Join-Path $ProjectPath "src/framework/abilities/base/ability_controller.gd
 $castRuntime = Join-Path $ProjectPath "src/framework/abilities/base/ability_cast_runtime.gd"
 $executor = Join-Path $ProjectPath "src/core/combat/combat_command_executor.gd"
 $entity = Join-Path $ProjectPath "src/framework/entities/entity.gd"
+$gateway = Join-Path $ProjectPath "src/core/combat/combat_input_gateway.gd"
 $bb = Join-Path $ProjectPath "src/core/combat/combat_blackboard.gd"
 $aiRuntime = Join-Path $ProjectPath "src/framework/entities/enemy_ai/enemy_skill_ai_runtime.gd"
 $approachRuntime = Join-Path $ProjectPath "src/framework/abilities/base/ability_approach_runtime.gd"
@@ -167,9 +168,14 @@ $enemyChase = Join-Path $ProjectPath "src/content/entities/enemies/states/enemy_
 
 Assert-Contains -Path $sm -Pattern "if command.type == CombatCommand.Type.STOP or command.type == CombatCommand.Type.CLEAR_TARGET:" -Message "STOP/CLEAR_TARGET normalized in state machine"
 Assert-Contains -Path $sm -Pattern "_state.current_command = CombatCommand.Type.NONE" -Message "STOP/CLEAR_TARGET clear current_command to NONE"
+Assert-Contains -Path $gateway -Pattern "CombatEntityRegistry.get_entity(intent.actor_id)" -Message "CombatInputGateway routes intent by actor registry"
+Assert-Contains -Path $gateway -Pattern 'actor.has_method("handle_combat_intent")' -Message "CombatInputGateway checks actor intent handler"
+Assert-Contains -Path $gateway -Pattern 'actor.call("handle_combat_intent", intent)' -Message "CombatInputGateway dispatches intent directly to actor"
 Assert-Contains -Path $idle -Pattern "if _sensor and command_type == CombatCommand.Type.NONE:" -Message "Idle auto attack runs only on NONE command state"
 Assert-Contains -Path $idle -Pattern "CombatIntent.attack_target(" -Message "Idle auto attack submits attack_target intent"
 Assert-Contains -Path $move -Pattern "CombatIntent.stop(entity.get_instance_id(), CombatIntent.Source.SYSTEM)" -Message "Move completion emits STOP intent"
+Assert-Contains -Path $entity -Pattern "func handle_combat_intent(intent: CombatIntent) -> void:" -Message "Entity exposes direct combat intent handler"
+Assert-NotContains -Path $entity -Pattern "CombatEventBus.combat_intent_submitted.connect(_on_combat_intent_submitted)" -Message "Entity no longer subscribes global combat_intent_submitted signal"
 Assert-ContainsOrMissingPass `
 	-Path $cr `
 	-Pattern "CombatCommand.Type.STOP, CombatCommand.Type.CLEAR_TARGET, CombatCommand.Type.NONE:" `

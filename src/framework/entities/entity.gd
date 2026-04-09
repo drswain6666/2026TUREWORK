@@ -261,8 +261,6 @@ func _ready() -> void:
 		child_exiting_tree.connect(_on_component_tree_changed)
 	if not tree_exiting.is_connected(_on_entity_tree_exiting):
 		tree_exiting.connect(_on_entity_tree_exiting)
-	if not CombatEventBus.combat_intent_submitted.is_connected(_on_combat_intent_submitted):
-		CombatEventBus.combat_intent_submitted.connect(_on_combat_intent_submitted)
 	if is_in_group("character"):
 		if not CombatEventBus.entity_selected.is_connected(_on_global_entity_selected):
 			CombatEventBus.entity_selected.connect(_on_global_entity_selected)
@@ -306,8 +304,6 @@ func _ready() -> void:
 
 
 func _on_entity_tree_exiting() -> void:
-	if CombatEventBus.combat_intent_submitted.is_connected(_on_combat_intent_submitted):
-		CombatEventBus.combat_intent_submitted.disconnect(_on_combat_intent_submitted)
 	if is_in_group("character"):
 		if CombatEventBus.entity_selected.is_connected(_on_global_entity_selected):
 			CombatEventBus.entity_selected.disconnect(_on_global_entity_selected)
@@ -318,7 +314,7 @@ func _on_entity_tree_exiting() -> void:
 	_combat_blackboard = null
 
 
-func _on_combat_intent_submitted(intent: CombatIntent) -> void:
+func handle_combat_intent(intent: CombatIntent) -> void:
 	if intent == null:
 		return
 	if intent.actor_id != get_instance_id():
@@ -514,6 +510,34 @@ func get_global_can_upgrade() -> bool:
 	var ac = get_component(AbilityControllerScript)
 	if ac != null:
 		return bool(ac.global_can_upgrade)
+	return false
+
+
+func has_point_spending_skill_upgrade_available() -> bool:
+	var ac: AbilityController = get_component(AbilityControllerScript) as AbilityController
+	if ac == null:
+		return false
+	var states: Dictionary = ac.get_all_skill_states()
+	for skill_id_variant in states.keys():
+		var skill_id: StringName = StringName(str(skill_id_variant))
+		var state: Dictionary = states[skill_id_variant] as Dictionary
+		if not bool(state.get("can_upgrade", false)):
+			continue
+		if _is_fixed_level_no_points_skill(ac, skill_id):
+			continue
+		return true
+	return false
+
+
+func _is_fixed_level_no_points_skill(ac: AbilityController, skill_id: StringName) -> bool:
+	if ac == null or skill_id.is_empty():
+		return false
+	for ability: Ability in ac.abilities:
+		if ability == null or ability.stats == null:
+			continue
+		if ability.stats.skill_id != skill_id:
+			continue
+		return bool(ability.stats.fixed_skill_level_no_points)
 	return false
 
 
