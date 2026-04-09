@@ -22,7 +22,7 @@ BuffComponent.apply_buff(buff_data, source)
 
 ## 1.5 数据源、导表与运行时读取
 
-- **策划编辑**：Excel 表源在仓库根 `tables/buffs/`（见 `学习报告/系统指南/Buff配置数据流程文档.md`）。
+- **策划编辑**：Excel 表源在仓库根 `tables/buffs/`（见 `学习报告/系统指南/统一导表与回写说明.md`）。
 - **导表产物**：`resources/luban_json/buff_db.json`（合并总表，勿手改）；同步生成的 **`resources/stats/buffs/*.tres`** 供编辑器与运行时加载。
 - **运行时查询**：自动加载单例 `BuffRepository` **只扫描 `resources/stats/buffs/` 下的 `BuffData` `.tres`** 建索引；代码中按 `buff_id` 取定义时请走 `BuffRepository.get_buff_data()`（或已封装的上层 API），勿假设直接读 JSON。
 
