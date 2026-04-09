@@ -13,7 +13,6 @@
 [ext_resource type="Script" uid="uid://b5kek8g0nt3ev" path="res://src/content/entities/character/states/character_idle.gd" id="18_idle"]
 [ext_resource type="Script" uid="uid://bm0jh5nhdnsl5" path="res://src/content/entities/character/states/character_move.gd" id="19_move"]
 [ext_resource type="Script" uid="uid://bgq0ja7443jo" path="res://src/framework/components/combat/hurtbox.gd" id="20_hurtbox"]
-[ext_resource type="Script" uid="uid://cdhqjdfjtmb35" path="res://src/framework/components/command_receiver_component.gd" id="21_cmd"]
 [ext_resource type="Script" uid="uid://crjqjj220prin" path="res://src/content/entities/player/components/player_input_controller.gd" id="22_input"]
 [ext_resource type="Script" uid="uid://bppfhqvf6ygrx" path="res://src/content/entities/character/states/character_chase.gd" id="24_chase"]
 [ext_resource type="Script" uid="uid://tl1hclrqfchk" path="res://src/content/entities/character/states/character_attack.gd" id="25_attack"]
@@ -217,9 +216,6 @@ script = ExtResource("15_health")
 
 [node name="MoverComponent" type="Node" parent="Components" unique_id=318337892]
 script = ExtResource("16_mover")
-
-[node name="CommandReceiverComponent" type="Node" parent="Components" unique_id=1371355920]
-script = ExtResource("21_cmd")
 
 [node name="PlayerInputController" type="Node" parent="Components" unique_id=2135021093]
 script = ExtResource("22_input")

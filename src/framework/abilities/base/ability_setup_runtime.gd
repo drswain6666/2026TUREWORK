@@ -22,7 +22,6 @@ static func ready(controller: AbilityController) -> void:
 
 	controller.call_deferred("activate_passive")
 	controller.call_deferred("_register_embedded_passive_hooks")
-	controller.call_deferred("_bind_command_receiver_for_approach")
 	controller.call_deferred("_bind_stat_container_for_range_cache")
 	controller.set_process(false)
 
@@ -56,7 +55,6 @@ static func register_embedded_passive_hooks(controller: AbilityController) -> vo
 
 static func exit_tree(controller: AbilityController) -> void:
 	controller.invalidate_enemy_auto_cast_abilities_cache()
-	controller._disconnect_approach_command_hooks()
 	controller._unbind_stat_container_for_range_cache()
 
 

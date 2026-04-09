@@ -1,87 +1,54 @@
-## 玩家选中目标搜索器 (Ability Target Selected)
-##
-## 获取玩家鼠标选中的敌人作为技能目标。
-## [br]继承自 [AbilityTargetSearcher]，用于需要玩家选中敌人的技能。
-## [br][br]
-## [b]使用场景：[/b]
-## [br]• 单体目标技能（如盖伦R、薇恩E）
-## [br]• 需要玩家选中敌人的技能
-## [br][br]
-## [b]工作原理：[/b]
-## [codeblock]
-## 1. 优先从当前选中实体获取选中的敌人（左键点击敌人，由 entity_selected 维护）
-## 2. 如果没有选中，从 CommandReceiver 获取攻击目标（右键点击敌人）
-## 3. 如果都没有，从鼠标位置查找敌人（兼容旧逻辑）
-## 4. 如果都没有，返回空数组（会触发"需要选中敌人"提示）
-## [/codeblock]
-## [br]
-## [b]注意事项：[/b]
-## [br]• 需要玩家先选中敌人才能施放
-## [br]• 如果没有选中敌人，会显示"需要选中敌人"提示
-## @tutorial(技能系统指南): res://学习报告/系统指南/技能系统指南.md
 class_name AbilityTargetNearest
 extends AbilityTargetSearcher
 
 
 func _ready() -> void:
 	target_type = TargetType.UNIT_TARGET
-	requires_target = true  # 需要目标才能施放
+	requires_target = true
 
 
-## 搜索玩家选中的敌人作为目标
-## [br]注意：敌人AI使用时不进行范围验证，允许敌人"看到"目标以便追击
 func search_targets(context: AbilityContext) -> Array:
-	if not context.caster:
+	if context == null or context.caster == null:
 		return []
-	
-	# 判断是否是敌人AI（敌人不在 "character" 组中）
-	var is_enemy_ai = not context.caster.is_in_group("character")
-	
-	# 优先级1：从当前选中实体获取选中的敌人（仅玩家使用，由 entity_selected 维护）
-	if not is_enemy_ai and _current_selected_entity:
-		var selected = _current_selected_entity
-		# 验证选中的实体是否有效且是敌人
+
+	var is_enemy_ai: bool = not context.caster.is_in_group("character")
+
+	if not is_enemy_ai and _current_selected_entity != null:
+		var selected: Node = _current_selected_entity
 		if is_instance_valid(selected) and selected.is_in_group("enemy") and selected != context.caster:
-			# 玩家使用时验证范围
 			if _is_target_in_range(selected, context):
 				return [selected]
-	
-	# 优先级2：从 CommandReceiver 获取攻击目标（右键点击敌人时，仅玩家使用）
+
 	if not is_enemy_ai:
-		var command_receiver = context.caster.get_component(CommandReceiverComponent)
-		if command_receiver:
-			var target_entity = command_receiver.get_target_entity()
-			if target_entity and is_instance_valid(target_entity) and target_entity.is_in_group("enemy"):
-				# 玩家使用时验证范围
-				if _is_target_in_range(target_entity, context):
-					return [target_entity]
-	
-	# 优先级3：从鼠标位置查找敌人（仅玩家使用）
+		var state_target: Node2D = _get_combat_state_target_entity(context)
+		if state_target != null and is_instance_valid(state_target) and state_target.is_in_group("enemy"):
+			if _is_target_in_range(state_target, context):
+				return [state_target]
+
 	if not is_enemy_ai:
-		var mouse_pos = get_window().get_camera_2d().get_global_mouse_position()
-		var space_state = context.caster.get_world_2d().direct_space_state
-		if space_state:
+		var camera: Camera2D = get_window().get_camera_2d()
+		if camera == null:
+			return []
+		var mouse_pos: Vector2 = camera.get_global_mouse_position()
+		var space_state: PhysicsDirectSpaceState2D = context.caster.get_world_2d().direct_space_state
+		if space_state != null:
 			var query := PhysicsPointQueryParameters2D.new()
 			query.position = mouse_pos
 			query.collision_mask = CollisionConfig.get_enemy_target_mask()
 			query.collide_with_areas = true
-			
 			var results: Array[Dictionary] = space_state.intersect_point(query)
 			for res: Dictionary in results:
 				var collider: Object = res.collider
-				var entity: Node = NodeUtils.get_first_parent_of_type(collider, Entity)
-				
-				if entity and entity.is_in_group("enemy") and entity != context.caster:
-					# 玩家使用时验证范围
-					if _is_target_in_range(entity, context):
-						return [entity]
-	
-	# 敌人AI：使用 SensorComponent 查找最近敌人（不验证范围，允许敌人"看到"目标）
+				var found_entity: Node = NodeUtils.get_first_parent_of_type(collider, Entity)
+				if found_entity != null and found_entity.is_in_group("enemy") and found_entity != context.caster:
+					if _is_target_in_range(found_entity, context):
+						return [found_entity]
+
 	if is_enemy_ai:
-		var sensor = context.caster.get_component(SensorComponent)
-		if sensor:
-			var target = sensor.get_nearest_enemy()
-			if target and target != context.caster:
+		var sensor: SensorComponent = context.caster.get_component(SensorComponent) as SensorComponent
+		if sensor != null:
+			var target: Node = sensor.get_nearest_enemy()
+			if target != null and target != context.caster:
 				return [target]
-	
+
 	return []

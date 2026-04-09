@@ -10,14 +10,12 @@
 class_name CharacterChaseState
 extends State
 
-var _command_receiver: CommandReceiverComponent
 var _pathfinding: PathfindingComponent
 var _ability_controller: AbilityController
 var _mover: MoverComponent
 
 func enter() -> void:
 	if entity:
-		_command_receiver = entity.get_component(CommandReceiverComponent)
 		_pathfinding = entity.get_component(PathfindingComponent)
 		_ability_controller = entity.get_component(AbilityController) as AbilityController
 		_mover = entity.get_component(MoverComponent) as MoverComponent
@@ -31,22 +29,26 @@ func physics_update(_delta: float) -> void:
 		entity.play_anim("idle")
 		return
 
-	if not _command_receiver or not _command_receiver.has_command():
+	var command_type: int = _combat_command_type()
+	if command_type == CombatCommand.Type.NONE:
 		fsm.change_state("idle")
 		return
-		
-	var current_command: PlayerCommand = _command_receiver.current_command
-	if current_command.type == PlayerCommand.Type.MOVE_TO_POS:
+	
+	if command_type == CombatCommand.Type.MOVE_TO_POSITION:
 		fsm.change_state("move")
 		return
 		
-	var target := _command_receiver.get_target_entity()
+	var target: Node2D = _target_entity_from_combat_state()
 	if not is_instance_valid(target) or target == entity:
-		_command_receiver.clear_command()
+		CombatInputGateway.submit_intent(
+			CombatIntent.stop(entity.get_instance_id(), CombatIntent.Source.SYSTEM)
+		)
 		fsm.change_state("idle")
 		return
 	if "is_dead" in target and target.is_dead:
-		_command_receiver.clear_command()
+		CombatInputGateway.submit_intent(
+			CombatIntent.stop(entity.get_instance_id(), CombatIntent.Source.SYSTEM)
+		)
 		fsm.change_state("idle")
 		return
 	
@@ -83,3 +85,22 @@ func exit() -> void:
 		entity.velocity = Vector2.ZERO
 		if _mover:
 			_mover.stop()
+
+
+func _combat_command_type() -> int:
+	if entity == null or not entity.has_method("get_combat_actor_state"):
+		return CombatCommand.Type.NONE
+	var st: CombatActorState = entity.get_combat_actor_state() as CombatActorState
+	if st == null:
+		return CombatCommand.Type.NONE
+	return st.current_command
+
+
+func _target_entity_from_combat_state() -> Node2D:
+	if entity == null or not entity.has_method("get_combat_actor_state"):
+		return null
+	var st: CombatActorState = entity.get_combat_actor_state() as CombatActorState
+	if st == null or st.target_id == 0:
+		return null
+	var n: Node = CombatEntityRegistry.get_entity(st.target_id)
+	return n as Node2D

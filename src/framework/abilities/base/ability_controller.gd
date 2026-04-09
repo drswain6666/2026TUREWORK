@@ -107,10 +107,9 @@ var _range_cache_stat_container: StatContainer = null
 var _pending_approach_ability: Ability = null
 var _pending_aim_point: Vector2 = Vector2.ZERO
 var _pending_stand_point: Vector2 = Vector2.ZERO
-var _approach_command_hooks_bound: bool = false
 ## 与 [member CharacterMoveState] 到达判定（距目标约 15px）及导航误差对齐，避免「已走到却仍判超距」导致不施法。
 const _APPROACH_CAST_RANGE_SLACK_PX: float = 32.0
-## 判定当前 [PlayerCommand] 仍为本次走近下发的移动指令（用于取消时是否 [method CommandReceiverComponent.clear_command]）。
+## 判定当前走近任务的移动意图是否仍与本次缓存目标一致（用于是否发送 stop intent）。
 const _APPROACH_MOVE_MATCH_EPS_PX: float = 28.0
 
 @export_group("键位配置")
@@ -202,7 +201,6 @@ func _static_analysis_anchor() -> void:
 		_pending_approach_ability,
 		_pending_aim_point,
 		_pending_stand_point,
-		_approach_command_hooks_bound,
 		enemy_skill_priority_profile,
 	]
 
@@ -412,6 +410,7 @@ func invalidate_ability_target_cache() -> void:
 
 func _process(_delta: float) -> void:
 	AbilityCooldownRuntimeScript.process(self, _delta)
+	AbilityApproachRuntimeScript.process_pending_approach(self)
 
 
 ## 是否存在需要每帧刷新的冷却显示（技能 CD 或普攻锁）。
@@ -443,6 +442,11 @@ func should_defer_enemy_skill_request() -> bool:
 
 
 func trigger_ability(ability: Ability, injected_context: AbilityContext = null) -> void:
+	AbilityCastRuntimeScript.trigger_ability(self, ability, injected_context)
+
+
+func execute_combat_cast_command(ability: Ability, injected_context: AbilityContext = null) -> void:
+	# Combat command path: ability is already arbitrated as legal.
 	AbilityCastRuntimeScript.trigger_ability(self, ability, injected_context)
 
 func _try_consume_energy_for_ability(ability: Ability) -> bool:
@@ -585,25 +589,9 @@ func _get_caster_physics_position() -> Vector2:
 	return AbilityRangeRuntimeScript.get_caster_physics_position(self)
 
 
-func _bind_command_receiver_for_approach() -> void:
-	AbilityApproachRuntimeScript.bind_command_receiver_for_approach(self)
-
-
-func _disconnect_approach_command_hooks() -> void:
-	AbilityApproachRuntimeScript.disconnect_approach_command_hooks(self)
-
-
 func _cancel_pending_approach_cast() -> void:
 	AbilityApproachRuntimeScript.cancel_pending_approach_cast(self)
 
 
 func _try_start_approach_ground_cast(ability: Ability) -> bool:
 	return AbilityApproachRuntimeScript.try_start_approach_ground_cast(self, ability)
-
-
-func _on_approach_command_changed(new_cmd: PlayerCommand) -> void:
-	AbilityApproachRuntimeScript.on_approach_command_changed(self, new_cmd)
-
-
-func _on_approach_command_completed(old_cmd: PlayerCommand) -> void:
-	AbilityApproachRuntimeScript.on_approach_command_completed(self, old_cmd)

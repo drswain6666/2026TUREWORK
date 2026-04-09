@@ -5,32 +5,6 @@ class_name AbilityApproachRuntime
 extends RefCounted
 
 
-static func bind_command_receiver_for_approach(controller: AbilityController) -> void:
-	if controller.entity == null or not controller.entity.is_in_group("character"):
-		return
-	var receiver: CommandReceiverComponent = controller.entity.get_component(CommandReceiverComponent)
-	if receiver == null:
-		return
-	if controller._approach_command_hooks_bound:
-		return
-	receiver.command_completed.connect(controller._on_approach_command_completed)
-	receiver.command_changed.connect(controller._on_approach_command_changed)
-	controller._approach_command_hooks_bound = true
-
-
-static func disconnect_approach_command_hooks(controller: AbilityController) -> void:
-	if controller.entity == null or not controller._approach_command_hooks_bound:
-		controller._approach_command_hooks_bound = false
-		return
-	var receiver: CommandReceiverComponent = controller.entity.get_component(CommandReceiverComponent)
-	if receiver:
-		if receiver.command_completed.is_connected(controller._on_approach_command_completed):
-			receiver.command_completed.disconnect(controller._on_approach_command_completed)
-		if receiver.command_changed.is_connected(controller._on_approach_command_changed):
-			receiver.command_changed.disconnect(controller._on_approach_command_changed)
-	controller._approach_command_hooks_bound = false
-
-
 static func cancel_pending_approach_cast(controller: AbilityController) -> void:
 	if controller._pending_approach_ability == null:
 		return
@@ -40,23 +14,24 @@ static func cancel_pending_approach_cast(controller: AbilityController) -> void:
 	controller._pending_stand_point = Vector2.ZERO
 	if controller.entity == null or not is_instance_valid(controller.entity):
 		return
-	var receiver: CommandReceiverComponent = controller.entity.get_component(CommandReceiverComponent) as CommandReceiverComponent
-	if receiver == null or receiver.current_command == null:
+	if not controller.entity.has_method("get_combat_actor_state"):
 		return
-	var cmd: PlayerCommand = receiver.current_command
-	if cmd.type != PlayerCommand.Type.MOVE_TO_POS:
+	var st: CombatActorState = controller.entity.get_combat_actor_state() as CombatActorState
+	if st == null:
 		return
-	if cmd.target_position.distance_to(stand) <= controller._APPROACH_MOVE_MATCH_EPS_PX:
-		receiver.clear_command()
+	if (
+		st.current_command == CombatCommand.Type.MOVE_TO_POSITION
+		or st.current_command == CombatCommand.Type.ATTACK_MOVE_TO_POSITION
+	) and st.target_position.distance_to(stand) <= controller._APPROACH_MOVE_MATCH_EPS_PX:
+		CombatInputGateway.submit_intent(
+			CombatIntent.stop(controller.entity.get_instance_id(), CombatIntent.Source.SYSTEM)
+		)
 
 
 static func try_start_approach_ground_cast(controller: AbilityController, ability: Ability) -> bool:
 	if controller.entity == null or not controller.entity.is_in_group("character"):
 		return false
 	if AbilityApproachGroundCast.find_on(ability) == null:
-		return false
-	var receiver: CommandReceiverComponent = controller.entity.get_component(CommandReceiverComponent)
-	if receiver == null:
 		return false
 	var aim_point: Vector2 = AbilityApproachGroundCast.get_cursor_aim_world(controller.entity)
 	var cast_range: float = AbilityApproachGroundCast.get_cast_range_for(ability, controller.entity)
@@ -75,36 +50,73 @@ static func try_start_approach_ground_cast(controller: AbilityController, abilit
 	controller._pending_approach_ability = ability
 	controller._pending_aim_point = aim_point
 	controller._pending_stand_point = stand_point
-	receiver.current_command = PlayerCommand.move_to(stand_point)
+	CombatInputGateway.submit_intent(
+		CombatIntent.move_to_position(
+			controller.entity.get_instance_id(),
+			stand_point,
+			CombatIntent.Source.SYSTEM
+		)
+	)
 	return true
 
 
-static func on_approach_command_changed(controller: AbilityController, new_cmd: PlayerCommand) -> void:
+static func process_pending_approach(controller: AbilityController) -> void:
 	if controller._pending_approach_ability == null:
 		return
-	if new_cmd == null:
-		return
-	if new_cmd.type != PlayerCommand.Type.MOVE_TO_POS:
+	if controller.entity == null or not is_instance_valid(controller.entity):
 		cancel_pending_approach_cast(controller)
 		return
-	if new_cmd.target_position.distance_to(controller._pending_stand_point) > controller._APPROACH_MOVE_MATCH_EPS_PX:
+	if not controller.entity.has_method("get_combat_actor_state"):
 		cancel_pending_approach_cast(controller)
+		return
+	var st: CombatActorState = controller.entity.get_combat_actor_state() as CombatActorState
+	if st == null:
+		cancel_pending_approach_cast(controller)
+		return
+	if (
+		st.current_command == CombatCommand.Type.MOVE_TO_POSITION
+		or st.current_command == CombatCommand.Type.ATTACK_MOVE_TO_POSITION
+	):
+		if st.target_position.distance_to(controller._pending_stand_point) > controller._APPROACH_MOVE_MATCH_EPS_PX:
+			cancel_pending_approach_cast(controller)
+			return
+	else:
+		var actor_pos: Vector2 = controller._get_caster_physics_position()
+		if actor_pos.distance_to(controller._pending_stand_point) > controller._APPROACH_MOVE_MATCH_EPS_PX:
+			cancel_pending_approach_cast(controller)
+			return
+		if st.current_command == CombatCommand.Type.CAST_ABILITY:
+			controller._pending_approach_ability = null
+			controller._pending_aim_point = Vector2.ZERO
+			controller._pending_stand_point = Vector2.ZERO
+			return
+	_attempt_cast_after_approach(controller)
 
 
-static func on_approach_command_completed(controller: AbilityController, old_cmd: PlayerCommand) -> void:
+static func _attempt_cast_after_approach(controller: AbilityController) -> void:
 	if controller._pending_approach_ability == null:
-		return
-	if old_cmd == null or old_cmd.type != PlayerCommand.Type.MOVE_TO_POS:
-		cancel_pending_approach_cast(controller)
 		return
 	var ability: Ability = controller._pending_approach_ability
 	var aim_point: Vector2 = controller._pending_aim_point
-	cancel_pending_approach_cast(controller)
+	controller._pending_approach_ability = null
+	controller._pending_aim_point = Vector2.ZERO
+	controller._pending_stand_point = Vector2.ZERO
+	if ability == null:
+		return
 	var cast_range: float = AbilityApproachGroundCast.get_cast_range_for(ability, controller.entity)
 	var caster_pos: Vector2 = controller._get_caster_physics_position()
 	if caster_pos.distance_to(aim_point) > cast_range + controller._APPROACH_CAST_RANGE_SLACK_PX:
+		cancel_pending_approach_cast(controller)
 		push_warning("[AbilityController] Approach cast is still out of range after movement; cast cancelled")
 		return
-	var context := AbilityContext.new(controller.entity, ability)
-	context.targets = [aim_point]
-	controller.trigger_ability(ability, context)
+	if controller.entity != null and controller.entity.has_method("get_combat_blackboard"):
+		var bb: RefCounted = controller.entity.get_combat_blackboard()
+		if bb != null:
+			bb.pending_approach_point = aim_point
+	CombatInputGateway.submit_intent(
+		CombatIntent.cast_ability_by_instance(
+			controller.entity.get_instance_id(),
+			ability.get_instance_id(),
+			CombatIntent.Source.SYSTEM
+		)
+	)

@@ -9,7 +9,6 @@
 class_name CharacterMoveState
 extends State
 
-var _command_receiver: CommandReceiverComponent
 var _pathfinding: PathfindingComponent
 var _sensor: SensorComponent
 var _mover: MoverComponent
@@ -17,7 +16,6 @@ var _ability_controller: AbilityController
 
 func enter() -> void:
 	if entity:
-		_command_receiver = entity.get_component(CommandReceiverComponent)
 		_pathfinding = entity.get_component(PathfindingComponent)
 		_sensor = entity.get_component(SensorComponent)
 		_mover = entity.get_component(MoverComponent) as MoverComponent
@@ -34,30 +32,40 @@ func physics_update(_delta: float) -> void:
 		entity.play_anim("idle")
 		return
 
-	if not _command_receiver or not _command_receiver.has_command():
+	var command_type: int = _combat_command_type()
+	if command_type == CombatCommand.Type.NONE:
 		fsm.change_state("idle")
 		return
-		
-	var current_command: PlayerCommand = _command_receiver.current_command
 	
-	if current_command.type != PlayerCommand.Type.MOVE_TO_POS and current_command.type != PlayerCommand.Type.ATTACK_MOVE_TO_POS:
+	if (
+		command_type != CombatCommand.Type.MOVE_TO_POSITION
+		and command_type != CombatCommand.Type.ATTACK_MOVE_TO_POSITION
+	):
 		fsm.change_state("idle")
 		return
 
-	if current_command.type == PlayerCommand.Type.ATTACK_MOVE_TO_POS and _sensor:
+	if command_type == CombatCommand.Type.ATTACK_MOVE_TO_POSITION and _sensor:
 		var target: Node = _sensor.get_nearest_enemy()
 		if is_instance_valid(target) and not ("is_dead" in target and target.is_dead):
-			_command_receiver.current_command = PlayerCommand.attack_target(target)
+			CombatInputGateway.submit_intent(
+				CombatIntent.attack_target(
+					entity.get_instance_id(),
+					target.get_instance_id(),
+					CombatIntent.Source.SYSTEM
+				)
+			)
 			fsm.change_state("chase")
 			return
 
-	var target_pos: Vector2 = current_command.target_position
+	var target_pos: Vector2 = _target_position_from_combat_state()
 	if _pathfinding:
 		_pathfinding.set_target_position(target_pos)
 		
 		# 到达判定与移动方向均以 PhysicsCollision 为锚点（与 NavigationAgent2D 挂载一致）
 		if _pathfinding.is_navigation_finished() or entity.get_physics_position().distance_to(target_pos) < 15.0:
-			_command_receiver.clear_command()
+			CombatInputGateway.submit_intent(
+				CombatIntent.stop(entity.get_instance_id(), CombatIntent.Source.SYSTEM)
+			)
 			entity.velocity = Vector2.ZERO
 			if _mover:
 				_mover.stop()
@@ -75,3 +83,21 @@ func exit() -> void:
 		entity.velocity = Vector2.ZERO
 		if _mover:
 			_mover.stop()
+
+
+func _combat_command_type() -> int:
+	if entity == null or not entity.has_method("get_combat_actor_state"):
+		return CombatCommand.Type.NONE
+	var st: CombatActorState = entity.get_combat_actor_state() as CombatActorState
+	if st == null:
+		return CombatCommand.Type.NONE
+	return st.current_command
+
+
+func _target_position_from_combat_state() -> Vector2:
+	if entity == null or not entity.has_method("get_combat_actor_state"):
+		return Vector2.ZERO
+	var st: CombatActorState = entity.get_combat_actor_state() as CombatActorState
+	if st == null:
+		return Vector2.ZERO
+	return st.target_position

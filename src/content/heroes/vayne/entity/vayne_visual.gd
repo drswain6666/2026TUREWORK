@@ -44,13 +44,12 @@ func _handle_movement_visuals(_delta: float) -> void:
 	# 2. 处理翻转 (使用整体缩放，包含武器和特效)
 	# 攻击/追击时用目标方向翻转，避免武器朝敌人但角色背对
 	var facing_x: float = entity.facing_direction.x
-	var command_receiver: CommandReceiverComponent = entity.get_component(CommandReceiverComponent)
 	var state_machine: FiniteStateMachine = entity.get_component(FiniteStateMachine)
 	var state_name: String = ""
 	if state_machine and state_machine.current_state:
 		state_name = str(state_machine.current_state.name).to_lower()
-	if command_receiver and (state_name == "attack" or state_name == "chase"):
-		var target: Node = command_receiver.get_target_entity()
+	if state_name == "attack" or state_name == "chase":
+		var target: Node = _get_combat_target_entity()
 		if target and is_instance_valid(target):
 			var from_pos: Vector2 = Vector2.ZERO
 			if entity.has_method("get_physics_position"):

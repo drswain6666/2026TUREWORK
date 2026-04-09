@@ -1,6 +1,3 @@
-## 敌人待机状态
-##
-## 探测目标且存在可施放的优先级技能时锁定技能并切入追击态。
 class_name EnemyIdleState
 extends State
 
@@ -22,6 +19,11 @@ func enter() -> void:
 func physics_update(_delta: float) -> void:
 	if not entity or entity.is_dead:
 		return
+	if _is_in_blocked_cooldown():
+		return
+	if _combat_command_type() == CombatCommand.Type.CAST_ABILITY:
+		fsm.change_state("attack")
+		return
 
 	if _ability_controller == null:
 		_ability_controller = entity.get_component(AbilityController) as AbilityController
@@ -36,3 +38,30 @@ func physics_update(_delta: float) -> void:
 		return
 
 	fsm.change_state("chase")
+
+
+func _combat_command_type() -> int:
+	if entity == null or not entity.has_method("get_combat_actor_state"):
+		return CombatCommand.Type.NONE
+	var st: CombatActorState = entity.get_combat_actor_state() as CombatActorState
+	if st == null:
+		return CombatCommand.Type.NONE
+	return st.current_command
+
+
+func _is_in_blocked_cooldown() -> bool:
+	if entity == null:
+		return false
+	if not entity.has_method("get_combat_blackboard"):
+		return false
+	var bb: RefCounted = entity.get_combat_blackboard()
+	if bb == null:
+		return false
+	var until_msec: int = int(bb.blocked_until_msec)
+	if until_msec <= 0:
+		return false
+	var now_msec: int = Time.get_ticks_msec()
+	if now_msec >= until_msec:
+		bb.blocked_until_msec = 0
+		return false
+	return true

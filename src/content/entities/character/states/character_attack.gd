@@ -6,14 +6,12 @@ class_name CharacterAttackState
 extends State
 
 ## 组件与当前触发技能缓存
-var _command_receiver: CommandReceiverComponent
 var _ability_controller: AbilityController
 var _current_ability: Ability = null
 
 ## 进入攻击态：准备组件并立即执行一次攻击尝试。
 func enter() -> void:
 	if entity:
-		_command_receiver = entity.get_component(CommandReceiverComponent)
 		_ability_controller = entity.get_component(AbilityController) as AbilityController
 	
 	_perform_attack()
@@ -23,13 +21,12 @@ func enter() -> void:
 ## - 技能和动作结束后回到追击态
 func physics_update(_delta: float) -> void:
 	# 允许移动指令中断攻击
-	if _command_receiver and _command_receiver.has_command():
-		var current_command: PlayerCommand = _command_receiver.current_command
-		if current_command.type == PlayerCommand.Type.MOVE_TO_POS:
-			if _ability_controller and not _ability_controller.try_interrupt_recovery_for_move():
-				return
-			fsm.change_state("move")
+	var command_type: int = _combat_command_type()
+	if command_type == CombatCommand.Type.MOVE_TO_POSITION:
+		if _ability_controller and not _ability_controller.try_interrupt_recovery_for_move():
 			return
+		fsm.change_state("move")
+		return
 	
 	# 等待技能真正结束（检查 is_casting 状态和动画状态）
 	if _current_ability:
@@ -43,11 +40,11 @@ func physics_update(_delta: float) -> void:
 
 ## 执行普攻触发前的目标有效性校验。
 func _perform_attack() -> void:
-	if not _command_receiver or not _ability_controller:
+	if not _ability_controller:
 		fsm.change_state("idle")
 		return
 		
-	var target := _command_receiver.get_target_entity()
+	var target: Node2D = _target_entity_from_combat_state()
 	if not is_instance_valid(target):
 		fsm.change_state("idle")
 		return
@@ -60,6 +57,31 @@ func _perform_attack() -> void:
 		# print("[State] CharacterAttackState: Triggering Basic Attack")
 		# 注意：朝向逻辑现在由技能内部的目标搜索组件（如 AbilityTargetNearest）自动处理
 		_current_ability = _ability_controller.basic_attack
-		_ability_controller.trigger_ability(_current_ability)
+		CombatInputGateway.submit_intent(
+			CombatIntent.cast_ability_by_instance(
+				entity.get_instance_id(),
+				_current_ability.get_instance_id(),
+				CombatIntent.Source.SYSTEM,
+				target.get_instance_id()
+			)
+		)
 	else:
 		fsm.change_state("idle")
+
+
+func _combat_command_type() -> int:
+	if entity == null or not entity.has_method("get_combat_actor_state"):
+		return CombatCommand.Type.NONE
+	var st: CombatActorState = entity.get_combat_actor_state() as CombatActorState
+	if st == null:
+		return CombatCommand.Type.NONE
+	return st.current_command
+
+
+func _target_entity_from_combat_state() -> Node2D:
+	if entity == null or not entity.has_method("get_combat_actor_state"):
+		return null
+	var st: CombatActorState = entity.get_combat_actor_state() as CombatActorState
+	if st == null or st.target_id == 0:
+		return null
+	return CombatEntityRegistry.get_entity(st.target_id) as Node2D

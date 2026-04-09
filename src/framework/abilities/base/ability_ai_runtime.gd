@@ -37,4 +37,13 @@ static func try_trigger_auto_skills(
 	)
 	if not controller._validate_prefilled_targets_for_cast(ability, context):
 		return
-	controller.trigger_ability(ability, context)
+	var target_id: int = 0
+	if not preferred_targets.is_empty() and preferred_targets[0] != null and is_instance_valid(preferred_targets[0]):
+		target_id = preferred_targets[0].get_instance_id()
+	var intent: CombatIntent = CombatIntent.cast_ability_by_instance(
+		controller.entity.get_instance_id(),
+		ability.get_instance_id(),
+		CombatIntent.Source.AI,
+		target_id
+	)
+	CombatInputGateway.submit_intent(intent)

@@ -47,19 +47,20 @@ func _process(_delta: float) -> void:
 	if ent == null:
 		_clear_pending_pickup()
 		return
-	var cr: CommandReceiverComponent = ent.get_component(CommandReceiverComponent) as CommandReceiverComponent
-	if cr and cr.current_command:
-		var cmd: PlayerCommand = cr.current_command
-		match cmd.type:
-			PlayerCommand.Type.MOVE_TO_POS:
-				if cmd.target_position.distance_to(drop.global_position) > GameDataScript.get_move_target_tolerance():
-					_clear_pending_pickup()
-					return
-			PlayerCommand.Type.NONE:
-				pass
-			_:
+	var st: CombatActorState = ent.get_combat_actor_state() as CombatActorState
+	if st == null:
+		_clear_pending_pickup()
+		return
+	match st.current_command:
+		CombatCommand.Type.MOVE_TO_POSITION:
+			if st.target_position.distance_to(drop.global_position) > GameDataScript.get_move_target_tolerance():
 				_clear_pending_pickup()
 				return
+		CombatCommand.Type.NONE, CombatCommand.Type.STOP:
+			pass
+		_:
+			_clear_pending_pickup()
+			return
 	if ent.get_physics_position().distance_to(drop.global_position) <= GameDataScript.get_pickup_range():
 		_do_pickup(drop)
 		_clear_pending_pickup()
@@ -257,9 +258,9 @@ func _on_player_item_pickup_requested(_item_id: StringName, _count: int, source:
 		return
 	if is_instance_valid(_pending_pickup_source) and _pending_pickup_source != drop:
 		_pending_pickup_source.set_walk_pickup_pending(false)
-	var cr: CommandReceiverComponent = ent.get_component(CommandReceiverComponent) as CommandReceiverComponent
-	if cr:
-		cr.current_command = PlayerCommand.move_to(drop.global_position)
+	CombatInputGateway.submit_intent(
+		CombatIntent.move_to_position(ent.get_instance_id(), drop.global_position, CombatIntent.Source.SYSTEM)
+	)
 	drop.set_walk_pickup_pending(true)
 	_pending_pickup_source = drop
 	set_process(true)

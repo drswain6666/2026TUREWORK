@@ -129,12 +129,10 @@ func has_target_out_of_range(context: AbilityContext) -> bool:
 				return true
 	
 	# 检查 CommandReceiver 的攻击目标（仅玩家）
-	var command_receiver = context.caster.get_component(CommandReceiverComponent)
-	if command_receiver:
-		var target_entity = command_receiver.get_target_entity()
-		if target_entity and is_instance_valid(target_entity) and target_entity.is_in_group("enemy"):
-			if not _is_target_in_range(target_entity, context):
-				return true
+	var target_entity: Node2D = _get_combat_state_target_entity(context)
+	if target_entity and is_instance_valid(target_entity) and target_entity.is_in_group("enemy"):
+		if not _is_target_in_range(target_entity, context):
+			return true
 	
 	# 检查鼠标位置的敌人（仅玩家）
 	var mouse_pos = get_window().get_camera_2d().get_global_mouse_position()
@@ -283,3 +281,15 @@ func _activate(context: AbilityContext) -> void:
 	if targets.size() > 0:
 		context.targets = targets
 	apply_facing_to_primary_target(context)
+
+
+func _get_combat_state_target_entity(context: AbilityContext) -> Node2D:
+	if context == null or context.caster == null:
+		return null
+	if not context.caster.has_method("get_combat_actor_state"):
+		return null
+	var st: CombatActorState = context.caster.get_combat_actor_state() as CombatActorState
+	if st == null or st.target_id == 0:
+		return null
+	var n: Node = CombatEntityRegistry.get_entity(st.target_id)
+	return n as Node2D

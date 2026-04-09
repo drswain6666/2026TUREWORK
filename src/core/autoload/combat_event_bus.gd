@@ -1,15 +1,17 @@
 ## 战斗 / 操控域事件总线（技能施放、角色就绪、生命与能量、选敌、震屏等）
 extends Node
 
-## 请求释放技能
-@warning_ignore("unused_signal")
-signal play_cast_ability(ability: Ability)
 ## 请求升级技能（来自技能栏 UI）
 @warning_ignore("unused_signal")
 signal request_upgrade_skill(entity: Node, skill_id: StringName)
 ## 请求打开 3 选 1 属性界面（来自 HUD 头像区）
 @warning_ignore("unused_signal")
 signal request_attribute_select(entity: Node)
+## 统一战斗意图入口（玩家输入、UI、AI 统一提交）
+@warning_ignore("unused_signal")
+signal combat_intent_submitted(intent: CombatIntent)
+@warning_ignore("unused_signal")
+signal combat_intent_rejected(actor_id: int, reason: int, intent_kind: int, source: int)
 
 ## 角色准备就绪
 @warning_ignore("unused_signal")
@@ -51,13 +53,6 @@ signal combat_ui_float_text(world_position: Vector2, message: String, style_id: 
 ## 跟随相机 zoom 增量（与 [Camera2D.zoom] 一致：加负值拉远）；由表现层桥接累加到本地玩家镜头。
 @warning_ignore("unused_signal")
 signal follow_camera_zoom_delta(entity_instance_id: int, delta: float)
-
-
-func emit_play_cast_ability(ability: Ability) -> void:
-	if ability == null:
-		push_warning("[CombatEventBus] play_cast_ability ignored: ability is null")
-		return
-	play_cast_ability.emit(ability)
 
 
 func emit_request_upgrade_skill(entity: Node, skill_id: StringName) -> void:
@@ -141,3 +136,20 @@ func emit_follow_camera_zoom_delta(entity_instance_id: int, delta: float) -> voi
 		return
 	follow_camera_zoom_delta.emit(entity_instance_id, delta)
 
+
+func emit_combat_intent(intent: CombatIntent) -> void:
+	if intent == null:
+		push_warning("[CombatEventBus] combat_intent_submitted ignored: intent is null")
+		return
+	if intent.actor_id == 0:
+		push_warning("[CombatEventBus] combat_intent_submitted ignored: actor_id is invalid")
+		return
+	combat_intent_submitted.emit(intent)
+
+
+func emit_combat_intent_rejected(actor_id: int, reason: int, intent_kind: int, source: int) -> void:
+	if actor_id == 0:
+		return
+	if OS.is_debug_build():
+		print("[CombatIntentRejected] actor=", actor_id, " reason=", reason, " intent=", intent_kind, " source=", source)
+	combat_intent_rejected.emit(actor_id, reason, intent_kind, source)

@@ -8,14 +8,12 @@ class_name CharacterIdleState
 extends State
 
 ## 组件缓存（enter 时获取，tick 中做防御性重取）
-var _command_receiver: CommandReceiverComponent
 var _sensor: SensorComponent
 var _ability_controller: AbilityController
 
 ## 进入待机：播放待机动画并强制清零速度状态。
 func enter() -> void:
 	if entity:
-		_command_receiver = entity.get_component(CommandReceiverComponent)
 		_sensor = entity.get_component(SensorComponent)
 		_ability_controller = entity.get_component(AbilityController) as AbilityController
 		
@@ -29,13 +27,6 @@ func enter() -> void:
 ## 待机帧逻辑：指令优先，其次自动攻击判定。
 func physics_update(_delta: float) -> void:
 	# 防御性检查：确保组件已初始化
-	if not _command_receiver:
-		if entity:
-			_command_receiver = entity.get_component(CommandReceiverComponent)
-		else:
-			_command_receiver = null
-	if not _command_receiver:
-		return
 	if _ability_controller == null and entity:
 		_ability_controller = entity.get_component(AbilityController) as AbilityController
 	if _ability_controller and not _ability_controller.can_move_now():
@@ -50,18 +41,18 @@ func physics_update(_delta: float) -> void:
 		return
 
 	# 1. 检查是否有主动指令
-	if _command_receiver.has_command():
-		var command_type: int = _command_receiver.get_command_type()
+	var command_type: int = _combat_command_type()
+	if command_type != CombatCommand.Type.NONE:
 		match command_type:
-			PlayerCommand.Type.MOVE_TO_POS, PlayerCommand.Type.ATTACK_MOVE_TO_POS:
+			CombatCommand.Type.MOVE_TO_POSITION, CombatCommand.Type.ATTACK_MOVE_TO_POSITION:
 				fsm.change_state("move")
 				return
-			PlayerCommand.Type.ATTACK_TARGET:
+			CombatCommand.Type.CHASE_TARGET:
 				fsm.change_state("chase")
 				return
 	
 	# 2. 自动攻击逻辑 (Auto Attack) - 仅在没有指令时触发
-	if _sensor and _command_receiver and not _command_receiver.has_command():
+	if _sensor and command_type == CombatCommand.Type.NONE:
 		var target: Node = _sensor.get_nearest_enemy()
 		# 确保 target 不是自己
 		if is_instance_valid(target) and target != entity and not ("is_dead" in target and target.is_dead):
@@ -76,10 +67,25 @@ func physics_update(_delta: float) -> void:
 				
 				# 如果敌人在攻击范围内，自动开始攻击
 				if dist <= attack_range:
-					_command_receiver.current_command = PlayerCommand.attack_target(target)
+					CombatInputGateway.submit_intent(
+						CombatIntent.attack_target(
+							entity.get_instance_id(),
+							target.get_instance_id(),
+							CombatIntent.Source.SYSTEM
+						)
+					)
 					if ac.is_basic_attack_ready():
 						# 可以直接攻击，切换到攻击状态
 						fsm.change_state("attack")
 					else:
 						# 攻击冷却中，切换到追击状态等待
 						fsm.change_state("chase")
+
+
+func _combat_command_type() -> int:
+	if entity == null or not entity.has_method("get_combat_actor_state"):
+		return CombatCommand.Type.NONE
+	var st: CombatActorState = entity.get_combat_actor_state() as CombatActorState
+	if st == null:
+		return CombatCommand.Type.NONE
+	return st.current_command

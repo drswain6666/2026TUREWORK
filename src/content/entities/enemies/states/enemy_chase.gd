@@ -16,6 +16,7 @@ const WALL_CHASE_DIR_SMOOTH_SPEED: float = 10.0
 const ATTACK_COMMIT_GRACE_SECONDS: float = 0.18
 const CHASE_SKILL_RESELECT_INTERVAL: float = 0.25
 const TARGET_REFRESH_INTERVAL: float = 0.12
+const BLOCKED_TO_IDLE_COOLDOWN_MS: int = 500
 
 var _chase_skill_reselect_timer: float = 0.0
 var _target_refresh_timer: float = 0.0
@@ -69,6 +70,9 @@ func physics_update(delta: float) -> void:
 	if not entity or entity.is_dead:
 		fsm.change_state("idle")
 		return
+	if _combat_command_type() == CombatCommand.Type.CAST_ABILITY:
+		fsm.change_state("attack")
+		return
 
 	if _ability_controller == null:
 		_ability_controller = entity.get_component(AbilityController) as AbilityController
@@ -96,8 +100,7 @@ func physics_update(delta: float) -> void:
 		_chase_skill_reselect_timer = 0.0
 		var probe_for_reselect: Node = _EnemySkillAI.get_probe_target(_ability_controller)
 		if probe_for_reselect != null and is_instance_valid(probe_for_reselect):
-			var pref: Array[Node] = [probe_for_reselect]
-			_EnemySkillAI.reselect_lock_during_chase(_ability_controller, pref)
+			_EnemySkillAI.reselect_lock_during_chase(_ability_controller, [probe_for_reselect])
 			locked = _refresh_locked_skill_snapshot(true)
 
 	var attack_range: float = _cached_attack_range
@@ -111,19 +114,12 @@ func physics_update(delta: float) -> void:
 		fsm.change_state("idle")
 		return
 
-	var target_pos: Vector2 = (
-		target.get_physics_position()
-		if target is Entity
-		else target.global_position
-	)
+	var target_pos: Vector2 = target.get_physics_position() if target is Entity else target.global_position
 	var self_pos: Vector2 = entity.get_physics_position()
 	var dist_sq: float = self_pos.distance_squared_to(target_pos)
 	var attack_range_sq: float = attack_range * attack_range
 	var tracking_range: float = _cached_tracking_range
-	var skill_ready: bool = (
-		_ability_controller.cooldowns.get(locked, 0.0) <= 0.0
-		and not locked.is_casting
-	)
+	var skill_ready: bool = _ability_controller.cooldowns.get(locked, 0.0) <= 0.0 and not locked.is_casting
 
 	if dist_sq > tracking_range * tracking_range:
 		_EnemySkillAI.release_lock(_ability_controller)
@@ -160,7 +156,6 @@ func physics_update(delta: float) -> void:
 		_move_toward_target_with_pathfinding(delta, target_pos, dist_sq, attack_range)
 
 
-## 表配置 [member EnemyStats.movement_type] 为飞行时，追击不依赖导航网格（与场景是否挂 [PathfindingComponent] 无关）。
 func _chase_uses_navigation() -> bool:
 	if entity == null:
 		return true
@@ -209,6 +204,8 @@ func _move_toward_target_with_pathfinding(
 			_path_stuck_timer = 0.0
 			_last_path_update_time = 0.0
 			pf.set_target_position(target_pos)
+			_mark_blocked_and_fallback_to_idle()
+			return
 
 		_disp_timer += delta
 		if _disp_timer >= DISP_CHECK_INTERVAL:
@@ -216,7 +213,8 @@ func _move_toward_target_with_pathfinding(
 			_disp_last_pos = entity.global_position
 			_disp_timer = 0.0
 			if disp < DISP_MIN_MOVE and still_far and not pf.is_navigation_finished():
-				_last_path_update_time = PATH_UPDATE_INTERVAL
+				_mark_blocked_and_fallback_to_idle()
+				return
 
 		if _mover:
 			_mover.move_in_direction(direction)
@@ -260,3 +258,25 @@ func _get_chase_target() -> Node2D:
 	_cached_target = _EnemySkillAI.get_target(_ability_controller)
 	_target_refresh_timer = 0.0
 	return _cached_target
+
+
+func _combat_command_type() -> int:
+	if entity == null or not entity.has_method("get_combat_actor_state"):
+		return CombatCommand.Type.NONE
+	var st: CombatActorState = entity.get_combat_actor_state() as CombatActorState
+	if st == null:
+		return CombatCommand.Type.NONE
+	return st.current_command
+
+
+func _mark_blocked_and_fallback_to_idle() -> void:
+	if entity == null or not is_instance_valid(entity):
+		fsm.change_state("idle")
+		return
+	if entity.has_method("get_combat_blackboard"):
+		var bb: RefCounted = entity.get_combat_blackboard()
+		if bb != null:
+			bb.blocked_until_msec = Time.get_ticks_msec() + BLOCKED_TO_IDLE_COOLDOWN_MS
+	if _mover != null:
+		_mover.stop()
+	fsm.change_state("idle")

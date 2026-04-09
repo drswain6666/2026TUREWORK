@@ -44,6 +44,11 @@ const _EntityProgressionRuntimeScript = preload("res://src/framework/entities/en
 const _EntityLifecycleRuntimeScript = preload("res://src/framework/entities/entity_lifecycle_runtime.gd")
 const _EntityComponentRuntimeScript = preload("res://src/framework/entities/entity_component_runtime.gd")
 const _EntityMotionRuntimeScript = preload("res://src/framework/entities/entity_motion_runtime.gd")
+const _CombatEntityRegistryScript = preload("res://src/core/combat/combat_entity_registry.gd")
+const _CombatArbiterScript = preload("res://src/core/combat/combat_arbiter.gd")
+const _CombatCommandExecutorScript = preload("res://src/core/combat/combat_command_executor.gd")
+const _CombatActorStateMachineScript = preload("res://src/core/combat/combat_actor_state_machine.gd")
+const _CombatBlackboardScript = preload("res://src/core/combat/combat_blackboard.gd")
 
 ## 默认击退阻力（决定推力衰减速度）
 const DEFAULT_KNOCKBACK_DRAG: float = 12.0
@@ -99,6 +104,8 @@ var max_level: int = 1
 var current_exp: int = 0
 var required_exp: int = 0
 var _motion_frozen: bool = false
+var _combat_state_machine: CombatActorStateMachine = null
+var _combat_blackboard: RefCounted = null
 
 ## 通用组件获取方法
 func get_component(component_type) -> Node:
@@ -252,6 +259,18 @@ func _ready() -> void:
 		child_entered_tree.connect(_on_component_tree_changed)
 	if not child_exiting_tree.is_connected(_on_component_tree_changed):
 		child_exiting_tree.connect(_on_component_tree_changed)
+	if not tree_exiting.is_connected(_on_entity_tree_exiting):
+		tree_exiting.connect(_on_entity_tree_exiting)
+	if not CombatEventBus.combat_intent_submitted.is_connected(_on_combat_intent_submitted):
+		CombatEventBus.combat_intent_submitted.connect(_on_combat_intent_submitted)
+	if is_in_group("character"):
+		if not CombatEventBus.entity_selected.is_connected(_on_global_entity_selected):
+			CombatEventBus.entity_selected.connect(_on_global_entity_selected)
+		if not CombatEventBus.entity_deselected.is_connected(_on_global_entity_deselected):
+			CombatEventBus.entity_deselected.connect(_on_global_entity_deselected)
+	_CombatEntityRegistryScript.register_entity(self)
+	_ensure_combat_state_machine()
+	_ensure_combat_blackboard()
 	
 	_EntityComponentRuntimeScript.setup_components(self)
 	
@@ -284,6 +303,85 @@ func _ready() -> void:
 	_initialize_progression(spawn_level_override)
 	if is_in_group("character"):
 		CombatEventBus.emit_character_ready(self)
+
+
+func _on_entity_tree_exiting() -> void:
+	if CombatEventBus.combat_intent_submitted.is_connected(_on_combat_intent_submitted):
+		CombatEventBus.combat_intent_submitted.disconnect(_on_combat_intent_submitted)
+	if is_in_group("character"):
+		if CombatEventBus.entity_selected.is_connected(_on_global_entity_selected):
+			CombatEventBus.entity_selected.disconnect(_on_global_entity_selected)
+		if CombatEventBus.entity_deselected.is_connected(_on_global_entity_deselected):
+			CombatEventBus.entity_deselected.disconnect(_on_global_entity_deselected)
+	_CombatEntityRegistryScript.unregister_entity(self)
+	_combat_state_machine = null
+	_combat_blackboard = null
+
+
+func _on_combat_intent_submitted(intent: CombatIntent) -> void:
+	if intent == null:
+		return
+	if intent.actor_id != get_instance_id():
+		return
+	var result: Dictionary = _CombatArbiterScript.arbitrate(self, intent)
+	if not bool(result.get("ok", false)):
+		var reject_reason: int = int(result.get("reason", CombatRejectReason.Type.INVALID_INTENT))
+		if _combat_blackboard != null:
+			_combat_blackboard.last_reject_reason = reject_reason
+		CombatEventBus.emit_combat_intent_rejected(
+			get_instance_id(),
+			reject_reason,
+			intent.kind,
+			intent.source
+		)
+		return
+	var command: CombatCommand = result.get("command") as CombatCommand
+	if _combat_state_machine != null:
+		_combat_state_machine.apply_command(intent, command)
+	_CombatCommandExecutorScript.execute(self, command)
+
+
+func _ensure_combat_state_machine() -> void:
+	var existing: Node = get_node_or_null("CombatActorStateMachine")
+	if existing is CombatActorStateMachine:
+		_combat_state_machine = existing as CombatActorStateMachine
+	else:
+		_combat_state_machine = _CombatActorStateMachineScript.new()
+		_combat_state_machine.name = "CombatActorStateMachine"
+		add_child(_combat_state_machine)
+	_combat_state_machine.bind_entity(self)
+
+
+func _ensure_combat_blackboard() -> void:
+	if _combat_blackboard != null:
+		return
+	_combat_blackboard = _CombatBlackboardScript.new()
+	_combat_blackboard.actor_id = get_instance_id()
+
+
+func get_combat_blackboard() -> RefCounted:
+	return _combat_blackboard
+
+
+func get_combat_actor_state() -> CombatActorState:
+	if _combat_state_machine == null:
+		return null
+	return _combat_state_machine.get_state()
+
+
+func _on_global_entity_selected(selected: Node) -> void:
+	if _combat_blackboard == null:
+		return
+	if selected == null:
+		_combat_blackboard.selected_target_id = 0
+		return
+	_combat_blackboard.selected_target_id = selected.get_instance_id()
+
+
+func _on_global_entity_deselected() -> void:
+	if _combat_blackboard == null:
+		return
+	_combat_blackboard.selected_target_id = 0
 
 ## 定义实体的物理身份标识
 func _setup_collision_identity() -> void:
@@ -433,6 +531,8 @@ func _get_physics_mask_for_movement() -> int:
 
 
 func _physics_process(delta: float) -> void:
+	if _combat_state_machine != null:
+		_combat_state_machine.sync_from_runtime()
 	_EntityMotionRuntimeScript.physics_process(self, delta)
 
 ## 碰撞形状同步：将子组件（受击盒、交互盒）的形状强制同步为根节点的 PhysicsCollision

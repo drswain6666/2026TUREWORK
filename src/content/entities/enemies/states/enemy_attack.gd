@@ -42,6 +42,15 @@ func physics_update(_delta: float) -> void:
 	if _ability_controller == null:
 		_ability_controller = entity.get_component(AbilityController) as AbilityController
 
+	var st: CombatActorState = _combat_state()
+	if st != null and st.control_state == CombatActorState.ControlState.CAST_LOCKED:
+		return
 	if _EnemySkillAI.is_locked_cast_finished(_ability_controller):
 		_EnemySkillAI.release_lock(_ability_controller)
 		fsm.change_state("chase")
+
+
+func _combat_state() -> CombatActorState:
+	if entity == null or not entity.has_method("get_combat_actor_state"):
+		return null
+	return entity.get_combat_actor_state() as CombatActorState

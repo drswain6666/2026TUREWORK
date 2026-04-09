@@ -276,11 +276,7 @@ func update_weapon_rotation() -> void:
 	var weapon_node := get_weapon_node()
 	if not weapon_node or not entity:
 		return
-	var command_receiver: CommandReceiverComponent = entity.get_component(CommandReceiverComponent)
-	if not command_receiver:
-		weapon_node.rotation = _weapon_default_rotation + _reload_spin_extra
-		return
-	var target_entity: Node = command_receiver.get_target_entity()
+	var target_entity: Node = _get_combat_target_entity()
 	var state_machine: FiniteStateMachine = entity.get_component(FiniteStateMachine)
 	var state_name: String = ""
 	if state_machine and state_machine.current_state:
@@ -323,6 +319,16 @@ func update_weapon_rotation() -> void:
 		weapon_node.rotation = base_angle + offset + _reload_spin_extra
 	else:
 		weapon_node.rotation = _weapon_default_rotation + _reload_spin_extra
+
+
+func _get_combat_target_entity() -> Node2D:
+	if entity == null or not entity.has_method("get_combat_actor_state"):
+		return null
+	var st: CombatActorState = entity.get_combat_actor_state() as CombatActorState
+	if st == null or st.target_id == 0:
+		return null
+	var n: Node = CombatEntityRegistry.get_entity(st.target_id)
+	return n as Node2D
 
 func get_sprite_node() -> AnimatedSprite2D:
 	return NodeUtils.get_child_of_type(self, AnimatedSprite2D, true) as AnimatedSprite2D

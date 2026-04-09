@@ -467,7 +467,18 @@ func _on_pressed() -> void:
 		_show_resource_block_hint()
 		return
 
-	CombatEventBus.emit_play_cast_ability(ability)
+	var actor_id: int = 0
+	if _tracked_character != null and is_instance_valid(_tracked_character):
+		actor_id = _tracked_character.get_instance_id()
+	else:
+		var ch: Node = get_tree().get_first_node_in_group("character")
+		if ch != null:
+			actor_id = ch.get_instance_id()
+	if actor_id == 0:
+		return
+	CombatInputGateway.submit_intent(
+		CombatIntent.cast_ability_by_instance(actor_id, ability.get_instance_id(), CombatIntent.Source.UI)
+	)
 	_play_cast_feedback()
 
 
