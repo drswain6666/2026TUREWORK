@@ -1,14 +1,12 @@
-## 将背包槽位中的装备 [StatModifier] 与装备被动 [BuffData] 同步到实体（与 [InventoryRuntime] 数据层解耦）。
 class_name InventoryEquipmentSync
 extends RefCounted
 
 const GameDataScript = preload("res://src/core/runtime/game_data.gd")
+const BuffRuntimeGatewayScript = preload("res://src/framework/buffs/buff_runtime_gateway.gd")
 
-## 上次写入 [StatContainer] 的装备修饰器 source_id（[code]inv_equip:item_id:slot[/code]）
 var _applied_equipment_source_ids: Array[String] = []
 
 
-## 同一 [member EquipmentData.item_id] 多格且 [member EquipmentData.inventory_stats_unique] 时，应施加被动的最小槽位索引（供单测与逻辑复用）。
 static func build_unique_passive_min_slot_map(passive_rows: Array[Dictionary]) -> Dictionary:
 	var min_slot_passive_unique: Dictionary = {}
 	for row: Dictionary in passive_rows:
@@ -24,24 +22,23 @@ static func build_unique_passive_min_slot_map(passive_rows: Array[Dictionary]) -
 	return min_slot_passive_unique
 
 
-## [param buff_source] 作为 Buff 施加源，便于 [method BuffComponent.remove_buffs_by_source] 整批移除。
 func sync_to_owner(
 	owner_entity: Node,
 	slot_item_id: Array[StringName],
 	slot_count: Array[int],
-	buff_source: Node,
+	buff_source: Node
 ) -> void:
 	if owner_entity == null or not owner_entity.has_method("get_component"):
 		return
+
 	var n: int = mini(slot_item_id.size(), slot_count.size())
 	var stat: StatContainer = owner_entity.get_component(StatContainer) as StatContainer
-	var buff_comp: BuffComponent = owner_entity.get_component(BuffComponent) as BuffComponent
 	if stat != null:
 		for sid: String in _applied_equipment_source_ids:
 			stat.remove_modifier(sid)
 		_applied_equipment_source_ids.clear()
-	if buff_comp != null:
-		buff_comp.remove_buffs_by_source(buff_source)
+
+	BuffRuntimeGatewayScript.remove_by_source(owner_entity, buff_source, "InventoryEquipmentSync")
 
 	if stat != null:
 		for idx: int in range(n):
@@ -65,9 +62,6 @@ func sync_to_owner(
 				sm.source_id = src
 				stat.add_modifier(sm)
 			_applied_equipment_source_ids.append(src)
-
-	if buff_comp == null:
-		return
 
 	var passive_rows: Array[Dictionary] = []
 	for idx2: int in range(n):
@@ -102,15 +96,20 @@ func sync_to_owner(
 		var eq_apply: EquipmentData = row2.get("eq") as EquipmentData
 		if eq_apply == null:
 			continue
-		if eq_apply.inventory_stats_unique:
-			if int(min_slot_passive_unique.get(eid2, slot_i)) != slot_i:
-				continue
+		if eq_apply.inventory_stats_unique and int(min_slot_passive_unique.get(eid2, slot_i)) != slot_i:
+			continue
+
 		for bid: StringName in eq_apply.passive_buff_ids:
 			if bid.is_empty():
 				continue
 			var buff_data: BuffData = GameDataScript.get_buff_data(bid)
 			if buff_data == null:
-				push_warning("[InventoryEquipmentSync] 装备被动 Buff 未找到: %s (item %s)" % [String(bid), String(eid2)])
+				push_warning("[InventoryEquipmentSync] Passive buff missing: %s (item %s)" % [String(bid), String(eid2)])
 				continue
 			var to_apply: BuffData = buff_data.duplicate(true) as BuffData
-			buff_comp.apply_buff(to_apply, buff_source)
+			BuffRuntimeGatewayScript.try_apply(
+				owner_entity,
+				to_apply,
+				buff_source,
+				"InventoryEquipmentSync"
+			)
