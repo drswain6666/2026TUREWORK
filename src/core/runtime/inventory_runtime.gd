@@ -24,6 +24,10 @@ static func has_active_runtime() -> bool:
 	return _get_runtime() != null
 
 
+static func get_bound_runtime() -> Node:
+	return _get_runtime()
+
+
 static func _get_runtime() -> Node:
 	if is_instance_valid(_runtime):
 		return _runtime
@@ -71,10 +75,11 @@ static func set_owner_entity(entity: Node) -> void:
 		runtime.set_owner_entity(entity)
 
 
-static func try_use_slot(slot_index: int) -> void:
+static func try_use_slot(slot_index: int) -> bool:
 	var runtime: Node = _get_runtime()
-	if runtime != null:
-		runtime.try_use_slot(slot_index)
+	if runtime == null:
+		return false
+	return bool(runtime.try_use_slot(slot_index))
 
 
 static func try_merge_or_move(from_slot: int, to_slot: int) -> void:
@@ -122,6 +127,13 @@ static func get_hotbar_size() -> int:
 	if runtime == null:
 		return 0
 	return runtime.HOTBAR_SIZE
+
+
+static func get_total_slots() -> int:
+	var runtime: Node = _get_runtime()
+	if runtime == null:
+		return 0
+	return runtime.TOTAL_SLOTS
 
 
 static func get_debug_dump() -> String:

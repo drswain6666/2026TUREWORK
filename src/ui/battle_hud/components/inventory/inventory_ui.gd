@@ -91,7 +91,7 @@ func _input(event: InputEvent) -> void:
 			var mb2 := event as InputEventMouseButton
 			if mb2.button_index == MOUSE_BUTTON_LEFT and not mb2.pressed:
 				if mb2.global_position.distance_to(_drag_start_global) <= drag_start_pixels:
-					InventoryRuntimeScript.try_use_slot(_pending_drag_slot)
+					InventoryEventBus.emit_player_item_use_requested(_pending_drag_slot)
 				_pending_drag_slot = -1
 
 
@@ -102,7 +102,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	for i: int in range(mini(HOTBAR_ACTIONS.size(), InventoryRuntimeScript.get_hotbar_size())):
 		if event.is_action_pressed(HOTBAR_ACTIONS[i]):
-			InventoryRuntimeScript.try_use_slot(i)
+			InventoryEventBus.emit_player_item_use_requested(i)
 			get_viewport().set_input_as_handled()
 			return
 
