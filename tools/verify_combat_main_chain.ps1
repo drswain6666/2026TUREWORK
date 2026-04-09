@@ -62,6 +62,57 @@ function Assert-NoExternalLegacyCastCall {
 	Write-Output "[PASS] $Message"
 }
 
+function Assert-NoDirectBlackboardFieldWrite {
+	param(
+		[string]$RootPath,
+		[string[]]$AllowedPaths,
+		[string]$Message
+	)
+	$patterns = @(
+		"bb.current_target_id =",
+		"bb.selected_target_id =",
+		"bb.sensed_primary_target_id =",
+		"bb.locked_ability_instance_id =",
+		"bb.pending_approach_point =",
+		"bb.last_reject_reason =",
+		"bb.blocked_until_msec =",
+		"_combat_blackboard.current_target_id =",
+		"_combat_blackboard.selected_target_id =",
+		"_combat_blackboard.sensed_primary_target_id =",
+		"_combat_blackboard.locked_ability_instance_id =",
+		"_combat_blackboard.pending_approach_point =",
+		"_combat_blackboard.last_reject_reason =",
+		"_combat_blackboard.blocked_until_msec =",
+		"blackboard.current_target_id =",
+		"blackboard.selected_target_id =",
+		"blackboard.sensed_primary_target_id =",
+		"blackboard.locked_ability_instance_id =",
+		"blackboard.pending_approach_point =",
+		"blackboard.last_reject_reason =",
+		"blackboard.blocked_until_msec ="
+	)
+	$hits = Get-ChildItem -Path $RootPath -Recurse -File | Select-String -Pattern $patterns -SimpleMatch
+	$violations = @()
+	foreach ($hit in $hits) {
+		$fullPath = $hit.Path
+		$allowed = $false
+		foreach ($allow in $AllowedPaths) {
+			if ($fullPath -eq $allow) {
+				$allowed = $true
+				break
+			}
+		}
+		if (-not $allowed) {
+			$violations += "${fullPath}:$($hit.LineNumber): $($hit.Line.Trim())"
+		}
+	}
+	if ($violations.Count -gt 0) {
+		$detail = ($violations -join "`n")
+		throw "[FAIL] $Message`n$detail"
+	}
+	Write-Output "[PASS] $Message"
+}
+
 Write-Output "== Combat Main Chain Regression Gate =="
 Write-Output "Project: $ProjectPath"
 Write-Output "Godot:   $GodotExe"
@@ -97,6 +148,9 @@ $castRuntime = Join-Path $ProjectPath "src/framework/abilities/base/ability_cast
 $executor = Join-Path $ProjectPath "src/core/combat/combat_command_executor.gd"
 $entity = Join-Path $ProjectPath "src/framework/entities/entity.gd"
 $bb = Join-Path $ProjectPath "src/core/combat/combat_blackboard.gd"
+$aiRuntime = Join-Path $ProjectPath "src/framework/entities/enemy_ai/enemy_skill_ai_runtime.gd"
+$approachRuntime = Join-Path $ProjectPath "src/framework/abilities/base/ability_approach_runtime.gd"
+$enemyChase = Join-Path $ProjectPath "src/content/entities/enemies/states/enemy_chase.gd"
 $legacyPlan = Join-Path $ProjectPath "tools/combat_legacy_retirement_plan.md"
 
 Assert-Contains -Path $sm -Pattern "if command.type == CombatCommand.Type.STOP or command.type == CombatCommand.Type.CLEAR_TARGET:" -Message "STOP/CLEAR_TARGET normalized in state machine"
@@ -117,11 +171,21 @@ Assert-Contains -Path $executor -Pattern "controller.execute_combat_cast_command
 Assert-Contains -Path $castRuntime -Pattern "CombatInputGateway.submit_intent(" -Message "Slot/index trigger path submits CombatIntent"
 Assert-Contains -Path $entity -Pattern "CombatEventBus.emit_combat_intent_rejected(" -Message "Intent reject remains observable by event"
 Assert-Contains -Path $bb -Pattern "func set_last_reject_reason(value: int, writer: Writer) -> void:" -Message "Blackboard reject reason has write contract"
+Assert-Contains -Path $entity -Pattern "set_selected_target_id(selected.get_instance_id(), CombatBlackboard.Writer.INPUT)" -Message "Input layer writes selected target via INPUT writer"
+Assert-Contains -Path $aiRuntime -Pattern "set_sensed_primary_target_id(sensed_id, CombatBlackboard.Writer.AI)" -Message "AI layer writes sensed target via AI writer"
+Assert-Contains -Path $sm -Pattern "set_current_target_id(_state.target_id, CombatBlackboard.Writer.STATE_MACHINE)" -Message "State machine writes current target via STATE_MACHINE writer"
+Assert-Contains -Path $sm -Pattern "set_locked_ability_instance_id(_state.locked_ability_instance_id, CombatBlackboard.Writer.STATE_MACHINE)" -Message "State machine writes lock via STATE_MACHINE writer"
+Assert-Contains -Path $approachRuntime -Pattern "set_pending_approach_point(aim_point, CombatBlackboard.Writer.EXECUTOR)" -Message "Executor path writes pending approach point via EXECUTOR writer"
+Assert-Contains -Path $enemyChase -Pattern "set_blocked_until_msec(" -Message "AI chase state controls blocked window via blackboard API"
 Assert-Contains -Path $legacyPlan -Pattern "Remove after: 2026-06-30" -Message "Legacy retirement plan with deadline is documented"
 Assert-NoExternalLegacyCastCall `
 	-RootPath (Join-Path $ProjectPath "src") `
 	-AllowedPaths @($ac) `
 	-Message "No external direct call to AbilityController legacy cast APIs"
+Assert-NoDirectBlackboardFieldWrite `
+	-RootPath (Join-Path $ProjectPath "src") `
+	-AllowedPaths @($bb) `
+	-Message "Blackboard runtime fields are not directly written outside CombatBlackboard"
 
 Write-Output ""
 Write-Output "[SUCCESS] Combat main chain gate passed."
