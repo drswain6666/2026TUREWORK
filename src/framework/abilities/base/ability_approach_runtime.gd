@@ -110,9 +110,9 @@ static func _attempt_cast_after_approach(controller: AbilityController) -> void:
 		push_warning("[AbilityController] Approach cast is still out of range after movement; cast cancelled")
 		return
 	if controller.entity != null and controller.entity.has_method("get_combat_blackboard"):
-		var bb: RefCounted = controller.entity.get_combat_blackboard()
+		var bb: CombatBlackboard = controller.entity.get_combat_blackboard() as CombatBlackboard
 		if bb != null:
-			bb.pending_approach_point = aim_point
+			bb.set_pending_approach_point(aim_point, CombatBlackboard.Writer.EXECUTOR)
 	CombatInputGateway.submit_intent(
 		CombatIntent.cast_ability_by_instance(
 			controller.entity.get_instance_id(),

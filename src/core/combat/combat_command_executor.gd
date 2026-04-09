@@ -40,11 +40,14 @@ static func _execute_cast_ability(entity: Entity, command: CombatCommand) -> voi
 			injected_context = AbilityContext.new(entity, ability)
 			injected_context.targets = [target_node]
 	elif entity.has_method("get_combat_blackboard"):
-		var bb: RefCounted = entity.get_combat_blackboard()
-		if bb != null and bb.pending_approach_point != Vector2.ZERO:
+		var bb: CombatBlackboard = entity.get_combat_blackboard() as CombatBlackboard
+		if bb != null:
+			var approach_point: Vector2 = bb.consume_pending_approach_point(CombatBlackboard.Writer.EXECUTOR)
+			if approach_point == Vector2.ZERO:
+				controller.execute_combat_cast_command(ability, injected_context)
+				return
 			injected_context = AbilityContext.new(entity, ability)
-			injected_context.targets = [bb.pending_approach_point]
-			bb.pending_approach_point = Vector2.ZERO
+			injected_context.targets = [approach_point]
 	controller.execute_combat_cast_command(ability, injected_context)
 
 

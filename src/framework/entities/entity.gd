@@ -105,7 +105,7 @@ var current_exp: int = 0
 var required_exp: int = 0
 var _motion_frozen: bool = false
 var _combat_state_machine: CombatActorStateMachine = null
-var _combat_blackboard: RefCounted = null
+var _combat_blackboard: CombatBlackboard = null
 
 ## 通用组件获取方法
 func get_component(component_type) -> Node:
@@ -327,7 +327,7 @@ func _on_combat_intent_submitted(intent: CombatIntent) -> void:
 	if not bool(result.get("ok", false)):
 		var reject_reason: int = int(result.get("reason", CombatRejectReason.Type.INVALID_INTENT))
 		if _combat_blackboard != null:
-			_combat_blackboard.last_reject_reason = reject_reason
+			_combat_blackboard.set_last_reject_reason(reject_reason, CombatBlackboard.Writer.ARBITER)
 		CombatEventBus.emit_combat_intent_rejected(
 			get_instance_id(),
 			reject_reason,
@@ -359,7 +359,7 @@ func _ensure_combat_blackboard() -> void:
 	_combat_blackboard.actor_id = get_instance_id()
 
 
-func get_combat_blackboard() -> RefCounted:
+func get_combat_blackboard() -> CombatBlackboard:
 	return _combat_blackboard
 
 
@@ -373,15 +373,15 @@ func _on_global_entity_selected(selected: Node) -> void:
 	if _combat_blackboard == null:
 		return
 	if selected == null:
-		_combat_blackboard.selected_target_id = 0
+		_combat_blackboard.set_selected_target_id(0, CombatBlackboard.Writer.INPUT)
 		return
-	_combat_blackboard.selected_target_id = selected.get_instance_id()
+	_combat_blackboard.set_selected_target_id(selected.get_instance_id(), CombatBlackboard.Writer.INPUT)
 
 
 func _on_global_entity_deselected() -> void:
 	if _combat_blackboard == null:
 		return
-	_combat_blackboard.selected_target_id = 0
+	_combat_blackboard.set_selected_target_id(0, CombatBlackboard.Writer.INPUT)
 
 ## 定义实体的物理身份标识
 func _setup_collision_identity() -> void:

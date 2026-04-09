@@ -274,9 +274,12 @@ func _mark_blocked_and_fallback_to_idle() -> void:
 		fsm.change_state("idle")
 		return
 	if entity.has_method("get_combat_blackboard"):
-		var bb: RefCounted = entity.get_combat_blackboard()
+		var bb: CombatBlackboard = entity.get_combat_blackboard() as CombatBlackboard
 		if bb != null:
-			bb.blocked_until_msec = Time.get_ticks_msec() + BLOCKED_TO_IDLE_COOLDOWN_MS
+			bb.set_blocked_until_msec(
+				Time.get_ticks_msec() + BLOCKED_TO_IDLE_COOLDOWN_MS,
+				CombatBlackboard.Writer.AI
+			)
 	if _mover != null:
 		_mover.stop()
 	fsm.change_state("idle")

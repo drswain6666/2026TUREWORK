@@ -54,7 +54,7 @@ func _is_in_blocked_cooldown() -> bool:
 		return false
 	if not entity.has_method("get_combat_blackboard"):
 		return false
-	var bb: RefCounted = entity.get_combat_blackboard()
+	var bb: CombatBlackboard = entity.get_combat_blackboard() as CombatBlackboard
 	if bb == null:
 		return false
 	var until_msec: int = int(bb.blocked_until_msec)
@@ -62,6 +62,6 @@ func _is_in_blocked_cooldown() -> bool:
 		return false
 	var now_msec: int = Time.get_ticks_msec()
 	if now_msec >= until_msec:
-		bb.blocked_until_msec = 0
+		bb.clear_blocked_until_msec(CombatBlackboard.Writer.AI)
 		return false
 	return true

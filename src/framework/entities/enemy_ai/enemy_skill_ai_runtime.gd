@@ -150,14 +150,14 @@ static func _set_sensed_target(controller: AbilityController, target: Node) -> v
 	if not controller.entity.has_method("get_combat_blackboard"):
 		return
 
-	var bb: RefCounted = controller.entity.get_combat_blackboard()
+	var bb: CombatBlackboard = controller.entity.get_combat_blackboard() as CombatBlackboard
 	if bb == null:
 		return
 
 	var sensed_id: int = 0
 	if target != null and is_instance_valid(target):
 		sensed_id = target.get_instance_id()
-	bb.sensed_primary_target_id = sensed_id
+	bb.set_sensed_primary_target_id(sensed_id, CombatBlackboard.Writer.AI)
 
 
 static func _set_locked_skill(controller: AbilityController, ability: Ability) -> void:
@@ -166,11 +166,11 @@ static func _set_locked_skill(controller: AbilityController, ability: Ability) -
 	if not controller.entity.has_method("get_combat_blackboard"):
 		return
 
-	var bb: RefCounted = controller.entity.get_combat_blackboard()
+	var bb: CombatBlackboard = controller.entity.get_combat_blackboard() as CombatBlackboard
 	if bb == null:
 		return
 
 	var lock_id: int = 0
 	if ability != null and is_instance_valid(ability):
 		lock_id = ability.get_instance_id()
-	bb.locked_ability_instance_id = lock_id
+	bb.set_locked_ability_instance_id(lock_id, CombatBlackboard.Writer.AI)

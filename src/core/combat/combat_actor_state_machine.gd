@@ -135,8 +135,8 @@ func _map_command_to_control_state(command_type: int) -> CombatActorState.Contro
 func _sync_blackboard_from_state() -> void:
 	if _entity == null or not _entity.has_method("get_combat_blackboard"):
 		return
-	var bb: RefCounted = _entity.get_combat_blackboard()
+	var bb: CombatBlackboard = _entity.get_combat_blackboard() as CombatBlackboard
 	if bb == null:
 		return
-	bb.current_target_id = _state.target_id
-	bb.locked_ability_instance_id = _state.locked_ability_instance_id
+	bb.set_current_target_id(_state.target_id, CombatBlackboard.Writer.STATE_MACHINE)
+	bb.set_locked_ability_instance_id(_state.locked_ability_instance_id, CombatBlackboard.Writer.STATE_MACHINE)

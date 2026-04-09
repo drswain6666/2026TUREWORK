@@ -29,6 +29,8 @@ const _AmmoReloadScr = preload("res://src/framework/components/ammo_reload_compo
 const NO_TARGET_TYPE: int = AbilityTargetSearcher.TargetType.NONE
 ## [StatType.Type.ATTACK_RANGE_POINTS] 每 1 点折算的普攻额外射程（像素）
 const ATTACK_RANGE_PIXELS_PER_POINT: float = 10.0
+const LEGACY_COMBAT_CAST_API_DEPRECATED: bool = true
+const LEGACY_COMBAT_CAST_API_REMOVE_AFTER: String = "2026-06-30"
 
 ## 技能槽位枚举（中性编号，与键位解耦）
 enum Slot {
@@ -102,6 +104,7 @@ var _ability_target_cache_physics_frame: int = -1
 var _ability_target_cache: Dictionary = {}
 ## 与 [method _bind_stat_container_for_range_cache] 已连接 [signal StatContainer.stat_changed] 的实例；解绑时直接 disconnect，避免 [method Entity.get_component] 在 [method _exit_tree] 中触发子树展平。
 var _range_cache_stat_container: StatContainer = null
+var _legacy_cast_api_warned: bool = false
 
 ## 走近地面施法：待发技能与按下时快照的瞄准点 / 站立点
 var _pending_approach_ability: Ability = null
@@ -419,11 +422,13 @@ func _needs_cooldown_display_process() -> bool:
 
 
 func trigger_ability_by_idx(idx: int) -> void:
+	_warn_legacy_cast_api("trigger_ability_by_idx")
 	AbilityCastRuntimeScript.trigger_ability_by_idx(self, idx)
 
 
 ## 通过槽位触发技能
 func trigger_ability_by_slot(slot: Slot) -> void:
+	_warn_legacy_cast_api("trigger_ability_by_slot")
 	AbilityCastRuntimeScript.trigger_ability_by_slot(self, slot)
 
 
@@ -442,12 +447,40 @@ func should_defer_enemy_skill_request() -> bool:
 
 
 func trigger_ability(ability: Ability, injected_context: AbilityContext = null) -> void:
-	AbilityCastRuntimeScript.trigger_ability(self, ability, injected_context)
+	_warn_legacy_cast_api("trigger_ability")
+	if ability == null:
+		return
+	if injected_context != null:
+		if OS.is_debug_build():
+			push_warning("[AbilityController] Deprecated trigger_ability(context) bypassed by legacy caller")
+		AbilityCastRuntimeScript.execute_cast_internal(self, ability, injected_context)
+		return
+	if entity == null or not is_instance_valid(entity):
+		return
+	CombatInputGateway.submit_intent(
+		CombatIntent.cast_ability_by_instance(
+			entity.get_instance_id(),
+			ability.get_instance_id(),
+			CombatIntent.Source.SYSTEM
+		)
+	)
+
+
+func _warn_legacy_cast_api(api_name: String) -> void:
+	if _legacy_cast_api_warned:
+		return
+	_legacy_cast_api_warned = true
+	if not OS.is_debug_build():
+		return
+	push_warning(
+		"[AbilityController] %s is legacy API and scheduled for removal after %s. Use CombatIntent pipeline instead."
+		% [api_name, LEGACY_COMBAT_CAST_API_REMOVE_AFTER]
+	)
 
 
 func execute_combat_cast_command(ability: Ability, injected_context: AbilityContext = null) -> void:
 	# Combat command path: ability is already arbitrated as legal.
-	AbilityCastRuntimeScript.trigger_ability(self, ability, injected_context)
+	AbilityCastRuntimeScript.execute_cast_internal(self, ability, injected_context)
 
 func _try_consume_energy_for_ability(ability: Ability) -> bool:
 	return AbilityCastRuntimeScript.try_consume_energy_for_ability(self, ability)

@@ -51,3 +51,8 @@
 - `combat_intent_rejected` 可通过事件 + 日志 + 黑板观察。
 - headless 回归仅走 `--headless --path ... --quit` 稳定路径。
 
+## 6. 第二阶段固化补充
+- 黑板契约文档：`学习报告/架构设计/战斗黑板契约.md`
+- 行为门禁清单：`学习报告/架构设计/战斗主链路_行为门禁清单.md`
+- 结构门禁脚本：`tools/verify_combat_main_chain.ps1`
+- 行为门禁脚本：`tools/verify_combat_behavior_gate.ps1`
