@@ -91,7 +91,7 @@ entries = Array[ExtResource("6_gentry")]([SubResource("Mg55102_1")])
 script = ExtResource("6_gentry")
 monster_type_id = 40005
 monster_level = 1
-spawn_count = 2
+spawn_count = 5
 
 [sub_resource type="Resource" id="Grp55103"]
 script = ExtResource("5_group")
