@@ -33,6 +33,35 @@ function Assert-ContainsOrMissingPass {
 	Assert-Contains -Path $Path -Pattern $Pattern -Message $MessageWhenFound
 }
 
+function Assert-NoExternalLegacyCastCall {
+	param(
+		[string]$RootPath,
+		[string[]]$AllowedPaths,
+		[string]$Message
+	)
+	$patterns = @(".trigger_ability(", ".trigger_ability_by_slot(", ".trigger_ability_by_idx(")
+	$hits = Get-ChildItem -Path $RootPath -Recurse -File | Select-String -Pattern $patterns -SimpleMatch
+	$violations = @()
+	foreach ($hit in $hits) {
+		$fullPath = $hit.Path
+		$allowed = $false
+		foreach ($allow in $AllowedPaths) {
+			if ($fullPath -eq $allow) {
+				$allowed = $true
+				break
+			}
+		}
+		if (-not $allowed) {
+			$violations += "${fullPath}:$($hit.LineNumber): $($hit.Line.Trim())"
+		}
+	}
+	if ($violations.Count -gt 0) {
+		$detail = ($violations -join "`n")
+		throw "[FAIL] $Message`n$detail"
+	}
+	Write-Output "[PASS] $Message"
+}
+
 Write-Output "== Combat Main Chain Regression Gate =="
 Write-Output "Project: $ProjectPath"
 Write-Output "Godot:   $GodotExe"
@@ -89,6 +118,10 @@ Assert-Contains -Path $castRuntime -Pattern "CombatInputGateway.submit_intent(" 
 Assert-Contains -Path $entity -Pattern "CombatEventBus.emit_combat_intent_rejected(" -Message "Intent reject remains observable by event"
 Assert-Contains -Path $bb -Pattern "func set_last_reject_reason(value: int, writer: Writer) -> void:" -Message "Blackboard reject reason has write contract"
 Assert-Contains -Path $legacyPlan -Pattern "Remove after: 2026-06-30" -Message "Legacy retirement plan with deadline is documented"
+Assert-NoExternalLegacyCastCall `
+	-RootPath (Join-Path $ProjectPath "src") `
+	-AllowedPaths @($ac) `
+	-Message "No external direct call to AbilityController legacy cast APIs"
 
 Write-Output ""
 Write-Output "[SUCCESS] Combat main chain gate passed."
