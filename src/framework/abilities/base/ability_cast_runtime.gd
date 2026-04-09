@@ -9,40 +9,6 @@ const EnergyComponentScript = preload("res://src/framework/components/energy_com
 const _AmmoReloadScr = preload("res://src/framework/components/ammo_reload_component.gd")
 
 
-static func trigger_ability_by_idx(controller: AbilityController, idx: int) -> void:
-	if idx < 0 or idx >= controller.abilities.size():
-		push_warning("[AbilityController] Ability index %d out of range!" % idx)
-		return
-
-	var ability: Ability = controller.abilities[idx]
-	if ability == null:
-		return
-	if controller.entity == null or not is_instance_valid(controller.entity):
-		return
-	CombatInputGateway.submit_intent(
-		CombatIntent.cast_ability_by_instance(
-			controller.entity.get_instance_id(),
-			ability.get_instance_id(),
-			_resolve_default_cast_source(controller)
-		)
-	)
-
-
-static func trigger_ability_by_slot(controller: AbilityController, slot: AbilityController.Slot) -> void:
-	var ability: Ability = controller.get_ability_by_slot(slot)
-	if ability == null:
-		return
-	if controller.entity == null or not is_instance_valid(controller.entity):
-		return
-	CombatInputGateway.submit_intent(
-		CombatIntent.cast_ability_by_slot(
-			controller.entity.get_instance_id(),
-			int(slot),
-			_resolve_default_cast_source(controller)
-		)
-	)
-
-
 static func execute_cast_internal(
 	controller: AbilityController,
 	ability: Ability,
@@ -119,16 +85,6 @@ static func execute_cast_internal(
 	if not ability.is_casting and ability.ability_finished.is_connected(finished_cb):
 		ability.ability_finished.disconnect(finished_cb)
 		controller._on_ability_finished(ability)
-
-
-static func _resolve_default_cast_source(controller: AbilityController) -> CombatIntent.Source:
-	if controller == null or controller.entity == null:
-		return CombatIntent.Source.SYSTEM
-	if controller.entity.is_in_group("enemy"):
-		return CombatIntent.Source.AI
-	if controller.entity.is_in_group("character"):
-		return CombatIntent.Source.PLAYER_INPUT
-	return CombatIntent.Source.SYSTEM
 
 
 static func validate_prefilled_targets_for_cast(

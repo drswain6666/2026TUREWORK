@@ -19,6 +19,19 @@ function Assert-Contains {
 	Write-Output "[PASS] $Message"
 }
 
+function Assert-NotContains {
+	param(
+		[string]$Path,
+		[string]$Pattern,
+		[string]$Message
+	)
+	$hit = Select-String -Path $Path -Pattern $Pattern -SimpleMatch
+	if ($hit) {
+		throw "[FAIL] $Message`n  file=$Path`n  forbidden pattern: $Pattern"
+	}
+	Write-Output "[PASS] $Message"
+}
+
 function Assert-ContainsOrMissingPass {
 	param(
 		[string]$Path,
@@ -151,7 +164,6 @@ $bb = Join-Path $ProjectPath "src/core/combat/combat_blackboard.gd"
 $aiRuntime = Join-Path $ProjectPath "src/framework/entities/enemy_ai/enemy_skill_ai_runtime.gd"
 $approachRuntime = Join-Path $ProjectPath "src/framework/abilities/base/ability_approach_runtime.gd"
 $enemyChase = Join-Path $ProjectPath "src/content/entities/enemies/states/enemy_chase.gd"
-$legacyPlan = Join-Path $ProjectPath "tools/combat_legacy_retirement_plan.md"
 
 Assert-Contains -Path $sm -Pattern "if command.type == CombatCommand.Type.STOP or command.type == CombatCommand.Type.CLEAR_TARGET:" -Message "STOP/CLEAR_TARGET normalized in state machine"
 Assert-Contains -Path $sm -Pattern "_state.current_command = CombatCommand.Type.NONE" -Message "STOP/CLEAR_TARGET clear current_command to NONE"
@@ -165,10 +177,12 @@ Assert-ContainsOrMissingPass `
 	-MessageWhenMissing "Compatibility reader retired from main chain"
 Assert-Contains -Path $ac -Pattern "func execute_combat_cast_command(ability: Ability, injected_context: AbilityContext = null) -> void:" -Message "AbilityController keeps combat execution entry"
 Assert-Contains -Path $ac -Pattern "AbilityCastRuntimeScript.execute_cast_internal(self, ability, injected_context)" -Message "Combat execution calls internal cast runtime"
-Assert-Contains -Path $ac -Pattern "const LEGACY_COMBAT_CAST_API_DEPRECATED: bool = true" -Message "Legacy cast API has explicit deprecation flag"
-Assert-Contains -Path $ac -Pattern "const LEGACY_COMBAT_CAST_API_REMOVE_AFTER: String = " -Message "Legacy cast API has explicit removal date"
+Assert-NotContains -Path $ac -Pattern "func trigger_ability_by_idx(" -Message "AbilityController legacy idx cast API is removed"
+Assert-NotContains -Path $ac -Pattern "func trigger_ability_by_slot(" -Message "AbilityController legacy slot cast API is removed"
+Assert-NotContains -Path $ac -Pattern "func trigger_ability(" -Message "AbilityController legacy direct cast API is removed"
 Assert-Contains -Path $executor -Pattern "controller.execute_combat_cast_command(ability, injected_context)" -Message "Executor routes cast command through AbilityController"
-Assert-Contains -Path $castRuntime -Pattern "CombatInputGateway.submit_intent(" -Message "Slot/index trigger path submits CombatIntent"
+Assert-NotContains -Path $castRuntime -Pattern "static func trigger_ability_by_idx(" -Message "AbilityCastRuntime legacy idx helper is removed"
+Assert-NotContains -Path $castRuntime -Pattern "static func trigger_ability_by_slot(" -Message "AbilityCastRuntime legacy slot helper is removed"
 Assert-Contains -Path $entity -Pattern "CombatEventBus.emit_combat_intent_rejected(" -Message "Intent reject remains observable by event"
 Assert-Contains -Path $bb -Pattern "func set_last_reject_reason(value: int, writer: Writer) -> void:" -Message "Blackboard reject reason has write contract"
 Assert-Contains -Path $entity -Pattern "set_selected_target_id(selected.get_instance_id(), CombatBlackboard.Writer.INPUT)" -Message "Input layer writes selected target via INPUT writer"
@@ -177,7 +191,6 @@ Assert-Contains -Path $sm -Pattern "set_current_target_id(_state.target_id, Comb
 Assert-Contains -Path $sm -Pattern "set_locked_ability_instance_id(_state.locked_ability_instance_id, CombatBlackboard.Writer.STATE_MACHINE)" -Message "State machine writes lock via STATE_MACHINE writer"
 Assert-Contains -Path $approachRuntime -Pattern "set_pending_approach_point(aim_point, CombatBlackboard.Writer.EXECUTOR)" -Message "Executor path writes pending approach point via EXECUTOR writer"
 Assert-Contains -Path $enemyChase -Pattern "set_blocked_until_msec(" -Message "AI chase state controls blocked window via blackboard API"
-Assert-Contains -Path $legacyPlan -Pattern "Remove after: 2026-06-30" -Message "Legacy retirement plan with deadline is documented"
 Assert-NoExternalLegacyCastCall `
 	-RootPath (Join-Path $ProjectPath "src") `
 	-AllowedPaths @($ac) `
