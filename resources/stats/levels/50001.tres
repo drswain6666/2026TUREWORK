@@ -207,7 +207,7 @@ progress_min = 2
 progress_max = 2
 corruption_min = 0
 corruption_max = 1e+09
-draw_count = 2
+draw_count = 10
 pool = SubResource("Pool61103")
 
 [sub_resource type="Resource" id="Wave52104"]
@@ -244,7 +244,7 @@ chest_scene_path = "res://src/content/entities/enemies/chest/chest.tscn"
 [resource]
 script = ExtResource("1_level")
 level_name = "monster_spawn_test_all"
-spawn_interval_seconds = 2
+spawn_interval_seconds = 30
 auto_complete_after_seconds = 0
 map_scene = ExtResource("8_map")
 global_screen_hard_limit = 100
