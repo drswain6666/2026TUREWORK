@@ -155,7 +155,7 @@ func _setup_passive_button(ability: Ability) -> void:
 func _on_upgrade_requested(skill_id: StringName) -> void:
 	if _last_character == null:
 		return
-	CombatEventBus.emit_request_upgrade_skill(_last_character, skill_id)
+	ProgressionEventBus.emit_request_upgrade_skill(_last_character, skill_id)
 
 
 func _on_skill_upgrade_state_changed(entity: Node, skill_id: StringName, can_upgrade: bool, current_level: int, max_level: int) -> void:

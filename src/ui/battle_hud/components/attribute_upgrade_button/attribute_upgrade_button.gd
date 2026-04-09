@@ -79,4 +79,4 @@ func _on_pressed() -> void:
 		return
 	var character: Node = get_tree().get_first_node_in_group("character")
 	if character is Entity:
-		CombatEventBus.emit_request_attribute_select(character as Entity)
+		ProgressionEventBus.emit_request_attribute_select(character as Entity)

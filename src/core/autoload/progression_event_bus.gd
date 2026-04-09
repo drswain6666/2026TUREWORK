@@ -1,5 +1,12 @@
-## 成长 / 技能养成域事件总线（经验、等级、技能点与升级态、属性调试）
+## 成长 / 技能养成域事件总线（经验、等级、技能点、属性选择）
 extends Node
+
+## 请求升级技能（来自技能栏 UI）
+@warning_ignore("unused_signal")
+signal request_upgrade_skill(entity: Node, skill_id: StringName)
+## 请求打开 3 选 1 属性界面（来自 HUD 入口）
+@warning_ignore("unused_signal")
+signal request_attribute_select(entity: Node)
 
 ## 成长初始化完成
 @warning_ignore("unused_signal")
@@ -25,19 +32,33 @@ signal global_skill_upgrade_state_changed(entity: Node, can_upgrade_any: bool)
 ## 请求打开 3 选 1 属性界面（选项为 Array[AttributeOption]）
 @warning_ignore("unused_signal")
 signal attribute_select_requested(entity: Node, options: Array)
-## 玩家确认一条属性选择并已应用（payload 为 [AttributeOption]）
+## 玩家确认一条属性选择并已应用（payload 为 AttributeOption）
 @warning_ignore("unused_signal")
 signal attribute_selected(entity: Node, option: Variant)
 
 ## 角色属性变化（用于调试面板等）
 @warning_ignore("unused_signal")
 signal character_stat_changed(stat_type: int, old_value: float, new_value: float)
-## 当前关卡地图感染度（场上怪物 corruption_value 之和）
+## 当前关卡地图腐蚀度（场上怪物 corruption_value 之和）
 @warning_ignore("unused_signal")
 signal map_corruption_changed(new_total: float)
 ## 关卡进度（由 LevelProgressionRuntime 写入）
 @warning_ignore("unused_signal")
 signal level_progress_changed(new_value: float)
+
+
+func emit_request_upgrade_skill(entity: Node, skill_id: StringName) -> void:
+	if entity == null or skill_id.is_empty():
+		push_warning("[ProgressionEventBus] request_upgrade_skill ignored: invalid entity or skill_id")
+		return
+	request_upgrade_skill.emit(entity, skill_id)
+
+
+func emit_request_attribute_select(entity: Node) -> void:
+	if entity == null:
+		push_warning("[ProgressionEventBus] request_attribute_select ignored: entity is null")
+		return
+	request_attribute_select.emit(entity)
 
 
 func emit_progression_initialized(entity: Node, current_level: int, max_level: int, current_exp: int, required_exp: int) -> void:

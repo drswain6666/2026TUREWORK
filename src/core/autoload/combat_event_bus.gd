@@ -1,12 +1,6 @@
-## 战斗 / 操控域事件总线（技能施放、角色就绪、生命与能量、选敌、震屏等）
+## 战斗 / 操控域事件总线（意图、就绪、生命能量、选中、飘字、相机）
 extends Node
 
-## 请求升级技能（来自技能栏 UI）
-@warning_ignore("unused_signal")
-signal request_upgrade_skill(entity: Node, skill_id: StringName)
-## 请求打开 3 选 1 属性界面（来自 HUD 头像区）
-@warning_ignore("unused_signal")
-signal request_attribute_select(entity: Node)
 ## 统一战斗意图入口（玩家输入、UI、AI 统一提交）
 @warning_ignore("unused_signal")
 signal combat_intent_submitted(intent: CombatIntent)
@@ -42,31 +36,17 @@ signal entity_selected(entity: Node)
 @warning_ignore("unused_signal")
 signal entity_deselected()
 
-## 敌方单位死亡（用于内嵌被动等）；[param killed_by_basic_attack] 表示最后一击是否来自击杀者的普攻技能。
+## 敌方单位死亡；killed_by_basic_attack 表示最后一击是否来自击杀者普攻
 @warning_ignore("unused_signal")
 signal enemy_slain(victim: Node, killer: Node, killed_by_basic_attack: bool)
 
-## 战斗内通用飘字（如弹匣道具备弹变化）；由 [BattleHUD] 订阅并调用 [FloatText.show_with_style]。
+## 战斗内通用飘字（由 BattleHUD 订阅并调用 FloatText）
 @warning_ignore("unused_signal")
 signal combat_ui_float_text(world_position: Vector2, message: String, style_id: FloatTextStyleTypes.Id)
 
-## 跟随相机 zoom 增量（与 [Camera2D.zoom] 一致：加负值拉远）；由表现层桥接累加到本地玩家镜头。
+## 跟随相机 zoom 增量（与 Camera2D.zoom 一致：加负值拉远）
 @warning_ignore("unused_signal")
 signal follow_camera_zoom_delta(entity_instance_id: int, delta: float)
-
-
-func emit_request_upgrade_skill(entity: Node, skill_id: StringName) -> void:
-	if entity == null or skill_id.is_empty():
-		push_warning("[CombatEventBus] request_upgrade_skill ignored: invalid entity or skill_id")
-		return
-	request_upgrade_skill.emit(entity, skill_id)
-
-
-func emit_request_attribute_select(entity: Node) -> void:
-	if entity == null:
-		push_warning("[CombatEventBus] request_attribute_select ignored: entity is null")
-		return
-	request_attribute_select.emit(entity)
 
 
 func emit_character_ready(character: Node) -> void:

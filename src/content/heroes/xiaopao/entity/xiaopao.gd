@@ -22,10 +22,10 @@ func _setup_collision_identity() -> void:
 	var sensor = get_component(SensorComponent)
 	if sensor:
 		sensor.collision_mask = CollisionConfig.get_character_interaction_mask()
-	if not CombatEventBus.request_upgrade_skill.is_connected(_handle_upgrade_skill):
-		CombatEventBus.request_upgrade_skill.connect(_handle_upgrade_skill)
-	if not CombatEventBus.request_attribute_select.is_connected(_handle_request_attribute_select):
-		CombatEventBus.request_attribute_select.connect(_handle_request_attribute_select)
+	if not ProgressionEventBus.request_upgrade_skill.is_connected(_handle_upgrade_skill):
+		ProgressionEventBus.request_upgrade_skill.connect(_handle_upgrade_skill)
+	if not ProgressionEventBus.request_attribute_select.is_connected(_handle_request_attribute_select):
+		ProgressionEventBus.request_attribute_select.connect(_handle_request_attribute_select)
 	if not health_changed.is_connected(_on_health_changed_bus_sync):
 		health_changed.connect(_on_health_changed_bus_sync)
 
@@ -35,10 +35,10 @@ func _on_health_changed_bus_sync(curr: float, m: float) -> void:
 
 
 func _exit_tree() -> void:
-	if CombatEventBus.request_upgrade_skill.is_connected(_handle_upgrade_skill):
-		CombatEventBus.request_upgrade_skill.disconnect(_handle_upgrade_skill)
-	if CombatEventBus.request_attribute_select.is_connected(_handle_request_attribute_select):
-		CombatEventBus.request_attribute_select.disconnect(_handle_request_attribute_select)
+	if ProgressionEventBus.request_upgrade_skill.is_connected(_handle_upgrade_skill):
+		ProgressionEventBus.request_upgrade_skill.disconnect(_handle_upgrade_skill)
+	if ProgressionEventBus.request_attribute_select.is_connected(_handle_request_attribute_select):
+		ProgressionEventBus.request_attribute_select.disconnect(_handle_request_attribute_select)
 	if health_changed.is_connected(_on_health_changed_bus_sync):
 		health_changed.disconnect(_on_health_changed_bus_sync)
 
