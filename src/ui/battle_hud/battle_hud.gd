@@ -107,6 +107,10 @@ var _task_guide_markers: Array = []
 var _task_guide_edge_padding: float = 28.0
 var _task_guide_marker_sprites: Array[AnimatedSprite2D] = []
 var _task_guide_alert_sprite_frames: SpriteFrames
+var _progression_debug_label: Label = null
+var _progression_reject_total: int = 0
+var _progression_reject_by_reason: Dictionary = {}
+var _progression_reject_by_kind: Dictionary = {}
 
 
 func _ready() -> void:
@@ -126,6 +130,7 @@ func _ready() -> void:
 		next_wave_cancel_button.pressed.connect(_on_next_wave_cancel_button_pressed)
 	_bind_next_wave_interactions()
 	_bind_event_bus()
+	_setup_progression_debug_overlay()
 	if exp_bar:
 		exp_bar.max_value = 1.0
 		exp_bar.value = 0.0
@@ -719,6 +724,10 @@ func _on_progression_request_rejected(entity_instance_id: int, reason: int, requ
 		return
 	if _tracked_character.get_instance_id() != entity_instance_id:
 		return
+	_progression_reject_total += 1
+	_progression_reject_by_reason[reason] = int(_progression_reject_by_reason.get(reason, 0)) + 1
+	_progression_reject_by_kind[request_kind] = int(_progression_reject_by_kind.get(request_kind, 0)) + 1
+	_refresh_progression_debug_overlay()
 	var pos: Vector2 = (_tracked_character as Node2D).global_position
 	var msg: String = ""
 	match request_kind:
@@ -759,6 +768,46 @@ func _on_progression_request_rejected(entity_instance_id: int, reason: int, requ
 	if msg.is_empty():
 		return
 	FloatText.show_with_style(FloatTextStyleTypes.Id.COMBAT_UI_NEUTRAL, msg, pos)
+
+
+func _setup_progression_debug_overlay() -> void:
+	if not OS.is_debug_build():
+		return
+	_progression_debug_label = Label.new()
+	_progression_debug_label.name = "ProgressionRejectDebugOverlay"
+	_progression_debug_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_progression_debug_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_progression_debug_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_progression_debug_label.position = Vector2(18, 18)
+	_progression_debug_label.z_index = 1000
+	_progression_debug_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.35, 0.95))
+	_progression_debug_label.add_theme_color_override("font_outline_color", Color(0.06, 0.06, 0.06, 0.95))
+	_progression_debug_label.add_theme_constant_override("outline_size", 2)
+	add_child(_progression_debug_label)
+	_refresh_progression_debug_overlay()
+
+
+func _refresh_progression_debug_overlay() -> void:
+	if _progression_debug_label == null:
+		return
+	var reason_lines: Array[String] = []
+	for reason_key in _progression_reject_by_reason.keys():
+		reason_lines.append("%s=%d" % [str(reason_key), int(_progression_reject_by_reason[reason_key])])
+	reason_lines.sort()
+	var kind_lines: Array[String] = []
+	for kind_key in _progression_reject_by_kind.keys():
+		kind_lines.append("%s=%d" % [str(kind_key), int(_progression_reject_by_kind[kind_key])])
+	kind_lines.sort()
+	var reason_text: String = ", ".join(reason_lines)
+	var kind_text: String = ", ".join(kind_lines)
+	if reason_text.is_empty():
+		reason_text = "-"
+	if kind_text.is_empty():
+		kind_text = "-"
+	_progression_debug_label.text = (
+		"[DEBUG] ProgressionReject total=%d\nreason: %s\nkind: %s"
+		% [_progression_reject_total, reason_text, kind_text]
+	)
 
 
 ## 「升级！」浮字仅在有**可消耗技能点升级**的槽位时显示；换弹等 [member AbilityStats.fixed_skill_level_no_points] 技能不参与判断，避免误盖在 X 槽上。

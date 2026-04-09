@@ -31,3 +31,17 @@
 - Trigger attribute open when level is below unlock or points are 0.
 - Verify `ProgressionEventBus.progression_request_rejected` is emitted with structured `reason` and `request_kind`.
 - Verify BattleHUD receives this signal and shows readable failure float text.
+
+## Scenario F: Behavior Regression Triad
+- Case 1: `SKILL_POINTS_NOT_ENOUGH`
+  - Ensure skill points are 0.
+  - Click skill upgrade button.
+  - Expect reject reason `SKILL_POINTS_NOT_ENOUGH`.
+- Case 2: `SKILL_MAX_LEVEL`
+  - Bring one skill to max level.
+  - Click its upgrade button again.
+  - Expect reject reason `SKILL_MAX_LEVEL`.
+- Case 3: `ATTRIBUTE_NOT_UNLOCKED`
+  - Keep character level below attribute unlock threshold.
+  - Click attribute entry button.
+  - Expect reject reason `ATTRIBUTE_NOT_UNLOCKED`.
