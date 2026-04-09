@@ -1,4 +1,4 @@
-"""将 skill_bindings 中 passive_ability 槽对应的 skill_base 行 skill_type 改为 hero_passive_skill。"""
+"""将 skill_bindings 中出现的、skill_base 上仍为 passive_ability 的技能改为 hero_passive_skill。"""
 from __future__ import annotations
 
 import sys
@@ -19,12 +19,36 @@ def _passive_skill_ids() -> set[str]:
     wb = load_workbook(p, read_only=True, data_only=True)
     ws = wb.active
     cm = _col_map(ws)
-    out: set[str] = set()
+    if "skill_id" not in cm:
+        wb.close()
+        return set()
+    skill_ids: set[str] = set()
     for r in range(5, ws.max_row + 1):
-        if str(ws.cell(r, cm["slot_name"]).value or "").strip() == "passive_ability":
-            out.add(str(ws.cell(r, cm["skill_id"]).value or "").strip())
+        sid = str(ws.cell(r, cm["skill_id"]).value or "").strip()
+        if sid:
+            skill_ids.add(sid)
     wb.close()
-    return {x for x in out if x}
+
+    base = _REPO / "tables" / "abilities" / "skill_base.xlsx"
+    wb2 = load_workbook(base, read_only=True, data_only=True)
+    ws2 = wb2.active
+    cm2 = _col_map(ws2)
+    passive: set[str] = set()
+    for r in range(5, ws2.max_row + 1):
+        sid = str(ws2.cell(r, cm2["skill_id"]).value or "").strip()
+        if sid not in skill_ids:
+            continue
+        st = str(ws2.cell(r, cm2["skill_type"]).value or "").strip()
+        try:
+            lv = int(float(ws2.cell(r, cm2["level"]).value or 1))
+        except (TypeError, ValueError):
+            lv = 1
+        if lv != 1:
+            continue
+        if st == "passive_ability":
+            passive.add(sid)
+    wb2.close()
+    return passive
 
 
 def main() -> int:
@@ -45,7 +69,7 @@ def main() -> int:
             ws.cell(r, st_c, "hero_passive_skill")
             changed += 1
     wb.save(base)
-    print(f"[DONE] hero_passive_skill rows updated: {changed} (passive slot ids: {sorted(need)})")
+    print(f"[DONE] hero_passive_skill rows updated: {changed} (passive ids in bindings: {sorted(need)})")
     return 0
 
 

@@ -24,5 +24,4 @@ tracking_range = 0.0
 ability_range = 0.0
 range_authority = &"cast"
 parameters = {}
-fixed_skill_level_no_points = true
 inspector_growth_mode = false

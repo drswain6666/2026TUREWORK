@@ -122,12 +122,11 @@ func _update_lod() -> void:
 		interval = maxi(1, far_interval)
 
 	# 非活跃怪若关闭怪间碰撞，冻结体仍会互相穿透叠在一起；活跃怪仍可走 crowd 优化。
+	# 镜头可视范围内的怪始终保留完整怪体碰撞（含与地形掩码），避免「可见但远离玩家 / 超可见数预算」时叠穿导航或挤进不可走区。
 	var enemy_body_collision_enabled: bool = true
 	if simulation_active and disable_enemy_body_collision_outside_radius and crowd_collision_radius > 0.0:
 		if inside_visual:
-			enemy_body_collision_enabled = d_sq < full_detail_sq
-			if not enemy_body_collision_enabled and visible_rank >= 0:
-				enemy_body_collision_enabled = visible_rank < max_collision_visible_enemies
+			enemy_body_collision_enabled = true
 		else:
 			enemy_body_collision_enabled = d_sq < crowd_collision_radius * crowd_collision_radius
 

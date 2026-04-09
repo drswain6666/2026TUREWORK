@@ -1,8 +1,8 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://bwy2crhxcare7"]
 
-[ext_resource type="Texture2D" uid="uid://d0qe6xlf1yq7p" path="res://assets/icon/Separated Files/64x64/fc1255.png" id="1_ic"]
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1255.png" id="1_ic"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_st"]
-[ext_resource type="Resource" uid="uid://bq5sbypvk2n8f" path="res://resources/stats/abilities/levels/shared_21120_lv1.tres" id="lvl_sync_1"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/shared_21120_lv1.tres" id="lvl_sync_1"]
 
 [resource]
 script = ExtResource("1_st")
@@ -14,7 +14,30 @@ description = "从备弹装填弹匣"
 cooldown = 0.0
 tracking_range = 0.0
 ability_range = 0.0
-fixed_skill_level_no_points = true
-level_stats = {
-1: ExtResource("lvl_sync_1")
-}
+level_stats = {1: ExtResource("lvl_sync_1")}
+
+initial_level = 1
+
+max_level = 1
+
+skill_type = &"active_skill"
+
+is_passive = false
+
+windup_duration = 0.0
+
+active_duration = 0.0
+
+recovery_duration = 0.0
+
+can_move_during_recovery = true
+
+energy_cost = 0.0
+
+sustained_energy_drain_per_second = 0.0
+
+sustained_energy_drain_per_basic_attack = 0.0
+
+sustained_stamina_drain_per_second = 0.0
+
+range_authority = &"cast"

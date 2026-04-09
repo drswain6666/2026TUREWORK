@@ -23,11 +23,10 @@
 
   <bean name="SkillBindingRow">
     <var name="owner_id" type="string" />
-    <var name="owner_scene_path" type="string" />
-    <var name="slot_name" type="string" />
     <var name="skill_id" type="string" />
-    <var name="skill_scene_path" type="string" />
+    <var name="skill_name" type="string" />
     <var name="min_learn_level" type="int" />
+    <var name="default_granted_level" type="int" />
   </bean>
 
   <bean name="SkillProgressionConstantsRow">

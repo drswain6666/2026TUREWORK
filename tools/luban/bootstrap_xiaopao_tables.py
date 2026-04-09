@@ -22,8 +22,7 @@ DMG_BASIC = json.dumps(
     {
         "sub_resource_id": "DamageCalculationStrategy_1",
         "scalings": [
-            {"sub_resource_id": "DamageScaling_1", "coefficient": 15.0},
-            {"sub_resource_id": "DamageScaling_2", "source": 1},
+            {"sub_resource_id": "DamageScaling_2", "source": 1, "coefficient": 1.0},
         ],
     },
     ensure_ascii=False,
@@ -200,13 +199,13 @@ SKILL_ROWS: list[dict] = [
     },
 ]
 
-BIND_ROWS: list[tuple[str, str, str, str, str]] = [
-    ("xiaopao", "res://src/content/heroes/xiaopao/entity/xiaopao.tscn", "basic_attack", "21111", "res://src/content/heroes/xiaopao/abilities/xiaopao_attack.tscn"),
-    ("xiaopao", "res://src/content/heroes/xiaopao/entity/xiaopao.tscn", "passive_ability", "21110", "res://src/content/heroes/xiaopao/abilities/xiaopao_passive_stub.tscn"),
-    ("xiaopao", "res://src/content/heroes/xiaopao/entity/xiaopao.tscn", "slot_1", "21112", "res://src/content/heroes/xiaopao/abilities/rapid_fire.tscn"),
-    ("xiaopao", "res://src/content/heroes/xiaopao/entity/xiaopao.tscn", "slot_2", "21113", "res://src/content/heroes/xiaopao/abilities/rocket_jump.tscn"),
-    ("xiaopao", "res://src/content/heroes/xiaopao/entity/xiaopao.tscn", "slot_3", "21114", "res://src/content/heroes/xiaopao/abilities/explosive_charge.tscn"),
-    ("xiaopao", "res://src/content/heroes/xiaopao/entity/xiaopao.tscn", "slot_4", "21115", "res://src/content/heroes/xiaopao/abilities/devastating_shot.tscn"),
+BIND_ROWS: list[dict[str, object]] = [
+    {"owner_id": "xiaopao", "skill_id": "21111", "skill_name": "小炮普攻", "min_learn_level": 0, "default_granted_level": 1},
+    {"owner_id": "xiaopao", "skill_id": "21110", "skill_name": "爆炸火花（说明）", "min_learn_level": 0, "default_granted_level": 1},
+    {"owner_id": "xiaopao", "skill_id": "21112", "skill_name": "急速射击", "min_learn_level": 0, "default_granted_level": 0},
+    {"owner_id": "xiaopao", "skill_id": "21113", "skill_name": "火箭跳跃", "min_learn_level": 0, "default_granted_level": 0},
+    {"owner_id": "xiaopao", "skill_id": "21114", "skill_name": "爆炸火花", "min_learn_level": 0, "default_granted_level": 0},
+    {"owner_id": "xiaopao", "skill_id": "21115", "skill_name": "毁灭射击", "min_learn_level": 6, "default_granted_level": 0},
 ]
 
 
@@ -266,13 +265,11 @@ def patch_skill_bindings() -> int:
         wb.close()
         return 0
     next_r = ws.max_row + 1
-    for owner, scene, slot, sid, spath in BIND_ROWS:
+    for row_dict in BIND_ROWS:
         ws.cell(row=next_r, column=1, value=None)
-        ws.cell(row=next_r, column=col_map["owner_id"], value=owner)
-        ws.cell(row=next_r, column=col_map["owner_scene_path"], value=scene)
-        ws.cell(row=next_r, column=col_map["slot_name"], value=slot)
-        ws.cell(row=next_r, column=col_map["skill_id"], value=sid)
-        ws.cell(row=next_r, column=col_map["skill_scene_path"], value=spath)
+        for key, val in row_dict.items():
+            if key in col_map:
+                ws.cell(row=next_r, column=col_map[key], value=val)
         next_r += 1
     wb.save(SKILL_BIND)
     wb.close()

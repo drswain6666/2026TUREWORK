@@ -173,6 +173,8 @@ const _APPROACH_MOVE_MATCH_EPS_PX: float = 28.0
 
 func _ready() -> void:
 	AbilitySetupRuntimeScript.ready(self)
+	if not ProgressionEventBus.level_up.is_connected(_on_progression_level_up):
+		ProgressionEventBus.level_up.connect(_on_progression_level_up)
 
 
 func _static_analysis_anchor() -> void:
@@ -213,7 +215,15 @@ func register_embedded_passive_hooks() -> void:
 	_register_embedded_passive_hooks()
 
 func _exit_tree() -> void:
+	if ProgressionEventBus.level_up.is_connected(_on_progression_level_up):
+		ProgressionEventBus.level_up.disconnect(_on_progression_level_up)
 	AbilitySetupRuntimeScript.exit_tree(self)
+
+
+func _on_progression_level_up(level_entity: Node, _old_level: int, _new_level: int) -> void:
+	if level_entity == null or level_entity != entity:
+		return
+	AbilityProgressionRuntimeScript.apply_binding_grants_on_level_up(self)
 
 
 func initialize_skill_progression(initial_skill_points: int, upgrade_cost: int) -> void:

@@ -9,7 +9,7 @@ class DamageResult extends RefCounted:
 	var final_damage: float = 0.0   # 最终伤害
 	var skill_damage: float = 0.0   # 技能固定伤害
 	var attack_power: float = 0.0   # 攻击力加成部分
-	var is_critical: bool = false   # 是否暴击（预留，当前未启用）
+	var is_critical: bool = false   # 是否暴击（详细接口未写入；命中路径见 [method roll_critical_on_damage]）
 
 
 ## 计算最终伤害（简化接口）
@@ -88,7 +88,24 @@ static func _get_stat_from_node(node: Node, stat_type: int) -> float:
 static func calculate_defense_multiplier(defense: float) -> float:
 	return 100.0 / (100.0 + max(0.0, defense))
 
-## 暴击判定（预留）
-# static func roll_critical(crit_rate: float, crit_damage: float) -> Dictionary:
-# 	var is_crit = randf() < crit_rate
-# 	return {"is_critical": is_crit, "multiplier": crit_damage if is_crit else 1.0}
+
+## 命中时暴击骰：在防御减免 [b]之前[/b]对本次伤害倍率（与 [member EntityDamageApplier] 顺序一致）。
+## 返回 [code]{"damage": float, "is_critical": bool}[/code]。
+static func roll_critical_on_damage(base_damage: float, attacker: Node) -> Dictionary:
+	var dmg: float = maxf(0.0, base_damage)
+	if dmg <= 0.0:
+		return {"damage": dmg, "is_critical": false}
+	if attacker == null or not is_instance_valid(attacker):
+		return {"damage": dmg, "is_critical": false}
+	if not attacker.has_method("get_stat"):
+		return {"damage": dmg, "is_critical": false}
+	var rate: float = float(attacker.get_stat(StatType.Type.CRIT_RATE))
+	var mult: float = float(attacker.get_stat(StatType.Type.CRIT_DAMAGE))
+	if rate <= 0.0:
+		return {"damage": dmg, "is_critical": false}
+	rate = clampf(rate, 0.0, 1.0)
+	if mult < 1.0:
+		mult = 1.0
+	if randf() < rate:
+		return {"damage": dmg * mult, "is_critical": true}
+	return {"damage": dmg, "is_critical": false}

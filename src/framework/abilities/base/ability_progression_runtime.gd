@@ -123,6 +123,10 @@ static func build_skill_states(controller: AbilityController) -> void:
 	if skill_repo == null:
 		return
 
+	var owner_id: String = ""
+	if controller.entity != null and controller.entity.stats != null:
+		owner_id = String(controller.entity.stats.profession_id)
+
 	var slot_data: Array[Dictionary] = controller.get_ui_slot_data()
 	for item in slot_data:
 		var ability: Ability = item.get("ability", null)
@@ -134,19 +138,54 @@ static func build_skill_states(controller: AbilityController) -> void:
 		var init_level: int = skill_repo.get_skill_initial_level(skill_id)
 		var max_skill_level: int = skill_repo.get_skill_max_level(skill_id)
 		var skill_type: StringName = controller._resolve_skill_type(ability.stats, skill_repo, skill_id)
-		var current_skill_level: int = init_level
 		if skill_type == &"basic_attack":
 			continue
-		if skill_type == &"passive_ability" or skill_type == &"hero_passive_skill":
-			current_skill_level = maxi(1, init_level)
-			max_skill_level = current_skill_level
-		elif ability.stats.fixed_skill_level_no_points:
-			current_skill_level = maxi(1, init_level)
-			max_skill_level = maxi(1, max_skill_level)
+
+		var has_bind: bool = skill_repo.has_method("has_skill_binding") and skill_repo.has_skill_binding(
+			owner_id, skill_id
+		)
+
+		var current_skill_level: int = 0
+		if has_bind:
+			var min_l: int = 0
+			if skill_repo.has_method("get_skill_min_learn_level"):
+				min_l = skill_repo.get_skill_min_learn_level(owner_id, skill_id)
+			var def_gr: int = 0
+			if skill_repo.has_method("get_skill_default_granted_level"):
+				def_gr = skill_repo.get_skill_default_granted_level(owner_id, skill_id)
+			var ent_lv: int = 1
+			if controller.entity != null:
+				ent_lv = maxi(1, int(controller.entity.current_level))
+			var eligible: bool = controller.entity == null or min_l <= 0 or ent_lv >= min_l
+
+			if skill_type == &"passive_ability" or skill_type == &"hero_passive_skill":
+				if eligible and def_gr > 0:
+					current_skill_level = clampi(def_gr, 1, max_skill_level)
+				else:
+					current_skill_level = maxi(1, init_level)
+				max_skill_level = current_skill_level
+			elif eligible and def_gr > 0:
+				current_skill_level = clampi(def_gr, 1, maxi(1, max_skill_level))
+			elif eligible and ability.stats.fixed_skill_level_no_points:
+				current_skill_level = maxi(1, init_level)
+				max_skill_level = maxi(1, max_skill_level)
+			elif eligible:
+				current_skill_level = 0
+			else:
+				current_skill_level = 0
 		else:
-			current_skill_level = 0
+			if skill_type == &"passive_ability" or skill_type == &"hero_passive_skill":
+				current_skill_level = maxi(1, init_level)
+				max_skill_level = current_skill_level
+			elif ability.stats.fixed_skill_level_no_points:
+				current_skill_level = maxi(1, init_level)
+				max_skill_level = maxi(1, max_skill_level)
+			else:
+				current_skill_level = 0
+
 		if current_skill_level <= 0 and controller.entity is Enemy:
 			current_skill_level = maxi(1, init_level)
+
 		controller._skill_states[skill_id] = {
 			"current_level": current_skill_level,
 			"max_level": max_skill_level,
@@ -154,6 +193,44 @@ static func build_skill_states(controller: AbilityController) -> void:
 		}
 		if current_skill_level > 0:
 			controller.apply_skill_level_stats(skill_id, current_skill_level)
+
+
+static func apply_binding_grants_on_level_up(controller: AbilityController) -> void:
+	if controller.entity == null:
+		return
+	var skill_repo: Node = controller._get_skill_repository()
+	if skill_repo == null or not skill_repo.has_method("get_skill_default_granted_level"):
+		return
+	var owner_id: String = ""
+	if controller.entity.stats != null:
+		owner_id = String(controller.entity.stats.profession_id)
+	var ent_lv: int = maxi(1, int(controller.entity.current_level))
+	var any_changed: bool = false
+	for skill_id in controller._skill_states.keys():
+		if not skill_repo.has_skill_binding(owner_id, skill_id):
+			continue
+		var state: Dictionary = controller._skill_states[skill_id]
+		var cur: int = int(state.get("current_level", 0))
+		if cur > 0:
+			continue
+		var min_l: int = skill_repo.get_skill_min_learn_level(owner_id, skill_id)
+		var def_gr: int = skill_repo.get_skill_default_granted_level(owner_id, skill_id)
+		if def_gr <= 0:
+			continue
+		var eligible: bool = min_l <= 0 or ent_lv >= min_l
+		if not eligible:
+			continue
+		var max_lv: int = int(state.get("max_level", 1))
+		var new_lv: int = clampi(def_gr, 1, maxi(1, max_lv))
+		var old_level: int = cur
+		state["current_level"] = new_lv
+		controller._skill_states[skill_id] = state
+		controller.apply_skill_level_stats(skill_id, new_lv)
+		ProgressionEventBus.emit_skill_level_changed(controller.entity, skill_id, old_level, new_lv)
+		any_changed = true
+	if any_changed:
+		recompute_upgrade_states(controller, true)
+		controller.register_embedded_passive_hooks()
 
 
 static func recompute_upgrade_states(controller: AbilityController, should_emit: bool) -> void:

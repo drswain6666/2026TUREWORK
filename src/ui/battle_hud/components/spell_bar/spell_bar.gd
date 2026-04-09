@@ -107,11 +107,6 @@ func _on_character_ready(character: Entity) -> void:
 			btn.hide_level_dots = false
 		if "enable_passive_ring" in btn:
 			btn.enable_passive_ring = true
-		if slot == AbilityController.Slot.SLOT_RELOAD or slot == AbilityController.Slot.SLOT_D:
-			if "hide_level_dots" in btn:
-				btn.hide_level_dots = true
-			if "upgrade_button" in btn and btn.upgrade_button:
-				btn.upgrade_button.visible = false
 
 		# 设置技能内容
 		if btn.has_method("set_ability"):

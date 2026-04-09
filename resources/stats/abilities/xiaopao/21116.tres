@@ -10,13 +10,12 @@ inspector_growth_mode = true
 skill_id = &"21116"
 ability_name = "蹲下"
 icon = ExtResource("1_ic")
-description = "开关：降低移速、提高暴击与射程，持续消耗能量。"
+description = "开关：降低移速、提高暴击与射程。"
 skill_type = &"sustained_skill"
-energy_cost = 10.0
-sustained_energy_drain_per_second = 3.0
+energy_cost = 0.0
+sustained_energy_drain_per_second = 0.0
 tracking_range = 0.0
 ability_range = 0.0
-fixed_skill_level_no_points = true
 level_stats = {1: ExtResource("lvl_sync_1")}
 
 initial_level = 1

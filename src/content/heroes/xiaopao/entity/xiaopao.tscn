@@ -49,7 +49,7 @@
 [ext_resource type="PackedScene" path="res://src/framework/abilities/instances/player/reload_ability.tscn" id="50_reload_skill"]
 [ext_resource type="PackedScene" path="res://src/content/shared/abilities/universal_stance.tscn" id="51_universal_stance"]
 [ext_resource type="Script" uid="uid://dhkjyy8fljf01" path="res://src/framework/components/overhead_stamina_arc_component.gd" id="52_stamina_arc_comp"]
-[ext_resource type="PackedScene" path="res://src/content/heroes/xiaopao/abilities/xiaopao_crouch.tscn" id="53_xiaopao_crouch"]
+[ext_resource type="PackedScene" uid="uid://c0wqvbqkep8s1" path="res://src/content/heroes/xiaopao/abilities/xiaopao_crouch.tscn" id="53_xiaopao_crouch"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_roy55"]
 

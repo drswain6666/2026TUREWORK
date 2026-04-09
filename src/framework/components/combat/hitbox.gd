@@ -172,9 +172,15 @@ func _deliver_hit_to_hurtbox(hurtbox: Hurtbox) -> void:
 				final_damage += damage_strategy.calculate_target_missing_health_contribution(target)
 			damage_type = damage_strategy.damage_type
 
+	var crit_source: Node = caster if caster != null else logical_damage_caster
+	var crit_roll: Dictionary = DamageCalculator.roll_critical_on_damage(final_damage, crit_source)
+	final_damage = float(crit_roll["damage"])
+	var is_crit: bool = bool(crit_roll.get("is_critical", false))
+
 	# 4. 构造战斗载荷数据（击退仅来自 Hitbox，与 HitEffectData 解耦）
 	var damage_data = DamageData.new()
 	damage_data.amount = final_damage
+	damage_data.is_critical = is_crit
 	damage_data.damage_type = damage_type
 	# 优先使用 caster Entity（避免三元两侧 Node 子类型推断不一致）
 	if caster:

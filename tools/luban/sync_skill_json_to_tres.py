@@ -414,11 +414,10 @@ def _build_skill_runtime_catalog_text(
         lines.append(f'[sub_resource type="Resource" id="{sub_id}"]')
         lines.append('script = ExtResource("2_bind")')
         lines.append(f'owner_id = "{_escape_gd_string(str(row.get("owner_id", "")))}"')
-        lines.append(f'owner_scene_path = "{_escape_gd_string(str(row.get("owner_scene_path", "")))}"')
-        lines.append(f'slot_name = "{_escape_gd_string(str(row.get("slot_name", "")))}"')
         lines.append(f'skill_id = "{_escape_gd_string(str(row.get("skill_id", "")))}"')
-        lines.append(f'skill_scene_path = "{_escape_gd_string(str(row.get("skill_scene_path", "")))}"')
+        lines.append(f'skill_name = "{_escape_gd_string(str(row.get("skill_name", "")))}"')
         lines.append(f"min_learn_level = {int(row.get('min_learn_level', 0))}")
+        lines.append(f"default_granted_level = {int(row.get('default_granted_level', 0))}")
         lines.append("")
 
     skill_entries_rhs = ", ".join(f'SubResource("{sub_id}")' for sub_id in skill_subresource_ids)
@@ -456,7 +455,6 @@ def _sync_skill_runtime_catalog(
         bindings_rows,
         key=lambda row: (
             str(row.get("owner_id", "")),
-            str(row.get("slot_name", "")),
             str(row.get("skill_id", "")),
         ),
     )

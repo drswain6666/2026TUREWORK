@@ -100,14 +100,17 @@ func _load_catalog_bindings() -> void:
 		var mln_i: int = 0
 		if mln != null:
 			mln_i = int(mln)
+		var dgl: Variant = er.get("default_granted_level")
+		var dgl_i: int = 0
+		if dgl != null:
+			dgl_i = int(dgl)
 		_bindings.append(
 			{
 				"owner_id": String(er.get("owner_id")),
-				"slot_name": String(er.get("slot_name")),
 				"skill_id": String(er.get("skill_id")),
-				"skill_scene_path": String(er.get("skill_scene_path")),
-				"owner_scene_path": String(er.get("owner_scene_path")),
+				"skill_name": String(er.get("skill_name")),
 				"min_learn_level": maxi(0, mln_i),
+				"default_granted_level": maxi(0, dgl_i),
 			}
 		)
 
@@ -160,13 +163,33 @@ func is_sustained_skill_type(skill_id: StringName) -> bool:
 	return get_skill_type(skill_id) == &"sustained_skill"
 
 
-func get_binding(owner_id: String, slot_name: String) -> Dictionary:
+func has_skill_binding(owner_id: String, skill_id: StringName) -> bool:
+	var oid: String = owner_id.strip_edges()
+	var sid: String = String(skill_id)
 	for item in _bindings:
 		if typeof(item) != TYPE_DICTIONARY:
 			continue
 		var row: Dictionary = item
-		if String(row.get("owner_id", "")) == owner_id and String(row.get("slot_name", "")) == slot_name:
-			return row
+		if String(row.get("owner_id", "")) != oid:
+			continue
+		if String(row.get("skill_id", "")) != sid:
+			continue
+		return true
+	return false
+
+
+func get_binding_for_skill(owner_id: String, skill_id: StringName) -> Dictionary:
+	var oid: String = owner_id.strip_edges()
+	var sid: String = String(skill_id)
+	for item in _bindings:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var row: Dictionary = item
+		if String(row.get("owner_id", "")) != oid:
+			continue
+		if String(row.get("skill_id", "")) != sid:
+			continue
+		return row
 	return {}
 
 
@@ -222,5 +245,21 @@ func get_skill_min_learn_level(owner_id: String, skill_id: StringName) -> int:
 		if String(row.get("skill_id", "")) != sid:
 			continue
 		best = maxi(best, int(row.get("min_learn_level", 0)))
+	return best
+
+
+func get_skill_default_granted_level(owner_id: String, skill_id: StringName) -> int:
+	var oid: String = owner_id.strip_edges()
+	var sid: String = String(skill_id)
+	var best: int = 0
+	for item in _bindings:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var row: Dictionary = item
+		if String(row.get("owner_id", "")) != oid:
+			continue
+		if String(row.get("skill_id", "")) != sid:
+			continue
+		best = maxi(best, int(row.get("default_granted_level", 0)))
 	return best
 

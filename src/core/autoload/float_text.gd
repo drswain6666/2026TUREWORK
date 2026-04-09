@@ -240,6 +240,11 @@ func show_damage_text(damage: String, spawn_pos: Vector2, color: Variant = null)
 		_spawn_damage_text(damage, spawn_pos, color as Color, true, "damage_pop")
 
 
+## 暴击伤害飘字：橙红配色 + [param crit_damage_pop] 动画（样式见 [FloatTextStyleTypes.Id.DAMAGE_CRIT]）。
+func show_critical_damage_text(damage: String, spawn_pos: Vector2) -> void:
+	show_with_style(FloatTextStyleTypes.Id.DAMAGE_CRIT, damage, spawn_pos)
+
+
 func _spawn_damage_text(
 	damage: String,
 	spawn_pos: Vector2,

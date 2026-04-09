@@ -153,11 +153,10 @@ def main() -> int:
         bindings.append(
             {
                 "owner_id": str(row.get("owner_id", "")),
-                "owner_scene_path": str(row.get("owner_scene_path", "")),
-                "slot_name": str(row.get("slot_name", "")),
                 "skill_id": str(row.get("skill_id", "")),
-                "skill_scene_path": str(row.get("skill_scene_path", "")),
+                "skill_name": str(row.get("skill_name", "")),
                 "min_learn_level": int(row.get("min_learn_level", 0)),
+                "default_granted_level": int(row.get("default_granted_level", 0)),
             }
         )
 

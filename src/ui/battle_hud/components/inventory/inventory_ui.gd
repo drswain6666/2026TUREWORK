@@ -226,7 +226,11 @@ func _slot_supports_hotkey_use(item_id: StringName) -> bool:
 	var cons: Resource = GameDataScript.get_consumable_data(item_id) as Resource
 	if cons == null or cons.get_script() != CONSUMABLE_DATA_SCRIPT:
 		return false
-	return int(cons.get("consumable_type")) == ConsumableData.ConsumableType.POTION
+	var ctype: int = int(cons.get("consumable_type"))
+	return (
+		ctype == ConsumableData.ConsumableType.POTION
+		or ctype == ConsumableData.ConsumableType.MAGAZINE
+	)
 
 
 # ========== 输入：GUI 格子 ==========

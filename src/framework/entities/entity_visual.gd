@@ -198,7 +198,10 @@ func _on_damaged(amount: float, damage_data: DamageData = null) -> void:
 	# 纯击退/0 伤结算仍会走 damaged（僵直、击退、受击表现），但不弹伤害数字
 	if amount > 0.0:
 		var spawn_pos: Vector2 = global_position + Vector2(0, -20)
-		FloatText.show_damage_text(str(amount), spawn_pos)
+		if damage_data != null and damage_data.is_critical:
+			FloatText.show_critical_damage_text(str(amount), spawn_pos)
+		else:
+			FloatText.show_damage_text(str(amount), spawn_pos)
 
 
 func _on_died(_entity: Node) -> void:

@@ -14,6 +14,10 @@ def patch_skill_bindings() -> None:
     path = ABILITIES / "skill_bindings.xlsx"
     wb = load_workbook(path)
     ws = wb.active
+    if ws.cell(1, 3).value == "skill_id":
+        print("[SKIP] skill_bindings.xlsx already new schema (owner_id + skill_id)")
+        wb.close()
+        return
     last_col = ws.max_column
     if ws.cell(1, last_col).value == "min_learn_level":
         print("[SKIP] skill_bindings.xlsx already has min_learn_level")

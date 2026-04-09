@@ -37,6 +37,8 @@ enum Id {
 	DEBUFF_APPLY,
 	## 普通伤害数字
 	DAMAGE_NORMAL,
+	## 暴击伤害数字（橙红、强打击感动画）
+	DAMAGE_CRIT,
 	## 治疗数字
 	HEAL_NUMBER,
 	## 经验获得

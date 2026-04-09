@@ -1,109 +1,144 @@
-# Godot 系统设计准则 (Design Principles)
+# Godot 架构宪法
 
-本指南概括本项目遵循的核心架构思想。在进行代码生成、重构建议或系统设计时，应以此为最高准则；**聚焦分层、解耦与数据边界**，具体玩法命名与表字段以仓库内代码与 `学习报告/` 为准。
+本文件是面向 AI 的项目级架构规则。目标不是堆叠模板，而是让 AI 先判断系统类型，再选择合适的架构重量级。核心关注点只有四个：**边界、控制权、状态、数据流**。
 
-## 1. 结构哲学：组合优于继承 (Composition vs Inheritance)
-*   **功能原子化**: 优先将功能拆分为职责单一的「组件节点」，通过组合构建复杂对象，而非建立过深的类继承树。
-*   **单一职责**: 每个脚本或系统只关注一个核心任务，避免「上帝类」。
+## 1. 使用原则
+* 先判断系统是什么，再决定架构多重；不要先套模板。
+* 优先选择**能保持边界清晰的最轻方案**，不要为了“看起来完整”制造空层。
+* 若已有实现违反本文件，不沿旧模式继续扩写；先收口边界，再新增功能。
 
-## 2. 通信规范：单向流动与解耦 (Communication & Decoupling)
-*   **指令下达，信号回传**: 父节点通过方法调用控制直接子节点；子节点通过信号向上传递状态变化。严禁底层节点直接引用或修改高层节点数据。
-*   **表现中介**: 逻辑层负责状态与信号；表现层（UI、动画、特效）作为消费者决定如何展示，逻辑层不依赖表现层节点结构。
-*   **跨模块解耦**: 非父子、跨系统的通信通过**域事件总线**（按职责拆分的 autoload）或中介者完成，避免模块间硬编码相互查找。
-*   **事件强制规范**: 域事件仅承载「已发生的事实通知」，禁止用于发送执行指令；事件参数必须为只读值类型/不可变数据，禁止传递可修改的引用类型；事件命名遵循「[系统名]_[动作完成态]」，如Bag_ItemUsed、Combat_DamageDealt。
+## 2. 必答问题
+设计或重构任意系统前，AI 必须先回答：
+* 系统负责什么，不负责什么
+* 输入从哪里来
+* 谁拥有最终控制权
+* 运行时真状态放在哪里
+* 哪些变化要发事实事件
+* 哪些部分只做表现消费
 
-## 3. 状态管理：显式化与防腐 (State & Encapsulation)
-*   **内部状态保护**: 外部仅能通过受控 API 修改状态，禁止跨层级直接改成员变量。
-*   **逻辑与表现朝向分离**: 视觉层综合物理与逻辑意图，不单一绑定某一物理分量。
-*   **数据驱动**: 行为参数尽量由外部 Resource / 表驱动，与流程代码分离。
-*   **上下文对象**: 复杂调用参数封装为 Context（如技能/Buff 上下文）；Context 仅作数据载体，不写业务逻辑，创建后全程只读，禁止流程中修改。
-*   **属性修饰器分层**: 数值修改遵循 FLAT_ADD → PERCENT_ADD → PERCENT_MULT → FINAL_ADD；通过 StatModifier 体系统一施加，禁止直接改「基础值」来绕过栈。
-*   **全局数据黑板规范**: 按职责拆分独立autoload作为全局状态唯一权威载体；仅对应系统核心逻辑层拥有写入权限，跨系统数据修改必须通过目标系统核心逻辑层的公共API，禁止跨系统直接写入；其余层级仅支持只读访问，禁止轮询读取，优先事件驱动更新。
-*   **状态机设计规范**: 优先采用分层状态机（HFSM），明确主状态（互斥唯一）与叠加状态（可挂载、不替换主状态）；每个状态必须明确定义准入、运行、退出规则与全局优先级；必须明确定义终态（如死亡），终态优先级全局最高，进入后强制清空所有状态，禁止从终态切换至其他状态；状态切换仅通过事件总线通知表现层。
+若以上问题答不清，禁止直接进入实现。
 
-## 4. 类型安全与 API 规范
-*   **全显式类型**: 变量、参数、返回值均标注静态类型。
-*   **接口化访问**: 禁止跨层级 `get_node` / `$Path` 操作实体内部私有节点；对内能力通过实体对外公共接口暴露。
-*   **组件获取协议**: 实体间通过 `get_component(Type)` 获取组件；结果可能为 null，必须防御性判断。
-*   **资源实例隔离**: 多实例共享的配置型 Resource 在运行时参与有状态逻辑时，使用 `duplicate()` 等机制避免状态串味。
+## 3. 硬约束
+* **控制权反转**: 外部模块只能提请求，不能直接改核心状态；最终决定权属于核心逻辑或核心状态机。
+* **单向流动**: 数据只能从输入流向核心，再流向事件与表现；表现层不能反向裁决业务。
+* **状态收口**: 运行时真状态必须有唯一权威持有者，默认是黑板或运行时状态对象。
+* **事件是事实**: 事件只描述“已经发生了什么”，不能伪装成命令。
+* **规则与表现分离**: 规则负责“能否做、做什么、怎么结算”；表现负责“怎么显示、怎么反馈”。
+* **配置与运行时分离**: 配置仓库默认只读；运行时禁止修改原始配置资源。
+* **纯数据跨层**: `Intent`、`Command`、`Snapshot`、`Context` 默认是纯数据；禁止把 `Node`、`Control`、`SceneTree`、`Timer`、`Tween`、`PackedScene`、任意表现节点引用作为跨层通用字段。
 
-## 5. 性能哲学：按需触发 (Event-Driven vs Polling)
-*   **事件驱动优先**: 用信号/事件推进逻辑，避免在 `_process` 中做非必要的持续轮询。
-*   **开销防御**: 高成本逻辑（寻路、探测等）需节流、缓存或分帧。
+## 4. 架构选型规则
+AI 必须先判断系统属于哪一类，再选架构：
 
-## 6. 视图与逻辑分离 强制红线
-*   **显示不感知业务结构**: UI 只消费「已发生的状态/信号」，业务不依赖具体 Control 树形态。
-*   **绝对禁止行为（违反即无效）**:
-    1.  禁止在表现层（UI、动画、特效、音频）编写任何游戏规则逻辑，包括但不限于伤害计算、CD校验、物品数量修改、状态判定。
-    2.  禁止在核心逻辑层引用、调用任何表现层节点与方法，不得硬编码UI路径、动画名称、特效触发。
-    3.  禁止用表现驱动逻辑，包括但不限于用动画时长控制状态结束、用特效进度控制伤害判定、用UI交互直接修改游戏数据。
-    4.  禁止除核心逻辑层外的任何层级修改全局数据黑板内容。
+* **交互驱动系统**: 多输入源、持续运行状态、存在抢占/打断/优先级。
+  默认使用完整母架构：
+  `InputSource -> Intent -> Arbiter -> Command -> CoreLogic/CoreStateMachine -> Blackboard/Event -> Presentation`
 
-## 7. 业务系统分层强制规范
-*   **分层总纲**: 业务系统内数据仅能沿「输入→校验→逻辑→表现」单向流动，禁止反向调用与跨层依赖。
-*   所有独立业务系统（角色控制器、技能、背包、任务、战斗等）必须严格按以下四层拆分，层间仅单向依赖，所有跨层调用必须做非空与实例有效性防御校验：
-    1.  **输入抽象层**: 屏蔽所有输入来源差异，封装为标准化无逻辑的意图数据载体，过滤无效脏输入；禁止做规则校验、禁止直接调用逻辑层代码。
-    2.  **规则校验层（仲裁层）**: 只读访问全局数据黑板，定义并执行所有操作的准入、互斥、优先级规则；非法意图直接拦截，仅传递合法纯净指令给逻辑层；禁止修改数据、禁止执行核心业务逻辑。
-    3.  **核心逻辑层**: 系统唯一规则大脑，唯一有权限修改全局数据黑板；仅做纯逻辑、纯数值计算，仅可使用Godot内置基础值类型，禁止引用Node/Resource/场景相关类型，代码必须可脱离引擎独立运行；数据变更同步写入黑板并通过域事件总线发送事件，绝对禁止触碰任何表现相关内容。
-    4.  **表现层**: 仅监听域事件、只读访问数据黑板，完成UI、动画、特效、音频等视听表现；禁止编写业务规则、禁止修改数据、禁止直接调用逻辑层代码。
+* **事务型系统**: 以增删改查、一次性处理、短链路规则校验为主，冲突少、持续状态少。
+  可使用轻量架构：
+  `Request -> Validator/Arbiter -> Service -> RuntimeState/Event -> UI`
+  只有在确实存在持续控制权与复杂迁移时才增加状态机。
 
-## 8. 资源与内存意识
-*   **生命周期明确**: 动态创建的对象与计时器有清晰创建与销毁路径。
-*   **信号连接**: 动态 `connect` 须在适当时机 `disconnect`，或 `CONNECT_ONE_SHOT`；跨生命周期连接前检查 `is_connected` / `is_instance_valid`。
-*   **防御性编程**: 组件与弱引用使用前做空检查；异常路径用 `push_warning` 等可见反馈，避免静默失败。
+* **查询/配置系统**: 以只读数据、目录、catalog、仓库、门面查询为主。
+  使用读取边界架构：
+  `Repository/Catalog -> Facade/QueryService -> Consumer`
+  不强制要求意图管线、仲裁层、状态机。
 
-## 9. 工具与检索（协作时）
-*   搜索与阅读代码应基于已知路径、引用关系展开，避免无线索的全盘文件名穷举。
-*   **`tables/` 与 `.xlsx` 检索（重要）**：`tables/` 下配置表多为 **Excel 二进制**，IDE/工作区的**文本索引、代码搜索、部分文件列举**可能**不返回或未完整列出** `.xlsx`。因此：
-    - **不得**仅凭「在工作区里搜不到 / glob 未列出 `.xlsx`」就断定「仓库没有表文件」。
-    - 需要确认有哪些表、某路径是否存在时，应在仓库根用**终端**列举，例如 PowerShell：`Get-ChildItem -LiteralPath tables -Recurse -Filter *.xlsx`，或：`python -c "from pathlib import Path; [print(p) for p in sorted(Path('tables').rglob('*.xlsx'))]"`。
-    - 与**系统目录**、表名含义交叉核对：`run_all_export.py` 中 `SYSTEM_RULES` 的 `excel_prefixes`（`tables/buffs/`、`tables/abilities/`、`tables/attribute/`、`tables/characters/`、`tables/enemies/`、`tables/levels/`、`tables/items/`）以及各子目录下 **`README.md`**。
+* **离线管线/工具系统**: 导表、构建、导入、校验、生成等非运行时流程。
+  使用任务流或管线架构：
+  `Source -> Pipeline Step -> Artifact`
+  不按运行时母架构强套。
 
-## 10. 架构层级 (Project Layering)
-*   **Core (`src/core/`)**: 全局单例、自动加载、流程入口；不向上层索要具体玩法实例引用。
-*   **Framework (`src/framework/`)**: 可复用的无场景偏见的组件、数据类型与通用能力。
-*   **Content (`src/content/`)**: 按英雄/关卡等内容块内聚，资源与脚本同目录闭环为佳。
+结论规则：
+* 有多来源抢控制权，用重架构。
+* 有规则结算但控制权简单，用轻架构。
+* 纯读取系统，不上状态机。
+* 纯表现系统，只做桥接和消费，不拥有核心状态。
 
-## 11. 项目约定（架构向）
-*   **引擎与语言**: Godot 版本以 `project.godot` → `config/features` 为准；脚本为 GDScript，保持静态类型习惯。
-*   **整体模式**: 数据驱动 + 表现中介 + 组件化能力系统（技能/Buff 等以组件与 Resource 配置配合）。
-*   **域事件总线**: 全局信号按职责拆分为多个 autoload（如战斗/成长/音频/背包等域）。**新增跨模块信号时归入对应域总线**；避免重新引入单一巨型总线文件。
-*   **运行时状态 vs 配置仓库**: 随对局变化的玩家侧状态由专门持有者维护；`*Repository` autoload 以**只读配置索引**为主，不把「当局可变状态」与「表数据」混在同一职责中，运行时禁止修改原始配置资源。
-*   **门面 Facade（可选模式）**: 当多份仓库或常量源需组合成「对玩法单一读数 API」时，用薄静态门面类集中暴露，避免 UI/内容脚本四处直连多仓库的同类 getter（具体类名以项目为准）。
-*   **目录结构**（与 `.cursorrules` 历史一致，便于 AI 定位）:
-    - `src/core/`、`src/core/manifest/` — 核心与清单 Resource（勿与 `res://resources/` 根混淆）
-    - `src/framework/`、`src/framework/level/`、`src/framework/data_types/`
-    - `src/content/`、`src/content/heroes/<id>/`
-    - `tables/` — Excel **表源**（人工编辑）；`resources/luban_json/` — Luban **合并 JSON**（`*_db.json`，勿手改）
-    - `resources/stats/` — 与表同步的 `.tres` 运行时资源（调试用，见对应目录README.md）
-    - `resources/` — 引擎资源根；`学习报告/`、`docs/` — 文档入口见各自 `README.md`
-*   **代码生成前置要求**: 生成代码前必须优先对齐仓库现有命名风格、表结构、组件协议，玩法命名与表字段以仓库代码与 `学习报告/` 为准。
-## 11. Excel / Luban：配置数据、导表与回写
+## 5. 母架构说明
+当系统被判定为“交互驱动系统”时，默认参考以下母架构：
+* `InputSource`: 只采集和标准化输入
+* `Intent`: 纯数据请求
+* `Arbiter`: 只读状态与配置，负责准入、互斥、优先级、拒绝原因
+* `Command`: 允许执行的纯数据请求
+* `CoreLogic`: 唯一允许修改运行时状态的层
+* `CoreStateMachine`: 负责主状态、叠加状态、终态、迁移、控制权、打断与恢复
+* `Blackboard/RuntimeState`: 唯一权威运行时状态
+* `Event`: 对外发布事实
+* `Presentation`: 消费事实与状态，不反向决定业务
 
-*   **权威与分层**:
-    - **人工编辑源**：`tables/` 下各系统 `.xlsx`（Buff、技能、角色/敌人/关卡数值、物品等）。表结构或字段语义变更时，同步维护 Luban schema（`tools/luban/schema/` 等）及 `学习报告/系统指南/` 中对应流程文档。
-    - **生成物**：`resources/luban_json/*_db.json` 为管道产出，**禁止手改**；运行时仓库类通常消费 `.tres` 或合并结果，勿把 JSON 当可编辑配置层。
-    - **`.tres` 定位**：`resources/stats/**` 下的 `.tres` 便于引擎内快速试数；与 Excel **冲突时以重新导表后的结果为准**，导表脚本对 Excel 与 `.tres` 不同步时只提示、不静默覆盖 Excel。
+允许裁剪，但必须说明：
+* 裁掉了哪一层
+* 为什么裁掉后控制权仍然清晰
+* 状态由谁持有
 
-*   **导表（Excel → Luban → JSON / `.tres`）**:
-    - **统一入口**：`tools/luban/run_all_export.bat`，或 Godot 菜单 **`Luban/导表生成`**（与 `addons/excel_update` 注册一致）。
-    - **编排逻辑**：读取 `git status`，按变更文件路径匹配系统并执行对应批处理（如 `gen.bat`、`gen_skill.bat`、`gen_stats.bat`、`gen_item.bat`）；一次可跑多个系统。
-    - **路径与系统对应**（与 `run_all_export.py` 一致）：`tables/buffs/` → buff；`tables/abilities/`、`tables/attribute/` → skill（同 `gen_skill.bat`）；`tables/characters/`、`tables/enemies/`、`tables/levels/` → stats；`tables/items/` → items。
-    - **质量门禁**：改表后应跑通对应导表；可选用 `tools/luban/validate_stats_tables.py` 等校验脚本；图标等资源路径预检见 `tools/luban/luban_asset_paths.py`。
-    - **细节与安装**：`tools/luban/README.md`。
+## 6. 红线
+以下行为默认视为架构违规：
+* 输入源、UI、AI 直接改核心状态
+* 动画完成、按钮状态、特效进度直接决定核心迁移
+* 表现层负责规则校验、资源结算或状态推进
+* 同一个运行时状态长期散落在多个无主字段里
+* 配置读取、运行时状态、表现消费混在同一个类里
+* 跨系统到处 `get_node()` 查找目标并直接调用内部实现
 
-*   **回写（`.tres` → Excel）**:
-    - **用途**：仅在编辑器里改完 `.tres` 后，需要把数值**写回主表**时使用；不是日常改数主路径。
-    - **统一入口**：`tools/luban/run_all_tres_sync.bat`，或 Godot 菜单 **`Luban/.tres回写`**。
-    - **编排逻辑**：读取 `git status`，按变更 `.tres` 路径匹配系统并调用对应 Python 回写脚本（如 `sync_tres_to_excel.py`、`sync_skill_tres_to_excel.py`、`sync_stats_tres_to_excel.py`、`sync_item_tres_to_excel.py`）；与 `run_all_tres_sync.py` 中规则一致。
-    - **路径对应**：`resources/stats/buffs/` → buff 表；`resources/stats/abilities/` → 技能表；`resources/stats/characters/`、`enemies/`、`levels/` → stats 类 Excel；`resources/stats/items/` → 物品表。
+## 7. AI 输出契约
+AI 输出架构方案时，默认必须包含：
+* `系统类型`
+* `选用的架构`
+* `系统边界`
+* `控制权归属`
+* `状态归属`
+* `事实事件`
+* `表现桥接`
+* `裁剪掉的层及理由`
+* `主要风险`
 
-*   **统一说明与分系统文档**：`学习报告/系统指南/统一导表与回写说明.md`；Buff / Skill / Stats / Items 等见同目录下各「配置数据流程文档」。
+若是评审现有系统，则默认输出：
+* 当前属于哪种系统
+* 当前使用了什么架构
+* 哪些位置越层
+* 哪些控制权不清
+* 哪些状态未收口
+* 建议迁移路径
 
-*   **凡涉及 Excel 驱动数据的改动（全系统通用，防导表后数据错乱）**：
-    - **权威源**：与某系统相关的数值/枚举/新 ID/新行，**默认以 `tables/` 下对应 `.xlsx` 为准**。新增字段、改列名、改类型、加表，都必须落到 Excel（或团队明确约定的等价源），再跑导表。
-    - **禁止的捷径（除非用户明确声明「仅本地临时、无 Excel 环境」）**：只改 `resources/stats/**/*.tres`、只改 `tools/luban/generated_*/*.json`、只改 `resources/luban_json/*_db.json` 或只改运行时仓库代码，**而不**同步 Excel / schema / 同步脚本——会导致**下一次 `run_all_export` 或合并覆盖后列错位、缺列、枚举不一致、整表与预期不符**。
-    - **改完必跑管道**：修改 `tables/**/*.xlsx` 或 schema 后，执行 **`tools/luban/run_all_export.bat`**（或按 `run_all_export.py` 中 `SYSTEM_RULES` 命中对应系统的 `gen.bat` / `gen_skill.bat` / `gen_stats.bat` / `gen_item.bat`）；需要时用 `tools/luban/validate_*.py`、资源路径预检等做门禁。
-    - **管线各层要齐套**：除 Excel 与 schema 外，按系统维护 **JSON→`.tres`**、**合并 `*_db.json`**、**校验**、**`.tres`→Excel 回写** 等脚本与 **`tables/*/README.md`**、**`学习报告/系统指南/`** 中对应流程文档；具体脚本名以 `tools/luban/README.md` 与各「配置数据流程文档」为准（Excel 目录与 `gen_*.bat` 对应关系见上文「导表」小节）。
+## 8. 默认落地顺序
+* 先定义边界与状态
+* 再定义控制权与输入
+* 再定义规则入口
+* 再定义事件
+* 最后接表现
 
-*   **示例：技能（AbilityStats / `skill_base`）字段变更时**，在通用条款之外还须覆盖：`tools/luban/schema/skill_schema.xml`（`SkillBaseRow` 等）、`sync_skill_json_to_tres.py`、`merge_luban_json_to_skill_db.py`、`validate_skill_tables.py`（如 `VALID_SKILL_TYPES`）、`sync_skill_tres_to_excel.py`、`tools/luban/skill_row_params.py`（若涉及 `parameters_json` 与类型专用键）、`tables/abilities/README.md`；改 **`tables/abilities/skill_base.xlsx`** 后跑 **`gen_skill.bat`** 或统一导表。**持续技等类型专属数值优先放在 `parameters_json`**，避免为全表增加仅某类型使用的列。无 Excel 的例外下可暂改 `generated_skill/tb_skill_base.json` 并手动跑 merge + `sync_skill_json_to_tres.py`，**随后仍须把结果合并回 xlsx 并再以导表为准**。
+若顺序被打乱，必须说明理由。
+
+## 9. 项目层级规则
+* **Core (`src/core/`)**: 全局边界、运行时状态、域总线、流程编排、系统入口。
+* **Framework (`src/framework/`)**: 可复用中立能力、纯逻辑工具、基件、通用组件。
+* **Content (`src/content/`)**: 内容装配、玩法配置、资源组合、具体内容实现。
+
+新增系统前，先判断它属于哪一层，再创建文件。
+
+## 10. 项目约定
+* 引擎与语言以 `project.godot` 为准；脚本语言为 GDScript；默认保持静态类型。
+* 项目整体默认思路是：
+  - 数据驱动
+  - 状态收口
+  - 控制权反转
+  - 单向数据流
+  - 表现桥接
+* 若多个仓库需要统一读接口，优先增加薄门面，不允许到处重复拼接 getter。
+* 生成代码前必须先对齐仓库现有命名风格、目录结构、表结构、协议约定。
+
+## 11. 检索与协作规则
+* 阅读代码时优先按“边界 -> 状态 -> 事件 -> 表现”顺序展开。
+* 重构建议优先指出“哪条硬约束被破坏”和“应该收口到哪一层”。
+* 不做无线索的全盘穷举；搜索应基于已知路径、引用关系和系统边界。
+
+## 12. Excel / Luban 规则
+以下内容属于项目特有约束，优先级低于架构规则，高于局部实现习惯。
+
+* `tables/` 下的 `.xlsx` 是人工编辑权威源。
+* `resources/luban_json/*_db.json` 是生成物，禁止手改。
+* `resources/stats/**` 下的 `.tres` 不是长期权威编辑源。
+* 修改 `tables/**/*.xlsx` 或 schema 后，必须运行 `tools/luban/run_all_export.bat`。
+* `.tres -> Excel` 回写只走 `tools/luban/run_all_tres_sync.bat`，不是主编辑路径。
+* 除非用户明确声明“仅本地临时、无 Excel 环境”，禁止只改 `.tres`、只改 JSON、只改运行时代码而不回写权威源。

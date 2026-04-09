@@ -35,6 +35,7 @@ static func build_default_entries() -> Array[FloatTextStyleEntry]:
 		E.create(I.BUFF_GAIN, S.GENERAL, "", Color.WHITE),
 		E.create(I.DEBUFF_APPLY, S.GENERAL, "", Color(1.0, 0.4, 0.3, 1.0)),
 		E.create(I.DAMAGE_NORMAL, S.DAMAGE, "damage_pop", Color.WHITE, false, Color.RED, 0, true),
+		E.create(I.DAMAGE_CRIT, S.DAMAGE, "crit_damage_pop", Color(1.0, 0.38, 0.1, 1.0), false, Color(0.35, 0.05, 0.0, 1.0), 0, true),
 		E.create(I.HEAL_NUMBER, S.HEAL, "heal_pop", Color(0.4, 1.0, 0.4, 1.0)),
 		E.create(I.EXP_GAIN, S.EXP, "exp_gain_pop", Color.WHITE),
 		E.create(I.LEVEL_UP, S.LEVEL_UP, "level_up_burst", Color.WHITE),

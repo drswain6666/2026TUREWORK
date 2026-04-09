@@ -38,11 +38,10 @@ REQUIRED_BASE_COLUMNS = [
 
 REQUIRED_BINDING_COLUMNS = [
     "owner_id",
-    "owner_scene_path",
-    "slot_name",
     "skill_id",
-    "skill_scene_path",
+    "skill_name",
     "min_learn_level",
+    "default_granted_level",
 ]
 
 REQUIRED_CONSTANTS_COLUMNS = [
@@ -52,16 +51,6 @@ REQUIRED_CONSTANTS_COLUMNS = [
     "attribute_select_unlock_level",
 ]
 
-VALID_SLOT_NAMES = {
-    "basic_attack",
-    "passive_ability",
-    "slot_1",
-    "slot_2",
-    "slot_3",
-    "slot_4",
-    "slot_reload",
-    "slot_d",
-}
 VALID_SKILL_TYPES = {
     "basic_attack",
     "passive_ability",
@@ -193,7 +182,7 @@ def _err(
     errors.append(" | ".join(parts))
 
 
-def validate_skill_base(base_path: Path) -> tuple[set[str], dict[str, str], list[str]]:
+def validate_skill_base(base_path: Path) -> tuple[set[str], dict[str, str], dict[str, str], list[str]]:
     wb = load_workbook(base_path)
     ws = wb.active
     cols = _header_map(ws)
@@ -203,12 +192,13 @@ def validate_skill_base(base_path: Path) -> tuple[set[str], dict[str, str], list
         if key not in cols:
             errors.append(f"[ERROR] skill_base.xlsx missing column: {key}")
     if errors:
-        return set(), {}, errors
+        return set(), {}, {}, errors
 
     seen_level_keys: set[tuple[str, int]] = set()
     levels_by_skill: dict[str, set[int]] = {}
     seen_ids: set[str] = set()
     skill_type_by_id: dict[str, str] = {}
+    skill_name_by_id: dict[str, str] = {}
     for row in range(5, ws.max_row + 1):
         if _is_empty_row(ws, row, cols):
             continue
@@ -279,7 +269,8 @@ def validate_skill_base(base_path: Path) -> tuple[set[str], dict[str, str], list
         seen_level_keys.add(key)
         levels_by_skill.setdefault(skill_id, set()).add(level)
 
-        if _as_str(ws.cell(row=row, column=cols["skill_name"]).value) == "":
+        sn_cell = _as_str(ws.cell(row=row, column=cols["skill_name"]).value)
+        if sn_cell == "":
             _err(
                 errors,
                 "skill_base.xlsx",
@@ -290,6 +281,8 @@ def validate_skill_base(base_path: Path) -> tuple[set[str], dict[str, str], list
                 value=ws.cell(row=row, column=cols["skill_name"]).value,
                 col_index=cols["skill_name"],
             )
+        if level == 1:
+            skill_name_by_id[skill_id] = sn_cell
         skill_type = _as_str(ws.cell(row=row, column=cols["skill_type"]).value)
         if skill_type not in VALID_SKILL_TYPES:
             _err(
@@ -478,10 +471,10 @@ def validate_skill_base(base_path: Path) -> tuple[set[str], dict[str, str], list
             errors.append(
                 f"[ERROR] skill_base.xlsx skill_id={skill_id} levels must be continuous ({sorted(levels)})"
             )
-    return seen_ids, skill_type_by_id, errors
+    return seen_ids, skill_type_by_id, skill_name_by_id, errors
 
 
-def validate_skill_bindings(bindings_path: Path, skill_ids: set[str], skill_type_by_id: dict[str, str]) -> list[str]:
+def validate_skill_bindings(bindings_path: Path, skill_ids: set[str], skill_name_by_id: dict[str, str]) -> list[str]:
     wb = load_workbook(bindings_path)
     ws = wb.active
     cols = _header_map(ws)
@@ -493,51 +486,53 @@ def validate_skill_bindings(bindings_path: Path, skill_ids: set[str], skill_type
     if errors:
         return errors
 
-    seen_slot_key: set[tuple[str, str]] = set()
+    seen_owner_skill: set[tuple[str, str]] = set()
     for row in range(5, ws.max_row + 1):
         if _is_empty_row(ws, row, cols):
             continue
         owner_id = _as_str(ws.cell(row=row, column=cols["owner_id"]).value)
-        slot_name = _as_str(ws.cell(row=row, column=cols["slot_name"]).value)
         skill_id = _as_str(ws.cell(row=row, column=cols["skill_id"]).value)
+        skill_name_cell = _as_str(ws.cell(row=row, column=cols["skill_name"]).value)
 
         if not owner_id:
             _err(errors, "skill_bindings.xlsx", row, "owner_id", "cannot be empty")
-        if slot_name not in VALID_SLOT_NAMES:
-            _err(errors, "skill_bindings.xlsx", row, "slot_name", f"invalid slot: {slot_name}")
         if not skill_id:
             _err(errors, "skill_bindings.xlsx", row, "skill_id", "cannot be empty")
         elif skill_id not in skill_ids:
             _err(errors, "skill_bindings.xlsx", row, "skill_id", f"not found in skill_base.xlsx: {skill_id}")
         else:
-            skill_type = skill_type_by_id.get(skill_id, "active_skill")
-            if slot_name == "basic_attack" and skill_type != "basic_attack":
-                _err(errors, "skill_bindings.xlsx", row, "skill_id", "slot basic_attack requires skill_type=basic_attack")
-            if slot_name == "passive_ability" and skill_type not in {"passive_ability", "hero_passive_skill"}:
-                _err(
-                    errors,
-                    "skill_bindings.xlsx",
-                    row,
-                    "skill_id",
-                    "slot passive_ability requires skill_type passive_ability or hero_passive_skill",
-                )
-            if slot_name in {"slot_1", "slot_2", "slot_3", "slot_4", "slot_reload", "slot_d"} and skill_type in {
-                "basic_attack",
-                "passive_ability",
-                "hero_passive_skill",
-            }:
-                _err(
-                    errors,
-                    "skill_bindings.xlsx",
-                    row,
-                    "skill_id",
-                    "normal skill slots cannot bind basic_attack / passive_ability / hero_passive_skill",
+            base_nm = skill_name_by_id.get(skill_id, "")
+            if skill_name_cell and base_nm and skill_name_cell != base_nm:
+                print(
+                    f"[WARN] skill_bindings.xlsx row={row} skill_id={skill_id} skill_name mismatch "
+                    f"(binding={skill_name_cell!r} skill_base={base_nm!r})"
                 )
 
-        unique_key = (owner_id, slot_name)
-        if unique_key in seen_slot_key:
-            _err(errors, "skill_bindings.xlsx", row, "slot_name", "duplicate owner_id+slot_name")
-        seen_slot_key.add(unique_key)
+        mln_raw = ws.cell(row=row, column=cols["min_learn_level"]).value
+        dgl_raw = ws.cell(row=row, column=cols["default_granted_level"]).value
+        mln_ok = True
+        dgl_ok = True
+        try:
+            mln = int(float(_as_str(mln_raw))) if mln_raw not in (None, "") else 0
+        except Exception:
+            _err(errors, "skill_bindings.xlsx", row, "min_learn_level", "must be integer")
+            mln_ok = False
+            mln = 0
+        try:
+            dgl = int(float(_as_str(dgl_raw))) if dgl_raw not in (None, "") else 0
+        except Exception:
+            _err(errors, "skill_bindings.xlsx", row, "default_granted_level", "must be integer")
+            dgl_ok = False
+            dgl = 0
+        if mln_ok and mln < 0:
+            _err(errors, "skill_bindings.xlsx", row, "min_learn_level", "must be >= 0")
+        if dgl_ok and dgl < 0:
+            _err(errors, "skill_bindings.xlsx", row, "default_granted_level", "must be >= 0")
+
+        unique_key = (owner_id, skill_id)
+        if unique_key in seen_owner_skill:
+            _err(errors, "skill_bindings.xlsx", row, "skill_id", "duplicate owner_id+skill_id")
+        seen_owner_skill.add(unique_key)
 
     return errors
 
@@ -657,8 +652,8 @@ def main() -> int:
         print(f"[ERROR] missing file: {constants_path.as_posix()}")
         return 1
 
-    skill_ids, skill_type_by_id, base_errors = validate_skill_base(base_path)
-    binding_errors = validate_skill_bindings(bindings_path, skill_ids, skill_type_by_id)
+    skill_ids, _skill_type_by_id, skill_name_by_id, base_errors = validate_skill_base(base_path)
+    binding_errors = validate_skill_bindings(bindings_path, skill_ids, skill_name_by_id)
     constants_errors = validate_skill_progression_constants(constants_path)
     pool_errors = validate_attribute_pool(attribute_pool_path)
     all_errors = [*base_errors, *binding_errors, *constants_errors, *pool_errors]

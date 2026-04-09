@@ -1,14 +1,14 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://c3jbxqq1rn8rf"]
 
-[ext_resource type="Texture2D" uid="uid://ddxtboiekyq8s" path="res://assets/icon/Separated Files/64x64/fc990.png" id="0_icon"]
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc990.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
 [ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
 [ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]
-[ext_resource type="Resource" uid="uid://b6dadjk3q6dnm" path="res://resources/stats/abilities/levels/xiaopao_21115_lv1.tres" id="lvl_sync_1"]
-[ext_resource type="Resource" uid="uid://bvtc5b10pbyb1" path="res://resources/stats/abilities/levels/xiaopao_21115_lv2.tres" id="lvl_sync_2"]
-[ext_resource type="Resource" uid="uid://6bx3musv4x66" path="res://resources/stats/abilities/levels/xiaopao_21115_lv3.tres" id="lvl_sync_3"]
-[ext_resource type="Resource" uid="uid://dibxcxcmetnsj" path="res://resources/stats/abilities/levels/xiaopao_21115_lv4.tres" id="lvl_sync_4"]
-[ext_resource type="Resource" uid="uid://bijv51v840fvu" path="res://resources/stats/abilities/levels/xiaopao_21115_lv5.tres" id="lvl_sync_5"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/xiaopao_21115_lv1.tres" id="lvl_sync_1"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/xiaopao_21115_lv2.tres" id="lvl_sync_2"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/xiaopao_21115_lv3.tres" id="lvl_sync_3"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/xiaopao_21115_lv4.tres" id="lvl_sync_4"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/xiaopao_21115_lv5.tres" id="lvl_sync_5"]
 
 [sub_resource type="Resource" id="DamageScaling_1"]
 script = ExtResource("2_scaling")
@@ -35,10 +35,26 @@ tracking_range = 170.0
 ability_range = 170.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 max_level = 5
-level_stats = {
-1: ExtResource("lvl_sync_1"),
-2: ExtResource("lvl_sync_2"),
-3: ExtResource("lvl_sync_3"),
-4: ExtResource("lvl_sync_4"),
-5: ExtResource("lvl_sync_5")
-}
+level_stats = {1: ExtResource("lvl_sync_1"), 2: ExtResource("lvl_sync_2"), 3: ExtResource("lvl_sync_3"), 4: ExtResource("lvl_sync_4"), 5: ExtResource("lvl_sync_5")}
+
+initial_level = 1
+
+skill_type = &"active_skill"
+
+is_passive = false
+
+windup_duration = 0.0
+
+active_duration = 0.0
+
+recovery_duration = 0.0
+
+can_move_during_recovery = true
+
+sustained_energy_drain_per_second = 0.0
+
+sustained_energy_drain_per_basic_attack = 0.0
+
+sustained_stamina_drain_per_second = 0.0
+
+range_authority = &"cast"

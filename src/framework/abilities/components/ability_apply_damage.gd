@@ -62,10 +62,14 @@ func _activate(context: AbilityContext) -> void:
 	
 	# 计算伤害
 	var final_damage: float = strategy.calculate_damage(caster, target)
+	var crit_roll: Dictionary = DamageCalculator.roll_critical_on_damage(final_damage, caster)
+	final_damage = float(crit_roll["damage"])
+	var is_crit: bool = bool(crit_roll.get("is_critical", false))
 	
 	# 构造伤害数据
 	var damage_data = DamageData.new()
 	damage_data.amount = final_damage
+	damage_data.is_critical = is_crit
 	damage_data.damage_type = strategy.damage_type
 	damage_data.direction = (target.get_physics_position() - caster.get_physics_position()).normalized()
 	damage_data.source_node = caster
