@@ -74,7 +74,6 @@ $runtime = Join-Path $ProjectPath "src/core/runtime/inventory_runtime.gd"
 $ui = Join-Path $ProjectPath "src/ui/battle_hud/components/inventory/inventory_ui.gd"
 $pickupPort = Join-Path $ProjectPath "src/framework/items/standard_world_item_pickup_port.gd"
 $taskMgr = Join-Path $ProjectPath "src/content/scenes/play_scene/levels/level_task_manager.gd"
-$debugConsole = Join-Path $ProjectPath "src/ui/debug/debug_console.gd"
 $checklist = Join-Path $ProjectPath "tools/inventory_use_chain_gate_checklist.md"
 
 Assert-Contains -Path $project -Pattern "InventoryGateway=" -Message "InventoryGateway autoload is registered"
@@ -117,7 +116,7 @@ Assert-NotContains -Path $ui -Pattern "InventoryRuntimeScript.try_merge_or_move(
 Assert-NotContains -Path $ui -Pattern "InventoryRuntimeScript.discard_slot(" -Message "InventoryUI no longer calls runtime discard directly"
 Assert-Contains -Path $pickupPort -Pattern "InventoryGateway.request_add_item(item_id, count)" -Message "World pickup port routes add-item through InventoryGateway"
 Assert-Contains -Path $taskMgr -Pattern "InventoryGateway.request_add_item(StringName(reward_value_1), maxi(1, reward_value_2))" -Message "Task reward item grant routes through InventoryGateway"
-Assert-NoUnapprovedInventoryAddItemCall -RootPath (Join-Path $ProjectPath "src") -AllowedPaths @($executor, $debugConsole) -Message "Inventory add-item writes are routed through gateway/command path"
+Assert-NoUnapprovedInventoryAddItemCall -RootPath (Join-Path $ProjectPath "src") -AllowedPaths @($executor) -Message "Inventory add-item writes are routed through gateway/command path"
 
 Assert-Contains -Path $checklist -Pattern "Scenario A: Click Use Request Path" -Message "Inventory use checklist exists"
 

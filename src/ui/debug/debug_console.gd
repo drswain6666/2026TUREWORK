@@ -471,7 +471,7 @@ func _get_item_display_name(item_id: StringName) -> String:
 
 
 func _on_item_pick_add(item_id: StringName, count: int) -> void:
-	var left: int = InventoryRuntimeScript.add_item(item_id, count)
+	var left: int = InventoryGateway.request_add_item(item_id, count)
 	if left > 0:
 		_log("未能全部入包 %s 剩余 %d" % [String(item_id), left])
 	else:
@@ -512,7 +512,7 @@ func _execute_command(raw: String) -> void:
 			if count <= 0:
 				_log("数量须 > 0")
 				return
-			var left: int = InventoryRuntimeScript.add_item(item_id, count)
+			var left: int = InventoryGateway.request_add_item(item_id, count)
 			if left > 0:
 				_log("已添加部分，剩余未能入包: %d" % left)
 			else:
@@ -522,7 +522,7 @@ func _execute_command(raw: String) -> void:
 			_log("背包已清空")
 		"fill_inventory":
 			for test_id: String in ["2001", "2002", "2003", "2101", "2102"]:
-				InventoryRuntimeScript.add_item(StringName(test_id), 2)
+				InventoryGateway.request_add_item(StringName(test_id), 2)
 			_log("已填充测试物品")
 		"list_items":
 			_log(InventoryRuntimeScript.get_debug_dump())
