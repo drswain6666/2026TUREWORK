@@ -95,3 +95,6 @@ AI 输出架构结论时必须包含：
 - `resources/stats/**` 下 `.tres` 不是长期权威编辑源。
 - 修改表或 schema 后，必须执行 `tools/luban/run_all_export.bat`。
 - `.tres -> Excel` 回写仅走 `tools/luban/run_all_tres_sync.bat`。
+## 0. 提交权限（硬性）
+- 未获得用户明确“可以提交”指令前，禁止执行任何 `git commit`。
+- 默认只允许修改文件与输出待提交清单；提交动作必须二次确认。
