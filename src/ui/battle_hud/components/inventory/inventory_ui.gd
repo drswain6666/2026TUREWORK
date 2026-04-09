@@ -314,9 +314,9 @@ func _finish_drag(global_mouse: Vector2) -> void:
 	if target < 0 and peer and peer.visible:
 		target = peer.find_slot_index_under_global_point(global_mouse)
 	if target >= 0 and target != _drag_from_slot:
-		InventoryRuntimeScript.try_merge_or_move(_drag_from_slot, target)
+		InventoryEventBus.emit_player_item_move_requested(_drag_from_slot, target)
 	elif not is_global_point_in_inventory_bounds(global_mouse):
-		InventoryRuntimeScript.discard_slot(_drag_from_slot, _viewport_to_world(global_mouse))
+		InventoryEventBus.emit_player_item_discard_requested(_drag_from_slot, _viewport_to_world(global_mouse))
 	if drag_ghost:
 		drag_ghost.visible = false
 	_drag_active = false

@@ -82,16 +82,18 @@ static func try_use_slot(slot_index: int) -> bool:
 	return bool(runtime.try_use_slot(slot_index))
 
 
-static func try_merge_or_move(from_slot: int, to_slot: int) -> void:
+static func try_merge_or_move(from_slot: int, to_slot: int) -> bool:
 	var runtime: Node = _get_runtime()
-	if runtime != null:
-		runtime.try_merge_or_move(from_slot, to_slot)
+	if runtime == null:
+		return false
+	return bool(runtime.try_merge_or_move(from_slot, to_slot))
 
 
-static func discard_slot(slot_index: int, world_position: Vector2) -> void:
+static func discard_slot(slot_index: int, world_position: Vector2) -> bool:
 	var runtime: Node = _get_runtime()
-	if runtime != null:
-		runtime.discard_slot(slot_index, world_position)
+	if runtime == null:
+		return false
+	return bool(runtime.discard_slot(slot_index, world_position))
 
 
 static func get_slot_item_id(slot_index: int) -> StringName:

@@ -16,6 +16,10 @@ signal player_item_pickup_requested(item_id: StringName, count: int, source: Nod
 @warning_ignore("unused_signal")
 signal player_item_use_requested(slot_index: int)
 @warning_ignore("unused_signal")
+signal player_item_move_requested(from_slot: int, to_slot: int)
+@warning_ignore("unused_signal")
+signal player_item_discard_requested(slot_index: int, world_position: Vector2)
+@warning_ignore("unused_signal")
 signal inventory_request_rejected(reason: int, request_kind: int, slot_index: int)
 
 
@@ -60,6 +64,23 @@ func emit_player_item_use_requested(slot_index: int) -> void:
 		push_warning("[InventoryEventBus] player_item_use_requested ignored: invalid slot index")
 		return
 	player_item_use_requested.emit(slot_index)
+
+
+func emit_player_item_move_requested(from_slot: int, to_slot: int) -> void:
+	if from_slot < 0 or to_slot < 0:
+		push_warning("[InventoryEventBus] player_item_move_requested ignored: invalid slot index")
+		return
+	if from_slot == to_slot:
+		push_warning("[InventoryEventBus] player_item_move_requested ignored: same source/target slot")
+		return
+	player_item_move_requested.emit(from_slot, to_slot)
+
+
+func emit_player_item_discard_requested(slot_index: int, world_position: Vector2) -> void:
+	if slot_index < 0:
+		push_warning("[InventoryEventBus] player_item_discard_requested ignored: invalid slot index")
+		return
+	player_item_discard_requested.emit(slot_index, world_position)
 
 
 func emit_inventory_request_rejected(reason: int, request_kind: int, slot_index: int) -> void:

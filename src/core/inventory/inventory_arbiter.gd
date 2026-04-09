@@ -22,8 +22,28 @@ static func arbitrate(intent: Variant) -> Dictionary:
 			if item_id.is_empty():
 				return _reject(InventoryRejectReasonScript.Type.EMPTY_SLOT)
 			return _ok(InventoryCommandScript.use_slot(intent.slot_index))
+		InventoryIntentScript.Kind.MOVE_SLOT:
+			var total_slots_move: int = InventoryRuntimeScript.get_total_slots()
+			if intent.from_slot < 0 or intent.from_slot >= total_slots_move:
+				return _reject(InventoryRejectReasonScript.Type.INVALID_SLOT_INDEX)
+			if intent.to_slot < 0 or intent.to_slot >= total_slots_move:
+				return _reject(InventoryRejectReasonScript.Type.INVALID_SLOT_INDEX)
+			if intent.from_slot == intent.to_slot:
+				return _reject(InventoryRejectReasonScript.Type.MOVE_FAILED)
+			var from_item_id: StringName = InventoryRuntimeScript.get_slot_item_id(intent.from_slot)
+			if from_item_id.is_empty():
+				return _reject(InventoryRejectReasonScript.Type.EMPTY_SLOT)
+			return _ok(InventoryCommandScript.move_slot(intent.from_slot, intent.to_slot))
+		InventoryIntentScript.Kind.DISCARD_SLOT:
+			var total_slots_discard: int = InventoryRuntimeScript.get_total_slots()
+			if intent.slot_index < 0 or intent.slot_index >= total_slots_discard:
+				return _reject(InventoryRejectReasonScript.Type.INVALID_SLOT_INDEX)
+			var discard_item_id: StringName = InventoryRuntimeScript.get_slot_item_id(intent.slot_index)
+			if discard_item_id.is_empty():
+				return _reject(InventoryRejectReasonScript.Type.EMPTY_SLOT)
+			return _ok(InventoryCommandScript.discard_slot(intent.slot_index, intent.world_position))
 		_:
-			return _reject(InventoryRejectReasonScript.Type.USE_FAILED)
+			return _reject(InventoryRejectReasonScript.Type.NONE)
 
 
 static func _ok(command: Variant) -> Dictionary:

@@ -4,14 +4,35 @@ extends RefCounted
 enum Kind {
 	NONE = 0,
 	USE_SLOT = 1,
+	MOVE_SLOT = 2,
+	DISCARD_SLOT = 3,
 }
 
 var kind: int = Kind.NONE
 var slot_index: int = -1
+var from_slot: int = -1
+var to_slot: int = -1
+var world_position: Vector2 = Vector2.ZERO
 
 
 static func use_slot(slot_index_in: int):
 	var intent = new()
 	intent.kind = Kind.USE_SLOT
 	intent.slot_index = slot_index_in
+	return intent
+
+
+static func move_slot(from_slot_in: int, to_slot_in: int):
+	var intent = new()
+	intent.kind = Kind.MOVE_SLOT
+	intent.from_slot = from_slot_in
+	intent.to_slot = to_slot_in
+	return intent
+
+
+static func discard_slot(slot_index_in: int, world_position_in: Vector2):
+	var intent = new()
+	intent.kind = Kind.DISCARD_SLOT
+	intent.slot_index = slot_index_in
+	intent.world_position = world_position_in
 	return intent

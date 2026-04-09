@@ -18,6 +18,19 @@ function Assert-Contains {
 	Write-Output "[PASS] $Message"
 }
 
+function Assert-NotContains {
+	param(
+		[string]$Path,
+		[string]$Pattern,
+		[string]$Message
+	)
+	$hit = Select-String -Path $Path -Pattern $Pattern -SimpleMatch
+	if ($hit) {
+		throw "[FAIL] $Message`n  file=$Path`n  forbidden pattern: $Pattern"
+	}
+	Write-Output "[PASS] $Message"
+}
+
 Write-Output "== Inventory Use Chain Gate =="
 Write-Output "Project: $ProjectPath"
 
@@ -35,8 +48,12 @@ $checklist = Join-Path $ProjectPath "tools/inventory_use_chain_gate_checklist.md
 
 Assert-Contains -Path $project -Pattern "InventoryGateway=" -Message "InventoryGateway autoload is registered"
 Assert-Contains -Path $eventBus -Pattern "signal player_item_use_requested(slot_index: int)" -Message "InventoryEventBus defines item use request signal"
+Assert-Contains -Path $eventBus -Pattern "signal player_item_move_requested(from_slot: int, to_slot: int)" -Message "InventoryEventBus defines item move request signal"
+Assert-Contains -Path $eventBus -Pattern "signal player_item_discard_requested(slot_index: int, world_position: Vector2)" -Message "InventoryEventBus defines item discard request signal"
 Assert-Contains -Path $eventBus -Pattern "signal inventory_request_rejected(reason: int, request_kind: int, slot_index: int)" -Message "InventoryEventBus defines inventory reject signal"
 Assert-Contains -Path $eventBus -Pattern "func emit_player_item_use_requested(slot_index: int) -> void:" -Message "InventoryEventBus has use request emitter"
+Assert-Contains -Path $eventBus -Pattern "func emit_player_item_move_requested(from_slot: int, to_slot: int) -> void:" -Message "InventoryEventBus has move request emitter"
+Assert-Contains -Path $eventBus -Pattern "func emit_player_item_discard_requested(slot_index: int, world_position: Vector2) -> void:" -Message "InventoryEventBus has discard request emitter"
 Assert-Contains -Path $eventBus -Pattern "func emit_inventory_request_rejected(reason: int, request_kind: int, slot_index: int) -> void:" -Message "InventoryEventBus has reject emitter"
 
 Assert-Contains -Path $intent -Pattern "class_name InventoryIntent" -Message "InventoryIntent exists"
@@ -46,14 +63,24 @@ Assert-Contains -Path $executor -Pattern "class_name InventoryCommandExecutor" -
 Assert-Contains -Path $reject -Pattern "class_name InventoryRejectReason" -Message "InventoryRejectReason exists"
 
 Assert-Contains -Path $gateway -Pattern "InventoryEventBus.player_item_use_requested.connect(_on_player_item_use_requested)" -Message "InventoryGateway subscribes use request"
+Assert-Contains -Path $gateway -Pattern "InventoryEventBus.player_item_move_requested.connect(_on_player_item_move_requested)" -Message "InventoryGateway subscribes move request"
+Assert-Contains -Path $gateway -Pattern "InventoryEventBus.player_item_discard_requested.connect(_on_player_item_discard_requested)" -Message "InventoryGateway subscribes discard request"
 Assert-Contains -Path $gateway -Pattern "_submit_intent(InventoryIntentScript.use_slot(slot_index))" -Message "InventoryGateway maps request to intent"
+Assert-Contains -Path $gateway -Pattern "_submit_intent(InventoryIntentScript.move_slot(from_slot, to_slot))" -Message "InventoryGateway maps move request to intent"
+Assert-Contains -Path $gateway -Pattern "_submit_intent(InventoryIntentScript.discard_slot(slot_index, world_position))" -Message "InventoryGateway maps discard request to intent"
 Assert-Contains -Path $gateway -Pattern "InventoryArbiterScript.arbitrate(intent)" -Message "InventoryGateway calls arbiter"
 Assert-Contains -Path $gateway -Pattern "InventoryCommandExecutorScript.execute(command)" -Message "InventoryGateway calls executor"
 
 Assert-Contains -Path $runtime -Pattern "static func try_use_slot(slot_index: int) -> bool:" -Message "InventoryRuntime exposes bool use boundary"
+Assert-Contains -Path $runtime -Pattern "static func try_merge_or_move(from_slot: int, to_slot: int) -> bool:" -Message "InventoryRuntime exposes bool move boundary"
+Assert-Contains -Path $runtime -Pattern "static func discard_slot(slot_index: int, world_position: Vector2) -> bool:" -Message "InventoryRuntime exposes bool discard boundary"
 Assert-Contains -Path $runtime -Pattern "static func get_total_slots() -> int:" -Message "InventoryRuntime exposes total slot count boundary"
 Assert-Contains -Path $ui -Pattern "InventoryEventBus.emit_player_item_use_requested(_pending_drag_slot)" -Message "InventoryUI click use flows via request"
 Assert-Contains -Path $ui -Pattern "InventoryEventBus.emit_player_item_use_requested(i)" -Message "InventoryUI hotkey use flows via request"
+Assert-Contains -Path $ui -Pattern "InventoryEventBus.emit_player_item_move_requested(_drag_from_slot, target)" -Message "InventoryUI drag move flows via request"
+Assert-Contains -Path $ui -Pattern "InventoryEventBus.emit_player_item_discard_requested(_drag_from_slot, _viewport_to_world(global_mouse))" -Message "InventoryUI discard flows via request"
+Assert-NotContains -Path $ui -Pattern "InventoryRuntimeScript.try_merge_or_move(" -Message "InventoryUI no longer calls runtime move directly"
+Assert-NotContains -Path $ui -Pattern "InventoryRuntimeScript.discard_slot(" -Message "InventoryUI no longer calls runtime discard directly"
 
 Assert-Contains -Path $checklist -Pattern "Scenario A: Click Use Request Path" -Message "Inventory use checklist exists"
 

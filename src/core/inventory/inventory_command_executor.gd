@@ -19,5 +19,23 @@ static func execute(command: Variant) -> bool:
 					command.slot_index
 				)
 			return ok
+		InventoryCommandScript.Type.MOVE_SLOT:
+			var move_ok: bool = InventoryRuntimeScript.try_merge_or_move(command.from_slot, command.to_slot)
+			if not move_ok:
+				InventoryEventBus.emit_inventory_request_rejected(
+					InventoryRejectReasonScript.Type.MOVE_FAILED,
+					InventoryRejectReasonScript.RequestKind.MOVE_SLOT,
+					command.from_slot
+				)
+			return move_ok
+		InventoryCommandScript.Type.DISCARD_SLOT:
+			var discard_ok: bool = InventoryRuntimeScript.discard_slot(command.slot_index, command.world_position)
+			if not discard_ok:
+				InventoryEventBus.emit_inventory_request_rejected(
+					InventoryRejectReasonScript.Type.DISCARD_FAILED,
+					InventoryRejectReasonScript.RequestKind.DISCARD_SLOT,
+					command.slot_index
+				)
+			return discard_ok
 		_:
 			return false

@@ -7,9 +7,13 @@ enum Type {
 	INVALID_SLOT_INDEX = 2,
 	EMPTY_SLOT = 3,
 	USE_FAILED = 4,
+	MOVE_FAILED = 5,
+	DISCARD_FAILED = 6,
 }
 
 enum RequestKind {
 	NONE = 0,
 	USE_SLOT = 1,
+	MOVE_SLOT = 2,
+	DISCARD_SLOT = 3,
 }

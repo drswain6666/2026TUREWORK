@@ -267,13 +267,13 @@ func try_merge_or_move(from_idx: int, to_idx: int) -> bool:
 	return true
 
 
-func discard_slot(slot_index: int, world_position: Vector2) -> void:
+func discard_slot(slot_index: int, world_position: Vector2) -> bool:
 	if slot_index < 0 or slot_index >= TOTAL_SLOTS:
-		return
+		return false
 	var iid: StringName = _slot_item_id[slot_index]
 	var ct: int = _slot_count[slot_index]
 	if iid.is_empty() or ct <= 0:
-		return
+		return false
 	_slot_item_id[slot_index] = &""
 	_slot_count[slot_index] = 0
 	_slot_cooldown[slot_index] = 0.0
@@ -281,6 +281,7 @@ func discard_slot(slot_index: int, world_position: Vector2) -> void:
 	InventoryEventBus.emit_player_item_dropped(iid, ct, world_position)
 	_sync_equipment_modifiers_to_owner()
 	InventoryEventBus.emit_player_inventory_changed()
+	return true
 
 
 func _sync_equipment_modifiers_to_owner() -> void:

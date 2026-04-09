@@ -18,3 +18,19 @@
 - Trigger request on empty slot.
 - Trigger request with out-of-range slot index (debug/manual call).
 - Verify `InventoryEventBus.inventory_request_rejected` is emitted with structured reason and slot index.
+
+## Scenario D: Drag Move Request Path
+- Drag one slot item onto another valid slot.
+- Expect request path:
+  - `InventoryUI -> InventoryEventBus.player_item_move_requested`
+  - `InventoryGateway -> InventoryIntent.move_slot -> InventoryArbiter -> InventoryCommand.move_slot -> InventoryCommandExecutor`
+  - `InventoryRuntime.try_merge_or_move`
+- Verify item stacks/slot data update and no direct UI->Runtime move call exists.
+
+## Scenario E: Drag Out Discard Request Path
+- Drag one slot item outside inventory bounds.
+- Expect request path:
+  - `InventoryUI -> InventoryEventBus.player_item_discard_requested`
+  - `InventoryGateway -> InventoryIntent.discard_slot -> InventoryArbiter -> InventoryCommand.discard_slot -> InventoryCommandExecutor`
+  - `InventoryRuntime.discard_slot`
+- Verify world drop event is emitted and no direct UI->Runtime discard call exists.
