@@ -152,11 +152,11 @@ func _play_click_pulse(btn: Button) -> void:
 
 
 func _play_ui_click() -> void:
-	AudioController.play_ui(UI_CLICK_CONFIG)
+	AudioEventBus.emit_request_play_ui_sound(UI_CLICK_CONFIG)
 
 
 func _play_ui_hover() -> void:
-	AudioController.play_ui(UI_HOVER_CONFIG)
+	AudioEventBus.emit_request_play_ui_sound(UI_HOVER_CONFIG)
 
 
 func _setup_settings_dialog() -> void:

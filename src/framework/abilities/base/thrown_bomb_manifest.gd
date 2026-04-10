@@ -192,7 +192,7 @@ func _finish_flight() -> void:
 	rotation = 0.0
 
 	if hit_sound:
-		AudioController.play(hit_sound, global_position)
+			AudioEventBus.emit_request_play_sfx_sound(hit_sound, global_position)
 
 	_spawn_debug_land_marker(global_position)
 	_spawn_ground_explosion_vfx_at(global_position + ground_explosion_vfx_offset)

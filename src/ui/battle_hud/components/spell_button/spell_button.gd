@@ -94,7 +94,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(_bound_action):
 		if disabled:
 			return
-		AudioController.play_ui(UI_CLICK_CONFIG)
+		AudioEventBus.emit_request_play_ui_sound(UI_CLICK_CONFIG)
 		_on_pressed()
 		get_viewport().set_input_as_handled()
 
@@ -511,14 +511,14 @@ func _show_resource_block_hint() -> void:
 func _on_upgrade_button_pressed() -> void:
 	if _skill_id.is_empty():
 		return
-	AudioController.play_ui(UI_CLICK_CONFIG)
+	AudioEventBus.emit_request_play_ui_sound(UI_CLICK_CONFIG)
 	_play_upgrade_feedback()
 	upgrade_requested.emit(_skill_id)
 
 
 func _on_mouse_entered() -> void:
 	_is_hovering = true
-	AudioController.play_ui(UI_HOVER_CONFIG)
+	AudioEventBus.emit_request_play_ui_sound(UI_HOVER_CONFIG)
 	_show_tooltip()
 	if disabled:
 		return
@@ -534,7 +534,7 @@ func _on_mouse_exited() -> void:
 func _on_button_down() -> void:
 	if disabled:
 		return
-	AudioController.play_ui(UI_CLICK_CONFIG)
+	AudioEventBus.emit_request_play_ui_sound(UI_CLICK_CONFIG)
 	_animate_scale(_base_scale * 0.97, 0.05)
 
 

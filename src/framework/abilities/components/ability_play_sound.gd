@@ -21,7 +21,7 @@ extends AbilityComponent
 
 
 func _activate(context: AbilityContext) -> void:
-	AudioController.play(audio_config, context.caster.global_position)
+	AudioEventBus.emit_request_play_sfx_sound(audio_config, context.caster.global_position)
 
 
 func should_execute_in_phase(phase: Ability.CastPhase) -> bool:

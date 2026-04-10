@@ -193,7 +193,7 @@ func _on_damaged(amount: float, damage_data: DamageData = null) -> void:
 	# 触发受击视觉反馈（闪白、抖动、定向粒子）
 	_show_hurt_effect(damage_data)
 	if hurt_sound:
-		AudioController.play_sfx(hurt_sound, global_position)
+		AudioEventBus.emit_request_play_sfx_sound(hurt_sound, global_position)
 	
 	# 纯击退/0 伤结算仍会走 damaged（僵直、击退、受击表现），但不弹伤害数字
 	if amount > 0.0:

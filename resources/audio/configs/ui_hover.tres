@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_k8n2q")
 audio_streams = Array[AudioStream]([ExtResource("2_stream")])
-volume_db = -16.0
-pitch_scale = 1.04
+volume_db = -20.0
+pitch_scale = 1.01
 bus = &"ui"

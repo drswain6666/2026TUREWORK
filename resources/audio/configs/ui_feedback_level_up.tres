@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AudioConfig" format=3]
+
+[ext_resource type="Script" path="res://src/framework/data_types/audio_config.gd" id="1_script"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/result_victory.wav" id="2_stream"]
+
+[resource]
+script = ExtResource("1_script")
+audio_streams = Array[AudioStream]([ExtResource("2_stream")])
+volume_db = -10.0
+pitch_scale = 1.03
+bus = &"ui"

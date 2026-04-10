@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_b0w2p")
 audio_streams = Array[AudioStream]([ExtResource("2_stream")])
-volume_db = -1.0
-max_distance = 320.0
-pitch_scale = 0.95
+volume_db = -2.5
+max_distance = 280.0
+pitch_scale = 1.0

@@ -486,13 +486,13 @@ func hide_next_wave_confirm() -> void:
 
 func _on_next_wave_button_pressed() -> void:
 	_play_next_wave_button_scale(NEXT_WAVE_PRESSED_SCALE, UE_FAST, Tween.TRANS_CUBIC, Tween.EASE_OUT)
-	AudioController.play_ui(UI_CLICK_CONFIG)
+	AudioEventBus.emit_request_play_ui_sound(UI_CLICK_CONFIG)
 	hide_next_wave_confirm()
 	next_wave_confirmed.emit()
 
 
 func _on_next_wave_cancel_button_pressed() -> void:
-	AudioController.play_ui(UI_CLICK_CONFIG)
+	AudioEventBus.emit_request_play_ui_sound(UI_CLICK_CONFIG)
 	hide_next_wave_confirm()
 
 
@@ -511,7 +511,7 @@ func _bind_next_wave_interactions() -> void:
 
 func _on_next_wave_button_mouse_entered() -> void:
 	_next_wave_button_hovered = true
-	AudioController.play_ui(UI_HOVER_CONFIG)
+	AudioEventBus.emit_request_play_ui_sound(UI_HOVER_CONFIG)
 	_play_next_wave_button_scale(NEXT_WAVE_HOVER_SCALE, UE_FAST, Tween.TRANS_CUBIC, Tween.EASE_OUT)
 
 
@@ -543,10 +543,10 @@ func _play_next_wave_button_scale(target_scale: Vector2, duration: float, trans:
 func _play_result_audio(text: String) -> void:
 	var normalized: String = text.strip_edges().to_lower()
 	if normalized == "victory":
-		AudioController.play_ui(RESULT_VICTORY_CONFIG)
+		AudioEventBus.emit_request_play_ui_sound(RESULT_VICTORY_CONFIG)
 		return
 	if normalized == "defeat":
-		AudioController.play_ui(RESULT_DEFEAT_CONFIG)
+		AudioEventBus.emit_request_play_ui_sound(RESULT_DEFEAT_CONFIG)
 
 
 func _on_progression_initialized(entity: Node, current_level: int, _max_level: int, current_exp: int, required_exp: int) -> void:

@@ -48,5 +48,5 @@ func _play_toggle_sound(caster: Node) -> void:
 		var cfg: AudioConfig = (child as AbilityPlaySound).audio_config
 		if cfg == null or not (caster is Node2D):
 			continue
-		AudioController.play(cfg, (caster as Node2D).global_position)
+		AudioEventBus.emit_request_play_sfx_sound(cfg, (caster as Node2D).global_position)
 		return

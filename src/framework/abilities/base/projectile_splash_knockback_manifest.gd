@@ -51,7 +51,7 @@ func _on_hitbox_hit(hurtbox: Hurtbox) -> void:
 		_apply_hit_buff(hurtbox.entity)
 
 	if hit_sound != null:
-		AudioController.play(hit_sound, global_position)
+			AudioEventBus.emit_request_play_sfx_sound(hit_sound, global_position)
 
 	set_process(false)
 

@@ -8,6 +8,10 @@
 extends Node
 
 const FloatTextStyleCatalogScript := preload("res://src/framework/vfx/float_text/float_text_style_catalog.gd")
+const UI_FEEDBACK_WARNING_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_feedback_warning_soft.tres")
+const UI_FEEDBACK_PICKUP_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_feedback_item_pickup.tres")
+const UI_FEEDBACK_LEVEL_UP_CONFIG: AudioConfig = preload("res://resources/audio/configs/ui_feedback_level_up.tres")
+const UI_SOUND_CATEGORY: StringName = &"ui"
 
 ## 飘字场景路径
 const FLOAT_TEXT_SCENE_PATH := "res://src/framework/vfx/float_text/float_text_instance.tscn"
@@ -34,6 +38,7 @@ var _exp_text_scene: PackedScene
 var _level_up_text_scene: PackedScene
 
 var _style_catalog: FloatTextStyleCatalog
+var _last_style_sound_ms: Dictionary = {}
 
 ## 飘字显示层（屏幕空间）
 var _canvas_layer: CanvasLayer
@@ -144,6 +149,7 @@ func show_with_style(
 			var lv_scene: PackedScene = _level_up_text_scene if _level_up_text_scene else _float_text_scene
 			var l_anim: String = anim if not anim.is_empty() else "level_up_burst"
 			_show_with_scene(text, spawn_pos, lv_scene, l_anim, viewport_pixel_spawn)
+	_play_style_sound(style_id)
 
 
 ## 显示飘字
@@ -367,3 +373,57 @@ func _instantiate_text_instance(scene: PackedScene, scene_name: String) -> Node2
 	if instance == null:
 		push_warning("[FloatText] %s场景实例化失败" % scene_name)
 	return instance
+
+
+func _play_style_sound(style_id: FloatTextStyleTypes.Id) -> void:
+	var cfg: AudioConfig = _resolve_style_sound_config(style_id)
+	if cfg == null:
+		return
+	if not _can_play_style_sound(style_id):
+		return
+	_last_style_sound_ms[int(style_id)] = Time.get_ticks_msec()
+	if is_instance_valid(AudioEventBus):
+		AudioEventBus.emit_request_play_sound(cfg, UI_SOUND_CATEGORY, Vector2.ZERO)
+		return
+	AudioController.play_ui(cfg)
+
+
+func _resolve_style_sound_config(style_id: FloatTextStyleTypes.Id) -> AudioConfig:
+	match style_id:
+		FloatTextStyleTypes.Id.CAST_FAIL_NO_TARGET:
+			return UI_FEEDBACK_WARNING_CONFIG
+		FloatTextStyleTypes.Id.CAST_FAIL_OUT_OF_RANGE:
+			return UI_FEEDBACK_WARNING_CONFIG
+		FloatTextStyleTypes.Id.CAST_FAIL_ENERGY:
+			return UI_FEEDBACK_WARNING_CONFIG
+		FloatTextStyleTypes.Id.CAST_FAIL_STAMINA:
+			return UI_FEEDBACK_WARNING_CONFIG
+		FloatTextStyleTypes.Id.CAST_FAIL_COOLDOWN:
+			return UI_FEEDBACK_WARNING_CONFIG
+		FloatTextStyleTypes.Id.CAST_FAIL_SKILL_NOT_ACTIVATED:
+			return UI_FEEDBACK_WARNING_CONFIG
+		FloatTextStyleTypes.Id.CAST_FAIL_NO_AMMO:
+			return UI_FEEDBACK_WARNING_CONFIG
+		FloatTextStyleTypes.Id.CAST_FAIL_NO_RESERVE_AMMO:
+			return UI_FEEDBACK_WARNING_CONFIG
+		FloatTextStyleTypes.Id.CAST_FAIL_RELOADING:
+			return UI_FEEDBACK_WARNING_CONFIG
+		FloatTextStyleTypes.Id.INVENTORY_FULL:
+			return UI_FEEDBACK_WARNING_CONFIG
+		FloatTextStyleTypes.Id.ITEM_PICKUP:
+			return UI_FEEDBACK_PICKUP_CONFIG
+		FloatTextStyleTypes.Id.LEVEL_UP:
+			return UI_FEEDBACK_LEVEL_UP_CONFIG
+		_:
+			return null
+
+
+func _can_play_style_sound(style_id: FloatTextStyleTypes.Id) -> bool:
+	var now_ms: int = Time.get_ticks_msec()
+	var last_ms: int = int(_last_style_sound_ms.get(int(style_id), -1000000))
+	var cooldown_ms: int = 110
+	if style_id == FloatTextStyleTypes.Id.ITEM_PICKUP:
+		cooldown_ms = 70
+	elif style_id == FloatTextStyleTypes.Id.LEVEL_UP:
+		cooldown_ms = 400
+	return now_ms - last_ms >= cooldown_ms

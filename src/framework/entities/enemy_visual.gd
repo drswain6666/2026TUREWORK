@@ -142,7 +142,7 @@ func _play_first_available(candidates: Array[String]) -> void:
 func _on_died(entity_node: Node) -> void:
 	super._on_died(entity_node)
 	if death_sound:
-		AudioController.play_sfx(death_sound, global_position)
+		AudioEventBus.emit_request_play_sfx_sound(death_sound, global_position)
 	_play_death_vfx_once()
 
 
