@@ -57,7 +57,6 @@ extends AbilityComponent
 ## 表现层持续时间（秒）。
 ## [br]仅在 use_toggle_control = true 时生效。
 ## [br]如果技能配置中有 duration 参数，会优先使用配置值。
-## [br]如果同技能下有 AbilityHitboxToggle（周期性模式），会使用其 total_duration。
 ## [br]此值仅作为备用。
 @export var duration: float = 3.0
 
@@ -137,20 +136,6 @@ func _get_duration(context: AbilityContext) -> float:
 	
 	# 3. 使用默认值
 	return duration
-
-
-## 已废弃：开关控制模式（保留以兼容旧代码）
-func _on_toggle_changed(state: bool) -> void:
-	if state:
-		if _current_manifest == null:
-			_current_manifest = _do_spawn(_last_context)
-	else:
-		if _current_manifest != null:
-			if _current_manifest.has_method("deactivate"):
-				_current_manifest.deactivate()
-			else:
-				_current_manifest.queue_free()
-			_current_manifest = null
 
 
 func _do_spawn(context: AbilityContext) -> AbilityManifest:

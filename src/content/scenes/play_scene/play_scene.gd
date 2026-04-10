@@ -8,6 +8,7 @@ extends Node
 const PlayScenePlayerSessionScript = preload("res://src/content/scenes/play_scene/play_scene_player_session.gd")
 const PlaySceneLevelSessionScript = preload("res://src/content/scenes/play_scene/play_scene_level_session.gd")
 const PlaySceneBootstrapScript = preload("res://src/content/scenes/play_scene/play_scene_bootstrap.gd")
+const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime.gd")
 
 @export var hero_select_scene: PackedScene
 @export var character_spawn_position: Vector2 = Vector2.ZERO
@@ -83,6 +84,8 @@ func get_task_manager() -> Node:
 
 func set_current_character(character: Node) -> void:
 	_session_state.current_character = character
+	if character != null:
+		InventoryRuntimeScript.set_owner_entity(character)
 
 
 func get_current_character() -> Node:

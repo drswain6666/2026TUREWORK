@@ -311,6 +311,8 @@ func _on_summon_pressed() -> void:
 	_debug_summon_from_row(row as Dictionary, count)
 
 
+## Intentional debug bypass: instantiates enemies under EntityLayer and wires [method EnemyLevelManager._on_enemy_died]
+## without [LevelGateway] spawn/despawn commands (stress / summon UI only).
 func _debug_summon_from_row(row: Dictionary, count: int) -> void:
 	var scene_path: String = str(row.get("enemy_scene_path", "")).strip_edges()
 	if scene_path.is_empty():
@@ -441,6 +443,7 @@ func _resolve_perf_harness() -> EnemyPerfHarness:
 	return root.get_node_or_null("EnemyPerfHarness") as EnemyPerfHarness
 
 
+## Intentional debug bypass: drives [EnemyPerfHarness] directly (perf scene only; not LevelGateway tick).
 func _on_perf_start_pressed() -> void:
 	var harness: EnemyPerfHarness = _resolve_perf_harness()
 	if harness == null:
@@ -453,6 +456,7 @@ func _on_perf_start_pressed() -> void:
 	_log("性能测试已开始：档位索引 %d" % tier)
 
 
+## Intentional debug bypass: see [_on_perf_start_pressed].
 func _on_perf_stop_pressed() -> void:
 	var harness: EnemyPerfHarness = _resolve_perf_harness()
 	if harness == null:
@@ -598,6 +602,7 @@ func _execute_command(raw: String) -> void:
 			if not is_instance_valid(LevelGateway):
 				_log("LevelGateway 不可用")
 				return
+			# Intentional debug bypass: assign manager config before Gateway restart (matches executor start_level wiring).
 			elm_swap.level_config = cfg_swap
 			var started_swap: bool = LevelGateway.request_start_level_enemy_runtime(elm_swap, cfg_swap)
 			if not started_swap:
@@ -613,6 +618,7 @@ func _execute_command(raw: String) -> void:
 			if elm_l == null:
 				_log("找不到 EnemyLevelManager")
 				return
+			# Intentional debug bypass: toggles manager logging without a LevelIntent.
 			elm_l.debug_spawn_logs = on_logs
 			_log("EnemyLevelManager.debug_spawn_logs = %s" % str(on_logs))
 		_:

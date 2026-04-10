@@ -90,8 +90,15 @@ func stop_level() -> void:
 	_clear_all_enemies()
 
 
+## 与 [method _on_spawn_timer_timeout] 一致：下一波由 [LevelArbiter] 在 tick 中解析，经 [LevelGateway] 执行。
 func confirm_start_next_wave() -> void:
-	pass
+	if _state != ManagerState.RUNNING:
+		return
+	if is_instance_valid(LevelGateway):
+		if not LevelGateway.request_tick_level_enemy_runtime(self) and debug_spawn_logs:
+			push_warning("[EnemyLevelManager] confirm_start_next_wave: tick not applied (rejected or failed)")
+	else:
+		push_warning("[EnemyLevelManager] confirm_start_next_wave: LevelGateway unavailable")
 
 
 func get_state() -> ManagerState:
@@ -208,7 +215,9 @@ func clear_all_enemies_from_gateway() -> void:
 
 func debug_set_map_corruption(value: float) -> void:
 	_map_corruption = maxf(0.0, value)
-	_emit_map_corruption()
+	# Intentional debug bypass: must notify UI even when main chain normally emits via Gateway.
+	if is_instance_valid(LevelEventBus):
+		LevelEventBus.emit_map_corruption_changed(_map_corruption)
 
 
 func debug_force_spawn_tick() -> void:
@@ -515,7 +524,13 @@ func _spawn_enemy(enemy_type_id: int, spawn_position: Vector2, monster_level: in
 func _on_enemy_died(entity: Node) -> void:
 	if entity == null or not is_instance_valid(entity):
 		return
-	if is_instance_valid(LevelGateway) and LevelGateway.report_level_enemy_died(self, entity):
+	if is_instance_valid(LevelGateway):
+		var accepted: bool = LevelGateway.report_level_enemy_died(self, entity)
+		if accepted:
+			return
+		push_warning(
+			"[EnemyLevelManager] LevelGateway rejected enemy death report; local death/corruption state not applied."
+		)
 		return
 	_apply_enemy_died_state(entity)
 
@@ -547,8 +562,10 @@ func _remove_from_alive_cache(entity: Node) -> void:
 
 
 func _emit_map_corruption() -> void:
-	# Main fact source is LevelGateway.
-	if not is_instance_valid(LevelGateway) and is_instance_valid(LevelEventBus):
+	# When LevelGateway is active, facts are emitted from LevelGateway._submit_intent after commands.
+	if is_instance_valid(LevelGateway):
+		return
+	if is_instance_valid(LevelEventBus):
 		LevelEventBus.emit_map_corruption_changed(_map_corruption)
 
 
@@ -649,7 +666,13 @@ func _complete_level_by_timeout() -> void:
 	_state = ManagerState.FINISHED
 	if _spawn_timer:
 		_spawn_timer.stop()
-	_clear_all_enemies()
+	if is_instance_valid(LevelGateway):
+		if not LevelGateway.request_clear_level_enemies(self):
+			push_warning(
+				"[EnemyLevelManager] auto-complete: LevelGateway.request_clear_level_enemies rejected; enemies may remain."
+			)
+	else:
+		_clear_all_enemies()
 	all_waves_finished.emit()
 
 

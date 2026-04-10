@@ -491,13 +491,6 @@ func invalidate_enemy_auto_cast_abilities_cache() -> void:
 	_enemy_auto_cast_abilities_cache.clear()
 
 
-## 检查技能是否是单位目标技能
-## [br]判断标准：有 AbilityTargetSearcher 组件且 requires_target = true
-## [br][b]注意：[/b]此方法已废弃，保留以兼容旧代码。新代码应直接检查 searcher.requires_target
-func _is_target_unit_ability(ability: Ability) -> bool:
-	return AbilityRangeRuntimeScript.is_target_unit_ability(self, ability)
-
-
 ## 发射施放失败信号（含防抖支持）。
 ## [br]表现层（BattleHUD）监听此信号负责飘字展示，控制层不再直接调用 FloatText。
 ## @param reason CastFailReason 枚举值

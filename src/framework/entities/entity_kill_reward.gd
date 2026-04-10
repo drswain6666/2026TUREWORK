@@ -14,3 +14,8 @@ static func try_grant_from_enemy_death(stats: EntityStats, last_attacker: Node) 
 		return
 	if is_instance_valid(ProgressionGateway):
 		ProgressionGateway.request_grant_experience(last_attacker, exp_reward)
+	else:
+		push_warning(
+			"[EntityKillReward] ProgressionGateway unavailable; exp_reward=%d not granted (last_attacker=%s)"
+			% [exp_reward, str(last_attacker)]
+		)

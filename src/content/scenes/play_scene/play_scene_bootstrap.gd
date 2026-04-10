@@ -78,7 +78,6 @@ static func initialize(scene: PlayScene) -> void:
 
 	var existing_character: Node = scene.get_tree().get_first_node_in_group("character")
 	if existing_character:
-		InventoryRuntimeScript.set_owner_entity(existing_character)
 		scene.set_current_character(existing_character)
 		scene.bind_character_died_signal(existing_character)
 		scene.begin_level()

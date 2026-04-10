@@ -5,7 +5,6 @@ class_name PlayScenePlayerSession
 extends RefCounted
 
 const GameDataScript = preload("res://src/core/runtime/game_data.gd")
-const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime.gd")
 
 
 static func show_hero_select(scene: PlayScene) -> void:
@@ -51,7 +50,6 @@ static func spawn_hero(scene: PlayScene, hero_id: String) -> void:
 		current_character.global_position = scene.character_spawn_position
 
 	scene.add_character_to_scene(current_character)
-	InventoryRuntimeScript.set_owner_entity(current_character)
 
 	if current_character is Node2D:
 		scene.set_camera_follow_target(current_character as Node2D)

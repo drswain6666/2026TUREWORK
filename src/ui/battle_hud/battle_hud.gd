@@ -5,7 +5,6 @@
 class_name BattleHUD
 extends CanvasLayer
 
-const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime.gd")
 const AbilityControllerScript = preload("res://src/framework/abilities/base/ability_controller.gd")
 const ProgressionRejectReasonScript = preload("res://src/core/progression/progression_reject_reason.gd")
 
@@ -645,8 +644,6 @@ func _on_character_ready(character: Node) -> void:
 	_set_exp_ratio(_tracked_character.get_exp_fill_ratio())
 	_available_skill_points = int(_tracked_character.get_available_skill_points())
 	_refresh_upgrade_hint()
-
-	InventoryRuntimeScript.set_owner_entity(_tracked_character)
 
 	# 连接技能施放失败信号，由此层负责飘字提示
 	var ac: AbilityController = _tracked_character.get_component(AbilityController) as AbilityController

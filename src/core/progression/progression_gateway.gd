@@ -1,5 +1,9 @@
 ## Progression request gateway:
 ## Input -> Intent -> Arbiter -> Command -> Executor
+##
+## 经验发放：玩法与调试应优先调 [method request_grant_experience]（直连仲裁）。
+## [ProgressionEventBus.request_grant_experience] 由本节点订阅，供 UI/解耦调用方通过
+## [method ProgressionEventBus.emit_request_grant_experience] 投递同一套 Intent（当前以 Gateway 直连为主，Bus 为可选平行入口）。
 extends Node
 
 const ProgressionRejectReasonScript = preload("res://src/core/progression/progression_reject_reason.gd")

@@ -121,7 +121,9 @@ Assert-NotContains -Path $attrBtn -Pattern "CombatEventBus.emit_request_attribut
 Assert-Contains -Path $checklist -Pattern "Scenario A: Spell Upgrade Request Path" -Message "Progression behavior checklist exists"
 
 Assert-Contains -Path $killReward -Pattern "ProgressionGateway.request_grant_experience(last_attacker, exp_reward)" -Message "Kill reward grants experience through ProgressionGateway"
+Assert-Contains -Path $killReward -Pattern "EntityKillReward] ProgressionGateway unavailable" -Message "Kill reward warns when gateway is missing"
 Assert-NotContains -Path $killReward -Pattern "add_experience(" -Message "Kill reward no longer calls add_experience directly"
+Assert-NotContains -Path $entity -Pattern "func add_experience(" -Message "Entity no longer exposes add_experience bypass API"
 Assert-Contains -Path $taskMgr -Pattern "ProgressionGateway.request_grant_experience(actor, exp_amount)" -Message "Task EXP reward routes through ProgressionGateway"
 Assert-NotContains -Path $taskMgr -Pattern "add_experience" -Message "Task manager no longer calls add_experience"
 

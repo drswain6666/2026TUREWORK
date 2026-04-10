@@ -214,9 +214,10 @@ func is_motion_frozen() -> bool:
 	return _motion_frozen
 
 
-# 向后兼容的存取器
+## 向后兼容存取器。写入会**直接**改 [HealthComponent]，跳过 [method apply_damage] 的受击语义（护盾、击退、[signal damaged] 等）。
+## 战斗结算请用 [method apply_damage]；治疗请优先 [method HealthComponent.heal] 或等价 API。
 var current_health: float:
-	get: 
+	get:
 		var comp = get_component(HealthComponent)
 		return comp.current_health if comp else 0.0
 	set(value):
@@ -454,10 +455,6 @@ func initialize_progression_from_entity(level_override: int = -1) -> void:
 
 func _initialize_progression(level_override: int = -1) -> void:
 	_EntityProgressionRuntimeScript.initialize(self, level_override)
-
-
-func add_experience(amount: int) -> void:
-	_EntityProgressionRuntimeScript.add_experience(self, amount)
 
 
 func try_upgrade_skill(skill_id: StringName) -> bool:

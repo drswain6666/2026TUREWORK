@@ -63,6 +63,7 @@ func emit_request_attribute_apply(entity: Node, option: Variant) -> void:
 	request_attribute_apply.emit(entity, option)
 
 
+## 与 [ProgressionGateway.request_grant_experience] 等价意图；[ProgressionGateway] 会订阅 [signal request_grant_experience]。
 func emit_request_grant_experience(entity: Node, amount: int) -> void:
 	if entity == null:
 		push_warning("[ProgressionEventBus] request_grant_experience ignored: entity is null")

@@ -379,18 +379,14 @@ func _build_runtime_objectives(objective_rows: Array) -> Array[Dictionary]:
 
 func _spawn_task_enemies() -> void:
 	if _enemy_level_manager == null:
-		push_warning("[LevelTaskManager] missing enemy manager; mark kill task objectives complete")
-		for idx in range(_current_objectives.size()):
-			var objective: Dictionary = _current_objectives[idx]
-			objective["completed"] = true
-			_current_objectives[idx] = objective
+		push_warning(
+			"[LevelTaskManager] missing enemy manager; kill objectives cannot spawn or auto-complete without LevelGateway chain."
+		)
 		return
 	if not is_instance_valid(LevelGateway):
-		push_warning("[LevelTaskManager] LevelGateway unavailable; mark kill task objectives complete")
-		for idx in range(_current_objectives.size()):
-			var objective: Dictionary = _current_objectives[idx]
-			objective["completed"] = true
-			_current_objectives[idx] = objective
+		push_warning(
+			"[LevelTaskManager] LevelGateway unavailable; kill objectives cannot spawn or complete via main chain."
+		)
 		return
 
 	var task_id: int = int(_current_task.get("task_id", 0))
@@ -420,8 +416,7 @@ func _spawn_task_enemies() -> void:
 			spawn_metadata
 		)
 		if spawned == null:
-			push_warning("[LevelTaskManager] scripted spawn rejected by LevelGateway")
-			objective["completed"] = true
+			push_warning("[LevelTaskManager] scripted spawn rejected by LevelGateway; objective left incomplete.")
 		else:
 			objective["spawned_enemy"] = spawned
 			_active_spawned_enemies.append(spawned)
@@ -494,9 +489,13 @@ func _cleanup_current_task_runtime() -> void:
 		if _enemy_level_manager and is_instance_valid(LevelGateway):
 			var ok: bool = LevelGateway.request_scripted_level_enemy_despawn(_enemy_level_manager, enemy_node)
 			if not ok:
-				push_warning("[LevelTaskManager] scripted despawn rejected by LevelGateway")
-				enemy_node.queue_free()
+				push_warning(
+					"[LevelTaskManager] scripted despawn rejected by LevelGateway; not force-freeing enemy node."
+				)
 		else:
+			push_warning(
+				"[LevelTaskManager] legacy cleanup: despawn without LevelGateway/manager; force-freeing task-spawned enemy."
+			)
 			enemy_node.queue_free()
 	_active_spawned_enemies.clear()
 
