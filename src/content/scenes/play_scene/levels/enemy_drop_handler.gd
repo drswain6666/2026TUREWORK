@@ -12,11 +12,20 @@ func _ready() -> void:
 	_rng.randomize()
 
 
-func bind(scene: Node, level_manager: Node) -> void:
+func bind(scene: Node, _level_manager: Node) -> void:
 	_play_scene = scene
-	if level_manager and level_manager.has_signal("enemy_defeated"):
-		if not level_manager.enemy_defeated.is_connected(_on_enemy_defeated):
-			level_manager.enemy_defeated.connect(_on_enemy_defeated)
+	if is_instance_valid(LevelEventBus):
+		if not LevelEventBus.level_enemy_died.is_connected(_on_level_enemy_died):
+			LevelEventBus.level_enemy_died.connect(_on_level_enemy_died)
+	else:
+		push_warning("[EnemyDropHandler] LevelEventBus unavailable")
+
+
+func _on_level_enemy_died(_level_manager_id: int, enemy_node_id: int) -> void:
+	var obj: Object = instance_from_id(enemy_node_id)
+	if obj == null or not is_instance_valid(obj):
+		return
+	_on_enemy_defeated(obj as Node)
 
 
 func _on_enemy_defeated(entity: Node) -> void:
@@ -31,7 +40,9 @@ func _on_enemy_defeated(entity: Node) -> void:
 	var mid: int = es.monster_id
 	if mid <= 0:
 		return
-	var pkg_ids: PackedInt32Array = ItemRepository.get_drop_package_ids_for_monster(mid)
+	var pkg_ids: PackedInt32Array = PackedInt32Array()
+	if is_instance_valid(EnemyRepository) and EnemyRepository.has_method("get_drop_package_ids"):
+		pkg_ids = EnemyRepository.get_drop_package_ids(mid)
 	if pkg_ids.is_empty():
 		return
 	var origin: Vector2 = enemy.get_physics_position()

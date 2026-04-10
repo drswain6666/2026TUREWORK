@@ -15,6 +15,8 @@ func _ready() -> void:
 		ProgressionEventBus.request_attribute_select.connect(_on_request_attribute_select)
 	if not ProgressionEventBus.request_attribute_apply.is_connected(_on_request_attribute_apply):
 		ProgressionEventBus.request_attribute_apply.connect(_on_request_attribute_apply)
+	if not ProgressionEventBus.request_grant_experience.is_connected(_on_request_grant_experience):
+		ProgressionEventBus.request_grant_experience.connect(_on_request_grant_experience)
 
 
 func _exit_tree() -> void:
@@ -24,6 +26,8 @@ func _exit_tree() -> void:
 		ProgressionEventBus.request_attribute_select.disconnect(_on_request_attribute_select)
 	if ProgressionEventBus.request_attribute_apply.is_connected(_on_request_attribute_apply):
 		ProgressionEventBus.request_attribute_apply.disconnect(_on_request_attribute_apply)
+	if ProgressionEventBus.request_grant_experience.is_connected(_on_request_grant_experience):
+		ProgressionEventBus.request_grant_experience.disconnect(_on_request_grant_experience)
 
 
 func _on_request_upgrade_skill(target_entity: Node, skill_id: StringName) -> void:
@@ -47,7 +51,20 @@ func _on_request_attribute_apply(target_entity: Node, option: Variant) -> void:
 	_submit_intent(ProgressionIntentScript.apply_attribute_option(actor_id, option))
 
 
-func _submit_intent(intent: Variant) -> void:
+func _on_request_grant_experience(target_entity: Node, amount: int) -> void:
+	var actor_id: int = 0
+	if target_entity != null and is_instance_valid(target_entity):
+		actor_id = target_entity.get_instance_id()
+	_submit_intent(ProgressionIntentScript.grant_experience(actor_id, amount))
+
+
+func request_grant_experience(target_entity: Node, amount: int) -> bool:
+	if target_entity == null or not is_instance_valid(target_entity) or amount <= 0:
+		return false
+	return _submit_intent_with_ok(ProgressionIntentScript.grant_experience(target_entity.get_instance_id(), amount))
+
+
+func _submit_intent_with_ok(intent: Variant) -> bool:
 	var result: Dictionary = ProgressionArbiterScript.arbitrate(intent)
 	if not bool(result.get("ok", false)):
 		ProgressionEventBus.emit_progression_request_rejected(
@@ -56,10 +73,14 @@ func _submit_intent(intent: Variant) -> void:
 			_map_request_kind(intent.kind),
 			intent.skill_id
 		)
-		return
+		return false
 	var ent: Entity = result.get("entity") as Entity
 	var command: Variant = result.get("command")
-	ProgressionCommandExecutorScript.execute(ent, command)
+	return ProgressionCommandExecutorScript.execute(ent, command)
+
+
+func _submit_intent(intent: Variant) -> void:
+	_submit_intent_with_ok(intent)
 
 
 func _map_request_kind(intent_kind: int) -> int:
@@ -70,5 +91,7 @@ func _map_request_kind(intent_kind: int) -> int:
 			return ProgressionRejectReasonScript.RequestKind.ATTRIBUTE_SELECT_OPEN
 		ProgressionIntentScript.Kind.APPLY_ATTRIBUTE_OPTION:
 			return ProgressionRejectReasonScript.RequestKind.ATTRIBUTE_SELECT_APPLY
+		ProgressionIntentScript.Kind.GRANT_EXPERIENCE:
+			return ProgressionRejectReasonScript.RequestKind.GRANT_EXPERIENCE
 		_:
 			return ProgressionRejectReasonScript.RequestKind.NONE

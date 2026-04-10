@@ -89,7 +89,9 @@ Assert-Contains -Path $eventBus -Pattern "func emit_inventory_request_rejected(r
 Assert-Contains -Path $intent -Pattern "class_name InventoryIntent" -Message "InventoryIntent exists"
 Assert-Contains -Path $command -Pattern "class_name InventoryCommand" -Message "InventoryCommand exists"
 Assert-Contains -Path $arbiter -Pattern "class_name InventoryArbiter" -Message "InventoryArbiter exists"
+Assert-Contains -Path $arbiter -Pattern "Kind.CLEAR_ALL_DEBUG" -Message "InventoryArbiter handles debug clear intent"
 Assert-Contains -Path $executor -Pattern "class_name InventoryCommandExecutor" -Message "InventoryCommandExecutor exists"
+Assert-Contains -Path $executor -Pattern "Type.CLEAR_ALL_DEBUG" -Message "InventoryCommandExecutor handles debug clear command"
 Assert-Contains -Path $reject -Pattern "class_name InventoryRejectReason" -Message "InventoryRejectReason exists"
 
 Assert-Contains -Path $gateway -Pattern "InventoryEventBus.player_item_use_requested.connect(_on_player_item_use_requested)" -Message "InventoryGateway subscribes use request"
@@ -99,7 +101,9 @@ Assert-Contains -Path $gateway -Pattern "_submit_intent(InventoryIntentScript.us
 Assert-Contains -Path $gateway -Pattern "_submit_intent(InventoryIntentScript.move_slot(from_slot, to_slot))" -Message "InventoryGateway maps move request to intent"
 Assert-Contains -Path $gateway -Pattern "_submit_intent(InventoryIntentScript.discard_slot(slot_index, world_position))" -Message "InventoryGateway maps discard request to intent"
 Assert-Contains -Path $gateway -Pattern "func request_add_item(item_id: StringName, count: int) -> int:" -Message "InventoryGateway exposes add-item request boundary"
+Assert-Contains -Path $gateway -Pattern "func request_clear_all_debug() -> bool:" -Message "InventoryGateway exposes debug-only clear boundary"
 Assert-Contains -Path $gateway -Pattern "InventoryIntentScript.add_item(item_id, count)" -Message "InventoryGateway maps add-item request to intent"
+Assert-Contains -Path $gateway -Pattern "InventoryIntentScript.clear_all_debug()" -Message "InventoryGateway maps debug clear request to intent"
 Assert-Contains -Path $gateway -Pattern "InventoryArbiterScript.arbitrate(intent)" -Message "InventoryGateway calls arbiter"
 Assert-Contains -Path $gateway -Pattern "InventoryCommandExecutorScript.execute_with_result(command)" -Message "InventoryGateway uses executor result for add-item flow"
 

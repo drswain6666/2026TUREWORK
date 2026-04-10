@@ -10,6 +10,10 @@ const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime
 static func arbitrate(intent: Variant) -> Dictionary:
 	if intent == null:
 		return _reject(InventoryRejectReasonScript.Type.MISSING_RUNTIME)
+	if int(intent.kind) == InventoryIntentScript.Kind.CLEAR_ALL_DEBUG:
+		if not OS.is_debug_build():
+			return _reject(InventoryRejectReasonScript.Type.FORBIDDEN_IN_RELEASE)
+		return _ok(InventoryCommandScript.clear_all_debug())
 	var runtime: Node = InventoryRuntimeScript.get_bound_runtime()
 	if runtime == null:
 		return _reject(InventoryRejectReasonScript.Type.MISSING_RUNTIME)

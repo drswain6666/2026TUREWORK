@@ -1,5 +1,7 @@
-## 死亡爆炸表现 + 范围伤害（对 [code]character[/code] 层单位）。
+## 死亡爆炸表现 + 范围伤害（经 [Hitbox] 脉冲扫 [Hurtbox]，对敌对 [code]character[/code] 生效）。
 extends Node2D
+
+const _STANDARD_HIT_EFFECT_PATH: String = "res://resources/system/hit_effects/standard_hit.tres"
 
 @export var effect_radius: float = 88.0
 @export var damage_amount: float = 45.0
@@ -16,7 +18,7 @@ func configure_death_explosion(origin: Vector2, source: Node) -> void:
 
 func _run_explosion() -> void:
 	_spawn_particles_if_any()
-	_damage_targets_in_radius()
+	await _damage_targets_via_hitbox_pulse()
 	var t: float = maxf(0.05, linger_seconds)
 	await get_tree().create_timer(t, false).timeout
 	queue_free()
@@ -38,43 +40,38 @@ func _find_cpu_particles(n: Node) -> CPUParticles2D:
 	return null
 
 
-func _damage_targets_in_radius() -> void:
-	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
-	if space == null:
+func _damage_targets_via_hitbox_pulse() -> void:
+	var tree: SceneTree = get_tree()
+	if tree == null:
 		return
-	var circle := CircleShape2D.new()
-	circle.radius = effect_radius
-	var qp := PhysicsShapeQueryParameters2D.new()
-	qp.shape = circle
-	qp.transform = Transform2D(0.0, global_position)
-	qp.collision_mask = CollisionConfig.layer(CollisionConfig.LAYER_CHARACTER)
-	qp.collide_with_areas = true
-	qp.collide_with_bodies = true
-	var hits: Array = space.intersect_shape(qp, 32)
-	var seen: Dictionary = {}
-	for h: Variant in hits:
-		var collider: Variant = h.get("collider", null)
-		var target: Node = _resolve_damage_target(collider as Node)
-		if target == null or seen.has(target):
-			continue
-		seen[target] = true
-		if not target.has_method("apply_damage"):
-			continue
-		var dd := DamageData.new()
-		dd.amount = damage_amount
-		dd.source_node = _source if is_instance_valid(_source) else self
-		dd.damage_type = DamageType.Type.PHYSICAL
-		dd.knockback_force = 0.0
-		dd.direction = (target.global_position - global_position).normalized()
-		target.call("apply_damage", damage_amount, dd)
-
-
-func _resolve_damage_target(node: Node) -> Node:
-	var n: Node = node
-	var depth: int = 0
-	while n and depth < 8:
-		if n is Entity and n.is_in_group("character"):
-			return n
-		n = n.get_parent()
-		depth += 1
-	return null
+	var hb: Hitbox = Hitbox.new()
+	hb.name = "DeathExplosionHitbox"
+	hb.damage_amount = damage_amount
+	hb.knockback_force = 0.0
+	hb.team = "Enemy"
+	hb.use_area_entered_for_hits = false
+	hb.damage_source_skill_id = &"death_explosion"
+	var caster_ent: Entity = _source as Entity
+	if is_instance_valid(caster_ent):
+		hb.logical_damage_caster = caster_ent
+	if ResourceLoader.exists(_STANDARD_HIT_EFFECT_PATH):
+		hb.hit_effect_data = load(_STANDARD_HIT_EFFECT_PATH) as HitEffectData
+	var circ: CircleShape2D = CircleShape2D.new()
+	circ.radius = effect_radius
+	var cshape: CollisionShape2D = CollisionShape2D.new()
+	cshape.shape = circ
+	hb.add_child(cshape)
+	var wp: Node2D = get_parent() as Node2D
+	if wp == null:
+		wp = tree.current_scene as Node2D
+	if wp == null:
+		hb.queue_free()
+		return
+	wp.add_child(hb)
+	hb.global_position = global_position
+	hb.monitorable = false
+	hb.monitoring = true
+	await tree.physics_frame
+	if is_instance_valid(hb):
+		hb.apply_overlapping_hurtboxes_now()
+		hb.queue_free()

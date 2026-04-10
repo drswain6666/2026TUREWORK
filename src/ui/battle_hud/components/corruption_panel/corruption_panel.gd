@@ -5,14 +5,17 @@ extends Control
 
 
 func _ready() -> void:
-	if not ProgressionEventBus.map_corruption_changed.is_connected(_on_map_corruption_changed):
-		ProgressionEventBus.map_corruption_changed.connect(_on_map_corruption_changed)
+	if is_instance_valid(LevelEventBus):
+		if not LevelEventBus.map_corruption_changed.is_connected(_on_map_corruption_changed):
+			LevelEventBus.map_corruption_changed.connect(_on_map_corruption_changed)
+	else:
+		push_warning("[CorruptionPanel] LevelEventBus unavailable")
 	_on_map_corruption_changed(0.0)
 
 
 func _exit_tree() -> void:
-	if ProgressionEventBus.map_corruption_changed.is_connected(_on_map_corruption_changed):
-		ProgressionEventBus.map_corruption_changed.disconnect(_on_map_corruption_changed)
+	if is_instance_valid(LevelEventBus) and LevelEventBus.map_corruption_changed.is_connected(_on_map_corruption_changed):
+		LevelEventBus.map_corruption_changed.disconnect(_on_map_corruption_changed)
 
 
 func _on_map_corruption_changed(new_total: float) -> void:

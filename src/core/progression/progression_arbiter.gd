@@ -29,6 +29,12 @@ static func arbitrate(intent: Variant) -> Dictionary:
 			if intent.option == null:
 				return _reject(ProgressionRejectReasonScript.Type.INVALID_OPTION)
 			return _ok(ent, ProgressionCommandScript.apply_attribute_option(intent.option))
+		ProgressionIntentScript.Kind.GRANT_EXPERIENCE:
+			if intent.exp_amount <= 0:
+				return _reject(ProgressionRejectReasonScript.Type.INVALID_EXP_AMOUNT)
+			if ent.current_level >= ent.max_level:
+				return _reject(ProgressionRejectReasonScript.Type.ALREADY_MAX_LEVEL)
+			return _ok(ent, ProgressionCommandScript.grant_experience(intent.exp_amount))
 		_:
 			return _reject(ProgressionRejectReasonScript.Type.INVALID_OPTION)
 

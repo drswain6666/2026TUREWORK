@@ -62,8 +62,8 @@ static func try_upgrade_skill(controller: AbilityController, skill_id: StringNam
 		)
 		return false
 	var state: Dictionary = controller._skill_states[skill_id]
-	var current_skill_level: int = int(state.get("current_level", 0))
-	var skill_max_level: int = int(state.get("max_level", 1))
+	var current_skill_level: int = floori(float(state.get("current_level", 0)))
+	var skill_max_level: int = maxi(1, floori(float(state.get("max_level", 1))))
 	if current_skill_level >= skill_max_level:
 		_emit_upgrade_reject(
 			controller,
@@ -115,7 +115,7 @@ static func get_skill_level(controller: AbilityController, skill_id: StringName)
 	if skill_id.is_empty() or not controller._skill_states.has(skill_id):
 		return 0
 	var state: Dictionary = controller._skill_states[skill_id]
-	return maxi(0, int(state.get("current_level", 0)))
+	return maxi(0, floori(float(state.get("current_level", 0))))
 
 
 static func apply_initial_stats(controller: AbilityController, ability: Ability) -> void:
@@ -253,7 +253,7 @@ static func apply_binding_grants_on_level_up(controller: AbilityController) -> v
 		if not skill_repo.has_skill_binding(owner_id, skill_id):
 			continue
 		var state: Dictionary = controller._skill_states[skill_id]
-		var cur: int = int(state.get("current_level", 0))
+		var cur: int = floori(float(state.get("current_level", 0)))
 		if cur > 0:
 			continue
 		var min_l: int = skill_repo.get_skill_min_learn_level(owner_id, skill_id)
@@ -263,7 +263,7 @@ static func apply_binding_grants_on_level_up(controller: AbilityController) -> v
 		var eligible: bool = min_l <= 0 or ent_lv >= min_l
 		if not eligible:
 			continue
-		var max_lv: int = int(state.get("max_level", 1))
+		var max_lv: int = maxi(1, floori(float(state.get("max_level", 1))))
 		var new_lv: int = clampi(def_gr, 1, maxi(1, max_lv))
 		var old_level: int = cur
 		state["current_level"] = new_lv
@@ -285,8 +285,8 @@ static func recompute_upgrade_states(controller: AbilityController, should_emit:
 		owner_id = String(controller.entity.stats.profession_id)
 	for skill_id in controller._skill_states.keys():
 		var state: Dictionary = controller._skill_states[skill_id]
-		var current_skill_level: int = int(state.get("current_level", 0))
-		var skill_max_level: int = int(state.get("max_level", 1))
+		var current_skill_level: int = floori(float(state.get("current_level", 0)))
+		var skill_max_level: int = maxi(1, floori(float(state.get("max_level", 1))))
 		var min_learn: int = 0
 		if skill_repo != null and skill_repo.has_method("get_skill_min_learn_level"):
 			min_learn = skill_repo.get_skill_min_learn_level(owner_id, skill_id)

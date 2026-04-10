@@ -54,7 +54,6 @@ var _task_reward_dispatched: bool = false
 var _running: bool = false
 var _refresh_accum: float = 0.0
 
-var _level_progression: LevelProgressionRuntime = null
 var _enemy_level_manager: Node = null
 var _player: Node2D = null
 var _reach_zone_visual_last_empty: bool = true
@@ -66,13 +65,11 @@ func _ready() -> void:
 
 func start_for_level(
 	level_cfg: LevelConfig,
-	level_progression: LevelProgressionRuntime,
 	enemy_manager: Node,
 	player: Node
 ) -> void:
 	stop()
 	_reload_task_db()
-	_level_progression = level_progression
 	_enemy_level_manager = enemy_manager
 	_player = player as Node2D
 	if _enemy_level_manager and _enemy_level_manager.has_signal("enemy_defeated"):
@@ -89,8 +86,8 @@ func start_for_level(
 	_chain_rows_sort(_active_chain_rows)
 
 	if _active_chain_rows.is_empty():
-		task_hint_cleared.emit()
-		task_guide_markers_changed.emit([], _guide_edge_padding)
+		_emit_task_hint_cleared()
+		_emit_task_guide_markers([], _guide_edge_padding)
 		_clear_reach_zone_visuals()
 		return
 
@@ -117,9 +114,8 @@ func stop() -> void:
 	_current_elapsed = 0.0
 	_task_reward_dispatched = false
 	_refresh_accum = 0.0
-	_level_progression = null
-	task_hint_cleared.emit()
-	task_guide_markers_changed.emit([], _guide_edge_padding)
+	_emit_task_hint_cleared()
+	_emit_task_guide_markers([], _guide_edge_padding)
 	_clear_reach_zone_visuals()
 	set_process(false)
 
@@ -150,7 +146,7 @@ func _process(delta: float) -> void:
 func _clear_reach_zone_visuals() -> void:
 	if not _reach_zone_visual_last_empty:
 		_reach_zone_visual_last_empty = true
-		reach_zone_visuals_updated.emit([])
+		_emit_reach_zone_visuals([])
 
 
 func _emit_reach_zone_visuals_if_needed() -> void:
@@ -179,7 +175,7 @@ func _emit_reach_zone_visuals_if_needed() -> void:
 				"player_inside": player_inside,
 			}
 		)
-	reach_zone_visuals_updated.emit(zones)
+	_emit_reach_zone_visuals(zones)
 
 
 func _reload_task_db() -> void:
@@ -324,8 +320,8 @@ func _advance_to_next_task() -> void:
 		_chain_index += 1
 		if _chain_index >= _active_chain_rows.size():
 			_running = false
-			task_hint_cleared.emit()
-			task_guide_markers_changed.emit([], _guide_edge_padding)
+			_emit_task_hint_cleared()
+			_emit_task_guide_markers([], _guide_edge_padding)
 			_clear_reach_zone_visuals()
 			set_process(false)
 			return
@@ -382,8 +378,15 @@ func _build_runtime_objectives(objective_rows: Array) -> Array[Dictionary]:
 
 
 func _spawn_task_enemies() -> void:
-	if _enemy_level_manager == null or not _enemy_level_manager.has_method("spawn_scripted_enemy"):
-		push_warning("[LevelTaskManager] enemy manager does not support scripted spawn; mark kill task objectives complete")
+	if _enemy_level_manager == null:
+		push_warning("[LevelTaskManager] missing enemy manager; mark kill task objectives complete")
+		for idx in range(_current_objectives.size()):
+			var objective: Dictionary = _current_objectives[idx]
+			objective["completed"] = true
+			_current_objectives[idx] = objective
+		return
+	if not is_instance_valid(LevelGateway):
+		push_warning("[LevelTaskManager] LevelGateway unavailable; mark kill task objectives complete")
 		for idx in range(_current_objectives.size()):
 			var objective: Dictionary = _current_objectives[idx]
 			objective["completed"] = true
@@ -404,17 +407,20 @@ func _spawn_task_enemies() -> void:
 			_to_float(objective.get("x", 0.0), 0.0),
 			_to_float(objective.get("y", 0.0), 0.0)
 		)
-		var spawned: Node = _enemy_level_manager.call(
-			"spawn_scripted_enemy",
+		var spawn_metadata: Dictionary = {
+			"task_id": task_id,
+			"task_objective_id": int(objective.get("objective_id", 0)),
+		}
+		var spawned: Node = null
+		spawned = LevelGateway.request_scripted_level_enemy_spawn(
+			_enemy_level_manager,
 			monster_id,
 			pos,
 			int(objective.get("monster_level", 1)),
-			{
-				"task_id": task_id,
-				"task_objective_id": int(objective.get("objective_id", 0)),
-			}
-		) as Node
+			spawn_metadata
+		)
 		if spawned == null:
+			push_warning("[LevelTaskManager] scripted spawn rejected by LevelGateway")
 			objective["completed"] = true
 		else:
 			objective["spawned_enemy"] = spawned
@@ -485,8 +491,11 @@ func _cleanup_current_task_runtime() -> void:
 	for enemy_node: Node in _active_spawned_enemies:
 		if not is_instance_valid(enemy_node):
 			continue
-		if _enemy_level_manager and _enemy_level_manager.has_method("despawn_enemy"):
-			_enemy_level_manager.call("despawn_enemy", enemy_node)
+		if _enemy_level_manager and is_instance_valid(LevelGateway):
+			var ok: bool = LevelGateway.request_scripted_level_enemy_despawn(_enemy_level_manager, enemy_node)
+			if not ok:
+				push_warning("[LevelTaskManager] scripted despawn rejected by LevelGateway")
+				enemy_node.queue_free()
 		else:
 			enemy_node.queue_free()
 	_active_spawned_enemies.clear()
@@ -529,16 +538,16 @@ func _on_enemy_defeated(enemy_node: Node) -> void:
 
 func _emit_current_task_hint() -> void:
 	if _current_task.is_empty():
-		task_hint_cleared.emit()
+		_emit_task_hint_cleared()
 		return
 	var title: String = _build_task_title()
 	var detail: String = _build_task_detail()
-	task_hint_updated.emit(title, detail)
+	_emit_task_hint_updated(title, detail)
 
 
 func _emit_current_guide_markers() -> void:
 	if _current_task.is_empty():
-		task_guide_markers_changed.emit([], _guide_edge_padding)
+		_emit_task_guide_markers([], _guide_edge_padding)
 		return
 	var markers: Array = []
 	var task_type: int = _get_current_task_type()
@@ -557,7 +566,31 @@ func _emit_current_guide_markers() -> void:
 			if spawned_enemy and is_instance_valid(spawned_enemy) and spawned_enemy is Node2D:
 				follow = spawned_enemy as Node2D
 		markers.append({"follow": follow, "fixed": fixed_xy, "offset": offset})
-	task_guide_markers_changed.emit(markers, _guide_edge_padding)
+	_emit_task_guide_markers(markers, _guide_edge_padding)
+
+
+func _emit_task_hint_updated(title: String, detail: String) -> void:
+	task_hint_updated.emit(title, detail)
+	if is_instance_valid(LevelEventBus):
+		LevelEventBus.emit_task_hint_updated(title, detail)
+
+
+func _emit_task_hint_cleared() -> void:
+	task_hint_cleared.emit()
+	if is_instance_valid(LevelEventBus):
+		LevelEventBus.emit_task_hint_cleared()
+
+
+func _emit_task_guide_markers(markers: Array, edge_padding: float) -> void:
+	task_guide_markers_changed.emit(markers, edge_padding)
+	if is_instance_valid(LevelEventBus):
+		LevelEventBus.emit_task_guide_markers_changed(markers, edge_padding)
+
+
+func _emit_reach_zone_visuals(zones: Array) -> void:
+	reach_zone_visuals_updated.emit(zones)
+	if is_instance_valid(LevelEventBus):
+		LevelEventBus.emit_reach_zone_visuals_updated(zones)
 
 
 func _build_task_title() -> String:
@@ -603,7 +636,7 @@ func _grant_task_reward() -> void:
 
 	var reward_type: String = str(_current_task.get("reward_type", "")).strip_edges().to_upper()
 	var reward_value_1: String = str(_current_task.get("reward_value_1", "")).strip_edges()
-	var reward_value_2: int = int(_current_task.get("reward_value_2", 0))
+	var reward_value_2: int = floori(float(_current_task.get("reward_value_2", 0)))
 
 	match reward_type:
 		"", "NONE":
@@ -614,8 +647,8 @@ func _grant_task_reward() -> void:
 				exp_amount = int(reward_value_1)
 			if exp_amount > 0:
 				var actor: Node2D = _resolve_player()
-				if actor != null and actor.has_method("add_experience"):
-					actor.call("add_experience", exp_amount)
+				if actor != null and is_instance_valid(ProgressionGateway):
+					ProgressionGateway.request_grant_experience(actor, exp_amount)
 		"ITEM":
 			if reward_value_1 != "":
 				InventoryGateway.request_add_item(StringName(reward_value_1), maxi(1, reward_value_2))
@@ -703,9 +736,12 @@ func _all_objectives_completed() -> bool:
 func _apply_progress_delta(delta: float) -> void:
 	if absf(delta) <= 0.0001:
 		return
-	if _level_progression == null:
+	if is_instance_valid(LevelGateway):
+		var ok: bool = LevelGateway.request_add_level_progress(delta)
+		if not ok:
+			push_warning("[LevelTaskManager] LevelGateway rejected progress delta")
 		return
-	_level_progression.add_progress(delta)
+	push_warning("[LevelTaskManager] LevelGateway missing; progress delta dropped")
 
 
 func _to_float(value: Variant, default_value: float) -> float:

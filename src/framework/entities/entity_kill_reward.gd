@@ -12,5 +12,5 @@ static func try_grant_from_enemy_death(stats: EntityStats, last_attacker: Node) 
 		return
 	if not is_instance_valid(last_attacker):
 		return
-	if last_attacker.has_method("add_experience"):
-		last_attacker.add_experience(exp_reward)
+	if is_instance_valid(ProgressionGateway):
+		ProgressionGateway.request_grant_experience(last_attacker, exp_reward)

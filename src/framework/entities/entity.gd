@@ -601,7 +601,7 @@ func _damage_dedup_phys_frame_span(damage_data: DamageData) -> int:
 
 
 func _compute_damage_dedup_key(damage: float, damage_data: DamageData) -> int:
-	var amt: int = int(round(damage))
+	var amt: int = floori(round(damage))
 	var src_id: int = damage_data.source_node.get_instance_id()
 	var sk_h: int = hash(damage_data.source_skill_id)
 	return hash(Vector3i(src_id, sk_h, amt))

@@ -11,6 +11,9 @@
 # 本地临时目录（如 xlsx 解包、校验脚本输出）
 tmp/
 
+# CI 本地复现时可能生成的 Godot 缓存目录（勿提交）
+_ci/
+
 # 工具链：便携 Python 等可按需纳入仓库。
 # Luban：Release 预编译（Luban.dll、依赖 DLL 等）放在 src/.../bin/Release/net8.0/ 仅供本机导表，勿提交 Git；忽略规则不会删除你磁盘上的文件，只是不让 git add/commit 跟踪。
 # 便携 .NET SDK（tools/luban/.dotnet）文件量极大、且随本机/版本变化，勿纳入版本库；本地保留即可。

@@ -1,0 +1,45 @@
+## 在 PR / 推送 main|master 时自动跑 tools/verify_architecture_unified_gate.ps1（与 project.godot 4.6 对齐）。
+name: Architecture unified gate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  gate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot 4.6 editor (win64)
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: _ci/godot_editor
+          key: godot-4.6-stable-win64-v1
+
+      - name: Download and extract Godot 4.6
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path "_ci/godot_editor" | Out-Null
+          $zip = "_ci/godot_download.zip"
+          $uri = "https://github.com/godotengine/godot/releases/download/4.6-stable/Godot_v4.6-stable_win64.exe.zip"
+          Invoke-WebRequest -Uri $uri -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath "_ci/godot_editor" -Force
+          Remove-Item $zip
+
+      - name: Run unified architecture gate
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $godot = Get-ChildItem "_ci/godot_editor" -Filter "Godot*.exe" -Recurse | Select-Object -First 1
+          if ($null -eq $godot) {
+            throw "Godot executable not found under _ci/godot_editor"
+          }
+          & "${{ github.workspace }}\tools\verify_architecture_unified_gate.ps1" `
+            -ProjectPath "${{ github.workspace }}" `
+            -GodotExe $godot.FullName

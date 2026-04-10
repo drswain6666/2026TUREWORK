@@ -5,6 +5,7 @@ const AttributeProgressionRuntimeScript = preload("res://src/framework/stats/att
 const ProgressionCommandScript = preload("res://src/core/progression/progression_command.gd")
 const ProgressionRejectReasonScript = preload("res://src/core/progression/progression_reject_reason.gd")
 const AbilityControllerScript = preload("res://src/framework/abilities/base/ability_controller.gd")
+const EntityProgressionRuntimeScript = preload("res://src/framework/entities/entity_progression_runtime.gd")
 
 
 static func execute(entity: Entity, command: Variant) -> bool:
@@ -26,5 +27,8 @@ static func execute(entity: Entity, command: Variant) -> bool:
 			return AttributeProgressionRuntimeScript.try_open_attribute_select(entity)
 		ProgressionCommandScript.Type.APPLY_ATTRIBUTE_OPTION:
 			return AttributeProgressionRuntimeScript.apply_attribute_option(entity, command.option)
+		ProgressionCommandScript.Type.GRANT_EXPERIENCE:
+			EntityProgressionRuntimeScript.add_experience(entity, command.exp_amount)
+			return true
 		_:
 			return false

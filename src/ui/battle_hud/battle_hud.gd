@@ -17,6 +17,9 @@ signal next_wave_confirmed()
 ## 是否显示 FPS
 @export var show_fps: bool = true
 
+## 调试：在左上角显示养成拒绝统计（ProgressionReject）；默认关闭，避免挡任务提示
+@export var show_progression_reject_debug_overlay: bool = false
+
 ## 技能栏（用于绑定玩家技能）
 @export var spell_bar: Control
 
@@ -762,6 +765,14 @@ func _on_progression_request_rejected(entity_instance_id: int, reason: int, requ
 					msg = "无效的属性选项"
 				_:
 					msg = "属性应用失败"
+		ProgressionRejectReasonScript.RequestKind.GRANT_EXPERIENCE:
+			match reason:
+				ProgressionRejectReasonScript.Type.INVALID_EXP_AMOUNT:
+					msg = "经验数值无效"
+				ProgressionRejectReasonScript.Type.ALREADY_MAX_LEVEL:
+					msg = "已满级"
+				_:
+					msg = "经验发放失败"
 		_:
 			msg = "养成请求失败"
 	if msg.is_empty():
@@ -770,6 +781,8 @@ func _on_progression_request_rejected(entity_instance_id: int, reason: int, requ
 
 
 func _setup_progression_debug_overlay() -> void:
+	if not show_progression_reject_debug_overlay:
+		return
 	if not OS.is_debug_build():
 		return
 	_progression_debug_label = Label.new()

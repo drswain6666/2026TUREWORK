@@ -44,6 +44,13 @@ func request_add_item(item_id: StringName, count: int) -> int:
 	return int(result.get("left_count", count))
 
 
+func request_clear_all_debug() -> bool:
+	if not OS.is_debug_build():
+		return false
+	var result: Dictionary = _submit_intent_with_result(InventoryIntentScript.clear_all_debug())
+	return bool(result.get("ok", false))
+
+
 func _submit_intent(intent: Variant) -> void:
 	_submit_intent_with_result(intent)
 
@@ -78,6 +85,8 @@ func _request_kind_for_intent(intent: Variant) -> int:
 			return InventoryRejectReasonScript.RequestKind.DISCARD_SLOT
 		InventoryIntentScript.Kind.ADD_ITEM:
 			return InventoryRejectReasonScript.RequestKind.ADD_ITEM
+		InventoryIntentScript.Kind.CLEAR_ALL_DEBUG:
+			return InventoryRejectReasonScript.RequestKind.DEBUG_CLEAR_ALL
 		_:
 			return InventoryRejectReasonScript.RequestKind.NONE
 

@@ -57,5 +57,8 @@ static func execute_with_result(command: Variant) -> Dictionary:
 				"left_count": left_count,
 				"added_count": added_count,
 			}
+		InventoryCommandScript.Type.CLEAR_ALL_DEBUG:
+			InventoryRuntimeScript.clear()
+			return {"ok": true}
 		_:
 			return {"ok": false}

@@ -7,6 +7,7 @@ enum Kind {
 	MOVE_SLOT = 2,
 	DISCARD_SLOT = 3,
 	ADD_ITEM = 4,
+	CLEAR_ALL_DEBUG = 5,
 }
 
 var kind: int = Kind.NONE
@@ -46,4 +47,10 @@ static func add_item(item_id_in: StringName, count_in: int):
 	intent.kind = Kind.ADD_ITEM
 	intent.item_id = item_id_in
 	intent.count = count_in
+	return intent
+
+
+static func clear_all_debug():
+	var intent = new()
+	intent.kind = Kind.CLEAR_ALL_DEBUG
 	return intent

@@ -29,6 +29,8 @@ $pickupGate = Join-Path $toolsPath "verify_item_pickup_chain.ps1"
 $progressionGate = Join-Path $toolsPath "verify_progression_chain.ps1"
 $progressionBehaviorGate = Join-Path $toolsPath "verify_progression_behavior_gate.ps1"
 $buffGate = Join-Path $toolsPath "verify_buff_chain.ps1"
+$levelGate = Join-Path $toolsPath "verify_level_chain.ps1"
+$levelBehaviorGate = Join-Path $toolsPath "verify_level_behavior_gate.ps1"
 
 Invoke-Gate -Name "Combat Main Chain" -ScriptPath $combatGate -Arguments @{
 	ProjectPath = $ProjectPath
@@ -47,6 +49,12 @@ Invoke-Gate -Name "Progression Behavior" -ScriptPath $progressionBehaviorGate -A
 	ProjectPath = $ProjectPath
 }
 Invoke-Gate -Name "Buff Chain" -ScriptPath $buffGate -Arguments @{
+	ProjectPath = $ProjectPath
+}
+Invoke-Gate -Name "Level Chain" -ScriptPath $levelGate -Arguments @{
+	ProjectPath = $ProjectPath
+}
+Invoke-Gate -Name "Level Behavior" -ScriptPath $levelBehaviorGate -Arguments @{
 	ProjectPath = $ProjectPath
 }
 

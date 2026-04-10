@@ -7,6 +7,7 @@ enum Type {
 	MOVE_SLOT = 2,
 	DISCARD_SLOT = 3,
 	ADD_ITEM = 4,
+	CLEAR_ALL_DEBUG = 5,
 }
 
 var type: int = Type.NONE
@@ -46,4 +47,10 @@ static func add_item(item_id_in: StringName, count_in: int):
 	command.type = Type.ADD_ITEM
 	command.item_id = item_id_in
 	command.count = count_in
+	return command
+
+
+static func clear_all_debug():
+	var command = new()
+	command.type = Type.CLEAR_ALL_DEBUG
 	return command

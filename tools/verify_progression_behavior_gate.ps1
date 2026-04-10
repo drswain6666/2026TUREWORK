@@ -34,6 +34,7 @@ Assert-Contains -Path $attrProg -Pattern "ProgressionRejectReasonScript.Type.ATT
 Assert-Contains -Path $battleHud -Pattern "ProgressionRejectReasonScript.Type.SKILL_POINTS_NOT_ENOUGH" -Message "HUD has message mapping for insufficient points"
 Assert-Contains -Path $battleHud -Pattern "ProgressionRejectReasonScript.Type.SKILL_MAX_LEVEL" -Message "HUD has message mapping for max level"
 Assert-Contains -Path $battleHud -Pattern "ProgressionRejectReasonScript.Type.ATTRIBUTE_NOT_UNLOCKED" -Message "HUD has message mapping for attribute unlock"
+Assert-Contains -Path $battleHud -Pattern "ProgressionRejectReasonScript.RequestKind.GRANT_EXPERIENCE" -Message "HUD maps grant experience reject kind"
 Assert-Contains -Path $attrUi -Pattern "ProgressionEventBus.emit_request_attribute_apply(_pending_entity, option)" -Message "Attribute UI emits apply intent request"
 Assert-Contains -Path $attrUi -Pattern "ProgressionEventBus.attribute_selected.connect(_on_attribute_selected)" -Message "Attribute UI closes on selected event"
 

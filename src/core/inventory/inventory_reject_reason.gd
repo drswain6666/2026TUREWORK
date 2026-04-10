@@ -10,6 +10,7 @@ enum Type {
 	MOVE_FAILED = 5,
 	DISCARD_FAILED = 6,
 	ADD_FAILED = 7,
+	FORBIDDEN_IN_RELEASE = 8,
 }
 
 enum RequestKind {
@@ -18,4 +19,5 @@ enum RequestKind {
 	MOVE_SLOT = 2,
 	DISCARD_SLOT = 3,
 	ADD_ITEM = 4,
+	DEBUG_CLEAR_ALL = 5,
 }

@@ -1,5 +1,6 @@
 ## 调试控制台 UI：由 [member DebugConsoleHost] 在 Debug 构建下实例化；独立 [Window]，不遮挡游戏主窗口。
 ## [br]反引号（[code]debug_toggle[/code]）由 Host 在主窗口焦点下捕获；快捷含「升1级」「获取物品」等。
+## [br]改背包权威状态请走 [InventoryGateway]（如 [method InventoryGateway.request_clear_all_debug]）。
 extends Window
 
 const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime.gd")
@@ -518,8 +519,10 @@ func _execute_command(raw: String) -> void:
 			else:
 				_log("已添加 %s x%d" % [parts[1], count])
 		"clear_inventory":
-			InventoryRuntimeScript.clear()
-			_log("背包已清空")
+			if InventoryGateway.request_clear_all_debug():
+				_log("背包已清空")
+			else:
+				_log("清空失败（非 Debug 构建、无背包运行时或仲裁拒绝）")
 		"fill_inventory":
 			for test_id: String in ["2001", "2002", "2003", "2101", "2102"]:
 				InventoryGateway.request_add_item(StringName(test_id), 2)
@@ -539,12 +542,15 @@ func _execute_command(raw: String) -> void:
 			if ps_level == null:
 				_log("当前场景不是 PlayScene")
 				return
-			var prog_rt: LevelProgressionRuntime = ps_level.get_level_progression()
-			if prog_rt == null:
-				_log("无 LevelProgressionRuntime")
+			if not is_instance_valid(LevelGateway):
+				_log("LevelGateway 不可用")
 				return
-			prog_rt.set_progress(pv)
-			_log("关卡进度已设为 %.3f" % pv)
+			if not LevelGateway.request_set_level_progress(pv):
+				_log("关卡进度设置失败")
+				return
+			var prog_rt: LevelProgressionRuntime = LevelGateway.get_level_progression()
+			var final_value: float = prog_rt.get_progress() if prog_rt != null else pv
+			_log("关卡进度已设为 %.3f" % final_value)
 		"map_corruption", "corruption":
 			if parts.size() < 2:
 				_log("用法: map_corruption <数值>  （同 corruption）")
@@ -554,6 +560,7 @@ func _execute_command(raw: String) -> void:
 			if elm_c == null:
 				_log("找不到 EnemyLevelManager（需在战斗 PlayScene）")
 				return
+			# intentional debug bypass: writes EnemyLevelManager runtime field without LevelGateway.
 			elm_c.debug_set_map_corruption(cv)
 			_log("地图感染度已设为 %.3f" % cv)
 		"spawn_tick":
@@ -561,7 +568,12 @@ func _execute_command(raw: String) -> void:
 			if elm_t == null:
 				_log("找不到 EnemyLevelManager")
 				return
-			elm_t.debug_force_spawn_tick()
+			if not is_instance_valid(LevelGateway):
+				_log("LevelGateway 不可用")
+				return
+			if not LevelGateway.request_tick_level_enemy_runtime(elm_t):
+				_log("刷怪 tick 请求被拒绝")
+				return
 			_log("已触发一轮刷怪逻辑（与间隔 Timer 相同）")
 		"level_debug":
 			_log_level_pipeline_debug()
@@ -583,8 +595,14 @@ func _execute_command(raw: String) -> void:
 			if elm_swap == null:
 				_log("找不到 EnemyLevelManager")
 				return
+			if not is_instance_valid(LevelGateway):
+				_log("LevelGateway 不可用")
+				return
 			elm_swap.level_config = cfg_swap
-			elm_swap.start_level()
+			var started_swap: bool = LevelGateway.request_start_level_enemy_runtime(elm_swap, cfg_swap)
+			if not started_swap:
+				_log("切换后重开失败: %s" % path_lc)
+				return
 			_log("已切换并重开: %s (%s)" % [path_lc, cfg_swap.level_name])
 		"spawn_logs":
 			if parts.size() < 2:
@@ -690,12 +708,15 @@ func _on_level_debug_progress_plus_pressed() -> void:
 	if ps == null:
 		_log("关卡调试: 当前不是 PlayScene")
 		return
-	var rt: LevelProgressionRuntime = ps.get_level_progression()
-	if rt == null:
-		_log("关卡调试: 无 LevelProgressionRuntime")
+	if not is_instance_valid(LevelGateway):
+		_log("关卡调试: LevelGateway 不可用")
 		return
-	rt.add_progress(1.0)
-	_log("关卡进度 +1 → %.3f" % rt.get_progress())
+	if not LevelGateway.request_add_level_progress(1.0):
+		_log("关卡调试: 进度 +1 失败")
+		return
+	var rt: LevelProgressionRuntime = LevelGateway.get_level_progression()
+	var final_value: float = rt.get_progress() if rt != null else 0.0
+	_log("关卡进度 +1 → %.3f" % final_value)
 
 
 func _on_level_debug_spawn_tick_pressed() -> void:
@@ -703,10 +724,16 @@ func _on_level_debug_spawn_tick_pressed() -> void:
 	if elm == null:
 		_log("关卡调试: 找不到 EnemyLevelManager")
 		return
-	elm.debug_force_spawn_tick()
+	if not is_instance_valid(LevelGateway):
+		_log("关卡调试: LevelGateway 不可用")
+		return
+	if not LevelGateway.request_tick_level_enemy_runtime(elm):
+		_log("关卡调试: 刷怪 tick 请求被拒绝")
+		return
 	_log("已触发一轮刷怪")
 
 
+## intentional debug bypass: skips [GameFlow] / full session init; only for perf harness.
 func _go_test_play_scene() -> void:
 	var perf_scene: PackedScene = _get_perf_play_scene()
 	if perf_scene == null:
@@ -735,5 +762,10 @@ func _debug_level_up_one() -> void:
 		return
 	var gap: int = req - ent.current_exp
 	var grant: int = maxi(1, gap)
-	ent.add_experience(grant)
+	if not is_instance_valid(ProgressionGateway):
+		_log("ProgressionGateway 不可用")
+		return
+	if not ProgressionGateway.request_grant_experience(ent, grant):
+		_log("经验发放被拒绝（已满级或参数无效）")
+		return
 	_log("升级后 Lv %d / %d" % [ent.current_level, ent.max_level])
