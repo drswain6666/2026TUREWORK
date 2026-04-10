@@ -1,9 +1,0 @@
-[
-  {
-    "config_key": "default",
-    "drop_scatter_attempts": 8,
-    "drop_radius_min": 10,
-    "drop_radius_max": 30,
-    "drop_clearance_radius": 14
-  }
-]
