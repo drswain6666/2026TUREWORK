@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://buv3gexdtuijn" path="res://src/ui/debug/debug_console.gd" id="1_script"]
 
-[node name="DebugConsole" type="Window" unique_id=1 node_paths=PackedStringArray("command_input", "execute_button", "output_log", "quick_grid", "item_pick_panel", "item_pick_grid", "item_pick_close_button", "summon_pick_panel", "summon_monster_option", "summon_count_option", "summon_exec_button", "summon_close_button", "perf_pick_panel", "perf_tier_option", "perf_start_button", "perf_stop_button", "perf_close_button", "level_debug_panel", "level_debug_close_button", "level_debug_progress_plus_button", "level_debug_spawn_tick_button")]
+[node name="DebugConsole" type="Window" unique_id=1 node_paths=PackedStringArray("command_input", "execute_button", "output_log", "quick_grid", "item_pick_panel", "item_pick_grid", "item_pick_close_button", "summon_pick_panel", "summon_monster_option", "summon_count_option", "summon_exec_button", "summon_close_button", "perf_pick_panel", "perf_tier_option", "perf_start_button", "perf_stop_button", "perf_close_button", "level_debug_panel", "level_debug_close_button", "level_debug_progress_plus_button", "level_debug_spawn_tick_button", "map_switch_panel", "map_switch_close_button", "map_switch_current_label", "map_switch_list")]
 title = "[DEBUG] 控制台"
 initial_position = 0
 size = Vector2i(820, 920)
@@ -35,6 +35,10 @@ level_debug_panel = NodePath("BodyRoot/BodyVBox/SubPanelHost/LevelDebugPanel")
 level_debug_close_button = NodePath("BodyRoot/BodyVBox/SubPanelHost/LevelDebugPanel/Margin/VBox/HeaderRow/LevelDebugCloseBtn")
 level_debug_progress_plus_button = NodePath("BodyRoot/BodyVBox/SubPanelHost/LevelDebugPanel/Margin/VBox/BtnProgressPlus")
 level_debug_spawn_tick_button = NodePath("BodyRoot/BodyVBox/SubPanelHost/LevelDebugPanel/Margin/VBox/BtnSpawnTick")
+map_switch_panel = NodePath("BodyRoot/BodyVBox/SubPanelHost/MapSwitchPanel")
+map_switch_close_button = NodePath("BodyRoot/BodyVBox/SubPanelHost/MapSwitchPanel/Margin/VBox/HeaderRow/MapSwitchCloseBtn")
+map_switch_current_label = NodePath("BodyRoot/BodyVBox/SubPanelHost/MapSwitchPanel/Margin/VBox/CurrentMapLabel")
+map_switch_list = NodePath("BodyRoot/BodyVBox/SubPanelHost/MapSwitchPanel/Margin/VBox/MapSwitchScroll/MapSwitchList")
 
 [node name="BodyRoot" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -331,3 +335,64 @@ text = "进度 +1"
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 text = "立即刷怪一轮"
+
+[node name="MapSwitchPanel" type="PanelContainer" parent="BodyRoot/BodyVBox/SubPanelHost" unique_id=63]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"PanelPopup"
+
+[node name="Margin" type="MarginContainer" parent="BodyRoot/BodyVBox/SubPanelHost/MapSwitchPanel" unique_id=64]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="BodyRoot/BodyVBox/SubPanelHost/MapSwitchPanel/Margin" unique_id=65]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="HeaderRow" type="HBoxContainer" parent="BodyRoot/BodyVBox/SubPanelHost/MapSwitchPanel/Margin/VBox" unique_id=66]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MapSwitchTitle" type="Label" parent="BodyRoot/BodyVBox/SubPanelHost/MapSwitchPanel/Margin/VBox/HeaderRow" unique_id=67]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Label_20"
+text = "切换地图"
+
+[node name="MapSwitchCloseBtn" type="Button" parent="BodyRoot/BodyVBox/SubPanelHost/MapSwitchPanel/Margin/VBox/HeaderRow" unique_id=68]
+custom_minimum_size = Vector2(52, 32)
+layout_mode = 2
+text = "关闭"
+
+[node name="MapSwitchHint" type="Label" parent="BodyRoot/BodyVBox/SubPanelHost/MapSwitchPanel/Margin/VBox" unique_id=69]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Label_12"
+text = "需在战斗/测试场景（PlayScene）。点击地图名替换子节点 Map；列表来自 res://src/content/scenes/play_scene/map/ 下 .tscn"
+autowrap_mode = 3
+
+[node name="CurrentMapLabel" type="Label" parent="BodyRoot/BodyVBox/SubPanelHost/MapSwitchPanel/Margin/VBox" unique_id=70]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Label_12"
+text = "当前地图: —"
+autowrap_mode = 3
+
+[node name="MapSwitchScroll" type="ScrollContainer" parent="BodyRoot/BodyVBox/SubPanelHost/MapSwitchPanel/Margin/VBox" unique_id=71]
+layout_mode = 2
+size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 200)
+
+[node name="MapSwitchList" type="VBoxContainer" parent="BodyRoot/BodyVBox/SubPanelHost/MapSwitchPanel/Margin/VBox/MapSwitchScroll" unique_id=72]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6

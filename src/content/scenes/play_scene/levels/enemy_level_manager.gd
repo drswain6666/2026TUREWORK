@@ -33,6 +33,8 @@ var _state: ManagerState = ManagerState.IDLE
 var _spawn_timer: Timer = null
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _alive_enemy_cache: Array[Node] = []
+## 与 [PlaySceneLevelSession] 中地图根节点元数据一致：为 true 时不按 [LevelConfig] 大矩形裁剪刷怪候选点（与关闭 [MapBounds] 外圈一致）。
+const _META_SUPPRESS_PLAY_SCENE_MAP_BOUNDS: StringName = &"suppress_play_scene_map_bounds"
 var _spawn_serial_counter: int = 0
 var _current_wave_id: int = 0
 var _level_elapsed: float = 0.0
@@ -342,6 +344,18 @@ func _is_spawn_shape_clear(pos: Vector2, space: PhysicsDirectSpaceState2D, shape
 	return hits.is_empty()
 
 
+func _map_suppresses_play_scene_playable_rect() -> bool:
+	var play_root: Node = get_parent()
+	if play_root == null:
+		return false
+	var map_n: Node = play_root.get_node_or_null("Map")
+	if map_n == null:
+		return false
+	return map_n.has_meta(_META_SUPPRESS_PLAY_SCENE_MAP_BOUNDS) and bool(
+		map_n.get_meta(_META_SUPPRESS_PLAY_SCENE_MAP_BOUNDS, false)
+	)
+
+
 func _is_spawn_position_acceptable(
 	pos: Vector2,
 	existing_world: Array[Vector2],
@@ -362,10 +376,10 @@ func _is_spawn_position_acceptable(
 		return false
 	if not _is_spawn_shape_clear(pos, space, shape_radius):
 		return false
-	if level_config != null:
+	if level_config != null and not _map_suppresses_play_scene_playable_rect():
 		var rect: Rect2 = level_config.get_playable_area_rect()
 		if rect.size.x > 1.0 and rect.size.y > 1.0:
-			var margin: float = mini(shape_radius, 0.24 * mini(rect.size.x, rect.size.y))
+			var margin: float = minf(shape_radius, 0.24 * minf(rect.size.x, rect.size.y))
 			var inner: Rect2 = rect.grow(-margin)
 			if inner.size.x > 0.0 and inner.size.y > 0.0 and not inner.has_point(pos):
 				return false

@@ -238,7 +238,7 @@ func _refresh_hud_process_state() -> void:
 func set_level_time_remaining(remaining_seconds: float) -> void:
 	if not timer_label_ui_enabled or not timer_label:
 		return
-	var clamped_seconds: int = maxi(0, ceili(remaining_seconds))
+	var clamped_seconds: int = int(maxi(0, ceili(remaining_seconds)))
 	timer_label.visible = true
 	var next_text: String = "Time: %d" % clamped_seconds
 	if _last_timer_text != next_text:

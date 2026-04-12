@@ -6,6 +6,8 @@ extends Window
 const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime.gd")
 const GameDataScript = preload("res://src/core/runtime/game_data.gd")
 const PERF_PLAY_SCENE_PATH: String = "res://src/content/scenes/play_scene/perf_play_scene.tscn"
+const MAP_SCENES_DIR: String = "res://src/content/scenes/play_scene/map/"
+const PlaySceneLevelSessionScript = preload("res://src/content/scenes/play_scene/play_scene_level_session.gd")
 const ENEMIES_DB_PATH: String = "res://resources/luban_json/enemies_db.json"
 const _SUMMON_RANGE_PX: float = 120.0
 const _SUMMON_BODY_RADIUS: float = 18.0
@@ -32,6 +34,10 @@ const _SUMMON_MAX_TRIES: int = 40
 @export var level_debug_close_button: Button
 @export var level_debug_progress_plus_button: Button
 @export var level_debug_spawn_tick_button: Button
+@export var map_switch_panel: Control
+@export var map_switch_close_button: Button
+@export var map_switch_current_label: Label
+@export var map_switch_list: VBoxContainer
 
 var _item_pick_built: bool = false
 var _summon_options_built: bool = false
@@ -95,6 +101,10 @@ func _ready() -> void:
 		_on_level_debug_spawn_tick_pressed
 	):
 		level_debug_spawn_tick_button.pressed.connect(_on_level_debug_spawn_tick_pressed)
+	if map_switch_close_button and not map_switch_close_button.pressed.is_connected(
+		_on_map_switch_close_pressed
+	):
+		map_switch_close_button.pressed.connect(_on_map_switch_close_pressed)
 	_build_quick_buttons()
 
 
@@ -116,12 +126,16 @@ func place_beside_main_window() -> void:
 	if root_win == null:
 		return
 	var gap: int = 0
-	var w: int = maxi(int(size.x), int(min_size.x))
-	var h: int = maxi(int(size.y), int(min_size.y))
+	var window_size: Vector2i = Vector2i(size)
+	var minimum: Vector2i = Vector2i(min_size)
+	var w: int = maxi(window_size.x, minimum.x)
+	var h: int = maxi(window_size.y, minimum.y)
 	size = Vector2i(w, h)
-	var rx: int = root_win.position.x
-	var ry: int = root_win.position.y
-	var rw: int = root_win.size.x
+	var root_pos: Vector2i = Vector2i(root_win.position)
+	var root_sz: Vector2i = Vector2i(root_win.size)
+	var rx: int = root_pos.x
+	var ry: int = root_pos.y
+	var rw: int = root_sz.x
 	var main_wid: int = root_win.get_window_id()
 	var screen_idx: int = DisplayServer.window_get_current_screen(main_wid)
 	var usable: Rect2i = DisplayServer.screen_get_usable_rect(screen_idx)
@@ -153,11 +167,12 @@ func _close_all_side_panels() -> void:
 	_set_summon_pick_open(false)
 	_set_perf_pick_open(false)
 	_set_level_debug_open(false)
+	_set_map_switch_open(false)
 
 
-## 子面板互斥：打开任意一个前，先隐藏其余三个（均在 SubPanelHost 内、主区下方）。
+## 子面板互斥：打开任意一个前，先隐藏其余子面板（均在 SubPanelHost 内、主区下方）。
 func _hide_other_sub_panels(keep: Control) -> void:
-	for p in [item_pick_panel, summon_pick_panel, perf_pick_panel, level_debug_panel]:
+	for p in [item_pick_panel, summon_pick_panel, perf_pick_panel, level_debug_panel, map_switch_panel]:
 		if p != null and p != keep:
 			p.visible = false
 
@@ -191,6 +206,10 @@ func _build_quick_buttons() -> void:
 	b_lvl.text = "关卡调试"
 	b_lvl.pressed.connect(_on_open_level_debug_pressed)
 	quick_grid.add_child(b_lvl)
+	var b_map := Button.new()
+	b_map.text = "切换地图"
+	b_map.pressed.connect(_on_open_map_switch_pressed)
+	quick_grid.add_child(b_map)
 
 
 func _on_open_item_pick_pressed() -> void:
@@ -737,6 +756,106 @@ func _on_level_debug_spawn_tick_pressed() -> void:
 		_log("关卡调试: 刷怪 tick 请求被拒绝")
 		return
 	_log("已触发一轮刷怪")
+
+
+func _on_open_map_switch_pressed() -> void:
+	_refresh_map_switch_list()
+	_set_map_switch_open(true)
+
+
+func _on_map_switch_close_pressed() -> void:
+	_set_map_switch_open(false)
+
+
+func _set_map_switch_open(open: bool) -> void:
+	if open:
+		_hide_other_sub_panels(map_switch_panel)
+	if map_switch_panel:
+		map_switch_panel.visible = open
+
+
+func _collect_map_scene_paths() -> PackedStringArray:
+	var arr: Array[String] = []
+	var dir: DirAccess = DirAccess.open(MAP_SCENES_DIR)
+	if dir == null:
+		return PackedStringArray()
+	dir.list_dir_begin()
+	var entry: String = dir.get_next()
+	while entry != "":
+		if not dir.current_is_dir() and entry.ends_with(".tscn"):
+			arr.append(MAP_SCENES_DIR + entry)
+		entry = dir.get_next()
+	dir.list_dir_end()
+	arr.sort()
+	return PackedStringArray(arr)
+
+
+func _get_current_map_path_for_debug() -> String:
+	var ps: PlayScene = _find_play_scene()
+	if ps == null:
+		return ""
+	var map_node: Node = ps.get_node_or_null("Map")
+	if map_node == null:
+		return ""
+	return _normalize_res_path(map_node.scene_file_path)
+
+
+func _refresh_map_switch_list() -> void:
+	if map_switch_current_label == null or map_switch_list == null:
+		return
+	for c: Node in map_switch_list.get_children():
+		c.queue_free()
+	var ps: PlayScene = _find_play_scene()
+	var current_path: String = _get_current_map_path_for_debug()
+	if ps == null:
+		map_switch_current_label.text = "当前地图: （不在 PlayScene，无法切换）"
+	else:
+		map_switch_current_label.text = "当前地图: %s" % (
+			current_path if not current_path.is_empty() else "（Map 无 scene_file_path）"
+		)
+	for path: String in _collect_map_scene_paths():
+		var packed: PackedScene = load(path) as PackedScene
+		if packed == null:
+			continue
+		var norm: String = _normalize_res_path(path)
+		var btn := Button.new()
+		var base: String = path.get_file().get_basename()
+		var is_current: bool = not current_path.is_empty() and norm == current_path
+		btn.text = "%s%s" % [base, "  · 当前" if is_current else ""]
+		btn.tooltip_text = norm
+		btn.disabled = is_current or ps == null
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.pressed.connect(_on_map_switch_chosen.bind(packed))
+		map_switch_list.add_child(btn)
+
+
+func _normalize_res_path(p: String) -> String:
+	if p.is_empty():
+		return ""
+	return p.replace("\\", "/")
+
+
+## 调试旁路：直接改 [EnemyLevelManager.level_config.map_scene] 并调用 [method PlaySceneLevelSession.apply_configured_map_scene_if_needed]，
+## 以绕过 [PerfPlayScene.apply_configured_map_scene_if_needed] 的空实现。
+func _on_map_switch_chosen(packed: PackedScene) -> void:
+	if packed == null:
+		return
+	var ps: PlayScene = _find_play_scene()
+	if ps == null:
+		_log("切换地图: 当前主场景不是 PlayScene")
+		return
+	var elm: Node = ps.get_level_manager()
+	if elm == null or not ("level_config" in elm):
+		_log("切换地图: 无 EnemyLevelManager 或 level_config")
+		return
+	var cfg: LevelConfig = elm.level_config as LevelConfig
+	if cfg == null:
+		_log("切换地图: level_config 类型无效")
+		return
+	cfg.map_scene = packed
+	PlaySceneLevelSessionScript.apply_configured_map_scene_if_needed(ps)
+	_log("已切换地图: %s" % _normalize_res_path(packed.resource_path))
+	_refresh_map_switch_list()
 
 
 ## intentional debug bypass: skips [GameFlow] / full session init; only for perf harness.

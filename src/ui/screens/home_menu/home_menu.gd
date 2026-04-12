@@ -129,7 +129,7 @@ func _on_button_up(btn: Button) -> void:
 func _animate_button_scale(btn: Button, target: Vector2, duration: float) -> void:
 	if btn == null:
 		return
-	var key: int = btn.get_instance_id()
+	var key: int = int(btn.get_instance_id())
 	var old_tween: Tween = _button_tweens.get(key, null)
 	if old_tween and old_tween.is_valid():
 		old_tween.kill()

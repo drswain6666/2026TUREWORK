@@ -419,7 +419,7 @@ func _resolve_style_sound_config(style_id: FloatTextStyleTypes.Id) -> AudioConfi
 
 
 func _can_play_style_sound(style_id: FloatTextStyleTypes.Id) -> bool:
-	var now_ms: int = Time.get_ticks_msec()
+	var now_ms: int = int(Time.get_ticks_msec())
 	var last_ms: int = int(_last_style_sound_ms.get(int(style_id), -1000000))
 	var cooldown_ms: int = 110
 	if style_id == FloatTextStyleTypes.Id.ITEM_PICKUP:

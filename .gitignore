@@ -25,6 +25,11 @@ tools/luban/.dotnet/
 tools/luban/**/bin/
 tools/luban/**/obj/
 tools/luban/**/__pycache__/
+# Luban 导表中间 JSON（由 run_all_export 等脚本生成，勿手改、勿纳入版本库）
+tools/luban/generated/
+tools/luban/generated_item/
+tools/luban/generated_skill/
+tools/luban/generated_stats/
 tools/_vendor/
 
 # Excel 打开表时产生的临时锁文件（勿提交）
@@ -32,3 +37,4 @@ tools/_vendor/
 
 # 调试日志（本地产物）
 *.log
+

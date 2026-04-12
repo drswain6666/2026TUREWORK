@@ -23,5 +23,15 @@ func _deferred_bake_when_ready() -> void:
 	# 与 project.godot → navigation/2d/default_cell_size 一致，避免 cell_size 1 vs 4 的栅格化告警
 	var map_cell: float = float(ProjectSettings.get_setting("navigation/2d/default_cell_size", 4.0))
 	if navigation_polygon != null:
-		navigation_polygon.cell_size = map_cell
-	bake_navigation_polygon()
+		var mesh: NavigationPolygon = navigation_polygon
+		mesh.parsed_geometry_type = NavigationPolygon.PARSED_GEOMETRY_STATIC_COLLIDERS
+		mesh.parsed_collision_mask = CollisionConfig.mask([CollisionConfig.LAYER_WORLD])
+		mesh.agent_radius = 12.0
+		# ROOT_NODE_CHILDREN 以 NavigationRegion2D 自身为根，只扫其子节点；TileMapLayer 与 Region
+		# 在 Map 下为兄弟时不会被采集（编辑器里用「按组」烘焙的地图在运行时会因此被清空障碍）。
+		# 与 map_root 等资源一致：只处理 global group「navigation_polygon_source_geometry_group」内的节点。
+		mesh.source_geometry_mode = NavigationPolygon.SOURCE_GEOMETRY_GROUPS_WITH_CHILDREN
+		mesh.source_geometry_group_name = &"navigation_polygon_source_geometry_group"
+		mesh.cell_size = map_cell
+	# 主线程烘焙，避免异步完成前观察到的网格仍是旧的
+	bake_navigation_polygon(false)
