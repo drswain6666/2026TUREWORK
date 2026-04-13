@@ -13,6 +13,6 @@ texture = ExtResource("2_l4ggu")
 
 [node name="HitboxSpawner" type="Node2D" parent="." unique_id=1579295481]
 script = ExtResource("3_spawner")
+placement_type = 4
 shape_type = 2
-damage_fallback = 15.0
 rect_size = Vector2(40, 10)

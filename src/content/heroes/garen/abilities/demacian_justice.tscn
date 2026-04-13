@@ -30,6 +30,7 @@ spawn_offset = Vector2(0, 8)
 [node name="HitEffectComponent" type="Node" parent="." unique_id=409406345]
 script = ExtResource("7_iemaj")
 hit_effect_data = ExtResource("8_trc87")
+stun_duration = 1.0
 metadata/_custom_type_script = "uid://y0q2kn21cvmv"
 
 [node name="AbilityPlaySound" type="Node" parent="." unique_id=420236857]

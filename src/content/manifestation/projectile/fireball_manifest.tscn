@@ -33,6 +33,7 @@ frame_progress = 0.98604673
 
 [node name="HitboxSpawner" type="Node2D" parent="." unique_id=1793459211]
 script = ExtResource("9_u52qg")
+placement_type = 4
 shape_type = 1
 center_offset = Vector2(10, 0)
 radius = 10.0

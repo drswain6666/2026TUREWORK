@@ -22,6 +22,7 @@
 [ext_resource type="Texture2D" uid="uid://bvm6fmcon4ayf" path="res://assets/character/xiaopao/Doctor_0_0.png" id="28_nm7yp"]
 [ext_resource type="Texture2D" uid="uid://3fgriiiis0tj" path="res://assets/character/xiaopao/Doctor_0_1.png" id="29_evqes"]
 [ext_resource type="Script" uid="uid://cr4aa6ueqcrpw" path="res://src/framework/components/overhead_vitals_bar_component.gd" id="29_overhead_bar_comp"]
+[ext_resource type="Script" uid="uid://coohd8sfc44b4" path="res://src/framework/data_types/character_hit_feedback_profile.gd" id="29_qhccl"]
 [ext_resource type="Script" uid="uid://dxe6yvkhcqq17" path="res://src/framework/components/shadow_component.gd" id="29_shadow"]
 [ext_resource type="Texture2D" uid="uid://b6rdk0k80ijne" path="res://assets/character/xiaopao/Doctor_0_2.png" id="30_4qqqd"]
 [ext_resource type="PackedScene" uid="uid://cxsa8iqrg6plj" path="res://src/content/heroes/xiaopao/abilities/xiaopao_passive_stub.tscn" id="30_passive_ability"]
@@ -49,8 +50,17 @@
 [ext_resource type="PackedScene" path="res://src/content/shared/abilities/universal_stance.tscn" id="51_universal_stance"]
 [ext_resource type="Script" uid="uid://dhkjyy8fljf01" path="res://src/framework/components/overhead_stamina_arc_component.gd" id="52_stamina_arc_comp"]
 [ext_resource type="PackedScene" uid="uid://c0wqvbqkep8s1" path="res://src/content/heroes/xiaopao/abilities/xiaopao_crouch.tscn" id="53_xiaopao_crouch"]
+[ext_resource type="Resource" uid="uid://cxw5vl6mh6jbb" path="res://resources/system/hit_feedback/character_hit_feedback_default.tres" id="54_hit_feedback"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_roy55"]
+
+[sub_resource type="Resource" id="Resource_fpm0o"]
+script = ExtResource("29_qhccl")
+"轻击屏震倍率" = 1.0
+"中击屏震倍率" = 2.0
+"重击屏震倍率" = 3.0
+"忽略持续伤害反馈" = false
+metadata/_custom_type_script = "uid://coohd8sfc44b4"
 
 [sub_resource type="Animation" id="Animation_RESET"]
 length = 0.001
@@ -252,7 +262,10 @@ script = ExtResource("25_attack")
 
 [node name="Visual" type="Node2D" parent="." unique_id=1194127540]
 script = ExtResource("2_visual")
-weapon_forward_offset_degrees = 0.0
+"武器朝向偏移角度_度" = 0.0
+"普攻后武器瞄准保持秒" = 1.0
+"玩家受击反馈配置" = SubResource("Resource_fpm0o")
+character_hit_feedback_profile = ExtResource("54_hit_feedback")
 
 [node name="WeaponAnimation" type="AnimationPlayer" parent="Visual" unique_id=1773875261]
 libraries/ = SubResource("AnimationLibrary_weapon")

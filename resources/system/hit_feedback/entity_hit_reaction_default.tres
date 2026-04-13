@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="HitReactionVisualProfile" format=3 uid="uid://po3xpm5npq84"]
+
+[ext_resource type="Script" uid="uid://dkxo5n2y1kkug" path="res://src/framework/data_types/hit_reaction_visual_profile.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")

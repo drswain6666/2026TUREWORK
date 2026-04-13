@@ -91,50 +91,55 @@ stats_path = "res://resources/stats/abilities/20016.tres"
 
 [sub_resource type="Resource" id="skill_17"]
 script = ExtResource("3_entry")
+skill_id = &"20017"
+stats_path = "res://resources/stats/abilities/20017.tres"
+
+[sub_resource type="Resource" id="skill_18"]
+script = ExtResource("3_entry")
 skill_id = &"20990"
 stats_path = "res://resources/stats/abilities/20990.tres"
 
-[sub_resource type="Resource" id="skill_18"]
+[sub_resource type="Resource" id="skill_19"]
 script = ExtResource("3_entry")
 skill_id = &"20991"
 stats_path = "res://resources/stats/abilities/20991.tres"
 
-[sub_resource type="Resource" id="skill_19"]
+[sub_resource type="Resource" id="skill_20"]
 script = ExtResource("3_entry")
 skill_id = &"21110"
 stats_path = "res://resources/stats/abilities/xiaopao/21110.tres"
 
-[sub_resource type="Resource" id="skill_20"]
+[sub_resource type="Resource" id="skill_21"]
 script = ExtResource("3_entry")
 skill_id = &"21111"
 stats_path = "res://resources/stats/abilities/xiaopao/21111.tres"
 
-[sub_resource type="Resource" id="skill_21"]
+[sub_resource type="Resource" id="skill_22"]
 script = ExtResource("3_entry")
 skill_id = &"21112"
 stats_path = "res://resources/stats/abilities/xiaopao/21112.tres"
 
-[sub_resource type="Resource" id="skill_22"]
+[sub_resource type="Resource" id="skill_23"]
 script = ExtResource("3_entry")
 skill_id = &"21113"
 stats_path = "res://resources/stats/abilities/xiaopao/21113.tres"
 
-[sub_resource type="Resource" id="skill_23"]
+[sub_resource type="Resource" id="skill_24"]
 script = ExtResource("3_entry")
 skill_id = &"21114"
 stats_path = "res://resources/stats/abilities/xiaopao/21114.tres"
 
-[sub_resource type="Resource" id="skill_24"]
+[sub_resource type="Resource" id="skill_25"]
 script = ExtResource("3_entry")
 skill_id = &"21115"
 stats_path = "res://resources/stats/abilities/xiaopao/21115.tres"
 
-[sub_resource type="Resource" id="skill_25"]
+[sub_resource type="Resource" id="skill_26"]
 script = ExtResource("3_entry")
 skill_id = &"21116"
 stats_path = "res://resources/stats/abilities/xiaopao/21116.tres"
 
-[sub_resource type="Resource" id="skill_26"]
+[sub_resource type="Resource" id="skill_27"]
 script = ExtResource("3_entry")
 skill_id = &"21120"
 stats_path = "res://resources/stats/abilities/shared/21120.tres"
@@ -274,5 +279,5 @@ skill_points_per_level = 1
 upgrade_cost_constant = 1
 attribute_select_unlock_level = 6
 attribute_pool_db_path = "res://resources/luban_json/attribute_pool_db.json"
-skill_entries = [SubResource("skill_0"), SubResource("skill_1"), SubResource("skill_2"), SubResource("skill_3"), SubResource("skill_4"), SubResource("skill_5"), SubResource("skill_6"), SubResource("skill_7"), SubResource("skill_8"), SubResource("skill_9"), SubResource("skill_10"), SubResource("skill_11"), SubResource("skill_12"), SubResource("skill_13"), SubResource("skill_14"), SubResource("skill_15"), SubResource("skill_16"), SubResource("skill_17"), SubResource("skill_18"), SubResource("skill_19"), SubResource("skill_20"), SubResource("skill_21"), SubResource("skill_22"), SubResource("skill_23"), SubResource("skill_24"), SubResource("skill_25"), SubResource("skill_26")]
+skill_entries = [SubResource("skill_0"), SubResource("skill_1"), SubResource("skill_2"), SubResource("skill_3"), SubResource("skill_4"), SubResource("skill_5"), SubResource("skill_6"), SubResource("skill_7"), SubResource("skill_8"), SubResource("skill_9"), SubResource("skill_10"), SubResource("skill_11"), SubResource("skill_12"), SubResource("skill_13"), SubResource("skill_14"), SubResource("skill_15"), SubResource("skill_16"), SubResource("skill_17"), SubResource("skill_18"), SubResource("skill_19"), SubResource("skill_20"), SubResource("skill_21"), SubResource("skill_22"), SubResource("skill_23"), SubResource("skill_24"), SubResource("skill_25"), SubResource("skill_26"), SubResource("skill_27")]
 slot_bindings = [SubResource("binding_0"), SubResource("binding_1"), SubResource("binding_2"), SubResource("binding_3"), SubResource("binding_4"), SubResource("binding_5"), SubResource("binding_6"), SubResource("binding_7"), SubResource("binding_8"), SubResource("binding_9"), SubResource("binding_10"), SubResource("binding_11"), SubResource("binding_12"), SubResource("binding_13"), SubResource("binding_14"), SubResource("binding_15")]

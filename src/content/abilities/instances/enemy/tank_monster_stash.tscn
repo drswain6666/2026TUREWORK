@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://oyq8bghsiq8f"]
+
+[ext_resource type="Script" uid="uid://mju3ujqfhuf8" path="res://src/framework/abilities/base/ability.gd" id="1"]
+[ext_resource type="Script" uid="uid://dpx5m6o4wbhyi" path="res://src/framework/abilities/components/ability_range.gd" id="2"]
+[ext_resource type="Script" uid="uid://conblm46oyvdc" path="res://src/framework/abilities/components/ability_animation_runner.gd" id="4"]
+[ext_resource type="Script" uid="uid://bnfvyftcncsul" path="res://src/framework/abilities/components/ability_target_character.gd" id="5"]
+[ext_resource type="Script" uid="uid://y0q2kn21cvmv" path="res://src/framework/components/combat/hit_effect_component.gd" id="9_0ixre"]
+[ext_resource type="Script" uid="uid://ckhqhbq5xlyd4" path="res://src/framework/components/combat/hitbox_spawner.gd" id="10"]
+[ext_resource type="Resource" uid="uid://dpnwggs8vjf07" path="res://resources/system/hit_effects/standard_hit.tres" id="10_qyidc"]
+[ext_resource type="Resource" uid="uid://chpqate6rutct" path="res://resources/stats/abilities/20017.tres" id="12_stats"]
+[ext_resource type="Script" uid="uid://devatwyxkem5y" path="res://src/framework/abilities/components/ability_play_sound.gd" id="13_play_sound"]
+[ext_resource type="Resource" uid="uid://ckybpx3mdhf3g" path="res://resources/audio/configs/skill_cast_melee.tres" id="14_sound_cfg"]
+
+[node name="SkeletonStash" type="Node" unique_id=1352419791]
+script = ExtResource("1")
+stats = ExtResource("12_stats")
+
+[node name="AbilityRange" type="Node" parent="." unique_id=224064326]
+script = ExtResource("2")
+
+[node name="AbilityAnimationRunner" type="Node" parent="." unique_id=1656571424]
+script = ExtResource("4")
+animation_name = "skill_1"
+metadata/_custom_type_script = "uid://conblm46oyvdc"
+
+[node name="AbilityTargetCharacter" type="Node" parent="." unique_id=726402130]
+script = ExtResource("5")
+metadata/_custom_type_script = "uid://bnfvyftcncsul"
+
+[node name="HitboxSpawner" type="Node2D" parent="." unique_id=910432723]
+script = ExtResource("10")
+shape_type = 3
+center_offset = Vector2(0, 15)
+placement_type = 3
+ellipse_size = Vector2(120, 60)
+metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"
+
+[node name="HitEffectComponent" type="Node" parent="." unique_id=393843807]
+script = ExtResource("9_0ixre")
+hit_effect_data = ExtResource("10_qyidc")
+metadata/_custom_type_script = "uid://y0q2kn21cvmv"
+
+[node name="AbilityPlaySound" type="Node" parent="." unique_id=894066841]
+script = ExtResource("13_play_sound")
+audio_config = ExtResource("14_sound_cfg")

@@ -75,6 +75,9 @@ var _shield_comp: Node = null
 var _energy_comp: Node = null
 var _bar_instance: Control = null
 var _bars_root: Control = null
+var _is_runtime_initialized: bool = false
+var _bootstrap_retry_timer: float = 0.0
+var _bars_root_warning_emitted: bool = false
 var _shield_refresh_interval: float = 0.25
 var _shield_refresh_timer: float = 0.0
 var _position_update_timer: float = 0.0
@@ -90,6 +93,7 @@ const OVERHEAD_UI_LAYER: int = 10
 const _EDITOR_PREVIEW_META: StringName = &"_overhead_vitals_bar_component"
 ## 编辑器占位条画在精灵之上：实体场景里 Visual 往往在 Components 之后绘制，挂在 Components 下会被挡住。
 const _EDITOR_PREVIEW_Z: int = 64
+const _BOOTSTRAP_RETRY_INTERVAL: float = 0.10
 
 
 func _enter_tree() -> void:
@@ -124,28 +128,47 @@ func _ready() -> void:
 	if not _entity:
 		push_warning("[OverheadVitalsBarComponent] 未找到所属实体")
 		return
-	
+	set_process(true)
+	call_deferred("_try_bootstrap_runtime")
+
+
+func _try_bootstrap_runtime() -> void:
+	if _is_runtime_initialized:
+		return
+	if not is_instance_valid(_entity):
+		return
 	if not _entity.has_method("get_component"):
 		return
-	
 	_health_comp = _entity.get_component(HealthComponent)
+	if not _health_comp:
+		var fallback_health: Node = _entity.get_node_or_null("HealthComponent")
+		if fallback_health is HealthComponent:
+			_health_comp = fallback_health as HealthComponent
 	if not _health_comp:
 		return
 	_shield_comp = _entity.get_component(ShieldComponentScript)
 	_energy_comp = _entity.get_component(EnergyComponentScript)
-	
 	_bars_root = _resolve_bars_root()
 	if not _bars_root:
-		push_warning("[OverheadVitalsBarComponent] 未找到 BarsRoot，头顶状态条不会显示")
+		if not _bars_root_warning_emitted:
+			_bars_root_warning_emitted = true
+			push_warning("[OverheadVitalsBarComponent] 未找到 BarsRoot，头顶状态条不会显示")
 		return
-	
 	_create_bar()
+	if not is_instance_valid(_bar_instance):
+		return
 	_bind_signals()
-	set_process(true)
+	_is_runtime_initialized = true
 
 
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
+		return
+	if not _is_runtime_initialized:
+		_bootstrap_retry_timer -= delta
+		if _bootstrap_retry_timer <= 0.0:
+			_bootstrap_retry_timer = _BOOTSTRAP_RETRY_INTERVAL
+			_try_bootstrap_runtime()
 		return
 	if not is_instance_valid(_entity) or not is_instance_valid(_bar_instance):
 		return
@@ -162,6 +185,7 @@ func _process(delta: float) -> void:
 func _exit_tree() -> void:
 	if Engine.is_editor_hint():
 		return
+	_is_runtime_initialized = false
 	_unbind_signals()
 	if is_instance_valid(_bar_instance):
 		_bar_instance.queue_free()

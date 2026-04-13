@@ -26,9 +26,6 @@ extends Node2D
 @export_group("Debug")
 ## 运行视口绘制导航路径（需每帧 [method get_next_path_position]）。
 @export var debug_draw_navigation_path: bool = false
-## 节流打印 [NavCorner]（排障后关闭）。
-@export var debug_corner_trace: bool = false
-@export var debug_corner_interval_ms: int = 200
 
 ## 内部导航代理
 var agent: NavigationAgent2D
@@ -36,7 +33,6 @@ var agent: NavigationAgent2D
 var _nav_origin_node: Node2D
 ## 缓存所属实体，避免 [method get_next_path_position] 热路径反复 [method NodeUtils.get_first_parent_of_type]。
 var _owner_entity: CharacterBody2D = null
-static var _corner_trace_last_ms: Dictionary = {}
 
 func _ready() -> void:
 	agent = NavigationAgent2D.new()
@@ -104,52 +100,8 @@ func _effective_skip_radius() -> float:
 	return r
 
 
-func _corner_trace_allow() -> bool:
-	var ent: Node = _owner_entity as Node
-	var key_str: String = String(ent.name) if ent else str(get_instance_id())
-	var key: StringName = StringName(key_str)
-	var now: int = Time.get_ticks_msec()
-	var last: int = int(_corner_trace_last_ms.get(key, 0))
-	if now - last < debug_corner_interval_ms:
-		return false
-	_corner_trace_last_ms[key] = now
-	return true
-
-
-func _corner_trace(reason: String, result: Vector2, extra: String = "", dbg_raw_next: Variant = null) -> void:
-	if not debug_corner_trace or not agent:
-		return
-	if not _corner_trace_allow():
-		return
-	var owner_ent: CharacterBody2D = _owner_entity
-	var vel_len: float = 0.0
-	var slide_n: int = 0
-	if owner_ent:
-		vel_len = owner_ent.velocity.length()
-		slide_n = owner_ent.get_slide_collision_count()
-	var path: PackedVector2Array = agent.get_current_navigation_path()
-	var raw_next: Vector2
-	if dbg_raw_next is Vector2:
-		raw_next = dbg_raw_next as Vector2
-	else:
-		raw_next = agent.get_next_path_position()
-	var dist_raw: float = get_navigation_origin_global().distance_to(raw_next)
-	var skip_r: float = _effective_skip_radius()
-	var owner_name: String = String(owner_ent.name) if owner_ent else "?"
-	print("[NavCorner] %s | %s | result=%s raw_next=%s dist_raw=%.1f skip_r=%.1f path_sz=%d vel=%.1f slides=%d fin=%s reach=%s %s" % [
-		owner_name,
-		reason,
-		result,
-		raw_next,
-		dist_raw,
-		skip_r,
-		path.size(),
-		vel_len,
-		slide_n,
-		agent.is_navigation_finished(),
-		agent.is_target_reachable(),
-		extra,
-	])
+func _corner_trace(_reason: String, _result: Vector2, _extra: String = "", _dbg_raw_next: Variant = null) -> void:
+	pass
 
 
 func get_next_path_position() -> Vector2:

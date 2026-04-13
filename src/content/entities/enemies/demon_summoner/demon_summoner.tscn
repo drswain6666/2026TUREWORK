@@ -10,8 +10,6 @@
 [ext_resource type="Script" uid="uid://dxrpi2hjaj7tl" path="res://src/framework/components/pathfinding.gd" id="10_tgcwm"]
 [ext_resource type="Resource" uid="uid://ci4wpu3gp4ltk" path="res://resources/stats/enemies/40006.tres" id="12_stats_res"]
 [ext_resource type="Resource" path="res://resources/stats/enemies/ai/40006_skill_priority.tres" id="27_skill_prio"]
-[ext_resource type="Script" uid="uid://qwhp10hubtcj" path="res://src/framework/components/health_component.gd" id="13_health"]
-[ext_resource type="Script" uid="uid://cppidkpmix460" path="res://src/framework/components/mover_component.gd" id="14_mover"]
 [ext_resource type="Script" uid="uid://cv55q2fa1c8lp" path="res://src/framework/components/state_machine/fsm.gd" id="15_fsm"]
 [ext_resource type="Script" uid="uid://n22jgfmwuljr" path="res://src/content/entities/enemies/states/enemy_idle.gd" id="16_idle"]
 [ext_resource type="Script" uid="uid://c1x5b6vuj5is6" path="res://src/content/entities/enemies/states/enemy_chase.gd" id="17_chase"]
@@ -24,7 +22,6 @@
 [ext_resource type="Texture2D" uid="uid://lj3ia2jl6qi5" path="res://assets/enemies/skeleton/Skeleton_01_White_Walk.png" id="21_hyoyi"]
 [ext_resource type="Script" uid="uid://dxe6yvkhcqq17" path="res://src/framework/components/shadow_component.gd" id="23_shadow"]
 [ext_resource type="Script" uid="uid://cr4aa6ueqcrpw" path="res://src/framework/components/overhead_vitals_bar_component.gd" id="24_overhead_bar_comp"]
-[ext_resource type="Script" path="res://src/framework/components/cc_component.gd" id="25_cc_comp"]
 [ext_resource type="Script" uid="uid://bnsk6dglmfc4a" path="res://src/content/entities/enemies/states/enemy_knockback.gd" id="26_kb_state"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_kjshh"]
@@ -367,17 +364,6 @@ script = ExtResource("1_mb7nf")
 stats = ExtResource("12_stats_res")
 
 [node name="Components" type="Node2D" parent="." unique_id=361281400]
-
-[node name="HealthComponent" type="Node" parent="Components" unique_id=1908948458]
-script = ExtResource("13_health")
-
-[node name="MoverComponent" type="Node" parent="Components" unique_id=1869472341]
-script = ExtResource("14_mover")
-acceleration = 500.0
-friction = 300.0
-
-[node name="CCComponent" type="Node" parent="Components" unique_id=947913564]
-script = ExtResource("25_cc_comp")
 
 [node name="AbilityController" type="Node" parent="Components" unique_id=538972690 node_paths=PackedStringArray("passive_ability")]
 script = ExtResource("5_d7bxq")

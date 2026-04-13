@@ -70,7 +70,23 @@ func _process(delta: float) -> void:
 		queue_free()
 
 
+## 命中瞬间：停飞、隐藏整棵表现子树，并摘掉飞行 Hitbox 的监听，避免同帧多受击盒重入或 queue_free 前再移动一帧仍可见。
+func _stop_flying_and_hide_for_hit() -> void:
+	set_process(false)
+	hide()
+	var sp: HitboxSpawner = get_node_or_null("HitboxSpawner") as HitboxSpawner
+	var hb: Hitbox = sp.spawned_hitbox if sp != null else null
+	if hb == null:
+		hb = get_node_or_null("Hitbox") as Hitbox
+	if hb != null:
+		if hb.hit_hurtbox.is_connected(_on_hitbox_hit):
+			hb.hit_hurtbox.disconnect(_on_hitbox_hit)
+		# 命中回调来自 Area2D 信号链路，同步改 monitoring 会触发 physics flush 报错
+		hb.set_deferred("monitoring", false)
+
+
 func _on_hitbox_hit(hurtbox: Hurtbox) -> void:
+	_stop_flying_and_hide_for_hit()
 	if hurtbox != null and hurtbox.entity != null:
 		projectile_hit.emit(hurtbox.entity)
 		_apply_hit_buff(hurtbox.entity)

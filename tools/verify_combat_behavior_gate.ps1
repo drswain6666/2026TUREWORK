@@ -34,6 +34,7 @@ Assert-Contains -Path $enemyAi -Pattern "CombatIntent.cast_ability_by_instance("
 Assert-Contains -Path $sm -Pattern "if _state.current_command == CombatCommand.Type.CAST_ABILITY and not _is_command_casting(ac):" -Message "Command residue recovery: CAST command can recover to NONE"
 Assert-Contains -Path $entity -Pattern "CombatEventBus.emit_combat_intent_rejected(" -Message "Reject reason remains observable on event bus"
 Assert-Contains -Path $checklist -Pattern "Scenario A: Auto Attack" -Message "Manual behavior checklist exists"
+Assert-Contains -Path $checklist -Pattern "Scenario F: Stun Payload Ownership" -Message "Manual checklist covers new stun payload ownership"
 
 Write-Output ""
 Write-Output "[SUCCESS] Combat behavior gate passed."

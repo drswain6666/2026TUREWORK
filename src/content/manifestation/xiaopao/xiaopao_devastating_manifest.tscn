@@ -28,6 +28,7 @@ texture = ExtResource("4_njhp0")
 
 [node name="HitboxSpawner" type="Node2D" parent="." unique_id=1258722825]
 script = ExtResource("3_spawner")
+placement_type = 4
 shape_type = 2
 radius = 12.0
 rect_size = Vector2(20, 15)
@@ -36,4 +37,5 @@ metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"
 [node name="HitEffectComponent" type="Node" parent="." unique_id=888496888]
 script = ExtResource("5_fx")
 hit_effect_data = ExtResource("6_skill_hit")
+stun_duration = 1.0
 metadata/_custom_type_script = "uid://y0q2kn21cvmv"

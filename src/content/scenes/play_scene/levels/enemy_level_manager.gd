@@ -297,8 +297,6 @@ func _execute_spawn_queue_immediate(monster_spawn_queue: Array[Dictionary]) -> A
 		spawned_ids.append(spawned.get_instance_id())
 		existing_world.append(position)
 
-	if debug_spawn_logs:
-		print("[EnemyLevelManager][Spawn] wave_id=%d spawned=%d" % [_current_wave_id, spawned_ids.size()])
 	return spawned_ids
 
 

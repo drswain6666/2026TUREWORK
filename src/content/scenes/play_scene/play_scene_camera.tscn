@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://j0hdd2opi1f8" path="res://src/framework/components/follow_camera.gd" id="1_follow_camera"]
+
+[node name="Camera2D" type="Camera2D"]
+zoom = Vector2(3, 3)
+script = ExtResource("1_follow_camera")
+smooth_speed = 5.0
+dead_zone_half_size = Vector2(10, 10)
+use_look_ahead = true

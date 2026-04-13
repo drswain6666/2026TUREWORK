@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="CameraShakeProfile" format=3 uid="uid://dccf2ilvjgjsx"]
+
+[ext_resource type="Script" uid="uid://c001i7je8542g" path="res://src/framework/data_types/camera_shake_profile.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")

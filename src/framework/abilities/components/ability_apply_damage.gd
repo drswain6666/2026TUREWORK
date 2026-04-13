@@ -74,13 +74,17 @@ func _activate(context: AbilityContext) -> void:
 	damage_data.direction = (target.get_physics_position() - caster.get_physics_position()).normalized()
 	damage_data.source_node = caster
 	
-	# 从技能的 HitEffectComponent 注入受击表现；击退来自 AbilityStats.parameters.knockback_force
+	# 从技能的 HitEffectComponent 注入受击表现与僵直；击退/僵直也可由 AbilityStats.parameters 覆盖
 	var effect_comp = ability.get_node_or_null("HitEffectComponent")
 	if effect_comp and "hit_effect_data" in effect_comp and effect_comp.hit_effect_data:
 		damage_data.hit_effect = effect_comp.hit_effect_data
+	if effect_comp and "stun_duration" in effect_comp:
+		damage_data.stun_duration = maxf(0.0, float(effect_comp.stun_duration))
 	var params: Dictionary = ability.stats.parameters
 	if params.has("knockback_force"):
 		damage_data.knockback_force = float(params["knockback_force"])
+	if params.has("stun_duration"):
+		damage_data.stun_duration = maxf(damage_data.stun_duration, float(params["stun_duration"]))
 	
 	# 应用伤害
 	if target.has_method("apply_damage"):

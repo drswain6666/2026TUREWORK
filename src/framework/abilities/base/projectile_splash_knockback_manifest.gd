@@ -46,14 +46,13 @@ func activate(p_context: AbilityContext) -> void:
 
 
 func _on_hitbox_hit(hurtbox: Hurtbox) -> void:
+	_stop_flying_and_hide_for_hit()
 	if hurtbox.entity:
 		projectile_hit.emit(hurtbox.entity)
 		_apply_hit_buff(hurtbox.entity)
 
 	if hit_sound != null:
 			AudioEventBus.emit_request_play_sfx_sound(hit_sound, global_position)
-
-	set_process(false)
 
 	var impact: Vector2 = global_position
 	if hurtbox.entity and hurtbox.entity is Entity:
@@ -62,14 +61,8 @@ func _on_hitbox_hit(hurtbox: Hurtbox) -> void:
 	_spawn_primary_hit_world_vfx_at(impact)
 
 	if _flight_hitbox != null and is_instance_valid(_flight_hitbox):
-		if _flight_hitbox.hit_hurtbox.is_connected(_on_hitbox_hit):
-			_flight_hitbox.hit_hurtbox.disconnect(_on_hitbox_hit)
 		_flight_hitbox.queue_free()
 		_flight_hitbox = null
-
-	for child in get_children():
-		if child is Sprite2D or child is AnimatedSprite2D:
-			(child as Node2D).visible = false
 
 	global_position = impact
 	global_rotation = current_dir.angle()
@@ -86,6 +79,7 @@ func _on_hitbox_hit(hurtbox: Hurtbox) -> void:
 
 	_splash_sector_spawner = HitboxSpawner.new()
 	add_child(_splash_sector_spawner)
+	_splash_sector_spawner.placement_type = HitboxSpawner.SpawnerPlacementType.FOLLOW_HOST_TRANSFORM
 	_splash_sector_spawner.shape_type = HitboxSpawner.ShapeType.SECTOR
 	_splash_sector_spawner.radius = splash_radius
 	_splash_sector_spawner.sector_angle = splash_sector_angle

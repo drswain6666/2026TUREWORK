@@ -4,6 +4,8 @@ class_name EntityVisual
 extends Node2D
 
 const _AmmoReloadScr = preload("res://src/framework/components/ammo_reload_component.gd")
+const _DefaultEntityShader = preload("res://src/framework/shaders/entity.gdshader")
+const _RecolorEntityShader = preload("res://src/framework/shaders/entity_recolor.gdshader")
 
 @onready var entity: Node = NodeUtils.get_first_parent_of_type(self, CharacterBody2D)
 @onready var weapon_animation: AnimationPlayer = get_node_or_null("WeaponAnimation")
@@ -11,30 +13,76 @@ const _AmmoReloadScr = preload("res://src/framework/components/ammo_reload_compo
 ## 是否正在播放高优先级动画（如受击/死亡）
 var _is_high_priority_playing: bool = false
 
-## 武器贴图中「尖端 / 瞄准方向」相对 [Weapon] 节点局部 **+X 轴**的逆时针偏角（度）。
-## 横版贴图（头朝右、与 +X 一致）填 **0**；斜向美术（头朝右下，常见约 +45°）填 **45**。
-## 追击 / 普攻指向敌人时：`weapon.rotation = atan2(目标方向) - deg_to_rad(本值)`，再叠加挥砍 [RotationOffset]。
-@export var weapon_forward_offset_degrees: float = 45.0
+@export_group("武器表现")
+## 备注：武器贴图中「尖端 / 瞄准方向」相对 [Weapon] 节点局部 +X 轴的逆时针偏角（度）。
+## 横版贴图（头朝右、与 +X 一致）填 0；斜向美术（头朝右下，常见约 +45°）填 45。
+@export var 武器朝向偏移角度_度: float = 45.0
+@export_storage var weapon_forward_offset_degrees: float:
+	get:
+		return 武器朝向偏移角度_度
+	set(value):
+		武器朝向偏移角度_度 = value
 
 ## 武器在场景中的初始旋转（非攻击状态下保持此角度）
 var _weapon_default_rotation: float = 0.0
 
-## 换弹期间每帧叠加的转角（弧度/秒），表现为快速转枪；换弹一结束即清零，避免大角度靠衰减「转个不停」。
-@export var reload_weapon_spin_radians_per_second: float = 30.0
+## 备注：换弹期间每帧叠加的转角（弧度/秒），表现为快速转枪；换弹一结束即清零，避免拖尾。
+@export var 换弹转枪角速度_弧度每秒: float = 30.0
+@export_storage var reload_weapon_spin_radians_per_second: float:
+	get:
+		return 换弹转枪角速度_弧度每秒
+	set(value):
+		换弹转枪角速度_弧度每秒 = value
 var _reload_spin_extra: float = 0.0
 
 ## 本段攻击使用的朝向角（触发攻击时算一次，离开 attack 时清空，避免每帧重算）
 var _attack_weapon_base_angle: float = NAN
 
+## 普攻结束瞬间的武器转角快照（不含换弹叠加角），用于「保持瞄准」窗口内冻结朝向。
+var _weapon_aim_hold_rotation_snapshot: float = 0.0
+## 保持瞄准的截止时间（毫秒时间戳）；0 表示未启用。
+var _weapon_aim_hold_until_msec: int = 0
+## 离开 [code]attack[/code] 后，在若干秒内保持最后一次瞄准角，再交给 chase 每帧跟目标。
+## [br]为 0 时行为与原先一致。远程高攻速可略调大，减轻 attack↔chase 切换时枪身来回甩动。
+@export_range(0.0, 2.0, 0.01, "or_greater") var 普攻后武器瞄准保持秒: float = 0.0
+@export_storage var weapon_aim_hold_after_attack_sec: float:
+	get:
+		return 普攻后武器瞄准保持秒
+	set(value):
+		普攻后武器瞄准保持秒 = value
+
 ## 帧事件映射表 (Frame-Event Mapping)
 ## 格式: { "动画名": { 帧序号: "事件名" } }
 ## 例如: { "slash": { 3: "impact" } }
 var frame_event_map: Dictionary = {}
-@export var hurt_sound: AudioConfig = preload("res://resources/audio/configs/entity_hurt_common.tres")
+@export_group("受击反馈")
+## 备注：通用受击音。玩家若配置了“玩家受击反馈配置”将优先使用其中的音效。
+@export var 受击音效_通用: AudioConfig = preload("res://resources/audio/configs/entity_hurt_common.tres")
+@export_storage var hurt_sound: AudioConfig:
+	get:
+		return 受击音效_通用
+	set(value):
+		受击音效_通用 = value
+## 备注：玩家专属反馈模板（白闪次数/受击音/震屏倍率）。
+@export var 玩家受击反馈配置: CharacterHitFeedbackProfile
+@export_storage var character_hit_feedback_profile: CharacterHitFeedbackProfile:
+	get:
+		return 玩家受击反馈配置
+	set(value):
+		玩家受击反馈配置 = value
+## 备注：命中档位（轻/中/重）映射到通用抖动与闪白时长的配置。
+@export var 命中档位视觉配置: Resource = preload("res://resources/system/hit_feedback/entity_hit_reaction_default.tres")
+@export_storage var hit_reaction_visual_profile: Resource:
+	get:
+		return 命中档位视觉配置
+	set(value):
+		命中档位视觉配置 = value
 
 ## 受击抖动应回到的本地坐标（场景里 Visual 相对父节点的默认位移）。多段 tween 重叠时若每次以「当前 position」为原点回弹，会累计偏移，导致贴图与影子、技能特效错位。
 var _hurt_shake_rest_position: Vector2 = Vector2.ZERO
 var _hurt_shake_tween: Tween = null
+var _character_hit_flash_tween: Tween = null
+var _hurt_flash_default_color: Color = Color.WHITE
 
 
 func _ready() -> void:
@@ -74,6 +122,11 @@ func _ready() -> void:
 	## 子节点 [code]Visual._ready[/code] 先于父 [code]Entity._ready[/code]；弹药组件在 [code]EntityComponentRuntime.setup_components[/code] 里添加，须延后启用 [code]_physics_process[/code] 以驱动换弹转枪角。
 	call_deferred("_deferred_enable_ammo_reload_physics")
 	_hurt_shake_rest_position = position
+	var hurt_sprite: AnimatedSprite2D = get_sprite_node()
+	if hurt_sprite and hurt_sprite.material:
+		var hurt_color_value: Variant = hurt_sprite.material.get_shader_parameter("hurt_color")
+		if hurt_color_value is Color:
+			_hurt_flash_default_color = hurt_color_value
 
 
 func _deferred_enable_ammo_reload_physics() -> void:
@@ -88,6 +141,11 @@ func _exit_tree() -> void:
 	if _hurt_shake_tween != null and is_instance_valid(_hurt_shake_tween):
 		_hurt_shake_tween.kill()
 		_hurt_shake_tween = null
+	if _character_hit_flash_tween != null and is_instance_valid(_character_hit_flash_tween):
+		_character_hit_flash_tween.kill()
+		_character_hit_flash_tween = null
+	_set_hurt_shader_enabled(false)
+	_set_hurt_shader_color(_hurt_flash_default_color)
 	position = _hurt_shake_rest_position
 	_disconnect_entity_signals()
 	_disconnect_visual_node_signals()
@@ -116,11 +174,33 @@ func _on_sprite_frame_changed() -> void:
 func _setup_visual() -> void:
 	# 关键修复：物理复制材质，防止所有实例共享同一个 ShaderMaterial 导致“一被打全闪红”
 	var sprite: AnimatedSprite2D = get_sprite_node()
-	if sprite and sprite.material:
+	if not sprite:
+		return
+	if sprite.material:
 		sprite.material = sprite.material.duplicate()
-		# 启用默认的黑色常驻描边
+	else:
+		var default_material := ShaderMaterial.new()
+		default_material.shader = _DefaultEntityShader
+		sprite.material = default_material
+		## 无场景材质时由脚本建默认材质：沿用原先 Visual 导出默认（约 1px 黑描边）。有场景 SubResource 时描边在材质里调即可。
 		sprite.material.set_shader_parameter("base_outline_width", 1.0)
 		sprite.material.set_shader_parameter("base_outline_color", Color.BLACK)
+	## 敌人黑描边须在父节点 [code]Enemy._ready[/code] 的 [code]add_to_group("enemy")[/code] 之后处理：子节点 [code]Visual._ready[/code] 更早执行，同帧内 [code]is_in_group("enemy")[/code] 仍为 false。
+	var mat_shader: Shader = sprite.material.shader
+	if mat_shader == _DefaultEntityShader or mat_shader == _RecolorEntityShader:
+		call_deferred("_deferred_apply_enemy_entity_outline_if_needed")
+
+func _deferred_apply_enemy_entity_outline_if_needed() -> void:
+	if not is_inside_tree() or entity == null or not entity.is_in_group("enemy"):
+		return
+	var sprite_deferred: AnimatedSprite2D = get_sprite_node()
+	if sprite_deferred == null or sprite_deferred.material == null:
+		return
+	var sh: Shader = sprite_deferred.material.shader
+	if sh != _DefaultEntityShader and sh != _RecolorEntityShader:
+		return
+	sprite_deferred.material.set_shader_parameter("base_outline_width", 1.0)
+	sprite_deferred.material.set_shader_parameter("base_outline_color", Color.BLACK)
 
 func _on_animation_requested(anim_name: String, is_high_priority: bool) -> void:
 	if _is_high_priority_playing and not is_high_priority:
@@ -129,7 +209,9 @@ func _on_animation_requested(anim_name: String, is_high_priority: bool) -> void:
 	_is_high_priority_playing = is_high_priority
 	_play_visual_animation(anim_name)
 
-func _on_fsm_state_changed(new_state: String, _old_state: String) -> void:
+func _on_fsm_state_changed(new_state: String, old_state: String) -> void:
+	## 必须在高优先级早退之前执行：否则受击等片段期间离开 attack 时无法启动「射后保持」。
+	try_arm_weapon_post_attack_hold(old_state, new_state)
 	if _is_high_priority_playing:
 		return
 		
@@ -140,6 +222,22 @@ func _on_fsm_state_changed(new_state: String, _old_state: String) -> void:
 	# 如果回到基础状态，尝试重置武器动画
 	if weapon_animation and weapon_animation.has_animation("RESET"):
 		weapon_animation.play("RESET")
+
+
+## 由 FSM 信号驱动（不依赖 [method update_weapon_rotation] 每帧更新上一状态），避免 physics/process 顺序导致从未记下 attack。
+func try_arm_weapon_post_attack_hold(old_state: String, new_state: String) -> void:
+	var old_key: String = old_state.to_lower()
+	var new_key: String = new_state.to_lower()
+	if old_key != "attack" or new_key == "attack":
+		return
+	if weapon_aim_hold_after_attack_sec <= 0.0:
+		return
+	var w: Node2D = get_weapon_node()
+	if w == null:
+		return
+	var now_msec: int = Time.get_ticks_msec()
+	_weapon_aim_hold_until_msec = now_msec + int(round(weapon_aim_hold_after_attack_sec * 1000.0))
+	_weapon_aim_hold_rotation_snapshot = w.rotation - _reload_spin_extra
 
 func _play_visual_animation(_anim_name: String) -> void:
 	# 子类实现具体播放逻辑 (Sprite or AnimationPlayer)
@@ -190,9 +288,12 @@ func _on_hurt_shake_tween_finished(finished_tween: Tween) -> void:
 
 
 func _on_damaged(amount: float, damage_data: DamageData = null) -> void:
+	var use_character_feedback: bool = _should_apply_character_hit_feedback(damage_data)
 	# 触发受击视觉反馈（闪白、抖动、定向粒子）
-	_show_hurt_effect(damage_data)
-	if hurt_sound:
+	_show_hurt_effect(damage_data, use_character_feedback)
+	if use_character_feedback:
+		_play_character_hit_feedback(damage_data)
+	elif hurt_sound:
 		AudioEventBus.emit_request_play_sfx_sound(hurt_sound, global_position)
 	
 	# 纯击退/0 伤结算仍会走 damaged（僵直、击退、受击表现），但不弹伤害数字
@@ -207,17 +308,19 @@ func _on_damaged(amount: float, damage_data: DamageData = null) -> void:
 func _on_died(_entity: Node) -> void:
 	_on_animation_requested("die", true)
 
-func _show_hurt_effect(damage_data: DamageData = null) -> void:
+func _show_hurt_effect(damage_data: DamageData = null, suppress_flash: bool = false) -> void:
 	# 获取打击配置（如果没有则使用默认值）
 	var effect: HitEffectData = damage_data.hit_effect if damage_data and damage_data.hit_effect else null
-	var shake_val: float = effect.shake_intensity if effect else 4.0
-	var shake_dur: float = effect.shake_duration if effect else 0.12
-	var flash_dur: float = effect.hit_flash_duration if effect else 0.12
+	var reaction_tier: int = _resolve_effect_reaction_tier(effect)
+	var shake_val: float = _get_reaction_shake_intensity(reaction_tier)
+	var shake_dur: float = _get_reaction_shake_duration(reaction_tier)
+	var flash_dur: float = _get_reaction_flash_duration(reaction_tier)
 
 	# 1. Shader 闪白反馈（勿在 lambda 中捕获 sprite：对象释放后会出现 “Lambda capture was freed”）
 	var sprite: AnimatedSprite2D = get_sprite_node()
-	if sprite and sprite.material:
-		sprite.material.set_shader_parameter("is_hurt", true)
+	if not suppress_flash and sprite and sprite.material:
+		_set_hurt_shader_color(_hurt_flash_default_color)
+		_set_hurt_shader_enabled(true)
 		get_tree().create_timer(flash_dur).timeout.connect(_end_hurt_flash_shader, CONNECT_ONE_SHOT)
 
 	# 2. 快速抖动反馈 (Hit Shake)；带击退时不摇整棵 Visual，避免与位移叠加成「摇头」感（闪白/粒子仍保留）
@@ -266,12 +369,131 @@ func _show_hurt_effect(damage_data: DamageData = null) -> void:
 				else:
 					particles.emitting = true
 
+
+func _should_apply_character_hit_feedback(damage_data: DamageData) -> bool:
+	if not entity or not entity.is_in_group("character"):
+		return false
+	if character_hit_feedback_profile == null:
+		return false
+	if (
+		character_hit_feedback_profile.忽略持续伤害反馈
+		and damage_data != null
+		and damage_data.suppress_hit_particles
+	):
+		return false
+	return true
+
+
+func _play_character_hit_feedback(damage_data: DamageData) -> void:
+	if character_hit_feedback_profile == null:
+		return
+	var reaction_tier: int = _resolve_character_reaction_tier(damage_data)
+	_play_character_hit_flash_sequence(reaction_tier)
+	_play_character_hurt_sound()
+	_emit_character_screen_shake(reaction_tier)
+
+
+func _resolve_character_reaction_tier(damage_data: DamageData) -> int:
+	var effect: HitEffectData = damage_data.hit_effect if damage_data != null else null
+	return _resolve_effect_reaction_tier(effect)
+
+
+func _play_character_hit_flash_sequence(reaction_tier: int) -> void:
+	if character_hit_feedback_profile == null:
+		return
+	var flash_count: int = maxi(0, character_hit_feedback_profile.get_flash_count(reaction_tier))
+	if flash_count <= 0:
+		return
+	var sprite: AnimatedSprite2D = get_sprite_node()
+	if sprite == null or sprite.material == null:
+		return
+	if _character_hit_flash_tween != null and is_instance_valid(_character_hit_flash_tween):
+		_character_hit_flash_tween.kill()
+	_character_hit_flash_tween = create_tween()
+	_set_hurt_shader_color(character_hit_feedback_profile.闪白颜色)
+	for i in range(flash_count):
+		_character_hit_flash_tween.tween_callback(Callable(self, "_set_hurt_shader_enabled").bind(true))
+		_character_hit_flash_tween.tween_interval(character_hit_feedback_profile.闪白亮起时长秒)
+		_character_hit_flash_tween.tween_callback(Callable(self, "_set_hurt_shader_enabled").bind(false))
+		if i < flash_count - 1 and character_hit_feedback_profile.闪白熄灭间隔秒 > 0.0:
+			_character_hit_flash_tween.tween_interval(character_hit_feedback_profile.闪白熄灭间隔秒)
+	var flash_tw: Tween = _character_hit_flash_tween
+	_character_hit_flash_tween.finished.connect(_on_character_hit_flash_tween_finished.bind(flash_tw), CONNECT_ONE_SHOT)
+
+
+func _on_character_hit_flash_tween_finished(finished_tween: Tween) -> void:
+	if _character_hit_flash_tween != finished_tween:
+		return
+	_character_hit_flash_tween = null
+	_set_hurt_shader_enabled(false)
+	_set_hurt_shader_color(_hurt_flash_default_color)
+
+
+func _play_character_hurt_sound() -> void:
+	if character_hit_feedback_profile == null:
+		return
+	var now_msec: int = Time.get_ticks_msec()
+	var cooldown_msec: int = int(round(character_hit_feedback_profile.音效冷却秒 * 1000.0))
+	if cooldown_msec > 0 and has_meta("_last_character_hurt_sound_msec"):
+		var prev_msec: int = int(get_meta("_last_character_hurt_sound_msec"))
+		if now_msec - prev_msec < cooldown_msec:
+			return
+	set_meta("_last_character_hurt_sound_msec", now_msec)
+	var profile_sound: AudioConfig = character_hit_feedback_profile.受击音效
+	if profile_sound:
+		AudioEventBus.emit_request_play_sfx_sound(profile_sound, global_position)
+	elif hurt_sound:
+		AudioEventBus.emit_request_play_sfx_sound(hurt_sound, global_position)
+
+
+func _emit_character_screen_shake(reaction_tier: int) -> void:
+	if character_hit_feedback_profile == null:
+		return
+	var base_strength: float = _get_reaction_shake_intensity(reaction_tier)
+	var duration: float = _get_reaction_shake_duration(reaction_tier)
+	if base_strength <= 0.0 or duration <= 0.0:
+		return
+	var multiplier: float = character_hit_feedback_profile.get_camera_multiplier(reaction_tier)
+	var final_strength: float = base_strength * multiplier
+	if final_strength <= 0.0:
+		return
+	CombatEventBus.emit_screen_shake(final_strength, duration)
+
+
+func _resolve_effect_reaction_tier(effect: HitEffectData) -> int:
+	if effect == null:
+		return HitEffectData.ReactionTier.LIGHT
+	if effect.reaction_tier == HitEffectData.ReactionTier.AUTO:
+		if OS.is_debug_build() and not effect.has_meta("_auto_reaction_tier_warned"):
+			effect.set_meta("_auto_reaction_tier_warned", true)
+			push_warning("[EntityVisual] HitEffectData still uses AUTO reaction tier: %s" % [effect.resource_path])
+	return effect.resolve_effective_reaction_tier()
+
+
+func _get_reaction_shake_intensity(reaction_tier: int) -> float:
+	if hit_reaction_visual_profile and hit_reaction_visual_profile.has_method("get_shake_intensity"):
+		return float(hit_reaction_visual_profile.call("get_shake_intensity", reaction_tier))
+	return 4.0
+
+
+func _get_reaction_shake_duration(reaction_tier: int) -> float:
+	if hit_reaction_visual_profile and hit_reaction_visual_profile.has_method("get_shake_duration"):
+		return float(hit_reaction_visual_profile.call("get_shake_duration", reaction_tier))
+	return 0.12
+
+
+func _get_reaction_flash_duration(reaction_tier: int) -> float:
+	if hit_reaction_visual_profile and hit_reaction_visual_profile.has_method("get_flash_duration"):
+		return float(hit_reaction_visual_profile.call("get_flash_duration", reaction_tier))
+	return 0.12
+
 ## 公共视觉接口，供外部（如技能表现层）调用，避免直接耦合节点名
 func get_weapon_node() -> Node2D:
 	return get_node_or_null("Weapon") as Node2D
 
 ## 武器朝向：有攻击目标且处于 attack/chase 时朝向目标，否则保持场景中的初始角度。
 ## attack 时在触发时算一次目标朝向并缓存；chase 时每帧重算；支持动画驱动的挥砍偏移（RotationOffset）。
+## 可选：离开 attack 后短暂保持瞄准角（[member 普攻后武器瞄准保持秒]），减轻高攻速下与 chase 跟瞄切换时的抖动。
 func update_weapon_rotation() -> void:
 	var weapon_node := get_weapon_node()
 	if not weapon_node or not entity:
@@ -282,11 +504,21 @@ func update_weapon_rotation() -> void:
 	if state_machine and state_machine.current_state:
 		state_name = str(state_machine.current_state.name).to_lower()
 
+	var now_msec: int = Time.get_ticks_msec()
+
 	# 离开 attack 时清空缓存，下次攻击再算一次
 	if state_name != "attack":
 		_attack_weapon_base_angle = NAN
 
-	if target_entity and is_instance_valid(target_entity) and (state_name == "attack" or state_name == "chase"):
+	# 新一段普攻：取消「射后保持」
+	if state_name == "attack":
+		_weapon_aim_hold_until_msec = 0
+
+	var hold_active: bool = weapon_aim_hold_after_attack_sec > 0.0 and now_msec < _weapon_aim_hold_until_msec
+
+	var forward_corr: float = deg_to_rad(weapon_forward_offset_degrees)
+
+	if target_entity and is_instance_valid(target_entity) and state_name == "attack":
 		var target_pos: Vector2
 		if target_entity.has_method("get_physics_position"):
 			target_pos = target_entity.get_physics_position()
@@ -300,24 +532,40 @@ func update_weapon_rotation() -> void:
 		var global_dir := (target_pos - from_pos).normalized()
 		if global_dir.length() < 0.01:
 			weapon_node.rotation = _weapon_default_rotation + _reload_spin_extra
-			return
-
-		var base_angle: float
-		var forward_corr: float = deg_to_rad(weapon_forward_offset_degrees)
-		if state_name == "attack":
-			# 攻击时只算一次目标朝向并缓存
+		else:
 			if is_nan(_attack_weapon_base_angle):
 				_attack_weapon_base_angle = atan2(global_dir.y, global_dir.x * scale.x) - forward_corr
-			base_angle = _attack_weapon_base_angle
+			var base_angle: float = _attack_weapon_base_angle
+			var offset: float = 0.0
+			var offset_node: Node = weapon_node.get_node_or_null("RotationOffset")
+			if offset_node and "rotation_offset" in offset_node:
+				offset = offset_node.rotation_offset
+			weapon_node.rotation = base_angle + offset + _reload_spin_extra
+	elif hold_active:
+		weapon_node.rotation = _weapon_aim_hold_rotation_snapshot + _reload_spin_extra
+	elif target_entity and is_instance_valid(target_entity) and state_name == "chase":
+		var target_pos_c: Vector2
+		if target_entity.has_method("get_physics_position"):
+			target_pos_c = target_entity.get_physics_position()
 		else:
-			base_angle = atan2(global_dir.y, global_dir.x * scale.x) - forward_corr
-
-		var offset: float = 0.0
-		var offset_node: Node = weapon_node.get_node_or_null("RotationOffset")
-		if offset_node and "rotation_offset" in offset_node:
-			offset = offset_node.rotation_offset
-		weapon_node.rotation = base_angle + offset + _reload_spin_extra
+			target_pos_c = target_entity.global_position
+		var from_pos_c: Vector2
+		if entity.has_method("get_physics_position"):
+			from_pos_c = entity.get_physics_position()
+		else:
+			from_pos_c = entity.global_position
+		var global_dir_c := (target_pos_c - from_pos_c).normalized()
+		if global_dir_c.length() < 0.01:
+			weapon_node.rotation = _weapon_default_rotation + _reload_spin_extra
+		else:
+			var base_angle_c: float = atan2(global_dir_c.y, global_dir_c.x * scale.x) - forward_corr
+			var offset_c: float = 0.0
+			var offset_node_c: Node = weapon_node.get_node_or_null("RotationOffset")
+			if offset_node_c and "rotation_offset" in offset_node_c:
+				offset_c = offset_node_c.rotation_offset
+			weapon_node.rotation = base_angle_c + offset_c + _reload_spin_extra
 	else:
+		_weapon_aim_hold_until_msec = 0
 		weapon_node.rotation = _weapon_default_rotation + _reload_spin_extra
 
 
@@ -369,12 +617,28 @@ func _disconnect_visual_node_signals() -> void:
 
 
 func _end_hurt_flash_shader() -> void:
+	if _character_hit_flash_tween != null and is_instance_valid(_character_hit_flash_tween):
+		return
+	_set_hurt_shader_enabled(false)
+	_set_hurt_shader_color(_hurt_flash_default_color)
+
+
+func _set_hurt_shader_enabled(enabled: bool) -> void:
 	if not is_instance_valid(self):
 		return
 	var s: AnimatedSprite2D = get_sprite_node()
 	if s == null or not is_instance_valid(s) or s.material == null:
 		return
-	s.material.set_shader_parameter("is_hurt", false)
+	s.material.set_shader_parameter("is_hurt", enabled)
+
+
+func _set_hurt_shader_color(color: Color) -> void:
+	if not is_instance_valid(self):
+		return
+	var s: AnimatedSprite2D = get_sprite_node()
+	if s == null or not is_instance_valid(s) or s.material == null:
+		return
+	s.material.set_shader_parameter("hurt_color", color)
 
 
 func _queue_free_if_weakref_valid(wr: WeakRef) -> void:

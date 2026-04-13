@@ -83,7 +83,7 @@
 
 下列键进入 `AbilityStats.parameters`。**检视器「高级属性」**与下表「当前内容在用」一致，避免误以为全技能都要填。
 
-**伤害与范围**：常规技能伤害一律走 **`damage_strategy_json`** / `AbilityStats.damage_strategy`；**不要**用 `parameters` 填伤害数字。若缺策略，`HitboxSpawner` 仅使用场景上的 **`damage_fallback`**，**不会**再读 `parameters` 里的 `damage` / `base_damage`（已移除）。
+**伤害与范围**：常规技能伤害一律走 **`damage_strategy_json`** / `AbilityStats.damage_strategy`；**不要**用 `parameters` 填伤害数字。若缺策略，`HitboxSpawner` 会给出警告且该次命中伤害为 `0`；**不会**再读 `parameters` 里的 `damage` / `base_damage`（已移除）。
 
 | JSON 键 | 当前内容是否在用（示例） | 说明 |
 |---------|--------------------------|------|

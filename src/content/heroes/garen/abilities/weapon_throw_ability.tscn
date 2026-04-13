@@ -38,6 +38,7 @@ manifest_scene = ExtResource("6_uncve")
 [node name="HitEffectComponent" type="Node" parent="."]
 script = ExtResource("10_effect")
 hit_effect_data = ExtResource("11_heavy_hit")
+stun_duration = 1.0
 
 [node name="AbilityPlaySound" type="Node" parent="."]
 script = ExtResource("12_play_sound")

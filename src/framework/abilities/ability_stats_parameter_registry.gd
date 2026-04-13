@@ -18,6 +18,16 @@ const _PROPS: Array = [
 		"doc": "例：自爆被动 [code]20016[/code] 等级资源写入击退。一般 Hitbox 仍优先读此键（>0）。",
 	},
 	{
+		"subcat": "战斗通用",
+		"label": "僵直时长",
+		"key": &"stun_duration",
+		"type": TYPE_FLOAT,
+		"hint": PROPERTY_HINT_RANGE,
+		"hint_string": "0,10,0.01,or_greater",
+		"default": 0.0,
+		"doc": "受击僵直时长（秒）。运行时写入 DamageData.stun_duration，由结算层统一消费。",
+	},
+	{
 		"subcat": "召唤",
 		"label": "怪物编号",
 		"key": &"summon_monster_id",

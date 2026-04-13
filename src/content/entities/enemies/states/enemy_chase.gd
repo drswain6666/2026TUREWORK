@@ -126,22 +126,37 @@ func physics_update(delta: float) -> void:
 		fsm.change_state("idle")
 		return
 
-	if dist_sq <= attack_range_sq:
+	# 先算 footprint（真实命中形状），再与 ability_range 圆环组合。
+	# hitbox 权威射程是「施法者中心到形状最远点」的近似标量，用作圆环；椭圆/扇形在竖直方向可能覆盖超过该圆半径，
+	# 若仅当 dist<=attack_range 才算 footprint，会出现「目标在椭圆内、脚距却略大于圆半径」——常见于目标在怪正上/正下方时，怪不攻击。
+	var within_footprint: bool = _ability_controller.is_ability_target_within_hitbox_footprint(locked, target)
+	var in_strike_envelope: bool = dist_sq <= attack_range_sq or within_footprint
+
+	if in_strike_envelope:
 		_attack_commit_timer += delta
 		Enemy.face_toward_target(entity, target)
+		var cast_context := AbilityContext.new(entity, locked)
+		cast_context.targets = [target]
+		# 追击态的“准备起手”判定必须与真正施法前校验一致；
+		# 否则 Tank 这类 hitbox 权威近战会在“近距圆内、真实 footprint 外”反复进 attack 又立刻失败，表现为绕圈时 walk 首帧被不停重置。
+		var can_cast_current_target: bool = _ability_controller._validate_prefilled_targets_for_cast(locked, cast_context)
 
-		var within_footprint: bool = _ability_controller.is_ability_target_within_hitbox_footprint(locked, target)
 		var force_attack_commit: bool = (
 			skill_ready
 			and _attack_commit_timer >= ATTACK_COMMIT_GRACE_SECONDS
+			and can_cast_current_target
 		)
-		if within_footprint or force_attack_commit:
+		if can_cast_current_target and (within_footprint or force_attack_commit):
 			_force_direct_melee_approach = false
 			if not _ability_controller.should_defer_enemy_skill_request():
 				fsm.change_state("attack")
 				return
 		else:
-			_force_direct_melee_approach = true
+			# If target is already within circular envelope but outside directional footprint
+			# (e.g. HORIZONTAL_LR melee while target is directly above/below), keep pathfinding
+			# instead of forcing straight-line push, otherwise the enemy can pin in place.
+			var in_circle_only_window: bool = dist_sq <= attack_range_sq and not within_footprint
+			_force_direct_melee_approach = not in_circle_only_window
 	else:
 		_attack_commit_timer = 0.0
 		_force_direct_melee_approach = false

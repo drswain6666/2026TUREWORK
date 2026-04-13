@@ -15,9 +15,18 @@ extends EntityVisual
 @export var death_vfx_offset: Vector2 = Vector2.ZERO
 @export var death_sound: AudioConfig = preload("res://resources/audio/configs/enemy_death_common.tres")
 
+## 位移表现去抖：Tank 低速环绕时常出现瞬时 0 速帧或短暂 idle/chase 抖动，若立即切 idle 会反复重播 walk 首帧。
+const _LOCOMOTION_VISUAL_IDLE_SETTLE_SECONDS: float = 0.12
 ## 左右翻转滞回：贴墙滑移时 raw velocity.x 常在 0 两侧抖，直接用来翻 scale 会高频摇头
 const _FLIP_HYSTERESIS: float = 0.35
+const _LOCOMOTION_STATES: PackedStringArray = ["idle", "move", "chase", "run", "knockback"]
+const _CHASE_FAMILY_STATES: PackedStringArray = ["move", "chase", "run"]
+## [method Entity.play_anim] 非高优先级请求：位移表现由 [_handle_movement_visuals] 驱动，此处拦截以免反复 [method AnimatedSprite2D.play] 重置 walk 首帧。
+const _LOCOMOTION_ANIM_REQUEST_BLOCKLIST: PackedStringArray = [
+	"idle", "move", "chase", "run", "knockback", "walk",
+]
 var _sprite_flip_x: float = 1.0
+var _locomotion_idle_settle_elapsed: float = 0.0
 
 func _ready() -> void:
 	super._ready()
@@ -25,11 +34,30 @@ func _ready() -> void:
 		_sprite_flip_x = signf(scale.x)
 
 ## 驱动怪物基础行走/待机表现。
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not entity or entity.is_dead:
 		return
 	
-	_handle_movement_visuals()
+	_handle_movement_visuals(delta)
+
+
+## 敌人移动态（idle/chase/knockback）由 [method _handle_movement_visuals] 连续驱动，避免受击切态时重复重置 walk 首帧。
+func _on_fsm_state_changed(new_state: String, old_state: String) -> void:
+	try_arm_weapon_post_attack_hold(old_state, new_state)
+	if _is_high_priority_playing:
+		return
+	var state_key: String = new_state.to_lower()
+	if _LOCOMOTION_STATES.has(state_key):
+		return
+	_play_visual_animation(state_key)
+
+
+func _on_animation_requested(anim_name: String, is_high_priority: bool) -> void:
+	if not is_high_priority:
+		var key: String = anim_name.to_lower()
+		if _LOCOMOTION_ANIM_REQUEST_BLOCKLIST.has(key):
+			return
+	super._on_animation_requested(anim_name, is_high_priority)
 
 func _is_fsm_knockback_state() -> bool:
 	var fsm: FiniteStateMachine = entity.get_component(FiniteStateMachine) as FiniteStateMachine
@@ -38,8 +66,15 @@ func _is_fsm_knockback_state() -> bool:
 	return String(fsm.current_state.name).to_lower() == "knockback"
 
 
+func _get_fsm_state_key() -> String:
+	var fsm: FiniteStateMachine = entity.get_component(FiniteStateMachine) as FiniteStateMachine
+	if fsm == null or fsm.current_state == null:
+		return ""
+	return String(fsm.current_state.name).to_lower()
+
+
 ## 根据速度与朝向刷新动画和左右翻转。
-func _handle_movement_visuals() -> void:
+func _handle_movement_visuals(delta: float) -> void:
 	if not sprite or not sprite.sprite_frames:
 		return
 
@@ -52,12 +87,21 @@ func _handle_movement_visuals() -> void:
 	## has_cc 仅看 knockback_velocity 阈值，与 FSM「knockback」可能不同步（如撞墙当帧清空击退、_process 早于物理帧），仍会误切 walk，故 FSM 为准一并拦截。
 	if in_kb_cc or _is_fsm_knockback_state():
 		_play_visual_animation("knockback")
+		_locomotion_idle_settle_elapsed = 0.0
 		_apply_sprite_horizontal_flip(false)
 		return
 
-	if entity.velocity.length() > 0.1:
+	var state_key: String = _get_fsm_state_key()
+	var moving_for_visual: bool = entity.is_moving_for_visual() if entity.has_method("is_moving_for_visual") else entity.velocity.length() > Entity.VISUAL_MOVE_SPEED_THRESHOLD
+	var prefers_walk_now: bool = moving_for_visual or _CHASE_FAMILY_STATES.has(state_key)
+	if prefers_walk_now:
+		_locomotion_idle_settle_elapsed = 0.0
 		_play_first_available(["walk", "run", "idle"])
 	else:
+		_locomotion_idle_settle_elapsed += delta
+		if _locomotion_idle_settle_elapsed < _LOCOMOTION_VISUAL_IDLE_SETTLE_SECONDS and sprite.animation == &"walk":
+			_apply_sprite_horizontal_flip(false)
+			return
 		_play_first_available(["idle", "walk", "run"])
 
 	# 翻转：行走/待机用滞回，减轻贴墙滑移时摇头
@@ -91,11 +135,11 @@ func _play_visual_animation(anim_name: String) -> void:
 
 	var mapped_anim: String = str(state_animation_overrides.get(anim_name, ""))
 	if mapped_anim != "" and sprite.sprite_frames.has_animation(mapped_anim):
-		sprite.play(mapped_anim)
+		_play_sprite_animation_if_needed(mapped_anim)
 		_release_high_priority_if_current_anim_loops()
 		return
 	if sprite.sprite_frames.has_animation(anim_name):
-		sprite.play(anim_name)
+		_play_sprite_animation_if_needed(anim_name)
 		_release_high_priority_if_current_anim_loops()
 		return
 
@@ -135,8 +179,21 @@ func _play_first_available(candidates: Array[String]) -> void:
 		return
 	for anim: String in candidates:
 		if sprite.sprite_frames.has_animation(anim):
-			sprite.play(anim)
+			_play_sprite_animation_if_needed(anim)
 			return
+
+
+func _play_sprite_animation_if_needed(anim_name: String) -> void:
+	if not sprite or not sprite.sprite_frames:
+		return
+	if anim_name.is_empty():
+		return
+	var want: StringName = StringName(anim_name)
+	if sprite.animation == want:
+		if not sprite.is_playing():
+			sprite.play()
+		return
+	sprite.play(anim_name)
 
 
 func _on_died(entity_node: Node) -> void:

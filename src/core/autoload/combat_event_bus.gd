@@ -130,6 +130,4 @@ func emit_combat_intent(intent: CombatIntent) -> void:
 func emit_combat_intent_rejected(actor_id: int, reason: int, intent_kind: int, source: int) -> void:
 	if actor_id == 0:
 		return
-	if OS.is_debug_build():
-		print("[CombatIntentRejected] actor=", actor_id, " reason=", reason, " intent=", intent_kind, " source=", source)
 	combat_intent_rejected.emit(actor_id, reason, intent_kind, source)

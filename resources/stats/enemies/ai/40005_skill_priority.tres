@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemySkillPriorityProfile" format=3]
+[gd_resource type="Resource" script_class="EnemySkillPriorityProfile" format=3 uid="uid://17iq28botvq8"]
 
 [ext_resource type="Script" uid="uid://dr5jgxv5uit26" path="res://src/framework/entities/enemy_ai/enemy_skill_priority_profile.gd" id="1_profile"]
 [ext_resource type="Script" uid="uid://djqhf57lt8emw" path="res://src/framework/entities/enemy_ai/enemy_skill_priority_entry.gd" id="2_entry"]
@@ -7,13 +7,11 @@
 script = ExtResource("2_entry")
 skill_id = &"20002"
 priority = 100
-enabled = true
 
 [sub_resource type="Resource" id="Entry_1"]
 script = ExtResource("2_entry")
 skill_id = &"20002"
 priority = 100
-enabled = true
 
 [resource]
 script = ExtResource("1_profile")

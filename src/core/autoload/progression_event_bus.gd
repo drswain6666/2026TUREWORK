@@ -77,17 +77,6 @@ func emit_request_grant_experience(entity: Node, amount: int) -> void:
 func emit_progression_request_rejected(entity_instance_id: int, reason: int, request_kind: int, payload_key: StringName = &"") -> void:
 	if entity_instance_id == 0:
 		return
-	if OS.is_debug_build():
-		print(
-			"[ProgressionRequestRejected] actor=",
-			entity_instance_id,
-			" reason=",
-			reason,
-			" kind=",
-			request_kind,
-			" key=",
-			payload_key
-		)
 	progression_request_rejected.emit(entity_instance_id, reason, request_kind, payload_key)
 
 

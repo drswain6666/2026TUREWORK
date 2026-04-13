@@ -1,5 +1,4 @@
-## 实体受击伤害结算：僵直、击退、防御减免、护盾、扣血，并发射 [signal Entity.damaged]。
-## [br]最后攻击者记录由 [Entity.apply_damage] 在调用本类前写入。
+## Entity damage settlement: stun, knockback, mitigation, shield and hp.
 extends RefCounted
 class_name EntityDamageApplier
 
@@ -12,11 +11,11 @@ static func apply_damage(entity: Entity, damage: float, damage_data: DamageData 
 	if entity.is_dead or hp_comp == null:
 		return
 
-	# 仅当打击效果配置了 stun_duration 才僵直，避免受击默认顿一下
-	if damage_data and damage_data.hit_effect and damage_data.hit_effect.stun_duration > 0.0:
-		entity.stun_timer = maxf(entity.stun_timer, damage_data.hit_effect.stun_duration)
+	# Gameplay authority: stun only comes from DamageData.stun_duration.
+	if damage_data and damage_data.stun_duration > 0.0:
+		entity.stun_timer = maxf(entity.stun_timer, damage_data.stun_duration)
 
-	# knockback_force 来自 DamageData（由 Hitbox、AbilityApplyDamage 等写入）
+	# knockback_force comes from DamageData (Hitbox/AbilityApplyDamage etc).
 	if damage_data and damage_data.knockback_force > 0.0 and damage_data.direction.length() > 0.01:
 		var cc_comp: Node = entity.get_component(CCComponentScript) as Node
 		if cc_comp and cc_comp.has_method("apply_knockback"):

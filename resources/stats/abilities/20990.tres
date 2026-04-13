@@ -17,7 +17,10 @@ active_duration = 0.1
 recovery_duration = 0.45
 tracking_range = 900.0
 ability_range = 200.0
-parameters = {}
+parameters = {
+"summon_monster_id": 40008,
+"summon_count": 2
+}
 level_stats = {1: ExtResource("lvl_sync_1")}
 
 initial_level = 1

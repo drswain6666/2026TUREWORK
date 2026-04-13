@@ -40,7 +40,7 @@ metadata/_custom_type_script = "uid://tmeudwkrve5i"
 
 [node name="HitboxSpawner" type="Node2D" parent="." unique_id=2016892819]
 script = ExtResource("10")
-snap_hitbox_to_cardinal_facing = true
+placement_type = 1
 radius = 52.0
 metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"
 

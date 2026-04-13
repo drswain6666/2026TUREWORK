@@ -7,18 +7,27 @@ extends NavigationRegion2D
 
 
 func _ready() -> void:
-	_deferred_bake_when_ready()
+	# 等本帧 _ready 链结束再进烘焙，减少与兄弟节点入树、PhysicsServer2D 注册的竞态。
+	call_deferred(&"_deferred_bake_when_ready")
 
 
 func _deferred_bake_when_ready() -> void:
 	if not is_inside_tree():
 		call_deferred(&"_deferred_bake_when_ready")
 		return
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return
 	# 单帧 deferred 时实例可能尚未完全进入当前场景树，NavigationServer 会报
 	# “The root node needs to be inside the SceneTree”。
-	await get_tree().process_frame
-	await get_tree().physics_frame
+	await tree.process_frame
 	if not is_inside_tree():
+		return
+	tree = get_tree()
+	if tree == null:
+		return
+	await tree.physics_frame
+	if not is_inside_tree() or get_tree() == null:
 		return
 	# 与 project.godot → navigation/2d/default_cell_size 一致，避免 cell_size 1 vs 4 的栅格化告警
 	var map_cell: float = float(ProjectSettings.get_setting("navigation/2d/default_cell_size", 4.0))

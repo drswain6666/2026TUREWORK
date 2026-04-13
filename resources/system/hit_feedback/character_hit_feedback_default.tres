@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="CharacterHitFeedbackProfile" format=3 uid="uid://cxw5vl6mh6jbb"]
+
+[ext_resource type="Script" uid="uid://coohd8sfc44b4" path="res://src/framework/data_types/character_hit_feedback_profile.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")

@@ -19,3 +19,13 @@ Scenario C: FloatText Semantic Audio
 Scenario D: Combat SFX Path
 - Trigger hurt/death/projectile hit/footstep sounds.
 - Confirm SFX still plays after routing to `AudioEventBus`.
+
+Scenario E: Player Hit Feedback Path
+- Let the player receive `LIGHT`, `MEDIUM`, and `HEAVY` hits.
+- Verify `HitEffectData` inspector focuses on semantic tier (legacy shake/flash compatibility fields stay hidden).
+- Confirm white flash count changes with the hit reaction tier.
+- Confirm hurt SFX is not double-played and respects cooldown under multi-hit pressure.
+- Confirm screen shake is applied only for the player camera and fully recenters after each hit.
+- Trigger a DoT / sustained damage case with `suppress_hit_particles = true`.
+- Confirm DoT does not trigger the extra player flash/shake path when the profile ignores DoT.
+- Temporarily use an AUTO-tier `HitEffectData` in debug and confirm it still maps to a sensible player reaction.

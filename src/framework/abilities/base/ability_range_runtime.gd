@@ -202,6 +202,19 @@ static func is_ability_target_within_hitbox_footprint(
 		if target is Entity
 		else target.global_position
 	)
+	# 与 AbilityTargetSearcher._is_target_in_range（施法前校验）一致：有 hitbox 权威时用「指向目标」的朝向做 footprint，
+	# 而不是 Entity.facing_direction。否则追击帧里面向仍沿位移/旧朝向时，扇形/随朝向旋转的形状会判空，表现为贴脸/圈内仍不转攻击；
+	# 施法时 apply_facing 后反而能通过，出现「进不了 attack」或反复抖。
+	# 扇形/椭圆等具体朝向语义由 [HitboxSpawner] 的 [member HitboxSpawner.placement_type] 统一裁决（[method HitboxSpawner.is_world_point_in_melee_shape_with_facing]）。
+	if ability.stats and ability.stats.uses_hitbox_range_authority():
+		var caster_pos: Vector2 = caster_ent.get_physics_position()
+		var to_target: Vector2 = world_point - caster_pos
+		if to_target.length_squared() <= 1e-6:
+			return sp.is_world_point_in_melee_shape(caster_ent, world_point)
+		return sp.is_world_point_in_melee_shape_with_facing(
+			caster_ent, world_point, to_target.normalized()
+		)
+
 	return sp.is_world_point_in_melee_shape(caster_ent, world_point)
 
 

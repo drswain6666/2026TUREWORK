@@ -9,7 +9,7 @@ uniform float outline_width : hint_range(0.0, 10.0) = 1.0;
 uniform bool is_highlighted = false;
 
 uniform vec4 base_outline_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
-uniform float base_outline_width : hint_range(0.0, 5.0) = 0.0;
+uniform float base_outline_width : hint_range(0.0, 5.0) = 1.0;
 
 // —— 换色：同一套贴图通过色相 / 饱和度 / 叠乘色区分变种 ——
 uniform bool recolor_enabled = false;

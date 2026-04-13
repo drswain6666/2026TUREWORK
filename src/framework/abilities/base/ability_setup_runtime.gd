@@ -5,7 +5,10 @@ const GameDataScript = preload("res://src/core/runtime/game_data.gd")
 
 
 static func ready(controller: AbilityController) -> void:
-	controller.entity = NodeUtils.get_first_parent_of_type(controller, CharacterBody2D)
+	# 优先绑定逻辑实体根：父链中若存在「非 Entity 的 CharacterBody2D」夹在 Controller 与根之间，
+	# 取第一个 CharacterBody2D 会指向错误宿主（无 facing_direction / get_component 等），Hitbox 与上下文 caster 会不一致。
+	var ent: Node = NodeUtils.get_first_parent_of_type(controller, Entity)
+	controller.entity = ent if ent != null else NodeUtils.get_first_parent_of_type(controller, CharacterBody2D)
 
 	AbilityLoadoutRuntime.collect_child_abilities(controller)
 	controller._auto_fill_slots()

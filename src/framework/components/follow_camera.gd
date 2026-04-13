@@ -70,6 +70,13 @@ var _logical_position: Vector2 = Vector2.ZERO
 var _prev_follow_pos: Vector2 = Vector2.ZERO
 var _smoothed_look_ahead: Vector2 = Vector2.ZERO
 var _follow_sample_initialized: bool = false
+var _screen_shake_offset: Vector2 = Vector2.ZERO
+var _screen_shake_strength: float = 0.0
+var _screen_shake_duration: float = 0.0
+var _screen_shake_elapsed: float = 0.0
+var _screen_shake_phase: float = 0.0
+var _screen_shake_axis_scale: Vector2 = Vector2(1.0, 0.55)
+var _screen_shake_frequency_hz: float = 32.0
 
 
 func _ready() -> void:
@@ -98,6 +105,20 @@ func add_runtime_zoom_delta(delta: float) -> void:
 func reset_runtime_zoom_delta() -> void:
 	_runtime_zoom_delta = 0.0
 	_begin_zoom_transition_to(_clamp_zoom_components(_base_zoom))
+
+
+func start_screen_shake(strength: float, duration: float) -> void:
+	if strength <= 0.0 or duration <= 0.0:
+		return
+	_screen_shake_strength = maxf(_screen_shake_strength, strength)
+	_screen_shake_duration = maxf(_screen_shake_duration, duration)
+	_screen_shake_elapsed = 0.0
+	_screen_shake_phase = randf_range(0.0, TAU)
+
+
+func configure_screen_shake_pattern(axis_scale: Vector2, frequency_hz: float) -> void:
+	_screen_shake_axis_scale = axis_scale
+	_screen_shake_frequency_hz = maxf(frequency_hz, 0.0)
 
 
 func _compute_target_zoom() -> Vector2:
@@ -194,8 +215,9 @@ func _physics_process(delta: float) -> void:
 	_update_zoom_transition(delta)
 	if is_instance_valid(follow_target):
 		_update_follow(delta)
+	_update_screen_shake(delta)
 
-	global_position = _logical_position
+	global_position = _logical_position + _screen_shake_offset
 
 
 func _update_follow(delta: float) -> void:
@@ -260,3 +282,23 @@ func _apply_dead_zone(base_target: Vector2, camera_pos: Vector2) -> Vector2:
 	else:
 		out.y = camera_pos.y
 	return out
+
+
+func _update_screen_shake(delta: float) -> void:
+	if _screen_shake_duration <= 0.0 or _screen_shake_strength <= 0.0:
+		_screen_shake_offset = Vector2.ZERO
+		return
+	_screen_shake_elapsed += delta
+	var progress: float = clampf(_screen_shake_elapsed / _screen_shake_duration, 0.0, 1.0)
+	var amplitude: float = _screen_shake_strength * (1.0 - progress)
+	if amplitude <= 0.0 or progress >= 1.0:
+		_screen_shake_offset = Vector2.ZERO
+		_screen_shake_strength = 0.0
+		_screen_shake_duration = 0.0
+		_screen_shake_elapsed = 0.0
+		return
+	var t: float = _screen_shake_elapsed * _screen_shake_frequency_hz * TAU
+	_screen_shake_offset = Vector2(
+		sin(t + _screen_shake_phase),
+		cos(t * 1.37 + _screen_shake_phase * 1.19)
+	) * amplitude * _screen_shake_axis_scale

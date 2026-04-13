@@ -9,7 +9,10 @@ const ShieldComponentScript = preload("res://src/framework/components/shield_com
 const EnergyComponentScript = preload("res://src/framework/components/energy_component.gd")
 const StaminaComponentScript = preload("res://src/framework/components/stamina_component.gd")
 const AmmoReloadComponentScript = preload("res://src/framework/components/ammo_reload_component.gd")
+const CCComponentScript = preload("res://src/framework/components/cc_component.gd")
 const ReloadProgressOverlayScene: PackedScene = preload("res://src/framework/components/reload_progress_overlay.tscn")
+const DEFAULT_ENEMY_MOVER_ACCELERATION: float = 500.0
+const DEFAULT_ENEMY_MOVER_FRICTION: float = 300.0
 
 
 static func setup_components(entity: Entity) -> void:
@@ -74,6 +77,9 @@ static func setup_mover_component(entity: Entity) -> void:
 	if not comp:
 		comp = MoverComponent.new()
 		comp.name = "MoverComponent"
+		if entity.is_in_group("enemy"):
+			comp.acceleration = DEFAULT_ENEMY_MOVER_ACCELERATION
+			comp.friction = DEFAULT_ENEMY_MOVER_FRICTION
 		entity.add_child(comp)
 
 
@@ -85,6 +91,11 @@ static func setup_fsm(entity: Entity) -> void:
 
 static func setup_combat_components(entity: Entity) -> void:
 	var _comp = entity.get_component(Hurtbox)
+	var cc_comp = entity.get_component(CCComponentScript)
+	if not cc_comp:
+		cc_comp = CCComponentScript.new()
+		cc_comp.name = "CCComponent"
+		entity.add_child(cc_comp)
 
 
 static func setup_buff_component(entity: Entity) -> void:

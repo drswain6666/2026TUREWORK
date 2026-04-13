@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c0uymv8x0v5wu"]
 
 [ext_resource type="Script" uid="uid://dperfplay01" path="res://src/content/scenes/play_scene/perf_play_scene.gd" id="1_perf"]
-[ext_resource type="Script" uid="uid://j0hdd2opi1f8" path="res://src/framework/components/follow_camera.gd" id="2_iwtdr"]
+[ext_resource type="PackedScene" path="res://src/content/scenes/play_scene/play_scene_camera.tscn" id="2_play_camera"]
 [ext_resource type="PackedScene" uid="uid://dervl6rpudb5q" path="res://src/ui/battle_hud/battle_hud.tscn" id="3_battle_hud"]
 [ext_resource type="Script" uid="uid://xr56x4pcgnxs" path="res://src/content/scenes/play_scene/levels/enemy_level_manager.gd" id="4_wave_manager"]
 [ext_resource type="Resource" uid="uid://pesaqypa406m" path="res://resources/stats/levels/50001.tres" id="5_level_cfg"]
@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" uid="uid://nvj664kywky8" path="res://src/content/scenes/play_scene/map/map_perf_complex.tscn" id="7_map_perf"]
 [ext_resource type="Script" uid="uid://denemyperf01" path="res://src/content/scenes/play_scene/enemy_perf_harness.gd" id="8_harness"]
 [ext_resource type="Script" path="res://src/content/scenes/play_scene/play_scene_camera_zoom_bridge.gd" id="9_cam_zoom"]
+[ext_resource type="Script" path="res://src/content/scenes/play_scene/play_scene_camera_shake_bridge.gd" id="10_cam_shake"]
+[ext_resource type="Resource" path="res://resources/system/camera/follow_camera_shake_default.tres" id="11_cam_shake_profile"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bounds"]
 size = Vector2(1214.5, 30.970139)
@@ -16,14 +18,16 @@ size = Vector2(1214.5, 30.970139)
 [node name="PerfPlayScene" type="Node2D" unique_id=1493030298 groups=["play_scene_root"]]
 script = ExtResource("1_perf")
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=917723320]
-zoom = Vector2(3, 3)
-script = ExtResource("2_iwtdr")
+[node name="Camera2D" parent="." unique_id=917723320 instance=ExtResource("2_play_camera")]
 smooth_speed = 10.0
 use_look_ahead = false
 
 [node name="CameraZoomBridge" type="Node" parent="."]
 script = ExtResource("9_cam_zoom")
+
+[node name="CameraShakeBridge" type="Node" parent="."]
+script = ExtResource("10_cam_shake")
+camera_shake_profile = ExtResource("11_cam_shake_profile")
 
 [node name="Map" parent="." unique_id=761617882 instance=ExtResource("7_map_perf")]
 z_index = -100

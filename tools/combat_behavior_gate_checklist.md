@@ -22,3 +22,8 @@ This checklist is the behavior track of the combat dual-gate.
 ## Scenario E: Reject Reason Observable
 - Trigger a rejected intent (cooldown/invalid target/resource shortage).
 - Expect: reject reason is visible in event stream and blackboard snapshot.
+
+## Scenario F: Stun Payload Ownership
+- Configure one skill/manifest `HitEffectComponent.stun_duration = 1.0`.
+- Keep its `HitEffectData` at the same reaction tier but with no stun field.
+- Expect: target enters stun for configured duration, and changing only visual hit-effect resource does not alter stun duration.

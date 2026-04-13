@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-09T02:46:20.469645+00:00",
+  "generated_at": "2026-04-13T10:43:28.316599+00:00",
   "progression_constants": {
     "upgrade_cost_constant": 1,
     "initial_skill_points": 1,
@@ -651,8 +651,7 @@
         "scalings": [
           {
             "sub_resource_id": "DamageScaling_2",
-            "source": 1,
-            "coefficient": 1.0
+            "source": 1
           }
         ]
       },
@@ -923,9 +922,7 @@
           }
         ]
       },
-      "parameters": {
-        "knockback_force": 320.0
-      }
+      "parameters": {}
     },
     "19001": {
       "skill_id": "19001",
@@ -1013,6 +1010,49 @@
       "ability_scene_path": "res://src/framework/abilities/instances/player/reload_ability.tscn",
       "damage_strategy": {},
       "parameters": {}
+    },
+    "20017": {
+      "skill_id": "20017",
+      "initial_level": 1,
+      "max_level": 1,
+      "level_stats_paths": {
+        "1": "res://resources/stats/abilities/levels/20017_lv1.tres"
+      },
+      "skill_type": "basic_attack",
+      "skill_name": "捶地",
+      "description": "坦克怪捶地，造成伤害并击退周围目标。",
+      "is_passive": false,
+      "cooldown": 2.0,
+      "windup_duration": 0.5,
+      "active_duration": 0.1,
+      "recovery_duration": 0.1,
+      "can_move_during_recovery": true,
+      "energy_cost": 0.0,
+      "sustained_energy_drain_per_second": 0.0,
+      "sustained_energy_drain_per_basic_attack": 0.0,
+      "sustained_stamina_drain_per_second": 0.0,
+      "tracking_range": 1000.0,
+      "ability_range": 0.0,
+      "range_authority": "hitbox",
+      "icon_path": "res://assets/icon/Separated Files/64x64/fc1287.png",
+      "stats_path": "res://resources/stats/abilities/20017.tres",
+      "ability_scene_path": "res://src/content/abilities/instances/enemy/tank_monster_stash.tscn",
+      "damage_strategy": {
+        "sub_resource_id": "DamageCalculationStrategy_1",
+        "scalings": [
+          {
+            "sub_resource_id": "DamageScaling_1",
+            "coefficient": 5.0
+          },
+          {
+            "sub_resource_id": "DamageScaling_2",
+            "source": 1
+          }
+        ]
+      },
+      "parameters": {
+        "knockback_force": 100.0
+      }
     }
   },
   "bindings": [

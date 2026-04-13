@@ -51,6 +51,7 @@
 [ext_resource type="Texture2D" path="res://assets/effect/sword_slash2_0.png" id="48_kfcim"]
 [ext_resource type="Script" uid="uid://cg0stwvq7w611" path="res://src/framework/entities/weapon_rotation_offset.gd" id="49_offset"]
 [ext_resource type="Resource" path="res://resources/audio/configs/footstep_default.tres" id="50_footstep"]
+[ext_resource type="Resource" path="res://resources/system/hit_feedback/character_hit_feedback_default.tres" id="54_hit_feedback"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_roy55"]
 
@@ -297,6 +298,7 @@ script = ExtResource("25_attack")
 
 [node name="Visual" type="Node2D" parent="." unique_id=1513748087]
 script = ExtResource("2_visual")
+character_hit_feedback_profile = ExtResource("54_hit_feedback")
 
 [node name="WeaponAnimation" type="AnimationPlayer" parent="Visual" unique_id=1501607659]
 libraries/ = SubResource("AnimationLibrary_weapon")

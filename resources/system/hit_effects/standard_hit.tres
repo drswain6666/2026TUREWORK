@@ -4,5 +4,6 @@
 
 [resource]
 script = ExtResource("1_script")
+reaction_tier = 1
 shake_duration = 0.1
 hit_flash_duration = 0.1

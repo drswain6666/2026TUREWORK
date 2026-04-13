@@ -47,6 +47,7 @@
 [ext_resource type="Texture2D" uid="uid://dwmbjjik5e0af" path="res://assets/character/vayne/alchemist_11_15.png" id="45_pjq8x"]
 [ext_resource type="Texture2D" uid="uid://d1yurss74jpdb" path="res://assets/weapons/weapon_vayne.png" id="47_wye57"]
 [ext_resource type="Resource" path="res://resources/audio/configs/footstep_default.tres" id="48_footstep"]
+[ext_resource type="Resource" path="res://resources/system/hit_feedback/character_hit_feedback_default.tres" id="54_hit_feedback"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_roy55"]
 
@@ -237,6 +238,7 @@ script = ExtResource("25_attack")
 
 [node name="Visual" type="Node2D" parent="." unique_id=1194127540]
 script = ExtResource("2_visual")
+character_hit_feedback_profile = ExtResource("54_hit_feedback")
 
 [node name="WeaponAnimation" type="AnimationPlayer" parent="Visual" unique_id=1773875261]
 libraries/ = SubResource("AnimationLibrary_weapon")

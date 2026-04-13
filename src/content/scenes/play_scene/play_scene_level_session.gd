@@ -173,10 +173,11 @@ static func _apply_play_scene_map_bounds(scene: Node, level_cfg: LevelConfig, ma
 		cs.position = spec["pos"] as Vector2
 		cs.rotation = 0.0
 		cs.scale = Vector2.ONE
-		var rs: RectangleShape2D = cs.shape as RectangleShape2D
-		if rs == null:
-			rs = RectangleShape2D.new()
-			cs.shape = rs
+		# Do not reuse the scene-authored SubResource rectangle among multiple walls.
+		# Each wall must own an independent shape instance, otherwise later size writes
+		# will overwrite earlier walls and create a stray "middle" wall.
+		var rs: RectangleShape2D = RectangleShape2D.new()
+		cs.shape = rs
 		rs.size = spec["size"] as Vector2
 
 

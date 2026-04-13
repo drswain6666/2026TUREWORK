@@ -72,7 +72,7 @@ var _inspector_growth_mode: bool = false
 ## 伤害计算策略
 ## [br]定义技能造成伤害的计算方式（基础伤害、攻击力加成、目标已损失生命值等）。
 ## [br]当前约定：技能/子弹默认 [code]BASE_DAMAGE[/code]（固定值）+ [code]ATTACK_POWER × 1.0[/code]，见 [method DamageCalculationStrategy.create_physical_flat_plus_full_ad]。
-## [br]如果为空，[HitboxSpawner] 使用其 [member HitboxSpawner.damage_fallback]；不在 [member parameters] 中读伤害。
+## [br]如果为空，相关 [HitboxSpawner] 命中伤害将为 0 并给出警告；不在 [member parameters] 中读伤害。
 @export var damage_strategy: DamageCalculationStrategy
 ## 组件用键值字典（英文字符串键）。检视器「高级属性」仅列出**当前项目技能数据里确有在用**的键（见注册表）；其余键仍可手写进字典或由导表写入。
 ## [br]注册表：[AbilityStatsParameterRegistry]（[code]ability_stats_parameter_registry.gd[/code]）。

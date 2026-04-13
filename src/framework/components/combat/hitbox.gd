@@ -18,6 +18,7 @@ var damage_strategy: DamageCalculationStrategy = null
 
 ## 击退力度
 @export var knockback_force: float = 0.0
+@export var stun_duration: float = 0.0
 
 ## 打击表现资源（震动、闪白、粒子等）。留空时使用系统默认 [code]standard_hit.tres[/code]
 @export var hit_effect_data: HitEffectData
@@ -111,15 +112,20 @@ func _deliver_hit_to_hurtbox(hurtbox: Hurtbox) -> void:
 	var hurt_id: int = hurtbox.get_instance_id()
 	if _struck_hurtbox_ids.has(hurt_id):
 		return
+	# 立即占位：伤害计算/暴击/子系统信号可能重入同一帧再次投递 [method _on_area_entered]，晚写会导致同受击盒出伤两次。
+	_struck_hurtbox_ids[hurt_id] = true
 
 	# 打击效果：Hitbox 配置 > 同级 HitEffectComponent > 系统默认（standard_hit）
+	var effect_comp = get_node_or_null("../HitEffectComponent")
 	var effect_data = hit_effect_data
-	if not effect_data:
-		var effect_comp = get_node_or_null("../HitEffectComponent")
-		if effect_comp and "hit_effect_data" in effect_comp:
-			effect_data = effect_comp.hit_effect_data
+	if not effect_data and effect_comp and "hit_effect_data" in effect_comp:
+		effect_data = effect_comp.hit_effect_data
 	if not effect_data and not suppress_default_hit_effect:
 		effect_data = _get_default_hit_effect()
+	var resolved_stun_duration: float = stun_duration
+	if resolved_stun_duration <= 0.0 and effect_comp and "stun_duration" in effect_comp:
+		resolved_stun_duration = float(effect_comp.stun_duration)
+	resolved_stun_duration = maxf(0.0, resolved_stun_duration)
 
 	# 2. 查找施法者实体（用于伤害计算和 source_node）
 	var caster: Entity = logical_damage_caster
@@ -188,6 +194,7 @@ func _deliver_hit_to_hurtbox(hurtbox: Hurtbox) -> void:
 	else:
 		damage_data.source_node = owner
 	damage_data.knockback_force = knockback_force
+	damage_data.stun_duration = resolved_stun_duration
 	damage_data.hit_effect = effect_data # 注入打击反馈数据
 	if not damage_source_skill_id.is_empty():
 		damage_data.source_skill_id = damage_source_skill_id
@@ -219,8 +226,6 @@ func _deliver_hit_to_hurtbox(hurtbox: Hurtbox) -> void:
 	else:
 		# 圆心 AOE 与受击点重合时 normalized(0) 会使 [member DamageData.direction] 长度过短，[EntityDamageApplier] 会跳过整段击退。
 		damage_data.direction = Vector2.RIGHT
-
-	_struck_hurtbox_ids[hurt_id] = true
 
 	# 5. "握手"：把数据交给受击盒
 	hurtbox.handle_hit(damage_data)

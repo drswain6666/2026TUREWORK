@@ -6,11 +6,22 @@ extends Node2D
 ## 负责在运行时动态生成 Hitbox 和 CollisionPolygon2D。
 ## 支持在编辑器中预览形状，并由 AbilityManifest 从数据配置中驱动。
 ## 挂在 [Ability] 下且由 [member Ability.hitbox_toggle] 自动管理时：若技能子节点含 [AbilityPassiveDeathExplosion]，会自动走「瞬时扫重叠 + 施法者世界中心挂关卡层」自爆路径；手雷/溅射等 Manifest 仍可对 [method spawn_hitbox] 显式传入 [code]pulse_overlap_only[/code]。
+## [br][b]生命周期：[/b][code]hitbox_toggle == false[/code] 时会 [method Node.queue_free] 当次活动盒并清空 [member active_hitbox]，避免 Area2D 常驻场景占内存、或与下一判定窗的 dedupe/重叠语义纠缠（仅关 [member Area2D.monitoring] 时节点仍在树内）。
 
 enum ShapeType {
 	SECTOR,    ## 扇形
 	CIRCLE,    ## 圆形
-	RECTANGLE  ## 矩形
+	RECTANGLE, ## 矩形
+	ELLIPSE    ## 椭圆（半轴见 [member ellipse_size]）
+}
+
+## 放置/朝向语义：单一入口，避免仅靠 [member snap_hitbox_to_cardinal_facing] 与父节点类型推断。
+enum SpawnerPlacementType {
+	FULL_FACING,          ## 使用 [param facing_dir] 的连续角（或施法者朝向）
+	CARDINAL_SNAP,        ## 吸附到主坐标轴四向（原 snap 语义）
+	HORIZONTAL_LR,        ## 横版近战：仅左右（扇形/矩形前向沿 ±X）
+	FIXED_LOCAL,          ## 不随施法者朝向旋转，仅用 [member rotation_offset_deg]（自爆圆心、固定地效等）
+	FOLLOW_HOST_TRANSFORM ## 宿主（通常为 Manifest）局部变换权威；Hitbox 本地旋转为 0，不叠施法者朝向
 }
 
 enum TargetMode {
@@ -32,7 +43,9 @@ enum TargetMode {
 		shape_type = value
 		queue_redraw()
 
-## 整体坐标偏移
+## 形状在 **Hitbox 本地空间** 内的平移（扇形圆心、椭圆中心等）；顶点生成见 [_generate_points]。
+## [br]运行时挂到施法者时，Hitbox 节点原点取 [method _hitbox_node_position_in_caster_space]（经 [method _global_origin_composed_through_node2d_chain] 得到 Spawner 世界原点，再映射到施法者局部），**不会**再与 [member center_offset] 相加，避免与多边形顶点重复偏移。
+## [br][b]尺寸与编辑器：[/b]编辑器 [_draw_shape_preview] 会应用本节点 [member Node2D.scale]；挂到施法者时通过 [method _shape_scale_ratio_relative_to] 写入 [Hitbox] 的 scale，使碰撞与预览一致。单独打开技能子场景时看不到角色根 [Entity] 的 scale，运行中世界尺寸仍会再乘实体缩放，属预期。
 @export var center_offset: Vector2 = Vector2.ZERO:
 	set(value):
 		center_offset = value
@@ -44,9 +57,17 @@ enum TargetMode {
 		rotation_offset_deg = value
 		queue_redraw()
 
+@export_group("放置")
+## 与索敌 footprint、[method spawn_hitbox] 挂到施法者时的旋转一致；见 [enum SpawnerPlacementType]。
+@export var placement_type: SpawnerPlacementType = SpawnerPlacementType.FULL_FACING:
+	set(value):
+		placement_type = value
+		queue_redraw()
+
 ## 为 true 时，判定盒朝向取 [member Entity.facing_direction] 的**主坐标轴**四向（左/右/上/下），
 ## 避免纯竖直相对时旧逻辑把 |x|≈0 误判为朝右导致扇形永远罩不到正上/正下的目标（贴脸仍不进 footprint）。
 ## 依赖鼠标连续角瞄准的技能请保持 false。
+## [br][b]兼容：[/b]若 [member placement_type] 为 [enum SpawnerPlacementType.FULL_FACING] 且本项为 true，运行时等效 [enum SpawnerPlacementType.CARDINAL_SNAP]。新资源请直接写 [member placement_type]。
 @export var snap_hitbox_to_cardinal_facing: bool = false:
 	set(value):
 		snap_hitbox_to_cardinal_facing = value
@@ -82,9 +103,15 @@ const DEFAULT_HIT_EFFECT_PATH := "res://resources/system/hit_effects/standard_hi
 		rect_size = value
 		queue_redraw()
 
+## 椭圆外接矩形尺寸（全宽、全高）；仅 [enum ShapeType.ELLIPSE] 使用。
+@export var ellipse_size: Vector2 = Vector2(100, 50):
+	set(value):
+		ellipse_size = value
+		queue_redraw()
+
 @export_group("调试")
-## 为真时仅在 [method spawn_hitbox]（及 Ability 自动模式下每次开启判定盒）时，给对应 [Hitbox] 挂上轮廓线；**不会**在进场景后一直画在 Spawner 上。
-## 若编辑器中已开启「调试 → 可见碰撞形状 / Visible Collision Shapes」，[member SceneTree.debug_collisions_hint] 会为碰撞体再画一层，与本线叠成「双圈」，此时将自动跳过本线，仅保留引擎绘制。
+## 为真时仅在 [method spawn_hitbox]（及 Ability 自动开盒）后，给对应 [Hitbox] 挂运行时可见轮廓线；**仅影响游戏运行**，与编辑器画布预览无关。
+## 若已开启「调试 → 可见碰撞形状」，引擎会为碰撞体再画一层，与本线叠成双圈时将自动跳过本线。
 @export var debug_preview_hitbox_in_game: bool = false:
 	set(value):
 		debug_preview_hitbox_in_game = value
@@ -99,10 +126,12 @@ func copy_shape_settings_from(other: HitboxSpawner) -> void:
 	shape_type = other.shape_type
 	center_offset = other.center_offset
 	rotation_offset_deg = other.rotation_offset_deg
+	placement_type = other.placement_type
 	snap_hitbox_to_cardinal_facing = other.snap_hitbox_to_cardinal_facing
 	radius = other.radius
 	sector_angle = other.sector_angle
 	rect_size = other.rect_size
+	ellipse_size = other.ellipse_size
 	damage_fallback = other.damage_fallback
 	knockback_fallback = other.knockback_fallback
 	queue_redraw()
@@ -115,6 +144,8 @@ func get_authoritative_reach_pixels() -> float:
 			return center_offset.length() + radius
 		ShapeType.RECTANGLE:
 			return center_offset.length() + Vector2(rect_size.x * 0.5, rect_size.y * 0.5).length()
+		ShapeType.ELLIPSE:
+			return center_offset.length() + maxf(ellipse_size.x, ellipse_size.y) * 0.5
 	return 0.0
 
 
@@ -128,7 +159,9 @@ func get_authoritative_reach_world_pixels(caster: Node2D) -> float:
 	var factor: float = maxf(absf(sc.x), absf(sc.y))
 	if factor < 1e-4:
 		return base
-	return base * factor
+	var rel_shape: Vector2 = _shape_scale_ratio_relative_to(caster)
+	var shape_factor: float = maxf(absf(rel_shape.x), absf(rel_shape.y))
+	return base * factor * shape_factor
 
 
 ## 判断世界坐标是否落在与 [method spawn_hitbox]（施法者子挂点路径）一致的几何 footprint 内。
@@ -140,9 +173,13 @@ func is_world_point_in_melee_shape_with_facing(
 		return false
 	if get_parent() is Node2D:
 		return true
-	var hit_pos: Vector2 = center_offset + position
-	var hit_rot: float = _forward_angle_from_facing_dir(facing_dir)
-	var to_world: Transform2D = caster.global_transform * Transform2D(hit_rot, hit_pos)
+	var hit_pos: Vector2 = _hitbox_node_position_in_caster_space(caster)
+	var hit_rot: float = _resolve_forward_angle_rad_from_facing_dir(facing_dir, caster)
+	var sc: Vector2 = _shape_scale_ratio_relative_to(caster)
+	var c: float = cos(hit_rot)
+	var s: float = sin(hit_rot)
+	var shape_xf := Transform2D(Vector2(c, s) * sc.x, Vector2(-s, c) * sc.y, hit_pos)
+	var to_world: Transform2D = caster.global_transform * shape_xf
 	var local_pt: Vector2 = to_world.affine_inverse() * world_point
 	return _is_point_in_shape_local(local_pt)
 
@@ -151,7 +188,7 @@ func is_world_point_in_melee_shape_with_facing(
 func is_world_point_in_melee_shape(caster: Entity, world_point: Vector2) -> bool:
 	if caster == null:
 		return false
-	return is_world_point_in_melee_shape_with_facing(caster, world_point, caster.facing_direction)
+	return is_world_point_in_melee_shape_with_facing(caster, world_point, _resolve_caster_facing_direction(caster))
 
 
 ## 与 [_generate_points] 同一本地空间下的形状包含判定（不含施法者全局变换，调用方已变到 Hitbox 本地）。
@@ -175,6 +212,15 @@ func _is_point_in_shape_local(local_pt: Vector2) -> bool:
 			var half_h: float = rect_size.y * 0.5
 			var q: Vector2 = (local_pt - center_offset).rotated(-rot_rad)
 			return absf(q.x) <= half_w + 1e-4 and absf(q.y) <= half_h + 1e-4
+		ShapeType.ELLIPSE:
+			var a: float = ellipse_size.x * 0.5
+			var b: float = ellipse_size.y * 0.5
+			if a <= 1e-6 or b <= 1e-6:
+				return false
+			var rel_el: Vector2 = (local_pt - center_offset).rotated(-rot_rad)
+			var nx: float = rel_el.x / a
+			var ny: float = rel_el.y / b
+			return nx * nx + ny * ny <= 1.0 + 1e-4
 	return true
 
 
@@ -258,6 +304,7 @@ func _process(_delta: float) -> void:
 	if active_hitbox and is_instance_valid(active_hitbox) and _is_hitbox_world_pose_from_caster():
 		var ent := _get_caster_entity()
 		if ent:
+			_ensure_active_hitbox_under_caster(ent)
 			_sync_active_hitbox_transform(ent)
 
 func _on_ability_hitbox_toggle(state: bool) -> void:
@@ -293,6 +340,8 @@ func _on_ability_hitbox_toggle(state: bool) -> void:
 				active_hitbox.reset_strike_window()
 			_strike_window_needs_reset = false
 		else:
+			if ent:
+				_ensure_active_hitbox_under_caster(ent)
 			_refresh_hitbox_data(active_hitbox)
 			if ent:
 				_sync_active_hitbox_transform(ent)
@@ -309,16 +358,13 @@ func _on_ability_hitbox_toggle(state: bool) -> void:
 		_update_process_for_active_hitbox_sync()
 	else:
 		_strike_window_needs_reset = true
-		if active_hitbox:
-			active_hitbox.set_deferred("monitoring", false)
-			active_hitbox.set_deferred("monitorable", false)
-			var ab_off: Ability = (get_parent() as Ability) if get_parent() is Ability else null
-			if _ability_has_passive_death_explosion(ab_off):
-				var hb: Hitbox = active_hitbox
-				active_hitbox = null
-				_world_detached_active_hitbox = false
-				if is_instance_valid(hb):
-					hb.queue_free()
+		if active_hitbox != null and is_instance_valid(active_hitbox):
+			var hb: Hitbox = active_hitbox
+			active_hitbox = null
+			_world_detached_active_hitbox = false
+			if spawned_hitbox == hb:
+				spawned_hitbox = null
+			hb.queue_free()
 		_update_process_for_active_hitbox_sync()
 
 
@@ -336,56 +382,145 @@ func _is_hitbox_world_pose_from_caster() -> bool:
 	return ent != null and not (get_parent() is Node2D)
 
 
+## 父链若夹有纯 [Node]（如 Ability / AbilityController），[member Node2D.global_position] 可能未叠实体位移（常见为 (0,0)）。
+## 仅对祖先与自身的 [Node2D] 自根向叶累乘 [member Node2D.transform]，得到与场景一致的 Spawner 原点世界坐标。
+func _global_origin_composed_through_node2d_chain() -> Vector2:
+	var chain: Array[Node2D] = []
+	var n: Node = self
+	while n != null:
+		if n is Node2D:
+			chain.append(n as Node2D)
+		n = n.get_parent()
+	var xf: Transform2D = Transform2D.IDENTITY
+	for i: int in range(chain.size() - 1, -1, -1):
+		xf = xf * chain[i].transform
+	return xf.origin
+
+
+## 施法者局部空间中 Hitbox 节点原点：与编辑器里本 Spawner 节点在世界中的原点一致（经 [method Node2D.to_local]）。
+## 形状几何中心 = 该原点 + Hitbox 旋转后的 [member center_offset]（含于碰撞多边形顶点）。
+func _hitbox_node_position_in_caster_space(caster: Entity) -> Vector2:
+	if caster == null or not is_inside_tree():
+		return center_offset + position
+	return caster.to_local(_global_origin_composed_through_node2d_chain())
+
+
+## Spawner 全局缩放相对 [param anchor]（即将作为 [Hitbox] 父节点的 [Node2D]）全局缩放的分量商。
+## 使 [member radius] / [member rect_size] 等「画布上看到的尺寸」在挂到 anchor 下时与编辑器 [_draw_shape_preview] 一致（原先只同步 position/rotation 时，改 Spawner [member Node2D.scale] 会导致游戏里碰撞偏小或偏大）。
+func _shape_scale_ratio_relative_to(anchor: Node2D) -> Vector2:
+	if anchor == null or not is_instance_valid(anchor):
+		return Vector2.ONE
+	var sg: Vector2 = global_transform.get_scale()
+	var ag: Vector2 = anchor.global_transform.get_scale()
+	var rx: float = sg.x / ag.x if absf(ag.x) > 1e-6 else 1.0
+	var ry: float = sg.y / ag.y if absf(ag.y) > 1e-6 else 1.0
+	return Vector2(rx, ry)
+
+
 ## Hitbox 挂在施法者 [Entity] 上时，同步本地 position / rotation（与 [method spawn_hitbox] 规则一致）。
 func _sync_active_hitbox_transform(caster: Entity) -> void:
 	if not active_hitbox or not is_instance_valid(active_hitbox) or not caster:
 		return
-	active_hitbox.position = center_offset + position
+	active_hitbox.position = _hitbox_node_position_in_caster_space(caster)
 	active_hitbox.rotation = _resolve_hitbox_forward_angle_rad(caster)
+	active_hitbox.scale = _shape_scale_ratio_relative_to(caster)
 
 
-func _forward_angle_from_facing_dir(facing_dir: Vector2) -> float:
-	if facing_dir.length() <= 0.01:
-		return deg_to_rad(rotation_offset_deg)
-	var base_angle: float
+func _effective_placement() -> SpawnerPlacementType:
+	if placement_type != SpawnerPlacementType.FULL_FACING:
+		return placement_type
 	if snap_hitbox_to_cardinal_facing:
-		var ax: float = absf(facing_dir.x)
-		var ay: float = absf(facing_dir.y)
-		var card: Vector2
-		if ax > ay:
-			var sx := signf(facing_dir.x)
-			card = Vector2.RIGHT if absf(sx) < 0.0001 else Vector2(sx, 0.0)
-		else:
-			var sy := signf(facing_dir.y)
-			card = Vector2.DOWN if absf(sy) < 0.0001 else Vector2(0.0, sy)
-		base_angle = card.angle()
-	else:
-		base_angle = facing_dir.angle()
-	return base_angle + deg_to_rad(rotation_offset_deg)
+		return SpawnerPlacementType.CARDINAL_SNAP
+	return SpawnerPlacementType.FULL_FACING
+
+
+## 施法者前向：优先 [code]facing_direction[/code]（[Entity] 及兼容带该字段的宿主）；否则用 [CharacterBody2D] 速度；再否则 +X。
+func _resolve_caster_facing_direction(caster: Node) -> Vector2:
+	if caster == null or not is_instance_valid(caster):
+		return Vector2.RIGHT
+	if "facing_direction" in caster:
+		var fd: Vector2 = caster.facing_direction
+		if fd.length() > 0.01:
+			return fd
+	if caster is CharacterBody2D:
+		var vel: Vector2 = (caster as CharacterBody2D).velocity
+		if vel.length() > 1.0:
+			return vel.normalized()
+	return Vector2.RIGHT
+
+
+## 与 [method spawn_hitbox] 挂到施法者、footprint、[method _sync_active_hitbox_transform] 共用。
+func _resolve_forward_angle_rad_from_facing_dir(facing_dir: Vector2, caster: Entity) -> float:
+	var rot_off: float = deg_to_rad(rotation_offset_deg)
+	var eff: SpawnerPlacementType = _effective_placement()
+	match eff:
+		SpawnerPlacementType.FIXED_LOCAL, SpawnerPlacementType.FOLLOW_HOST_TRANSFORM:
+			return rot_off
+		SpawnerPlacementType.HORIZONTAL_LR:
+			var fd: Vector2 = facing_dir
+			if fd.length() <= 0.01:
+				fd = _resolve_caster_facing_direction(caster) if caster else Vector2.RIGHT
+			var sx: float = signf(fd.x)
+			if absf(fd.x) < 1e-3:
+				sx = signf(_resolve_caster_facing_direction(caster).x) if caster else 1.0
+			if absf(sx) < 1e-4:
+				sx = 1.0
+			return (PI if sx < 0.0 else 0.0) + rot_off
+		SpawnerPlacementType.CARDINAL_SNAP:
+			var fd_card: Vector2 = facing_dir
+			if fd_card.length() <= 0.01:
+				fd_card = _resolve_caster_facing_direction(caster) if caster else Vector2.RIGHT
+			var ax: float = absf(fd_card.x)
+			var ay: float = absf(fd_card.y)
+			var card: Vector2
+			if ax > ay:
+				var sx_c := signf(fd_card.x)
+				card = Vector2.RIGHT if absf(sx_c) < 0.0001 else Vector2(sx_c, 0.0)
+			else:
+				var sy_c := signf(fd_card.y)
+				card = Vector2.DOWN if absf(sy_c) < 0.0001 else Vector2(0.0, sy_c)
+			return card.angle() + rot_off
+		_:
+			if facing_dir.length() <= 0.01:
+				return rot_off
+			return facing_dir.angle() + rot_off
 
 
 func _resolve_hitbox_forward_angle_rad(caster: Entity) -> float:
 	if not caster:
 		return deg_to_rad(rotation_offset_deg)
-	return _forward_angle_from_facing_dir(caster.facing_direction)
+	return _resolve_forward_angle_rad_from_facing_dir(_resolve_caster_facing_direction(caster), caster)
 
 
-## 内部方法：递归向上寻找负责施法的实体
+## 内部方法：解析施法者实体。
+## [br][b]AbilityController 子树（怪/英雄普攻等）[/b]必须以 [member AbilityController.entity] 为准：它是当前技能槽的宿主，不受父链上残留的 [AbilityManifest] / 旧 [member AbilityContext.caster]（例如玩家弹道根仍挂在关卡下）影响；否则会出现 Hitbox 挂在玩家身上、AI 以为「得走到那只盒子里才算进范围」而只追不打。
+## [br][b]Manifest 子树（弹道等）[/b]祖先链里通常没有 Controller，再退回 [AbilityManifest.context]；最后退回首个 [Entity] 祖先。
 func _get_caster_entity() -> Entity:
-	# 优先从 AbilityManifest.context 获取施法者（最可靠）
-	var manifest: AbilityManifest = null
-	var p = get_parent()
-	while p and not (p is AbilityManifest):
-		p = p.get_parent()
-	manifest = p as AbilityManifest
-	
-	if manifest and manifest.context:
-		var caster = manifest.context.caster
-		if is_instance_valid(caster) and caster is Entity:
-			return caster as Entity
-	
-	# Fallback: 向上查找 Entity（兼容直接挂载在 Ability 下的情况）
-	return NodeUtils.get_first_parent_of_type(self, Entity)
+	var ac: AbilityController = NodeUtils.get_first_parent_of_type(self, AbilityController) as AbilityController
+	if ac != null and ac.entity != null and is_instance_valid(ac.entity) and ac.entity is Entity:
+		return ac.entity as Entity
+
+	var manifest_for_caster: AbilityManifest = null
+	var n: Node = get_parent()
+	while n != null:
+		if n is AbilityManifest and manifest_for_caster == null:
+			manifest_for_caster = n as AbilityManifest
+		n = n.get_parent()
+	if manifest_for_caster != null and manifest_for_caster.context != null:
+		var c_from_m: Variant = manifest_for_caster.context.caster
+		if is_instance_valid(c_from_m) and c_from_m is Entity:
+			return c_from_m as Entity
+	return NodeUtils.get_first_parent_of_type(self, Entity) as Entity
+
+
+## 自动管理模式下，保证活动 Hitbox 的父节点就是当前施法者（修复历史帧误挂到其它实体后的复用路径）。
+func _ensure_active_hitbox_under_caster(caster: Entity) -> void:
+	if active_hitbox == null or not is_instance_valid(active_hitbox) or caster == null:
+		return
+	if active_hitbox.get_parent() == caster:
+		return
+	caster.add_child(active_hitbox)
+	_sync_active_hitbox_transform(caster)
 
 
 ## 击退：优先 [AbilityStats.parameters.knockback_force]（>0），否则 [member knockback_fallback]
@@ -405,6 +540,10 @@ func _deferred_add_hitbox_to_parent(hitbox: Hitbox, parent_node: Node, local_pos
 	hitbox.position = local_position
 	hitbox.rotation = local_rotation
 	parent_node.add_child(hitbox)
+	if parent_node is Node2D:
+		hitbox.scale = _shape_scale_ratio_relative_to(parent_node as Node2D)
+	else:
+		hitbox.scale = Vector2.ONE
 	# 必须在入树后同步开启；对孤儿 Area2D 的 set_deferred(monitoring) 与 add_child 的 deferred 顺序不可靠，会导致 monitoring 一直为 false（无命中、技能轴异常）。
 	hitbox.monitorable = false
 	hitbox.monitoring = true
@@ -578,7 +717,7 @@ func spawn_hitbox(
 				lr_world
 			)
 	elif caster_entity and not (get_parent() is Node2D):
-		local_pos = center_offset + position
+		local_pos = _hitbox_node_position_in_caster_space(caster_entity)
 		local_rot = _resolve_hitbox_forward_angle_rad(caster_entity)
 		call_deferred("_deferred_add_hitbox_to_parent", hitbox, caster_entity, local_pos, local_rot)
 	else:
@@ -660,6 +799,7 @@ func _deferred_add_pulse_hitbox_in_world(
 		return
 	world_parent.add_child(hitbox)
 	hitbox.rotation = lr
+	hitbox.scale = _shape_scale_ratio_relative_to(world_parent)
 	var off: Vector2 = center_offset.rotated(lr)
 	hitbox.global_position = world_center - off
 	hitbox.monitorable = false
@@ -672,12 +812,69 @@ func _draw() -> void:
 
 
 func _draw_shape_preview() -> void:
-	var points := _generate_points()
+	var points: PackedVector2Array = _generate_points()
+	var marker_point: Vector2 = center_offset
+	var projected := _project_editor_preview_points_to_runtime(points)
+	if projected.size() == points.size() and projected.size() > 0:
+		points = projected
+		marker_point = _project_editor_preview_point_to_runtime(center_offset)
 	if points.size() > 2:
 		draw_colored_polygon(points, Color(0, 1, 1, 0.3))
 		points.append(points[0])
 		draw_polyline(points, Color(0, 1, 1, 0.8), 2.0)
-	draw_circle(center_offset, 3, Color.YELLOW)
+	draw_circle(marker_point, 3, Color.YELLOW)
+
+
+func _project_editor_preview_points_to_runtime(points: PackedVector2Array) -> PackedVector2Array:
+	var caster: Entity = _resolve_editor_preview_caster_for_runtime_projection()
+	if caster == null:
+		return PackedVector2Array()
+	var xf: Transform2D = _editor_runtime_projection_xform(caster)
+	var out := PackedVector2Array()
+	out.resize(points.size())
+	for i: int in range(points.size()):
+		out[i] = xf * points[i]
+	return out
+
+
+func _project_editor_preview_point_to_runtime(point: Vector2) -> Vector2:
+	var caster: Entity = _resolve_editor_preview_caster_for_runtime_projection()
+	if caster == null:
+		return point
+	var xf: Transform2D = _editor_runtime_projection_xform(caster)
+	return xf * point
+
+
+## 返回命中盒局部坐标 -> 当前 Spawner 画布局部坐标 的投影变换。
+func _editor_runtime_projection_xform(caster: Entity) -> Transform2D:
+	var hit_pos: Vector2 = _hitbox_node_position_in_caster_space(caster)
+	var hit_rot: float = _resolve_hitbox_forward_angle_rad(caster)
+	var sc: Vector2 = _shape_scale_ratio_relative_to(caster)
+	var c: float = cos(hit_rot)
+	var s: float = sin(hit_rot)
+	var hitbox_local_to_world := caster.global_transform * Transform2D(
+		Vector2(c, s) * sc.x,
+		Vector2(-s, c) * sc.y,
+		hit_pos
+	)
+	return global_transform.affine_inverse() * hitbox_local_to_world
+
+
+## 编辑器内查找可用于运行时投影的施法者实体（与 spawn_hitbox 挂到 Entity 语义对齐）。
+func _resolve_editor_preview_caster_for_runtime_projection() -> Entity:
+	if not Engine.is_editor_hint():
+		return null
+	# 运行时若直接挂到 Spawner（Manifest/Projectile 等 Node2D 父链），现有本地预览即等价。
+	if get_parent() is Node2D:
+		return null
+	if absf(global_transform.determinant()) <= 1e-6:
+		return null
+	var n: Node = self
+	while n != null:
+		if n is Entity:
+			return n as Entity
+		n = n.get_parent()
+	return null
 
 ## 生成多边形顶点数据
 func _generate_points() -> PackedVector2Array:
@@ -692,8 +889,22 @@ func _generate_points() -> PackedVector2Array:
 			points = _get_sector_points(radius, 360, center_offset, rot_rad)
 		ShapeType.RECTANGLE:
 			points = _get_rect_points(rect_size, center_offset, rot_rad)
-			
+		ShapeType.ELLIPSE:
+			points = _get_ellipse_points(ellipse_size, center_offset, rot_rad)
+
 	return points
+
+
+func _get_ellipse_points(size: Vector2, offset: Vector2, global_rot: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var a: float = size.x * 0.5
+	var b: float = size.y * 0.5
+	var segs: int = 32
+	for i in range(segs + 1):
+		var t: float = float(i) / float(segs) * TAU
+		var p_local: Vector2 = Vector2(cos(t) * a, sin(t) * b)
+		pts.append(p_local.rotated(global_rot) + offset)
+	return pts
 
 func _get_sector_points(r: float, angle_deg: float, offset: Vector2, global_rot: float) -> PackedVector2Array:
 	var pts = PackedVector2Array()

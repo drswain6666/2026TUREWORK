@@ -32,6 +32,21 @@ function Assert-NotContains {
 	Write-Output "[PASS] $Message"
 }
 
+function Assert-NoPatternInFiles {
+	param(
+		[string]$SearchRoot,
+		[string[]]$Include,
+		[string[]]$Patterns,
+		[string]$Message
+	)
+	$hits = Get-ChildItem -Path $SearchRoot -Recurse -File -Include $Include | Select-String -Pattern $Patterns -SimpleMatch
+	if ($hits) {
+		$details = $hits | ForEach-Object { "$($_.Path):$($_.LineNumber): $($_.Line.Trim())" }
+		throw "[FAIL] $Message`n$($details -join "`n")"
+	}
+	Write-Output "[PASS] $Message"
+}
+
 function Assert-ContainsOrMissingPass {
 	param(
 		[string]$Path,
@@ -160,11 +175,18 @@ $ac = Join-Path $ProjectPath "src/framework/abilities/base/ability_controller.gd
 $castRuntime = Join-Path $ProjectPath "src/framework/abilities/base/ability_cast_runtime.gd"
 $executor = Join-Path $ProjectPath "src/core/combat/combat_command_executor.gd"
 $entity = Join-Path $ProjectPath "src/framework/entities/entity.gd"
+$entityDamageApplier = Join-Path $ProjectPath "src/framework/entities/entity_damage_applier.gd"
+$entityComponentRuntime = Join-Path $ProjectPath "src/framework/entities/entity_component_runtime.gd"
 $gateway = Join-Path $ProjectPath "src/core/combat/combat_input_gateway.gd"
 $bb = Join-Path $ProjectPath "src/core/combat/combat_blackboard.gd"
 $aiRuntime = Join-Path $ProjectPath "src/framework/entities/enemy_ai/enemy_skill_ai_runtime.gd"
 $approachRuntime = Join-Path $ProjectPath "src/framework/abilities/base/ability_approach_runtime.gd"
 $enemyChase = Join-Path $ProjectPath "src/content/entities/enemies/states/enemy_chase.gd"
+$damageData = Join-Path $ProjectPath "src/framework/stats/damage/damage_data.gd"
+$hitbox = Join-Path $ProjectPath "src/framework/components/combat/hitbox.gd"
+$hitEffectComp = Join-Path $ProjectPath "src/framework/components/combat/hit_effect_component.gd"
+$hitEffectData = Join-Path $ProjectPath "src/framework/data_types/hit_effect_data.gd"
+$enemyScenesRoot = Join-Path $ProjectPath "src/content/entities/enemies"
 
 Assert-Contains -Path $sm -Pattern "if command.type == CombatCommand.Type.STOP or command.type == CombatCommand.Type.CLEAR_TARGET:" -Message "STOP/CLEAR_TARGET normalized in state machine"
 Assert-Contains -Path $sm -Pattern "_state.current_command = CombatCommand.Type.NONE" -Message "STOP/CLEAR_TARGET clear current_command to NONE"
@@ -197,6 +219,27 @@ Assert-Contains -Path $sm -Pattern "set_current_target_id(_state.target_id, Comb
 Assert-Contains -Path $sm -Pattern "set_locked_ability_instance_id(_state.locked_ability_instance_id, CombatBlackboard.Writer.STATE_MACHINE)" -Message "State machine writes lock via STATE_MACHINE writer"
 Assert-Contains -Path $approachRuntime -Pattern "set_pending_approach_point(aim_point, CombatBlackboard.Writer.EXECUTOR)" -Message "Executor path writes pending approach point via EXECUTOR writer"
 Assert-Contains -Path $enemyChase -Pattern "set_blocked_until_msec(" -Message "AI chase state controls blocked window via blackboard API"
+Assert-Contains -Path $damageData -Pattern "var stun_duration: float = 0.0" -Message "DamageData exposes gameplay stun payload"
+Assert-Contains -Path $hitEffectComp -Pattern "@export var stun_duration: float = 0.0" -Message "HitEffectComponent owns configurable stun duration"
+Assert-Contains -Path $hitbox -Pattern "damage_data.stun_duration = resolved_stun_duration" -Message "Hitbox writes resolved stun into damage payload"
+Assert-Contains -Path $entityDamageApplier -Pattern "if damage_data and damage_data.stun_duration > 0.0:" -Message "Damage settle reads stun only from DamageData"
+Assert-NotContains -Path $entityDamageApplier -Pattern "damage_data.hit_effect.stun_duration" -Message "Damage settle no longer depends on HitEffectData stun"
+Assert-NotContains -Path $hitEffectData -Pattern "stun_duration" -Message "HitEffectData no longer carries gameplay stun field"
+Assert-Contains -Path $entityComponentRuntime -Pattern "const CCComponentScript = preload(""res://src/framework/components/cc_component.gd"")" -Message "Entity runtime can auto-create CCComponent"
+Assert-Contains -Path $entityComponentRuntime -Pattern "if entity.is_in_group(""enemy""):" -Message "Entity runtime preserves enemy mover defaults on auto-create"
+Assert-Contains -Path $entityComponentRuntime -Pattern "cc_comp = CCComponentScript.new()" -Message "Entity runtime auto-creates missing CCComponent"
+Assert-NoPatternInFiles `
+	-SearchRoot $enemyScenesRoot `
+	-Include @("*.tscn") `
+	-Patterns @(
+		"[node name=""HealthComponent""",
+		"[node name=""MoverComponent""",
+		"[node name=""CCComponent""",
+		"health_component.gd",
+		"mover_component.gd",
+		"cc_component.gd"
+	) `
+	-Message "Enemy scenes do not scene-wire default runtime components"
 Assert-NoExternalLegacyCastCall `
 	-RootPath (Join-Path $ProjectPath "src") `
 	-AllowedPaths @($ac) `

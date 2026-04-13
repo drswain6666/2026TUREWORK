@@ -82,6 +82,8 @@ func _spawn_splash(world_pos: Vector2) -> void:
 		sp.shape_type = HitboxSpawner.ShapeType.CIRCLE
 		var params_fb: Dictionary = _host.stats.parameters if _host and _host.stats else {}
 		sp.radius = maxf(8.0, float(params_fb.get("passive_splash_radius", 72.0)))
+	# 阵亡点世界 AOE：几何不随施法者当前朝向旋转（与 PassiveSplashShape 模板一致）。
+	sp.placement_type = HitboxSpawner.SpawnerPlacementType.FIXED_LOCAL
 	holder.add_child(sp)
 	var caster_team: String = "Neutral"
 	var hb: Hurtbox = _caster.get_component(Hurtbox) as Hurtbox
