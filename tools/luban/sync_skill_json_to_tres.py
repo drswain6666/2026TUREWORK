@@ -153,27 +153,36 @@ def _fmt_gd_parameters_from_json(pj: dict) -> str:
 
 
 def _replace_parameters_assignment_block(text: str, new_block: str) -> str:
-    """将首个 parameters = { ... } 整段替换为 new_block（支持多行或 parameters = {}）。"""
+    """将首个 parameters = { ... } 整段替换为 new_block（支持多行或 parameters = {}）。
+    若不存在 assignment 块：仅对含 script_class=\"AbilityStats\" 的 .tres，在首个 [resource] 行之后插入，
+    避免误改其它资源格式。"""
     marker = "parameters = "
     idx = text.find(marker)
-    if idx < 0:
+    if idx >= 0:
+        brace_start = idx + len(marker)
+        if brace_start >= len(text) or text[brace_start] != "{":
+            return text
+        depth = 0
+        i = brace_start
+        while i < len(text):
+            c = text[i]
+            if c == "{":
+                depth += 1
+            elif c == "}":
+                depth -= 1
+                if depth == 0:
+                    end = i + 1
+                    return text[:idx] + new_block + text[end:]
+            i += 1
         return text
-    brace_start = idx + len(marker)
-    if brace_start >= len(text) or text[brace_start] != "{":
+
+    if 'script_class="AbilityStats"' not in text:
         return text
-    depth = 0
-    i = brace_start
-    while i < len(text):
-        c = text[i]
-        if c == "{":
-            depth += 1
-        elif c == "}":
-            depth -= 1
-            if depth == 0:
-                end = i + 1
-                return text[:idx] + new_block + text[end:]
-        i += 1
-    return text
+    m = re.search(r"\[resource\]\s*\r?\n", text)
+    if not m:
+        return text
+    insert_at = m.end()
+    return text[:insert_at] + new_block + "\n" + text[insert_at:]
 
 
 def _set_line_in_subresource_block(text: str, res_id: str, key: str, value: str) -> str:
