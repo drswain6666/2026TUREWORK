@@ -1,0 +1,64 @@
+[gd_scene format=3 uid="uid://d2au7iekqwyet"]
+
+[ext_resource type="Script" uid="uid://crni3g6cmiajv" path="res://src/content/scenes/play_scene/player_death_sequence_overlay.gd" id="1_overlay_script"]
+
+[node name="PlayerDeathSequenceOverlay" type="Node" unique_id=1260910217 node_paths=PackedStringArray("blackout_layer", "blackout_rect", "text_layer", "death_text_label")]
+script = ExtResource("1_overlay_script")
+blackout_layer = NodePath("BlackoutLayer")
+blackout_rect = NodePath("BlackoutLayer/Root/Blackout")
+text_layer = NodePath("TextLayer")
+death_text_label = NodePath("TextLayer/Root/DeathText")
+
+[node name="BlackoutLayer" type="CanvasLayer" parent="." unique_id=1875836769]
+layer = -20
+
+[node name="Root" type="Control" parent="BlackoutLayer" unique_id=886271526]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Blackout" type="ColorRect" parent="BlackoutLayer/Root" unique_id=1495174397]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="TextLayer" type="CanvasLayer" parent="." unique_id=1272487908]
+layer = 130
+
+[node name="Root" type="Control" parent="TextLayer" unique_id=585417292]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DeathText" type="Label" parent="TextLayer/Root" unique_id=421944607]
+modulate = Color(1, 0.15, 0.15, 1)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -214.0
+offset_top = -292.0
+offset_right = 226.0
+offset_bottom = -92.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"Label_36"
+theme_override_font_sizes/font_size = 200
+text = "死亡"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -20,6 +20,11 @@ static func apply_damage(entity: Entity, damage: float, damage_data: DamageData 
 		entity._last_damage_source = damage_data.source_node
 	if damage_data and not damage_data.source_skill_id.is_empty():
 		entity._last_damage_skill_id = damage_data.source_skill_id
+	if damage_data:
+		if damage_data.direction.length() > 0.1:
+			entity._last_damage_hit_direction = damage_data.direction.normalized()
+		else:
+			entity._last_damage_hit_direction = Vector2.ZERO
 	_EntityDamageApplierScript.apply_damage(entity, damage, damage_data)
 
 
@@ -70,6 +75,7 @@ static func revive(entity: Entity) -> void:
 	entity.knockback_velocity = Vector2.ZERO
 	entity.stun_timer = 0.0
 	entity.modulate.a = 1.0
+	entity._last_damage_hit_direction = Vector2.ZERO
 
 	var hp_comp: HealthComponent = entity.get_component(HealthComponent) as HealthComponent
 	if hp_comp:
@@ -90,6 +96,9 @@ static func revive(entity: Entity) -> void:
 
 	entity._setup_collision_identity()
 	_EntityCollisionLifecycleScript.restore_after_revive(entity)
+	var visual: Node = entity.get_visual()
+	if visual and visual.has_method("set_death_sequence_tint"):
+		visual.call("set_death_sequence_tint", false)
 
 	var fsm_comp: FiniteStateMachine = entity.get_component(FiniteStateMachine) as FiniteStateMachine
 	if fsm_comp:

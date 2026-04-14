@@ -38,6 +38,18 @@ func _exit_tree() -> void:
 		InventoryEventBus.player_item_pickup_requested.disconnect(_on_player_item_pickup_requested)
 
 
+func clear_world_items() -> void:
+	_clear_pending_pickup()
+	if _play_scene == null:
+		return
+	var entity_layer: Node2D = _play_scene.get_entity_layer_for_world_items()
+	if entity_layer == null:
+		return
+	for child: Node in entity_layer.get_children():
+		if child is DroppedItemEntity:
+			child.queue_free()
+
+
 func _process(_delta: float) -> void:
 	if not is_instance_valid(_pending_pickup_source):
 		_clear_pending_pickup()

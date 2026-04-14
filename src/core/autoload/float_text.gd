@@ -39,6 +39,7 @@ var _level_up_text_scene: PackedScene
 
 var _style_catalog: FloatTextStyleCatalog
 var _last_style_sound_ms: Dictionary = {}
+var _runtime_animation_speed_scale: float = 1.0
 
 ## 飘字显示层（屏幕空间）
 var _canvas_layer: CanvasLayer
@@ -47,6 +48,21 @@ var _canvas_layer: CanvasLayer
 func _ready() -> void:
 	_setup_canvas_layer()
 	_load_resources.call_deferred()
+
+
+func set_runtime_animation_speed_scale(scale: float) -> void:
+	_runtime_animation_speed_scale = clampf(scale, 0.05, 4.0)
+
+
+func get_runtime_animation_speed_scale() -> float:
+	return _runtime_animation_speed_scale
+
+
+func clear_all() -> void:
+	if _canvas_layer == null or not is_instance_valid(_canvas_layer):
+		return
+	for child: Node in _canvas_layer.get_children():
+		child.queue_free()
 
 
 ## 创建专用 CanvasLayer
@@ -97,6 +113,9 @@ func show_with_style(
 	extra: Dictionary = {}
 ) -> void:
 	if text.is_empty():
+		return
+	var source_entity: Node = extra.get("source_entity") as Node
+	if _should_block_float_text_during_player_death(style_id, source_entity):
 		return
 	_ensure_float_resources()
 	if _style_catalog == null:
@@ -170,6 +189,8 @@ func show(
 	danger_white_outline: bool = false,
 	spawn_viewport_pixels: bool = false
 ) -> void:
+	if _is_player_death_sequence_running():
+		return
 	_ensure_float_resources()
 	var scene: PackedScene = _float_text_scene
 	if custom_scene:
@@ -187,6 +208,8 @@ func show(
 	# 添加随机 X 偏移（较小值，避免明显偏移）
 	var x_offset: float = randf_range(-X_OFFSET_RANGE, X_OFFSET_RANGE)
 	instance.position = screen_pos + Vector2(x_offset, 0)
+	if instance.has_method("set_animation_speed_scale"):
+		instance.call("set_animation_speed_scale", _runtime_animation_speed_scale)
 
 	# 配置并播放
 	if instance.has_method("setup"):
@@ -239,16 +262,35 @@ func show_buff(
 ## @param damage 伤害数值文本
 ## @param spawn_pos 生成位置（世界坐标）
 ## @param color 可选叠色（[code]modulate[/code]）；不传或 [code]null[/code] 时走样式 [constant FloatTextStyleTypes.Id.DAMAGE_NORMAL]
-func show_damage_text(damage: String, spawn_pos: Vector2, color: Variant = null) -> void:
+func show_damage_text(
+	damage: String,
+	spawn_pos: Vector2,
+	color: Variant = null,
+	source_entity: Node = null
+) -> void:
+	if _should_block_float_text_during_player_death(FloatTextStyleTypes.Id.DAMAGE_NORMAL, source_entity):
+		return
 	if color == null:
-		show_with_style(FloatTextStyleTypes.Id.DAMAGE_NORMAL, damage, spawn_pos)
+		show_with_style(
+			FloatTextStyleTypes.Id.DAMAGE_NORMAL,
+			damage,
+			spawn_pos,
+			{"source_entity": source_entity}
+		)
 	else:
 		_spawn_damage_text(damage, spawn_pos, color as Color, true, "damage_pop")
 
 
 ## 暴击伤害飘字：橙红配色 + [param crit_damage_pop] 动画（样式见 [FloatTextStyleTypes.Id.DAMAGE_CRIT]）。
-func show_critical_damage_text(damage: String, spawn_pos: Vector2) -> void:
-	show_with_style(FloatTextStyleTypes.Id.DAMAGE_CRIT, damage, spawn_pos)
+func show_critical_damage_text(damage: String, spawn_pos: Vector2, source_entity: Node = null) -> void:
+	if _should_block_float_text_during_player_death(FloatTextStyleTypes.Id.DAMAGE_CRIT, source_entity):
+		return
+	show_with_style(
+		FloatTextStyleTypes.Id.DAMAGE_CRIT,
+		damage,
+		spawn_pos,
+		{"source_entity": source_entity}
+	)
 
 
 func _spawn_damage_text(
@@ -275,6 +317,8 @@ func _spawn_damage_text(
 		x_offset = randf_range(-X_OFFSET_RANGE, X_OFFSET_RANGE)
 		y_offset = 0.0
 	instance.position = screen_pos + Vector2(x_offset, y_offset)
+	if instance.has_method("set_animation_speed_scale"):
+		instance.call("set_animation_speed_scale", _runtime_animation_speed_scale)
 	if instance.has_method("setup"):
 		instance.setup(damage, modulate_color)
 	if instance.has_method("play"):
@@ -344,6 +388,8 @@ func _show_with_scene(
 	var screen_pos: Vector2 = spawn_pos if spawn_viewport_pixels else _world_to_screen(spawn_pos)
 	var x_offset: float = randf_range(-X_OFFSET_RANGE, X_OFFSET_RANGE)
 	instance.position = screen_pos + Vector2(x_offset, 0)
+	if instance.has_method("set_animation_speed_scale"):
+		instance.call("set_animation_speed_scale", _runtime_animation_speed_scale)
 
 	# 延后到 idle 再 setup/play：保证子节点 @onready 已完成；且避免 [code]ready.connect[/code] 晚于已触发的
 	# [signal Node.ready] 导致永远不执行（无报错）。同帧多条 [code]call_deferred[/code] 会分别入队，互不冲突。
@@ -373,6 +419,31 @@ func _instantiate_text_instance(scene: PackedScene, scene_name: String) -> Node2
 	if instance == null:
 		push_warning("[FloatText] %s场景实例化失败" % scene_name)
 	return instance
+
+
+func _is_player_death_sequence_running() -> bool:
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return false
+	var scene: Node = tree.get_first_node_in_group("play_scene_root")
+	if scene == null or not scene.has_method("is_player_death_sequence_running"):
+		return false
+	return bool(scene.call("is_player_death_sequence_running"))
+
+
+func _should_block_float_text_during_player_death(style_id: FloatTextStyleTypes.Id, source_entity: Node) -> bool:
+	if not _is_player_death_sequence_running():
+		return false
+	if style_id != FloatTextStyleTypes.Id.DAMAGE_NORMAL and style_id != FloatTextStyleTypes.Id.DAMAGE_CRIT:
+		return true
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return true
+	var scene: Node = tree.get_first_node_in_group("play_scene_root")
+	if scene == null or not scene.has_method("get_current_character"):
+		return true
+	var current_character: Node = scene.call("get_current_character")
+	return source_entity == null or source_entity != current_character
 
 
 func _play_style_sound(style_id: FloatTextStyleTypes.Id) -> void:

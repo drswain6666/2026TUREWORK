@@ -210,6 +210,10 @@ func _build_quick_buttons() -> void:
 	b_map.text = "切换地图"
 	b_map.pressed.connect(_on_open_map_switch_pressed)
 	quick_grid.add_child(b_map)
+	var b_kill := Button.new()
+	b_kill.text = "角色死亡"
+	b_kill.pressed.connect(_debug_kill_player)
+	quick_grid.add_child(b_kill)
 
 
 func _on_open_item_pick_pressed() -> void:
@@ -554,6 +558,8 @@ func _execute_command(raw: String) -> void:
 			_log(InventoryRuntimeScript.get_debug_dump())
 		"level_up":
 			_debug_level_up_one()
+		"kill_player":
+			_debug_kill_player()
 		"perf_scene":
 			_go_test_play_scene()
 		"level_progress":
@@ -894,3 +900,18 @@ func _debug_level_up_one() -> void:
 		_log("经验发放被拒绝（已满级或参数无效）")
 		return
 	_log("升级后 Lv %d / %d" % [ent.current_level, ent.max_level])
+
+
+## Intentional debug bypass: directly applies lethal damage on player entity for death-flow verification.
+func _debug_kill_player() -> void:
+	var ent: Entity = _find_player_entity()
+	if ent == null:
+		_log("找不到 character 组玩家实体")
+		return
+	if ent.is_dead:
+		_log("角色已死亡")
+		return
+	var dd: DamageData = DamageData.new()
+	dd.direction = Vector2.from_angle(randf() * TAU)
+	ent.apply_damage(999999.0, dd)
+	_log("已对角色造成 999999 伤害（随机受击方向）")

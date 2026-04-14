@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://oc5ulg1vve4r"]
+
+[ext_resource type="Script" uid="uid://x00aqsi2iafx" path="res://src/content/vfx/player_death_blood_vfx.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://sca0bmbirbgh" path="res://assets/effect/blood/bloodfx001_01.png" id="2_f0"]
+[ext_resource type="Texture2D" uid="uid://crleuqc4c5ujs" path="res://assets/effect/blood/bloodfx001_02.png" id="3_f1"]
+[ext_resource type="Texture2D" uid="uid://dp7d0os4qarvc" path="res://assets/effect/blood/bloodfx001_03.png" id="4_f2"]
+[ext_resource type="Texture2D" uid="uid://dq3ubja238l44" path="res://assets/effect/blood/bloodfx001_04.png" id="5_f3"]
+[ext_resource type="Texture2D" uid="uid://b18phis5gwlw7" path="res://assets/effect/blood/bloodfx001_05.png" id="6_f4"]
+
+[sub_resource type="Gradient" id="Gradient_blood_fade"]
+offsets = PackedFloat32Array(0, 0.52, 1)
+colors = PackedColorArray(0.78, 0.05, 0.05, 0.95, 0.78, 0.05, 0.05, 0.58, 0.78, 0.05, 0.05, 0)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_player_death_blood"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_f0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_f1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_f2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_f3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_f4")
+}],
+"loop": false,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="PlayerDeathBloodVfx" type="Node2D" unique_id=1481249703]
+z_index = 320
+script = ExtResource("1_script")
+
+[node name="BloodParticles" type="CPUParticles2D" parent="." unique_id=1814859369]
+z_index = 330
+emitting = false
+amount = 96
+lifetime = 2.0
+one_shot = true
+speed_scale = 2.6
+explosiveness = 1.0
+lifetime_randomness = 0.12
+direction = Vector2(0, 0)
+spread = 15.0
+gravity = Vector2(0, 95)
+initial_velocity_min = 20.0
+initial_velocity_max = 100.0
+scale_amount_min = 1.25
+scale_amount_max = 1.55
+color = Color(0.95, 0.08, 0.08, 1)
+color_ramp = SubResource("Gradient_blood_fade")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=497551331]
+z_index = -1
+z_as_relative = false
+texture_filter = 1
+position = Vector2(0, -10)
+scale = Vector2(2, 2)
+sprite_frames = SubResource("SpriteFrames_player_death_blood")

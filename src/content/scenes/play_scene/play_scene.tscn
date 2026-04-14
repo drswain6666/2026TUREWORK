@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://src/content/scenes/play_scene/play_scene_camera_zoom_bridge.gd" id="27_cam_zoom"]
 [ext_resource type="Script" path="res://src/content/scenes/play_scene/play_scene_camera_shake_bridge.gd" id="28_cam_shake"]
 [ext_resource type="Resource" path="res://resources/system/camera/follow_camera_shake_default.tres" id="29_cam_shake_profile"]
+[ext_resource type="Script" path="res://src/content/scenes/play_scene/player_death_sequence_controller.gd" id="30_death_sequence"]
+[ext_resource type="PackedScene" path="res://src/content/scenes/play_scene/player_death_sequence_overlay.tscn" id="31_death_overlay"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y8go1"]
 size = Vector2(1214.5, 30.970139)
@@ -29,6 +31,11 @@ script = ExtResource("27_cam_zoom")
 [node name="CameraShakeBridge" type="Node" parent="."]
 script = ExtResource("28_cam_shake")
 camera_shake_profile = ExtResource("29_cam_shake_profile")
+
+[node name="PlayerDeathSequenceController" type="Node" parent="."]
+script = ExtResource("30_death_sequence")
+
+[node name="PlayerDeathOverlay" parent="." instance=ExtResource("31_death_overlay")]
 
 [node name="Map" parent="." unique_id=1748475296 instance=ExtResource("99_map_root")]
 z_index = -100

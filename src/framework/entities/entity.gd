@@ -88,6 +88,8 @@ var knockback_velocity: Vector2 = Vector2.ZERO
 var knockback_drag: float = DEFAULT_KNOCKBACK_DRAG
 var _last_damage_source: Node = null
 var _last_damage_skill_id: StringName = &""
+## 最近一次结算伤害在 [DamageData] 上的击退/受击方向（归一化），无有效方向时为 [Vector2.ZERO]。
+var _last_damage_hit_direction: Vector2 = Vector2.ZERO
 
 ## 僵直计时器
 var stun_timer: float = 0.0
@@ -146,6 +148,10 @@ func get_physics_position() -> Vector2:
 	if physics_collision and physics_collision is CollisionShape2D:
 		return physics_collision.global_position
 	return global_position
+
+
+func get_last_damage_hit_direction() -> Vector2:
+	return _last_damage_hit_direction
 
 
 ## 获取属性值（通过 StatContainer）

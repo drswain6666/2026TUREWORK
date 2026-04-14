@@ -98,7 +98,7 @@ text = "执行"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"Label_12"
-text = "level_up | perf_scene(测试场景) | add_item | clear_inventory | fill_inventory | list_items"
+text = "level_up | kill_player | perf_scene(测试场景) | add_item | clear_inventory | fill_inventory | list_items"
 autowrap_mode = 3
 
 [node name="QuickGrid" type="GridContainer" parent="BodyRoot/BodyVBox/RootPanel/Margin/VBox" unique_id=10]

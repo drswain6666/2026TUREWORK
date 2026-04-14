@@ -54,6 +54,10 @@ static func handle_level_fail(scene: PlayScene, _character: Entity) -> void:
 	if not is_instance_valid(LevelGateway):
 		push_warning("[PlayScene] LevelGateway unavailable during level fail")
 		return
+	var task_mgr: Node = scene.get_task_manager()
+	if task_mgr and task_mgr.has_method("stop"):
+		if not LevelGateway.request_stop_task_runtime(task_mgr):
+			push_warning("[PlayScene] Failed to stop task runtime through LevelGateway")
 	var level_manager: Node = scene.get_level_manager()
 	if level_manager and level_manager.has_method("stop_level"):
 		if not LevelGateway.request_stop_level_enemy_runtime(level_manager):
@@ -62,14 +66,14 @@ static func handle_level_fail(scene: PlayScene, _character: Entity) -> void:
 	if ch and ch.has_method("stop"):
 		if not LevelGateway.request_stop_chest_runtime(ch):
 			push_warning("[PlayScene] Failed to stop chest runtime through LevelGateway")
-	var task_mgr: Node = scene.get_task_manager()
-	if task_mgr and task_mgr.has_method("stop"):
-		if not LevelGateway.request_stop_task_runtime(task_mgr):
-			push_warning("[PlayScene] Failed to stop task runtime through LevelGateway")
+	scene.cleanup_runtime_nodes_for_fail_transition(_character)
 	scene.set_level_ended(true)
 	var battle_hud: BattleHUD = scene.get_battle_hud()
 	if battle_hud:
 		battle_hud.show_result_text("Defeat")
+	if battle_hud == null or not battle_hud.visible:
+		notify_level_result(scene, false)
+		return
 	var tween: Tween = scene.fade_in_overlay()
 	if tween:
 		await tween.finished
@@ -82,6 +86,10 @@ static func handle_level_win(scene: PlayScene) -> void:
 	if not is_instance_valid(LevelGateway):
 		push_warning("[PlayScene] LevelGateway unavailable during level win")
 		return
+	var task_mgr: Node = scene.get_task_manager()
+	if task_mgr and task_mgr.has_method("stop"):
+		if not LevelGateway.request_stop_task_runtime(task_mgr):
+			push_warning("[PlayScene] Failed to stop task runtime through LevelGateway")
 	var level_manager: Node = scene.get_level_manager()
 	if level_manager and level_manager.has_method("stop_level"):
 		if not LevelGateway.request_stop_level_enemy_runtime(level_manager):
@@ -90,10 +98,6 @@ static func handle_level_win(scene: PlayScene) -> void:
 	if ch2 and ch2.has_method("stop"):
 		if not LevelGateway.request_stop_chest_runtime(ch2):
 			push_warning("[PlayScene] Failed to stop chest runtime through LevelGateway")
-	var task_mgr: Node = scene.get_task_manager()
-	if task_mgr and task_mgr.has_method("stop"):
-		if not LevelGateway.request_stop_task_runtime(task_mgr):
-			push_warning("[PlayScene] Failed to stop task runtime through LevelGateway")
 	scene.set_level_ended(true)
 	var battle_hud: BattleHUD = scene.get_battle_hud()
 	if battle_hud:
@@ -105,6 +109,8 @@ static func handle_level_win(scene: PlayScene) -> void:
 
 
 static func notify_level_result(_scene: PlayScene, is_win: bool) -> void:
+	if is_instance_valid(FloatText) and FloatText.has_method("clear_all"):
+		FloatText.clear_all()
 	if not is_instance_valid(GameFlow):
 		return
 	if is_win:

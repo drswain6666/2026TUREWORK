@@ -102,9 +102,9 @@ func stop() -> void:
 		var on_enemy_defeated := Callable(self, "_on_enemy_defeated")
 		if _enemy_level_manager.is_connected("enemy_defeated", on_enemy_defeated):
 			_enemy_level_manager.disconnect("enemy_defeated", on_enemy_defeated)
-	_enemy_level_manager = null
 
 	_cleanup_current_task_runtime()
+	_enemy_level_manager = null
 	_running = false
 	_active_chain_rows.clear()
 	_chain_index = -1

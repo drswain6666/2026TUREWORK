@@ -83,6 +83,13 @@ var _hurt_shake_rest_position: Vector2 = Vector2.ZERO
 var _hurt_shake_tween: Tween = null
 var _character_hit_flash_tween: Tween = null
 var _hurt_flash_default_color: Color = Color.WHITE
+var _death_tint_active: bool = false
+var _death_sequence_animation_locked: bool = false
+var _sprite_modulate_before_death_tint: Color = Color.WHITE
+var _weapon_modulate_before_death_tint: Color = Color.WHITE
+var _weapon_visible_before_death_tint: bool = true
+
+const _DEATH_TINT_COLOR: Color = Color(1.0, 0.25, 0.25, 1.0)
 
 
 func _ready() -> void:
@@ -210,6 +217,8 @@ func _on_animation_requested(anim_name: String, is_high_priority: bool) -> void:
 	_play_visual_animation(anim_name)
 
 func _on_fsm_state_changed(new_state: String, old_state: String) -> void:
+	if _death_sequence_animation_locked:
+		return
 	## 必须在高优先级早退之前执行：否则受击等片段期间离开 attack 时无法启动「射后保持」。
 	try_arm_weapon_post_attack_hold(old_state, new_state)
 	if _is_high_priority_playing:
@@ -249,6 +258,8 @@ func play_weapon_animation(anim_name: String) -> void:
 		weapon_animation.play(anim_name)
 
 func _on_animated_sprite_2d_animation_finished() -> void:
+	if _death_sequence_animation_locked:
+		return
 	_is_high_priority_playing = false
 	if entity:
 		entity.on_action_finished()
@@ -288,6 +299,10 @@ func _on_hurt_shake_tween_finished(finished_tween: Tween) -> void:
 
 
 func _on_damaged(amount: float, damage_data: DamageData = null) -> void:
+	if _is_lethal_damage_event():
+		# 致死一击：不播放普通 hit 反馈，但仍显示最终伤害飘字。
+		_show_damage_float_text(amount, damage_data)
+		return
 	var use_character_feedback: bool = _should_apply_character_hit_feedback(damage_data)
 	# 触发受击视觉反馈（闪白、抖动、定向粒子）
 	_show_hurt_effect(damage_data, use_character_feedback)
@@ -296,13 +311,31 @@ func _on_damaged(amount: float, damage_data: DamageData = null) -> void:
 	elif hurt_sound:
 		AudioEventBus.emit_request_play_sfx_sound(hurt_sound, global_position)
 	
+	_show_damage_float_text(amount, damage_data)
+
+
+func _show_damage_float_text(amount: float, damage_data: DamageData = null) -> void:
 	# 纯击退/0 伤结算仍会走 damaged（僵直、击退、受击表现），但不弹伤害数字
-	if amount > 0.0:
-		var spawn_pos: Vector2 = global_position + Vector2(0, -20)
-		if damage_data != null and damage_data.is_critical:
-			FloatText.show_critical_damage_text(str(amount), spawn_pos)
-		else:
-			FloatText.show_damage_text(str(amount), spawn_pos)
+	if amount <= 0.0:
+		return
+	var spawn_pos: Vector2 = global_position + Vector2(0, -20)
+	if damage_data != null and damage_data.is_critical:
+		FloatText.show_critical_damage_text(str(amount), spawn_pos, entity)
+	else:
+		FloatText.show_damage_text(str(amount), spawn_pos, null, entity)
+
+
+func _is_lethal_damage_event() -> bool:
+	if entity == null:
+		return false
+	if entity.is_dead:
+		return true
+	if not entity.has_method("get_component"):
+		return false
+	var hp_comp: HealthComponent = entity.get_component(HealthComponent) as HealthComponent
+	if hp_comp == null:
+		return false
+	return hp_comp.current_health <= 0.0
 
 
 func _on_died(_entity: Node) -> void:
@@ -586,6 +619,40 @@ func set_weapon_visible(p_visible: bool) -> void:
 	var weapon = get_node_or_null("Weapon") as CanvasItem
 	if weapon:
 		weapon.visible = p_visible
+
+
+func set_death_sequence_tint(active: bool) -> void:
+	if _death_tint_active == active:
+		if active:
+			# 防御性处理：若外部状态残留导致重复进入死亡流程，仍强制重播死亡动画。
+			_death_sequence_animation_locked = true
+			_on_animation_requested("die", true)
+		else:
+			# 防御性处理：确保解锁后不会被高优先级状态卡住。
+			_death_sequence_animation_locked = false
+			_is_high_priority_playing = false
+		return
+	_death_tint_active = active
+	_death_sequence_animation_locked = active
+	var sprite: AnimatedSprite2D = get_sprite_node()
+	if sprite:
+		if active:
+			_sprite_modulate_before_death_tint = sprite.modulate
+			sprite.modulate = _DEATH_TINT_COLOR
+			_on_animation_requested("die", true)
+		else:
+			sprite.modulate = _sprite_modulate_before_death_tint
+			_is_high_priority_playing = false
+	var weapon: CanvasItem = get_node_or_null("Weapon") as CanvasItem
+	if weapon:
+		if active:
+			_weapon_modulate_before_death_tint = weapon.modulate
+			_weapon_visible_before_death_tint = weapon.visible
+			weapon.modulate = _DEATH_TINT_COLOR
+			weapon.visible = false
+		else:
+			weapon.modulate = _weapon_modulate_before_death_tint
+			weapon.visible = _weapon_visible_before_death_tint
 
 
 ## 断开与实体之间的动态信号连接，避免节点销毁后残留回调。

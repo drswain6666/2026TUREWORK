@@ -18,6 +18,7 @@ signal finished
 
 ## 默认动画名称
 const DEFAULT_ANIMATION := "bounce_up"
+var _animation_speed_scale: float = 1.0
 
 ## 仅用于「子弹不足 / 备弹不足」等弹药提示：独立 [LabelSettings]（白字 + 红描边），与全局 [Theme] 分离。
 const _AMMO_TIP_LABEL_SETTINGS: LabelSettings = preload("res://src/framework/vfx/float_text/float_text_ammo_tip_label_settings.tres")
@@ -26,6 +27,13 @@ const _AMMO_TIP_LABEL_SETTINGS: LabelSettings = preload("res://src/framework/vfx
 func _ready() -> void:
 	if animation_player:
 		animation_player.animation_finished.connect(_on_animation_finished)
+		animation_player.speed_scale = _animation_speed_scale
+
+
+func set_animation_speed_scale(speed_scale: float) -> void:
+	_animation_speed_scale = clampf(speed_scale, 0.05, 4.0)
+	if animation_player:
+		animation_player.speed_scale = _animation_speed_scale
 
 
 ## 由 [FloatText] 在 [method Node.add_child] 之后 [code]call_deferred[/code] 调用，确保本节点与子节点已 [code]_ready[/code] 后再 [method setup]/[method play]。
@@ -82,6 +90,7 @@ func setup(text: String, color: Color = Color.WHITE, font_size: int = 0, danger_
 func play(anim_name: String = "") -> void:
 	if not animation_player:
 		await ready
+	animation_player.speed_scale = _animation_speed_scale
 
 	if anim_offset:
 		anim_offset.modulate = Color(1.0, 1.0, 1.0, 1.0)
@@ -116,13 +125,14 @@ func _center_label() -> void:
 func _play_fallback_animation() -> void:
 	if anim_offset:
 		anim_offset.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	var duration_scale: float = 1.0 / maxf(_animation_speed_scale, 0.05)
 	var tween := create_tween()
 	tween.set_parallel(true)
-	tween.tween_property(self, "position:y", position.y - 30.0, 0.8).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "position:y", position.y - 30.0, 0.8 * duration_scale).set_ease(Tween.EASE_OUT)
 	var fade_target: CanvasItem = label
 	if anim_offset != null:
 		fade_target = anim_offset
-	tween.tween_property(fade_target, "modulate:a", 0.0, 0.4).set_delay(0.4)
+	tween.tween_property(fade_target, "modulate:a", 0.0, 0.4 * duration_scale).set_delay(0.4 * duration_scale)
 	tween.chain().tween_callback(_on_animation_finished.bind(""))
 
 

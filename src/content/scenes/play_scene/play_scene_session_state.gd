@@ -10,3 +10,6 @@ var hero_select_ui: Control = null
 var level_ended: bool = false
 var world_items: PlaySceneWorldItems = null
 var level_progression: LevelProgressionRuntime = null
+var death_sequence_running: bool = false
+var death_sequence_token: int = 0
+var pending_fail_character: Entity = null

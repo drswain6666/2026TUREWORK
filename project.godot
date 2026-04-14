@@ -151,3 +151,4 @@ inventory_bar_6={
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.16206557, 0.1620656, 0.16206554, 1)
