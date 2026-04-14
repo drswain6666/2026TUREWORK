@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="CharacterHitFeedbackProfile" format=3 uid="uid://cxw5vl6mh6jbb"]
 
 [ext_resource type="Script" uid="uid://coohd8sfc44b4" path="res://src/framework/data_types/character_hit_feedback_profile.gd" id="1_script"]
+[ext_resource type="Resource" uid="uid://bt35hcps0smvs" path="res://resources/audio/configs/entity_hurt_common.tres" id="2_hurt_sfx"]
 
 [resource]
 script = ExtResource("1_script")
+受击音效 = ExtResource("2_hurt_sfx")

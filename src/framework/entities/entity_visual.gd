@@ -55,14 +55,12 @@ var _weapon_aim_hold_until_msec: int = 0
 ## 格式: { "动画名": { 帧序号: "事件名" } }
 ## 例如: { "slash": { 3: "impact" } }
 var frame_event_map: Dictionary = {}
+const _DEFAULT_HURT_SOUND: AudioConfig = preload("res://resources/audio/configs/entity_hurt_common.tres")
+
 @export_group("受击反馈")
-## 备注：通用受击音。玩家若配置了“玩家受击反馈配置”将优先使用其中的音效。
-@export var 受击音效_通用: AudioConfig = preload("res://resources/audio/configs/entity_hurt_common.tres")
-@export_storage var hurt_sound: AudioConfig:
-	get:
-		return 受击音效_通用
-	set(value):
-		受击音效_通用 = value
+## 玩家请在「玩家受击反馈配置 → 音效」中配置受击音；默认档案已含工程通用音。
+## 此项仅用于敌人（或非 character）、或玩家未挂档案时的回退；留空则用工程默认 [code]entity_hurt_common[/code]。
+@export var 敌人受击音效: AudioConfig
 ## 备注：玩家专属反馈模板（白闪次数/受击音/震屏倍率）。
 @export var 玩家受击反馈配置: CharacterHitFeedbackProfile
 @export_storage var character_hit_feedback_profile: CharacterHitFeedbackProfile:
@@ -298,6 +296,10 @@ func _on_hurt_shake_tween_finished(finished_tween: Tween) -> void:
 		_hurt_shake_tween = null
 
 
+func _fallback_hurt_sound() -> AudioConfig:
+	return 敌人受击音效 if 敌人受击音效 != null else _DEFAULT_HURT_SOUND
+
+
 func _on_damaged(amount: float, damage_data: DamageData = null) -> void:
 	if _is_lethal_damage_event():
 		# 致死一击：不播放普通 hit 反馈，但仍显示最终伤害飘字。
@@ -308,8 +310,10 @@ func _on_damaged(amount: float, damage_data: DamageData = null) -> void:
 	_show_hurt_effect(damage_data, use_character_feedback)
 	if use_character_feedback:
 		_play_character_hit_feedback(damage_data)
-	elif hurt_sound:
-		AudioEventBus.emit_request_play_sfx_sound(hurt_sound, global_position)
+	else:
+		var fb: AudioConfig = _fallback_hurt_sound()
+		if fb:
+			AudioEventBus.emit_request_play_sfx_sound(fb, global_position)
 	
 	_show_damage_float_text(amount, damage_data)
 
@@ -475,8 +479,10 @@ func _play_character_hurt_sound() -> void:
 	var profile_sound: AudioConfig = character_hit_feedback_profile.受击音效
 	if profile_sound:
 		AudioEventBus.emit_request_play_sfx_sound(profile_sound, global_position)
-	elif hurt_sound:
-		AudioEventBus.emit_request_play_sfx_sound(hurt_sound, global_position)
+	else:
+		var fb: AudioConfig = _fallback_hurt_sound()
+		if fb:
+			AudioEventBus.emit_request_play_sfx_sound(fb, global_position)
 
 
 func _emit_character_screen_shake(reaction_tier: int) -> void:
