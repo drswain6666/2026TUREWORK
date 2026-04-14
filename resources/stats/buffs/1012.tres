@@ -2,26 +2,23 @@
 [ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1234.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://bfryv7y2pvb1b" path="res://src/framework/buffs/buff_data.gd" id="1_buff_data"]
 [ext_resource type="Script" uid="uid://bw6433df66sv0" path="res://src/framework/buffs/buff_effect.gd" id="2_base_effect"]
-[ext_resource type="Script" uid="uid://xxcsowshjhj" path="res://src/framework/buffs/effects/stat_modifier_effect.gd" id="3_sme"]
-[ext_resource type="Script" uid="uid://p2lj2l5xuxsk" path="res://src/framework/stats/modifier/stat_modifier.gd" id="4_mod"]
-
-[sub_resource type="Resource" id="sb_m0_0"]
-script = ExtResource("4_mod")
-stat_type = 12
-value = 12
+[ext_resource type="Script" uid="uid://bb6wyx33gwukq" path="res://src/framework/buffs/effects/heal_over_time_effect.gd" id="3_hot_effect"]
 
 [sub_resource type="Resource" id="sb_e0"]
-script = ExtResource("3_sme")
-modifiers = Array[ExtResource("4_mod")]([SubResource("sb_m0_0")])
+script = ExtResource("3_hot_effect")
+heal_per_tick = 12.0
+tick_interval = 1.0
+scale_with_stacks = false
+immediate_tick_on_apply = true
 
 [resource]
 script = ExtResource("1_buff_data")
 buff_id = &"1012"
 buff_name = "生命涌现"
-description = "提升生命恢复速度"
+description = "持续回复生命值（每秒一次，含使用当刻立即一跳）"
 icon = ExtResource("0_icon")
 icon_path = "res://assets/icon/Separated Files/64x64/fc1234.png"
-duration = 10
+duration = 10.0
 effects = Array[ExtResource("2_base_effect")]([SubResource("sb_e0")])
 float_text_content = "生命涌现"
 

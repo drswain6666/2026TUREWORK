@@ -28,8 +28,12 @@ extends Node
 
 const _StatTypeScript = preload("res://src/framework/stats/modifier/stat_type.gd")
 const PASSIVE_REGEN_TICK_SEC: float = 0.1
+## 被动生命回复飘字合并窗口（秒）；tick 为 0.1s，避免每跳一条飘字。
+const PASSIVE_REGEN_FLOAT_INTERVAL_SEC: float = 1.0
 
 var _regen_timer: Timer = null
+var _passive_regen_float_accum: float = 0.0
+var _passive_regen_since_last_float: float = 0.0
 
 ## 生命值变化信号
 signal health_changed(current: float, max_health: float)
@@ -86,9 +90,18 @@ func _on_passive_regen_tick() -> void:
 		return
 	var rps: float = float(owner_entity.get_stat(_StatTypeScript.Type.HEALTH_REGEN))
 	if rps <= 0.0 or current_health >= max_health:
+		_flush_passive_regen_float_accum()
 		_refresh_passive_regen_process_state()
 		return
-	heal(rps * PASSIVE_REGEN_TICK_SEC, false)
+	var actual: float = _apply_heal_delta(rps * PASSIVE_REGEN_TICK_SEC)
+	if actual > 0.0:
+		_passive_regen_float_accum += actual
+		_passive_regen_since_last_float += PASSIVE_REGEN_TICK_SEC
+		if _passive_regen_since_last_float >= PASSIVE_REGEN_FLOAT_INTERVAL_SEC:
+			_show_heal_float_text(_passive_regen_float_accum)
+			_passive_regen_float_accum = 0.0
+			_passive_regen_since_last_float = 0.0
+	_refresh_passive_regen_process_state()
 
 
 func _stop_regen_timer() -> void:
@@ -118,29 +131,42 @@ func apply_damage(amount: float) -> void:
 		died.emit()
 
 
-## 治疗
-## @param show_float_text 为 false 时用于被动生命恢复，避免每帧飘字。
-func heal(amount: float, show_float_text: bool = true) -> void:
+## 应用治疗增量（不刷新被动回表、不飘字）；供 [method heal] 与被动 tick 共用。
+func _apply_heal_delta(amount: float) -> float:
 	if is_dead:
-		return
-	
-	# 记录治疗前的生命值
+		return 0.0
 	var health_before: float = current_health
-	
-	# 如果已经满血，不处理治疗
 	if health_before >= max_health:
-		return
-	
+		return 0.0
 	current_health += amount
 	var actual_heal: float = current_health - health_before
-	
+	if actual_heal <= 0.0:
+		return 0.0
 	healed.emit(actual_heal)
 	health_changed.emit(current_health, max_health)
-	
-	# 只有实际恢复了生命值时才显示恢复飘字
-	if actual_heal > 0.0 and show_float_text:
+	return actual_heal
+
+
+## 治疗
+## @param show_float_text 为 false 时由调用方自行决定飘字（被动回复在 tick 内按窗口合并飘字）。
+func heal(amount: float, show_float_text: bool = true) -> void:
+	var actual_heal: float = _apply_heal_delta(amount)
+	if actual_heal <= 0.0:
+		_refresh_passive_regen_process_state()
+		return
+	if show_float_text:
 		_show_heal_float_text(actual_heal)
 	_refresh_passive_regen_process_state()
+
+
+func _flush_passive_regen_float_accum() -> void:
+	if _passive_regen_float_accum <= 0.001:
+		_passive_regen_float_accum = 0.0
+		_passive_regen_since_last_float = 0.0
+		return
+	_show_heal_float_text(_passive_regen_float_accum)
+	_passive_regen_float_accum = 0.0
+	_passive_regen_since_last_float = 0.0
 
 
 ## 显示恢复飘字
@@ -160,6 +186,8 @@ func _show_heal_float_text(heal_amount: float) -> void:
 
 
 func on_owner_died() -> void:
+	_passive_regen_float_accum = 0.0
+	_passive_regen_since_last_float = 0.0
 	_stop_regen_timer()
 
 
@@ -229,4 +257,5 @@ func _refresh_passive_regen_process_state() -> void:
 		if _regen_timer.is_stopped():
 			_regen_timer.start()
 	else:
+		_flush_passive_regen_float_accum()
 		_stop_regen_timer()

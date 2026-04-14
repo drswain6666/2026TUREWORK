@@ -245,12 +245,9 @@ func _recalculate(stat_type: int) -> void:
 
 
 func _mark_dirty(stat_type: int) -> void:
-	var old_dirty: bool = _dirty_flags.get(stat_type, false)
 	_dirty_flags[stat_type] = true
-	
-	# 立即触发重新计算以发出信号
-	if not old_dirty:
-		_recalculate(stat_type)
+	# 修饰器栈变化时必须立刻重算；若仅置脏而「此前已是脏」则跳过，会导致 stat_changed 不派发（例如 HEALTH_REGEN 从未被 get_stat 清脏时喝药水，被动回血计时器不会启动）。
+	_recalculate(stat_type)
 
 
 func _on_stack_changed(stat_type: int) -> void:

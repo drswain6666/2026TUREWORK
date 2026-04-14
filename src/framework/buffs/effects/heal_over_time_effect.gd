@@ -33,12 +33,17 @@ extends BuffEffect
 ## [br]开启后治疗量 = heal_per_tick × 当前层数。
 @export var scale_with_stacks: bool = false
 
+## 为 true 时在 Buff 施加当帧立刻治疗一次（仍参与 [member tick_interval] 的后续周期）。
+@export var immediate_tick_on_apply: bool = false
+
 ## 内部计时器
 var _timer: float = 0.0
 
 
-func apply(_context: BuffContext) -> void:
+func apply(context: BuffContext) -> void:
 	_timer = 0.0
+	if immediate_tick_on_apply:
+		_heal_target(context)
 
 
 func remove(_context: BuffContext) -> void:

@@ -19,6 +19,8 @@ enum ConsumableType {
 @export_group("消耗品")
 @export var consumable_type: ConsumableType = ConsumableType.POTION
 @export var use_cooldown: float = 0.0
+## 使用瞬间回复的生命值（与 [member buff_id] 可并存；>0 时对持有者调用 [method Entity.heal]）。
+@export var instant_heal_flat: float = 0.0
 @export var buff_id: StringName = &""
 ## [ConsumableType.MAGAZINE] 时增加备弹数量
 @export var reserve_ammo_add: int = 0

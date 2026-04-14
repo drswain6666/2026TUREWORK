@@ -7,7 +7,7 @@
 script = ExtResource("1_item")
 item_id = &"2002"
 item_name = "红药水"
-description = "持续恢复生命值"
+description = "10 秒内持续回复生命，每秒一跳（使用瞬间即回复第一跳）"
 icon = ExtResource("0_icon")
 icon_path = "res://assets/icon/Separated Files/64x64/fc65.png"
 is_stackable = true

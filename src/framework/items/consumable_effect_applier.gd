@@ -9,14 +9,23 @@ const BuffRuntimeGatewayScript = preload("res://src/framework/buffs/buff_runtime
 static func try_apply_potion_buff(holder: Node, cons: ConsumableData) -> bool:
 	if cons.consumable_type != ConsumableData.ConsumableType.POTION:
 		return false
+	var did_instant: bool = false
+	if cons.instant_heal_flat > 0.0:
+		if holder != null and holder.has_method("heal"):
+			holder.call("heal", cons.instant_heal_flat)
+			did_instant = true
+		else:
+			push_warning("[ConsumableEffectApplier] instant_heal_flat but holder has no heal(): %s" % String(cons.item_id))
+
 	if cons.buff_id.is_empty():
-		push_warning("[ConsumableEffectApplier] Missing buff_id on consumable: %s" % String(cons.item_id))
-		return false
+		if not did_instant:
+			push_warning("[ConsumableEffectApplier] Potion has no buff_id and no instant heal: %s" % String(cons.item_id))
+		return did_instant
 
 	var buff_data: BuffData = GameDataScript.get_buff_data(cons.buff_id)
 	if buff_data == null:
 		push_warning("[ConsumableEffectApplier] BuffRepository missing buff: %s" % String(cons.buff_id))
-		return false
+		return did_instant
 
 	var to_apply: BuffData = buff_data.duplicate(true) as BuffData
 	var apply_result: Dictionary = BuffRuntimeGatewayScript.try_apply(
@@ -25,7 +34,7 @@ static func try_apply_potion_buff(holder: Node, cons: ConsumableData) -> bool:
 		holder,
 		"ConsumableEffectApplier"
 	)
-	return bool(apply_result.get("ok", false))
+	return bool(apply_result.get("ok", false)) or did_instant
 
 
 static func try_apply_magazine(holder: Node, cons: ConsumableData) -> int:
