@@ -10,7 +10,7 @@
 script = ExtResource("3_modifier")
 stat_type = 4
 layer = 1
-value = -0.3
+value = -0.5
 
 [sub_resource type="Resource" id="sb_e0"]
 script = ExtResource("2_effect")
@@ -24,7 +24,7 @@ script = ExtResource("1_buff_data")
 buff_id = &"1002"
 buff_name = "减速"
 icon = ExtResource("0_icon")
-description = "移动速度降低30%"
+description = "移动速度降低50%"
 buff_type = 1
 duration = 3
 effects = Array[ExtResource("1_mvpnl")]([SubResource("sb_e0"), SubResource("sb_e1")])

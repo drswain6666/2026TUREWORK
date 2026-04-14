@@ -26,10 +26,7 @@ recovery_duration = 0.45
 tracking_range = 900.0
 ability_range = 200.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
-parameters = {
-"summon_monster_id": 40008,
-"summon_count": 2
-}
+parameters = {}
 
 skill_type = &"active_skill"
 

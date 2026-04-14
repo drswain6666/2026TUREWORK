@@ -45,11 +45,9 @@ movement_type = 0
 monster_level = 1
 monster_display_name = "宝箱"
 exp_reward = 35
+corruption_value = 1
 profession_id = &"chest_basic"
 level_entries = Array[ExtResource("2_level_entry")]([SubResource("LevelEntry_1")])
-max_health = 100
 speed = 0
 attack_power = 0
 attack_speed = 0
-
-corruption_value = 1

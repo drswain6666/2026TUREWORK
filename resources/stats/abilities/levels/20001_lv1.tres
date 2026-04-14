@@ -18,6 +18,7 @@ script = ExtResource("3_strategy")
 scalings = Array[ExtResource("2_scaling")]([SubResource("DamageScaling_1"), SubResource("DamageScaling_2")])
 
 [resource]
+parameters = {}
 script = ExtResource("1_stats")
 skill_id = &"20001"
 ability_name = "火球术"

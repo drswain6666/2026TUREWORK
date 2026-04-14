@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://bvtc5b10pbyb1"]
 
-[ext_resource type="Texture2D" uid="uid://ddxtboiekyq8s" path="res://assets/icon/Separated Files/64x64/fc990.png" id="0_icon"]
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc990.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
 [ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
 [ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]
@@ -18,6 +18,7 @@ script = ExtResource("3_strategy")
 scalings = Array[ExtResource("2_scaling")]([SubResource("DamageScaling_1"), SubResource("DamageScaling_2")])
 
 [resource]
+parameters = {}
 script = ExtResource("1_stats")
 skill_id = &"21115"
 ability_name = "毁灭射击"
@@ -28,3 +29,25 @@ energy_cost = 11.0
 tracking_range = 170.0
 ability_range = 170.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")
+
+skill_type = &"active_skill"
+
+is_passive = false
+
+windup_duration = 0.0
+
+active_duration = 0.0
+
+recovery_duration = 0.0
+
+can_move_during_recovery = true
+
+sustained_energy_drain_per_second = 0.0
+
+sustained_energy_drain_per_basic_attack = 0.0
+
+sustained_stamina_drain_per_second = 0.0
+
+range_authority = &"cast"
+
+inspector_growth_mode = false

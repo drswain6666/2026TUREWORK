@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://resources/stats/abilities/levels/shared_21120_lv1.tres" id="lvl_sync_1"]
 
 [resource]
+parameters = {}
 script = ExtResource("1_st")
 inspector_growth_mode = true
 skill_id = &"21120"

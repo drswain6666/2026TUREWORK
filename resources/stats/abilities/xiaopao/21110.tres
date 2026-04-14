@@ -1,10 +1,11 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://c5usg70iy11yw"]
 
-[ext_resource type="Texture2D" uid="uid://bxj3qdq3fm6f2" path="res://assets/icon/Separated Files/64x64/fc991.png" id="1_dkent"]
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc991.png" id="1_dkent"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
-[ext_resource type="Resource" uid="uid://u2q8y7twp0u4" path="res://resources/stats/abilities/levels/xiaopao_21110_lv1.tres" id="lvl_sync_1"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/xiaopao_21110_lv1.tres" id="lvl_sync_1"]
 
 [resource]
+parameters = {}
 script = ExtResource("1_stats")
 inspector_growth_mode = true
 skill_id = &"21110"
@@ -16,6 +17,26 @@ skill_type = &"hero_passive_skill"
 cooldown = 0.0
 tracking_range = 0.0
 ability_range = 0.0
-level_stats = {
-1: ExtResource("lvl_sync_1")
-}
+level_stats = {1: ExtResource("lvl_sync_1")}
+
+initial_level = 1
+
+max_level = 1
+
+windup_duration = 0.0
+
+active_duration = 0.0
+
+recovery_duration = 0.0
+
+can_move_during_recovery = true
+
+energy_cost = 0.0
+
+sustained_energy_drain_per_second = 0.0
+
+sustained_energy_drain_per_basic_attack = 0.0
+
+sustained_stamina_drain_per_second = 0.0
+
+range_authority = &"cast"

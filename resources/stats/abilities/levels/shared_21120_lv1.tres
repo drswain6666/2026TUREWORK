@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_st"]
 
 [resource]
+parameters = {}
 script = ExtResource("1_st")
 skill_id = &"21120"
 ability_name = "换弹"
