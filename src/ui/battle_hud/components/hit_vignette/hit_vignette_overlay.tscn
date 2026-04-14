@@ -1,0 +1,25 @@
+[gd_scene load_steps=4 format=3 uid="uid://b8kvhitovrlay"]
+
+[ext_resource type="Shader" uid="uid://bwq1hitvignh01" path="res://src/ui/battle_hud/components/hit_vignette/hit_vignette.gdshader" id="1_shader"]
+[ext_resource type="Script" uid="uid://c4m9hitvigovl1" path="res://src/ui/battle_hud/components/hit_vignette/hit_vignette_overlay.gd" id="2_script"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hitv"]
+shader = ExtResource("1_shader")
+shader_parameter/viewport_size = Vector2(1920, 1080)
+shader_parameter/intensity = 0.0
+shader_parameter/inner_radius = 0.32
+shader_parameter/outer_radius = 0.88
+shader_parameter/side_stretch = 0.72
+shader_parameter/edge_color = Color(0.62, 0.02, 0.04, 1)
+
+[node name="HitVignetteOverlay" type="ColorRect"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+material = SubResource("ShaderMaterial_hitv")
+script = ExtResource("2_script")

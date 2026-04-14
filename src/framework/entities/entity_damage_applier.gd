@@ -47,6 +47,14 @@ static func apply_damage(entity: Entity, damage: float, damage_data: DamageData 
 	if remaining_damage > 0.0:
 		hp_comp.apply_damage(remaining_damage)
 	entity.damaged.emit(final_damage, damage_data)
+	if (
+		entity.is_in_group("character")
+		and final_damage > 0.0
+		and damage_data != null
+		and is_instance_valid(damage_data.source_node)
+		and damage_data.source_node.is_in_group("enemy")
+	):
+		CombatEventBus.emit_character_received_damage(entity, final_damage)
 
 
 static func _is_enemy_damage_source(entity: Entity, damage_data: DamageData) -> bool:

@@ -26,6 +26,7 @@ Scenario E: Player Hit Feedback Path
 - Confirm white flash count changes with the hit reaction tier.
 - Confirm hurt SFX is not double-played and respects cooldown under multi-hit pressure.
 - Confirm screen shake is applied only for the player camera and fully recenters after each hit.
+- Confirm the red peripheral vignette flashes on enemy hits and fades without persisting tint; resize the window and confirm the clear center stays circular (no aspect stretch).
 - Trigger a DoT / sustained damage case with `suppress_hit_particles = true`.
 - Confirm DoT does not trigger the extra player flash/shake path when the profile ignores DoT.
 - Temporarily use an AUTO-tier `HitEffectData` in debug and confirm it still maps to a sensible player reaction.

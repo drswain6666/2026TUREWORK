@@ -14,6 +14,10 @@ signal character_ready(character: Node)
 ## 角色生命值变化
 @warning_ignore("unused_signal")
 signal character_health_changed(current_health: float, max_health: float)
+
+## 玩家角色受敌方伤害（已结算数额，用于 HUD 受击渐晕等表现事实）
+@warning_ignore("unused_signal")
+signal character_received_damage(entity: Node, amount: float)
 ## 角色能量值变化
 @warning_ignore("unused_signal")
 signal character_energy_changed(entity: Node, current_energy: float, max_energy: float)
@@ -61,6 +65,15 @@ func emit_character_health_changed(current_health: float, max_health: float) -> 
 		push_warning("[CombatEventBus] character_health_changed ignored: max_health < 0")
 		return
 	character_health_changed.emit(current_health, max_health)
+
+
+func emit_character_received_damage(entity: Node, amount: float) -> void:
+	if entity == null:
+		push_warning("[CombatEventBus] character_received_damage ignored: entity is null")
+		return
+	if amount <= 0.0:
+		return
+	character_received_damage.emit(entity, amount)
 
 
 func emit_character_energy_changed(entity: Node, current_energy: float, max_energy: float) -> void:

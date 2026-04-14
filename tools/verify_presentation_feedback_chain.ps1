@@ -77,6 +77,10 @@ $xiaopaoScene = Join-Path $ProjectPath "src/content/heroes/xiaopao/entity/xiaopa
 $homeMenu = Join-Path $ProjectPath "src/ui/screens/home_menu/home_menu.gd"
 $heroSelect = Join-Path $ProjectPath "src/ui/screens/hero_select/hero_select.gd"
 $battleHud = Join-Path $ProjectPath "src/ui/battle_hud/battle_hud.gd"
+$battleHudScene = Join-Path $ProjectPath "src/ui/battle_hud/battle_hud.tscn"
+$combatBus = Join-Path $ProjectPath "src/core/autoload/combat_event_bus.gd"
+$entityDamageApplier = Join-Path $ProjectPath "src/framework/entities/entity_damage_applier.gd"
+$hitVignetteOverlay = Join-Path $ProjectPath "src/ui/battle_hud/components/hit_vignette/hit_vignette_overlay.gd"
 $spellButton = Join-Path $ProjectPath "src/ui/battle_hud/components/spell_button/spell_button.gd"
 $checklist = Join-Path $ProjectPath "tools/presentation_feedback_gate_checklist.md"
 
@@ -121,6 +125,12 @@ Assert-Contains -Path $heroSelect -Pattern "AudioEventBus.emit_request_play_ui_s
 Assert-Contains -Path $battleHud -Pattern "AudioEventBus.emit_request_play_ui_sound(UI_CLICK_CONFIG)" -Message "BattleHUD routes UI click through AudioEventBus"
 Assert-Contains -Path $battleHud -Pattern "AudioEventBus.emit_request_play_ui_sound(RESULT_VICTORY_CONFIG)" -Message "BattleHUD routes result victory through AudioEventBus"
 Assert-Contains -Path $spellButton -Pattern "AudioEventBus.emit_request_play_ui_sound(UI_HOVER_CONFIG)" -Message "SpellButton routes UI hover through AudioEventBus"
+
+Assert-Contains -Path $combatBus -Pattern "signal character_received_damage(entity: Node, amount: float)" -Message "CombatEventBus exposes player damage vignette fact signal"
+Assert-Contains -Path $combatBus -Pattern "func emit_character_received_damage(entity: Node, amount: float) -> void:" -Message "CombatEventBus provides character_received_damage emitter"
+Assert-Contains -Path $entityDamageApplier -Pattern "CombatEventBus.emit_character_received_damage(entity, final_damage)" -Message "EntityDamageApplier emits player received-damage fact for presentation"
+Assert-Contains -Path $hitVignetteOverlay -Pattern "CombatEventBus.character_received_damage.connect(_on_character_received_damage)" -Message "Hit vignette overlay subscribes to received-damage fact"
+Assert-Contains -Path $battleHudScene -Pattern "hit_vignette/hit_vignette_overlay.tscn" -Message "BattleHUD scene instances hit vignette overlay"
 
 Assert-NoForbiddenPlayUiCallOutsideAllowlist `
 	-RootPath (Join-Path $ProjectPath "src") `

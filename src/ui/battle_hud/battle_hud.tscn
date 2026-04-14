@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://blitbjreh3yhc" path="res://src/ui/attribute_select/attribute_select_ui.tscn" id="12_attr_select"]
 [ext_resource type="PackedScene" uid="uid://cotumtq7hvu4g" path="res://src/ui/battle_hud/components/corruption_panel/corruption_panel.tscn" id="13_corruption"]
 [ext_resource type="PackedScene" uid="uid://bpp3s87o78nvc" path="res://src/ui/battle_hud/components/task_hint_panel/task_hint_panel.tscn" id="14_task_hint"]
+[ext_resource type="PackedScene" uid="uid://b8kvhitovrlay" path="res://src/ui/battle_hud/components/hit_vignette/hit_vignette_overlay.tscn" id="15_hit_vignette"]
 
 [node name="BattleHUD" type="CanvasLayer" unique_id=1642506468 node_paths=PackedStringArray("fps_label", "spell_bar", "inventory_panel", "inventory_bag_window", "item_tooltip_panel", "screen_transition", "timer_label", "exp_bar", "level_inline_label", "exp_text_label", "stats_panel", "player_vitals_panel", "upgrade_hint_label", "next_wave_panel", "next_wave_label", "next_wave_button", "task_hint_panel", "task_guide_layer", "task_guide_top_label", "task_guide_bottom_label", "task_guide_left_label", "task_guide_right_label")]
 layer = 100
@@ -210,6 +211,9 @@ offset_bottom = 8.0
 
 [node name="ItemTooltipPanel" parent="Control" unique_id=2000000010 instance=ExtResource("10_item_tooltip")]
 layout_mode = 0
+
+[node name="HitVignetteOverlay" parent="Control" unique_id=2000000019 instance=ExtResource("15_hit_vignette")]
+layout_mode = 1
 
 [node name="NextWavePanel" type="Control" parent="Control" unique_id=811013312]
 layout_mode = 1
