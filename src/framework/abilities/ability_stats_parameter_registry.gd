@@ -129,6 +129,17 @@ static func is_managed_path(path: String) -> bool:
 	return not path_to_key(path).is_empty()
 
 
+## 从 [AbilityStats.parameters] 读取浮点键；兼容键为 [String] 或 [StringName]（导表/.tres 加载后与字面量 [code]"knockback_force"[/code] 不一致时，[method Dictionary.has] 可能恒为 false）。
+static func read_float_from_parameters_dict(params: Dictionary, key: StringName) -> float:
+	if params.is_empty():
+		return 0.0
+	var want := String(key)
+	for dk in params.keys():
+		if String(dk) == want:
+			return maxf(0.0, float(params[dk]))
+	return 0.0
+
+
 ## 兼容旧版检视器插件调用；项目已移除悬停说明，固定返回空。
 static func description_for_path(_path: String) -> String:
 	return ""

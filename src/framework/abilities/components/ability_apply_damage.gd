@@ -81,10 +81,18 @@ func _activate(context: AbilityContext) -> void:
 	if effect_comp and "stun_duration" in effect_comp:
 		damage_data.stun_duration = maxf(0.0, float(effect_comp.stun_duration))
 	var params: Dictionary = ability.stats.parameters
-	if params.has("knockback_force"):
-		damage_data.knockback_force = float(params["knockback_force"])
-	if params.has("stun_duration"):
-		damage_data.stun_duration = maxf(damage_data.stun_duration, float(params["stun_duration"]))
+	var kb_param: float = AbilityStatsParameterRegistry.read_float_from_parameters_dict(
+		params,
+		&"knockback_force"
+	)
+	if kb_param > 0.0:
+		damage_data.knockback_force = kb_param
+	var stun_param: float = AbilityStatsParameterRegistry.read_float_from_parameters_dict(
+		params,
+		&"stun_duration"
+	)
+	if stun_param > 0.0:
+		damage_data.stun_duration = maxf(damage_data.stun_duration, stun_param)
 	
 	# 应用伤害
 	if target.has_method("apply_damage"):

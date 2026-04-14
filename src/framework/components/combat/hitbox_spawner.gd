@@ -527,10 +527,12 @@ func _ensure_active_hitbox_under_caster(caster: Entity) -> void:
 func _resolve_hitbox_knockback(ability: Ability) -> float:
 	if ability and ability.stats:
 		var params: Dictionary = ability.stats.parameters
-		if params.has("knockback_force"):
-			var kbf: float = float(params["knockback_force"])
-			if kbf > 0.0:
-				return kbf
+		var kbf: float = AbilityStatsParameterRegistry.read_float_from_parameters_dict(
+			params,
+			&"knockback_force"
+		)
+		if kbf > 0.0:
+			return kbf
 	return knockback_fallback
 
 
