@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://oc5ulg1vve4r"]
 
-[ext_resource type="Script" uid="uid://x00aqsi2iafx" path="res://src/content/vfx/player_death_blood_vfx.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/content/vfx/player_death_blood_vfx.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://sca0bmbirbgh" path="res://assets/effect/blood/bloodfx001_01.png" id="2_f0"]
 [ext_resource type="Texture2D" uid="uid://crleuqc4c5ujs" path="res://assets/effect/blood/bloodfx001_02.png" id="3_f1"]
 [ext_resource type="Texture2D" uid="uid://dp7d0os4qarvc" path="res://assets/effect/blood/bloodfx001_03.png" id="4_f2"]

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://ccya6etx3l6a8"]
 
-[ext_resource type="Script" uid="uid://cqra2a1mjkkp7" path="res://src/content/vfx/chest_death_vfx.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/content/vfx/chest_death_vfx.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://d0jvvvncnu6og" path="res://assets/effect/Explosions/symmetrical_explosion_002/symmetrical_explosion_002_large_orange/spritesheet.png" id="2_sheet"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_f0"]

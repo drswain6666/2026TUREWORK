@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://d2au7iekqwyet"]
 
-[ext_resource type="Script" uid="uid://crni3g6cmiajv" path="res://src/content/scenes/play_scene/player_death_sequence_overlay.gd" id="1_overlay_script"]
+[ext_resource type="Script" path="res://src/content/scenes/play_scene/player_death_sequence_overlay.gd" id="1_overlay_script"]
 
 [node name="PlayerDeathSequenceOverlay" type="Node" unique_id=1260910217 node_paths=PackedStringArray("blackout_layer", "blackout_rect", "text_layer", "death_text_label")]
 script = ExtResource("1_overlay_script")
