@@ -252,6 +252,9 @@ func _tick_buffs(delta: float) -> void:
 			expired_keys.append(key)
 	
 	for key in expired_keys:
+		# tick / Buff 效果可能同步调用 remove_buff，已从表中删掉；避免二次访问。
+		if not _active_buffs.has(key):
+			continue
 		var instance: BuffInstance = _active_buffs[key]
 		instance.force_remove()  # 清理效果，防止内存泄漏
 		_active_buffs.erase(key)
