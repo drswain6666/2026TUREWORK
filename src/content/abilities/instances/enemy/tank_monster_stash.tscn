@@ -32,7 +32,7 @@ script = ExtResource("10")
 shape_type = 3
 center_offset = Vector2(0, 15)
 placement_type = 3
-ellipse_size = Vector2(120, 60)
+ellipse_size = Vector2(150, 80)
 metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"
 
 [node name="HitEffectComponent" type="Node" parent="." unique_id=393843807]

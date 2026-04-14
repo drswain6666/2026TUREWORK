@@ -28,6 +28,15 @@
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_eldwo"]
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tank_sprite"]
+shader = ExtResource("28_flash_spr")
+shader_parameter/hurt_color = Color(1, 1, 1, 1)
+shader_parameter/is_hurt = false
+shader_parameter/base_outline_width = 0.0
+shader_parameter/outline_color = Color(1, 1, 1, 1)
+shader_parameter/outline_width = 1.0
+shader_parameter/is_highlighted = false
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_ma7kv"]
 atlas = ExtResource("21_ma7kv")
 region = Rect2(0, 0, 29, 23)
@@ -364,9 +373,6 @@ animations = [{
 "speed": 12.0
 }]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_tank_sprite"]
-shader = ExtResource("28_flash_spr")
-
 [sub_resource type="Gradient" id="Gradient_jafab"]
 offsets = PackedFloat32Array(0, 0.015086207, 0.4073276, 0.7413793, 1)
 colors = PackedColorArray(0.3553136, 0.35531354, 0.35531357, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.8235294, 0.8235294, 0.8235294, 0.6431373)
@@ -412,11 +418,11 @@ shape = SubResource("CapsuleShape2D_kjshh")
 
 [node name="ShadowComponent" type="Node2D" parent="Components" unique_id=248235574]
 script = ExtResource("23_shadow")
-shadow_width_ratio = 1.5
+shadow_width_ratio = 3.0
 
 [node name="OverheadVitalsBarComponent" type="Node" parent="Components" unique_id=198853141]
 script = ExtResource("24_overhead_bar_comp")
-bar_offset = Vector2(0, -40)
+bar_offset = Vector2(0, -80)
 bar_size = Vector2(90, 10)
 
 [node name="FSM" type="Node" parent="." unique_id=953608626 node_paths=PackedStringArray("initial_state")]
@@ -447,8 +453,8 @@ script = ExtResource("2_visual")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Visual" unique_id=124881729]
 texture_filter = 1
 material = SubResource("ShaderMaterial_tank_sprite")
-position = Vector2(-1.0000002, -1.0000002)
-scale = Vector2(2, 2)
+position = Vector2(-1.0000002, -22.000002)
+scale = Vector2(4, 4)
 sprite_frames = SubResource("SpriteFrames_tgcwm")
 animation = &"walk"
 autoplay = "idle"

@@ -44,7 +44,8 @@ static func die(entity: Entity, entity_ref: Node = null) -> void:
 	entity.is_dead = true
 	entity.died.emit(entity)
 	_emit_enemy_slain(entity)
-	_EntityKillRewardScript.try_grant_from_enemy_death(entity.stats, entity._last_damage_source)
+	if is_instance_valid(entity._last_damage_source):
+		_EntityKillRewardScript.try_grant_from_enemy_death(entity.stats, entity._last_damage_source)
 	entity.play_anim("die", true)
 
 	var buff_comp: BuffComponent = entity.get_component(BuffComponent) as BuffComponent

@@ -25,8 +25,9 @@ tools/luban/.dotnet/
 tools/luban/**/bin/
 tools/luban/**/obj/
 tools/luban/**/__pycache__/
-# Luban 导表写到 tools 下的中间 JSON（gen_*.bat / Luban 生成），本地可删可留，不纳入版本库
+# Luban 单表 JSON 中间产物（tools 下 gen_*.bat / Luban 生成，合并入 resources/luban_json 前），本地导表生成，勿提交
 tools/luban/generated/
+tools/luban/generated_item/
 tools/luban/generated_skill/
 tools/luban/generated_stats/
 tools/_vendor/
