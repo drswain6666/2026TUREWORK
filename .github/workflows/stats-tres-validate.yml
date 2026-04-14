@@ -28,3 +28,7 @@ jobs:
 
       - name: Parity merged JSON vs stats .tres (speed / max_health)
         run: python tools/luban/validate_stats_tres_vs_merged_db.py
+
+      - name: Skill DB parameters vs AbilityStats .tres
+        shell: pwsh
+        run: ./tools/verify_skill_db_parameters_in_tres.ps1 -ProjectPath "${{ github.workspace }}"

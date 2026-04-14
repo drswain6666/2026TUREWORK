@@ -35,7 +35,9 @@ ability_range = 40.0
 range_authority = &"hitbox"
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 
-skill_type = &"active_skill"
+skill_type = &"basic_attack"
+
+fixed_skill_level_no_points = true
 
 is_passive = false
 

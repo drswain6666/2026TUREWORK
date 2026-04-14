@@ -124,20 +124,13 @@ func _set(property: StringName, value: Variant) -> bool:
 	return true
 
 
-func _get_property_list() -> Array[Dictionary]:
-	## 不在检视器注册虚拟「高级属性/…」行：在 [member level_stats] 内嵌展开等级子资源时，与 Godot 4.6 字典嵌套检视器叠用会触发 VM「Stack underflow」。
-	## 等级 .tres 请直接编辑 [member parameters]（成长根仍为 STORAGE，走表/子资源维护）。
-	return []
-
-
 func _validate_property(property: Dictionary) -> void:
 	var prop_name: String = String(property.get("name", ""))
 	if prop_name == "_adv_param_inspector_anchor":
 		property["usage"] = PROPERTY_USAGE_STORAGE
 		return
 	if prop_name == "parameters":
-		if _inspector_growth_mode:
-			property["usage"] = PROPERTY_USAGE_STORAGE
+		## 勿把 [member parameters] 压成仅 [constant PROPERTY_USAGE_STORAGE]：Godot 4.6 下若干路径从 .tres 还原 Dictionary 会失败，运行时恒为 {}（击退等键全丢）。
 		return
 	var base_fields: Array[String] = [
 		"skill_id",

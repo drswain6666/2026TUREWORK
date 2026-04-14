@@ -79,9 +79,6 @@ enum TargetMode {
 ## 无 [member AbilityStats.damage_strategy] 时写入 Hitbox 的固定伤害（场景级调试/临时盒；常规技能应配置策略）
 @export var damage_fallback: float = 10.0
 
-## 备用击退力：当 [AbilityStats.parameters] 未提供正数 [code]knockback_force[/code] 时使用（场景级覆盖）
-@export var knockback_fallback: float = 0.0
-
 ## 未配置打击效果时使用的默认资源（与 Hitbox 一致，技能通过 HitEffectComponent 可配置）
 const DEFAULT_HIT_EFFECT_PATH := "res://resources/system/hit_effects/standard_hit.tres"
 
@@ -133,7 +130,6 @@ func copy_shape_settings_from(other: HitboxSpawner) -> void:
 	rect_size = other.rect_size
 	ellipse_size = other.ellipse_size
 	damage_fallback = other.damage_fallback
-	knockback_fallback = other.knockback_fallback
 	queue_redraw()
 
 
@@ -523,7 +519,7 @@ func _ensure_active_hitbox_under_caster(caster: Entity) -> void:
 	_sync_active_hitbox_transform(caster)
 
 
-## 击退：优先 [AbilityStats.parameters.knockback_force]（>0），否则 [member knockback_fallback]
+## 击退：仅 [AbilityStats.parameters.knockback_force]（>0）；由表/等级 .tres 与 [method AbilityProgressionRuntime.apply_skill_level_stats] 合并后的 [member Ability.stats.parameters] 提供。
 func _resolve_hitbox_knockback(ability: Ability) -> float:
 	if ability and ability.stats:
 		var params: Dictionary = ability.stats.parameters
@@ -533,7 +529,7 @@ func _resolve_hitbox_knockback(ability: Ability) -> float:
 		)
 		if kbf > 0.0:
 			return kbf
-	return knockback_fallback
+	return 0.0
 
 
 func _deferred_add_hitbox_to_parent(hitbox: Hitbox, parent_node: Node, local_position: Vector2, local_rotation: float) -> void:

@@ -32,6 +32,7 @@ $buffGate = Join-Path $toolsPath "verify_buff_chain.ps1"
 $levelGate = Join-Path $toolsPath "verify_level_chain.ps1"
 $levelBehaviorGate = Join-Path $toolsPath "verify_level_behavior_gate.ps1"
 $presentationFeedbackGate = Join-Path $toolsPath "verify_presentation_feedback_chain.ps1"
+$skillDbTresGate = Join-Path $toolsPath "verify_skill_db_parameters_in_tres.ps1"
 
 Invoke-Gate -Name "Combat Main Chain" -ScriptPath $combatGate -Arguments @{
 	ProjectPath = $ProjectPath
@@ -59,6 +60,9 @@ Invoke-Gate -Name "Level Behavior" -ScriptPath $levelBehaviorGate -Arguments @{
 	ProjectPath = $ProjectPath
 }
 Invoke-Gate -Name "Presentation Feedback Chain" -ScriptPath $presentationFeedbackGate -Arguments @{
+	ProjectPath = $ProjectPath
+}
+Invoke-Gate -Name "Skill DB parameters vs AbilityStats .tres" -ScriptPath $skillDbTresGate -Arguments @{
 	ProjectPath = $ProjectPath
 }
 

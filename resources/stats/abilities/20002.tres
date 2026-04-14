@@ -42,7 +42,9 @@ initial_level = 1
 
 max_level = 1
 
-skill_type = &"active_skill"
+skill_type = &"basic_attack"
+
+fixed_skill_level_no_points = true
 
 is_passive = false
 

@@ -6,6 +6,56 @@ class_name AbilityProgressionRuntime
 extends RefCounted
 
 const ProgressionRejectReasonScript = preload("res://src/core/progression/progression_reject_reason.gd")
+## 与 `tables` 导表产物一致；当 AbilityStats `.tres` 在运行时未还原 [member AbilityStats.parameters]（字典恒空）时，用此处键补全缺失项，避免击退等玩法键丢失。
+const SKILL_DB_JSON_PATH: String = "res://resources/luban_json/skill_db.json"
+static var _skill_db_params_by_id: Dictionary = {}
+static var _skill_db_cache_loaded: bool = false
+
+
+static func _ensure_skill_db_parameters_cache() -> void:
+	if _skill_db_cache_loaded:
+		return
+	_skill_db_cache_loaded = true
+	if not FileAccess.file_exists(SKILL_DB_JSON_PATH):
+		return
+	var f: FileAccess = FileAccess.open(SKILL_DB_JSON_PATH, FileAccess.READ)
+	if f == null:
+		return
+	var txt: String = f.get_as_text()
+	var j := JSON.new()
+	if j.parse(txt) != OK:
+		return
+	var root: Variant = j.data
+	if typeof(root) != TYPE_DICTIONARY:
+		return
+	var skills: Variant = (root as Dictionary).get("skills", null)
+	if typeof(skills) != TYPE_DICTIONARY:
+		return
+	for sk: Variant in (skills as Dictionary).keys():
+		var entry: Variant = (skills as Dictionary)[sk]
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var params: Variant = (entry as Dictionary).get("parameters", null)
+		var sid: String = String(sk).strip_edges()
+		if sid.is_empty():
+			continue
+		if typeof(params) != TYPE_DICTIONARY:
+			_skill_db_params_by_id[sid] = {}
+		else:
+			_skill_db_params_by_id[sid] = (params as Dictionary).duplicate(true)
+
+
+static func _skill_db_parameters_for_skill(skill_id: StringName) -> Dictionary:
+	var sid: String = String(skill_id).strip_edges()
+	if sid.is_empty():
+		return {}
+	_ensure_skill_db_parameters_cache()
+	if not _skill_db_params_by_id.has(sid):
+		return {}
+	var got: Variant = _skill_db_params_by_id[sid]
+	if typeof(got) == TYPE_DICTIONARY:
+		return got as Dictionary
+	return {}
 
 
 static func initialize_skill_progression(
@@ -152,6 +202,20 @@ static func apply_skill_level_stats(
 		duplicated_stats.level_stats = source_stats.level_stats.duplicate(true)
 		## 等级子资源 .tres 通常不含该标记；须从成长根 [source_stats] 保留，否则 [method build_skill_states] 会误判为未学技能。
 		duplicated_stats.fixed_skill_level_no_points = source_stats.fixed_skill_level_no_points
+		## [Resource.duplicate(true)] 对脚本资源的 [member AbilityStats.parameters] 可能出现未深拷贝或丢字典的情况；
+		## HitboxSpawner 等仅从 [member Ability.stats.parameters] 读击退等键，这里用「成长根 ⊕ 本级覆盖」显式合并，保证与表/等级 .tres 一致。
+		var merged_params: Dictionary = {}
+		if source_stats.parameters is Dictionary:
+			merged_params = source_stats.parameters.duplicate(true)
+		if stats_for_level.parameters is Dictionary:
+			for pk: Variant in stats_for_level.parameters.keys():
+				merged_params[pk] = stats_for_level.parameters[pk]
+		## 表 → `skill_db.json` 为权威参数镜像；仅填充 .tres 未带入运行时的缺失键（不覆盖已有等级/根合并结果）。
+		var db_fill: Dictionary = _skill_db_parameters_for_skill(skill_id)
+		for pk: Variant in db_fill.keys():
+			if not merged_params.has(pk):
+				merged_params[pk] = db_fill[pk]
+		duplicated_stats.parameters = merged_params
 		ability.stats = duplicated_stats
 		if ability == controller.basic_attack:
 			touched_basic_attack = true

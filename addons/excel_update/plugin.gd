@@ -7,20 +7,46 @@ const DIALOG_MIN_SIZE: Vector2 = Vector2(960, 620)
 
 var _dialog: AcceptDialog
 var _output_view: TextEdit
+## 主工具栏「导表」按钮（[constant EditorPlugin.CONTAINER_TOOLBAR] 在运行按钮左侧区域）。
+var _toolbar_export_btn: Button
 
 
 func _enter_tree() -> void:
 	# 先注册菜单，避免弹窗初始化异常时菜单整体消失。
 	add_tool_menu_item(MENU_EXPORT, Callable(self, "_run_export"))
 	add_tool_menu_item(MENU_SYNC, Callable(self, "_run_sync"))
+	_add_toolbar_export_button()
 	_ensure_dialog()
 
 
 func _exit_tree() -> void:
+	_remove_toolbar_export_button()
 	remove_tool_menu_item(MENU_EXPORT)
 	remove_tool_menu_item(MENU_SYNC)
 	if _dialog and is_instance_valid(_dialog):
 		_dialog.queue_free()
+
+
+func _add_toolbar_export_button() -> void:
+	if _toolbar_export_btn != null and is_instance_valid(_toolbar_export_btn):
+		return
+	var btn := Button.new()
+	btn.text = "导表"
+	btn.tooltip_text = "运行 Luban 全量导表（tools/luban/run_all_export.bat），与菜单「工具 → Luban/导表生成」相同。"
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.flat = true
+	btn.pressed.connect(_run_export)
+	add_control_to_container(EditorPlugin.CONTAINER_TOOLBAR, btn)
+	_toolbar_export_btn = btn
+
+
+func _remove_toolbar_export_button() -> void:
+	if _toolbar_export_btn == null or not is_instance_valid(_toolbar_export_btn):
+		_toolbar_export_btn = null
+		return
+	remove_control_from_container(EditorPlugin.CONTAINER_TOOLBAR, _toolbar_export_btn)
+	_toolbar_export_btn.queue_free()
+	_toolbar_export_btn = null
 
 
 func _run_export() -> void:

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-14T07:44:15.108599+00:00",
+  "generated_at": "2026-04-14T11:32:33.658028+00:00",
   "progression_constants": {
     "upgrade_cost_constant": 1,
     "initial_skill_points": 1,
@@ -56,7 +56,7 @@
       "level_stats_paths": {
         "1": "res://resources/stats/abilities/levels/20002_lv1.tres"
       },
-      "skill_type": "active_skill",
+      "skill_type": "basic_attack",
       "skill_name": "骨簇攻击",
       "description": "骷髅投掷骨簇",
       "is_passive": false,
