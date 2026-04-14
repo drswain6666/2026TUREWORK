@@ -25,6 +25,10 @@ tools/luban/.dotnet/
 tools/luban/**/bin/
 tools/luban/**/obj/
 tools/luban/**/__pycache__/
+# Luban 导表写到 tools 下的中间 JSON（gen_*.bat / Luban 生成），本地可删可留，不纳入版本库
+tools/luban/generated/
+tools/luban/generated_skill/
+tools/luban/generated_stats/
 tools/_vendor/
 
 # Excel 打开表时产生的临时锁文件（勿提交）
