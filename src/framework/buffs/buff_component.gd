@@ -243,6 +243,7 @@ func _create_independent_instance(buff_data: BuffData, source: Node) -> BuffInst
 
 func _tick_buffs(delta: float) -> void:
 	var expired_keys: Array[StringName] = []
+	var expired_instances: Array[BuffInstance] = []
 	
 	for key in _active_buffs:
 		var instance: BuffInstance = _active_buffs[key]
@@ -250,12 +251,16 @@ func _tick_buffs(delta: float) -> void:
 		
 		if instance.is_expired:
 			expired_keys.append(key)
+			expired_instances.append(instance)
 	
-	for key in expired_keys:
-		# tick / Buff 效果可能同步调用 remove_buff，已从表中删掉；避免二次访问。
+	for i in range(expired_keys.size()):
+		var key: StringName = expired_keys[i]
+		var instance: BuffInstance = expired_instances[i]
+		# tick / Buff 效果可能同步 remove_buff；或同 key 被替换为新实例，均不得误删。
 		if not _active_buffs.has(key):
 			continue
-		var instance: BuffInstance = _active_buffs[key]
+		if _active_buffs[key] != instance:
+			continue
 		instance.force_remove()  # 清理效果，防止内存泄漏
 		_active_buffs.erase(key)
 		buff_removed.emit(key)
