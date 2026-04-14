@@ -21,6 +21,8 @@ enum Id {
 	CAST_FAIL_NO_RESERVE_AMMO,
 	## 施法失败：换弹中
 	CAST_FAIL_RELOADING,
+	## 武器卡壳提示（红）
+	JAM_MALFUNCTION,
 	## 战斗 UI 中性提示（白），如持续技开关、换弹文案
 	COMBAT_UI_NEUTRAL,
 	## 备弹增加

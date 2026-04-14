@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="DamageScaling_1"]
 script = ExtResource("2_scaling")
-coefficient = 18
+coefficient = 20
 
 [sub_resource type="Resource" id="DamageScaling_2"]
 script = ExtResource("2_scaling")
@@ -24,8 +24,8 @@ skill_id = &"21114"
 ability_name = "爆炸火花"
 icon = ExtResource("0_icon")
 description = "投掷手雷造成范围伤害；被动：普攻击杀触发周围 AOE。"
-cooldown = 2.0
-energy_cost = 14.0
+cooldown = 1.85
+energy_cost = 15.0
 tracking_range = 170.0
 ability_range = 170.0
 damage_strategy = SubResource("DamageCalculationStrategy_1")

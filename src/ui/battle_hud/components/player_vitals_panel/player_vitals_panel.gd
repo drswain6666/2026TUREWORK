@@ -126,7 +126,7 @@ func _refresh_bars() -> void:
 		else:
 			var health_reference: float = maxf(1.0, _max_health)
 			var health_ratio: float = clampf(_current_health / health_reference, 0.0, 1.0)
-			health_fill.offset_right = health_width * health_ratio
+			health_fill.offset_right = clampf(health_width * health_ratio, 0.0, health_width)
 	if health_label:
 		health_label.text = "%d / %d" % [int(round(_current_health)), int(round(_max_health))]
 
@@ -137,7 +137,7 @@ func _refresh_bars() -> void:
 		else:
 			var energy_reference: float = maxf(1.0, _max_energy)
 			var energy_ratio: float = clampf(_current_energy / energy_reference, 0.0, 1.0)
-			energy_fill.offset_right = energy_width * energy_ratio
+			energy_fill.offset_right = clampf(energy_width * energy_ratio, 0.0, energy_width)
 	if energy_label:
 		energy_label.text = "%d / %d" % [int(round(_current_energy)), int(round(_max_energy))]
 

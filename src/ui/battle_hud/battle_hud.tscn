@@ -18,18 +18,18 @@
 layer = 100
 script = ExtResource("1_script")
 fps_label = NodePath("Control/FPSLabel")
-spell_bar = NodePath("Control/BottomMainHud/BottomContent/RightPanel/VBox/SpellBar")
-inventory_panel = NodePath("Control/BottomMainHud/BottomContent/InventoryPanel")
+spell_bar = NodePath("Control/BottomHudBarAnchor/HudClusterVBox/BottomMainHud/BottomContent/RightPanel/VBox/SpellBar")
+inventory_panel = NodePath("Control/BottomHudBarAnchor/HudClusterVBox/BottomMainHud/BottomContent/InventoryPanel")
 inventory_bag_window = NodePath("Control/InventoryBagWindow")
 item_tooltip_panel = NodePath("Control/ItemTooltipPanel")
 screen_transition = NodePath("Control/ScreenTransition")
 timer_label = NodePath("Control/TimerLabel")
-exp_bar = NodePath("Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/AvatarWrap/ExpRing")
-level_inline_label = NodePath("Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/LevelText")
-exp_text_label = NodePath("Control/BottomMainHud/BottomContent/CenterPanel/CenterVBox/ExpText")
-stats_panel = NodePath("Control/BottomMainHud/BottomContent/LeftStatsPanel")
-player_vitals_panel = NodePath("Control/BottomMainHud/BottomContent/RightPanel/VBox/PlayerVitalsPanel")
-upgrade_hint_label = NodePath("Control/UpgradeHintLabel")
+exp_bar = NodePath("Control/BottomHudBarAnchor/HudClusterVBox/BottomMainHud/BottomContent/CenterPanel/CenterVBox/AvatarWrap/ExpRing")
+level_inline_label = NodePath("Control/BottomHudBarAnchor/HudClusterVBox/BottomMainHud/BottomContent/CenterPanel/CenterVBox/LevelText")
+exp_text_label = NodePath("Control/BottomHudBarAnchor/HudClusterVBox/BottomMainHud/BottomContent/CenterPanel/CenterVBox/ExpText")
+stats_panel = NodePath("Control/BottomHudBarAnchor/HudClusterVBox/BottomMainHud/BottomContent/LeftStatsPanel")
+player_vitals_panel = NodePath("Control/BottomHudBarAnchor/HudClusterVBox/BottomMainHud/BottomContent/RightPanel/VBox/PlayerVitalsPanel")
+upgrade_hint_label = NodePath("Control/BottomHudBarAnchor/HudClusterVBox/UpgradeHintLabel")
 next_wave_panel = NodePath("Control/NextWavePanel")
 next_wave_label = NodePath("Control/NextWavePanel/PanelContainer/VBoxContainer/NextWaveLabel")
 next_wave_button = NodePath("Control/NextWavePanel/PanelContainer/VBoxContainer/StartNextWaveButton")
@@ -53,23 +53,41 @@ grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("2_pixel_theme")
 
-[node name="UpgradeHintLabel" type="Label" parent="Control" unique_id=641217694]
-layout_mode = 0
-offset_left = 576.0
-offset_top = 768.0
-offset_right = 1804.0
-offset_bottom = 824.0
+[node name="BottomHudBarAnchor" type="VBoxContainer" parent="Control" unique_id=2043732901]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -432.0
+offset_bottom = 5.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+alignment = 2
+
+[node name="HudClusterVBox" type="VBoxContainer" parent="Control/BottomHudBarAnchor" unique_id=2043732902]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 6
+
+[node name="UpgradeHintLabel" type="Label" parent="Control/BottomHudBarAnchor/HudClusterVBox" unique_id=641217694]
+layout_mode = 2
+size_flags_horizontal = 4
 theme_type_variation = &"Label_36"
 text = "升级！+1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BottomMainHud" parent="Control" unique_id=1634152595 instance=ExtResource("5_bottom_main")]
-layout_mode = 1
-offset_left = -729.5
-offset_top = -208.0
-offset_right = 729.5
-offset_bottom = -1.0
+[node name="BuffBar" parent="Control/BottomHudBarAnchor/HudClusterVBox" unique_id=1015684334 instance=ExtResource("6_buff_bar")]
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="AmmoHudRow" parent="Control/BottomHudBarAnchor/HudClusterVBox" unique_id=1264918300 instance=ExtResource("6b_ammo_hud")]
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="BottomMainHud" parent="Control/BottomHudBarAnchor/HudClusterVBox" unique_id=1634152595 instance=ExtResource("5_bottom_main")]
 
 [node name="FPSLabel" type="Label" parent="Control" unique_id=188705140]
 layout_mode = 0
@@ -174,35 +192,6 @@ offset_right = 406.00012
 offset_bottom = -838.0
 grow_vertical = 0
 
-[node name="BuffBar" parent="Control" unique_id=1015684334 instance=ExtResource("6_buff_bar")]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -742.0
-offset_top = -288.0
-offset_right = -542.0
-offset_bottom = -232.0
-grow_horizontal = 2
-grow_vertical = 0
-
-[node name="AmmoHudRow" parent="Control" unique_id=1264918300 instance=ExtResource("6b_ammo_hud")]
-custom_minimum_size = Vector2(320, 22)
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -742.0
-offset_top = -232.0
-offset_right = -422.0
-offset_bottom = -206.0
-grow_horizontal = 2
-grow_vertical = 0
-
 [node name="InventoryBagWindow" parent="Control" unique_id=2000000011 instance=ExtResource("11_inv_bag")]
 visible = false
 layout_mode = 0
@@ -213,7 +202,6 @@ offset_bottom = 8.0
 layout_mode = 0
 
 [node name="HitVignetteOverlay" parent="Control" unique_id=2000000019 instance=ExtResource("15_hit_vignette")]
-layout_mode = 1
 
 [node name="NextWavePanel" type="Control" parent="Control" unique_id=811013312]
 layout_mode = 1

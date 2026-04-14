@@ -56,7 +56,7 @@ SKILL_ROWS: list[dict] = [
         "skill_id": "21110",
         "level": 1,
         "skill_name": "爆炸火花（说明）",
-        "description": "被动效果见 E 技能「爆炸火花」：普攻击杀敌人时造成周围 AOE。",
+        "description": "被动效果见 R 技能「爆炸火花」：普攻击杀敌人时造成周围 AOE。",
         "energy_cost": 0.0,
         "windup_duration": 0.0,
         "active_duration": 0.0,
@@ -202,10 +202,8 @@ SKILL_ROWS: list[dict] = [
 BIND_ROWS: list[dict[str, object]] = [
     {"owner_id": "xiaopao", "skill_id": "21111", "skill_name": "小炮普攻", "min_learn_level": 0, "default_granted_level": 1},
     {"owner_id": "xiaopao", "skill_id": "21110", "skill_name": "爆炸火花（说明）", "min_learn_level": 0, "default_granted_level": 1},
-    {"owner_id": "xiaopao", "skill_id": "21112", "skill_name": "急速射击", "min_learn_level": 0, "default_granted_level": 0},
     {"owner_id": "xiaopao", "skill_id": "21113", "skill_name": "火箭跳跃", "min_learn_level": 0, "default_granted_level": 0},
     {"owner_id": "xiaopao", "skill_id": "21114", "skill_name": "爆炸火花", "min_learn_level": 0, "default_granted_level": 0},
-    {"owner_id": "xiaopao", "skill_id": "21115", "skill_name": "毁灭射击", "min_learn_level": 6, "default_granted_level": 0},
 ]
 
 

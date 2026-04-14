@@ -19,9 +19,7 @@ script = ExtResource("3_strategy")
 scalings = Array[ExtResource("2_scaling")]([SubResource("DamageScaling_1"), SubResource("DamageScaling_2")])
 
 [resource]
-parameters = {
-"knockback_force": 50.0,
-}
+parameters = {}
 script = ExtResource("1_stats")
 inspector_growth_mode = true
 skill_id = &"20002"

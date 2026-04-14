@@ -7,7 +7,7 @@ const _DEFAULT_BLOOD_VFX_SCENE := preload("res://src/content/vfx/player_death_bl
 @export_range(0.05, 1.0, 0.01) var slow_time_scale: float = 0.18
 @export_range(0.05, 1.0, 0.01) var death_float_text_speed_scale: float = 0.35
 @export_range(0.0, 10.0, 0.01) var death_text_delay_seconds: float = 3.8
-@export_range(0.1, 10.0, 0.01) var total_duration_seconds: float = 10.0
+@export_range(0.1, 30.0, 0.01) var total_duration_seconds: float = 8.0
 @export var death_camera_zoom_delta: float = 0.55
 @export_range(0.01, 2.0, 0.01) var death_camera_zoom_transition_seconds: float = 0.24
 @export var death_camera_vertical_bias_delta: float = -22.0
@@ -69,14 +69,13 @@ func start_sequence(character: Entity, token: int) -> void:
 	_spawn_blood_vfx()
 	_show_overlay_initial()
 
-	_schedule_timer(
-		death_text_delay_seconds,
-		Callable(self, "_on_show_death_text").bind(token)
-	)
-	_schedule_timer(
-		total_duration_seconds,
-		Callable(self, "_on_sequence_finished").bind(token)
-	)
+	var text_delay_sec: float = maxf(0.0, death_text_delay_seconds)
+	var text_anim_sec: float = maxf(0.05, _get_overlay_death_text_anim_duration())
+	## 结束定时器不得早于「死亡文字」展示与渐出，否则 [_clear_timers] 会拆掉尚未触发的 Timer，表现为无渐出。
+	var min_total_sec: float = text_delay_sec + text_anim_sec + 0.35
+	var effective_total_sec: float = maxf(total_duration_seconds, min_total_sec)
+	_schedule_timer(text_delay_sec, Callable(self, "_on_show_death_text").bind(token))
+	_schedule_timer(effective_total_sec, Callable(self, "_on_sequence_finished").bind(token))
 
 
 func abort_sequence() -> void:
@@ -398,3 +397,10 @@ func _get_overlay() -> Node:
 	if scene == null:
 		return null
 	return scene.get_node_or_null("PlayerDeathOverlay")
+
+
+func _get_overlay_death_text_anim_duration() -> float:
+	var overlay: Node = _get_overlay()
+	if overlay != null and overlay.get("death_text_anim_duration") != null:
+		return float(overlay.get("death_text_anim_duration"))
+	return 1.05

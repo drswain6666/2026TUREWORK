@@ -161,6 +161,9 @@ static func try_emit_basic_attack_ammo_gate_feedback(controller: AbilityControll
 	if ammo.is_reloading():
 		controller._emit_cast_failed(AbilityController.CastFailReason.RELOADING, controller.basic_attack, 0, true)
 		return
+	if ammo.has_method("is_jam_waiting") and ammo.is_jam_waiting():
+		controller._emit_cast_failed(AbilityController.CastFailReason.JAMMED, controller.basic_attack, 0, true)
+		return
 	if ammo.get_current_magazine() <= 0:
 		controller._emit_cast_failed(AbilityController.CastFailReason.NO_AMMO, controller.basic_attack, 0, true)
 
@@ -176,6 +179,8 @@ static func is_basic_attack_ready(controller: AbilityController) -> bool:
 		var ammo: Node = controller.entity.get_component(_AmmoReloadScr)
 		if ammo:
 			if ammo.is_reloading():
+				return false
+			if ammo.has_method("is_jam_waiting") and ammo.is_jam_waiting():
 				return false
 			if ammo.get_current_magazine() <= 0:
 				return false

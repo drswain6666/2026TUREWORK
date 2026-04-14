@@ -4,6 +4,7 @@
 [ext_resource type="Theme" uid="uid://cnm8go3t54js8" path="res://src/ui/theme/pixel_ui_theme.tres" id="2_pixel_theme"]
 
 [node name="PlayerVitalsPanel" type="PanelContainer" unique_id=1911293414 node_paths=PackedStringArray("health_fill", "energy_fill", "health_label", "energy_label")]
+clip_contents = true
 custom_minimum_size = Vector2(0, 50)
 mouse_filter = 2
 theme = ExtResource("2_pixel_theme")
@@ -26,6 +27,7 @@ layout_mode = 2
 theme_override_constants/separation = 3
 
 [node name="HealthRow" type="ColorRect" parent="Margin/VBox" unique_id=372441801]
+clip_contents = true
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 color = Color(0.09, 0.13, 0.19, 0.95)
@@ -34,7 +36,7 @@ color = Color(0.09, 0.13, 0.19, 0.95)
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_right = 410.0
+offset_right = 0.0
 grow_vertical = 2
 color = Color(0.28, 0.84, 0.37, 1)
 
@@ -58,6 +60,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="EnergyRow" type="ColorRect" parent="Margin/VBox" unique_id=863975]
+clip_contents = true
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 color = Color(0.09, 0.13, 0.19, 0.95)
@@ -66,7 +69,7 @@ color = Color(0.09, 0.13, 0.19, 0.95)
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_right = 410.0
+offset_right = 0.0
 grow_vertical = 2
 color = Color(0.25, 0.62, 1, 1)
 

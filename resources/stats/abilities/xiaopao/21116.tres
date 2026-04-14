@@ -3,6 +3,10 @@
 [ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1234.png" id="1_ic"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
 [ext_resource type="Resource" path="res://resources/stats/abilities/levels/xiaopao_21116_lv1.tres" id="lvl_sync_1"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/xiaopao_21116_lv2.tres" id="lvl_sync_2"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/xiaopao_21116_lv3.tres" id="lvl_sync_3"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/xiaopao_21116_lv4.tres" id="lvl_sync_4"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/xiaopao_21116_lv5.tres" id="lvl_sync_5"]
 
 [resource]
 parameters = {}
@@ -11,17 +15,17 @@ inspector_growth_mode = true
 skill_id = &"21116"
 ability_name = "蹲下"
 icon = ExtResource("1_ic")
-description = "开关：降低移速、提高暴击与射程。"
+description = "开关：降低移速、提高暴击与射程。升级略微加快姿态切换。"
 skill_type = &"sustained_skill"
 energy_cost = 0.0
 sustained_energy_drain_per_second = 0.0
 tracking_range = 0.0
 ability_range = 0.0
-level_stats = {1: ExtResource("lvl_sync_1")}
+level_stats = {1: ExtResource("lvl_sync_1"), 2: ExtResource("lvl_sync_2"), 3: ExtResource("lvl_sync_3"), 4: ExtResource("lvl_sync_4"), 5: ExtResource("lvl_sync_5")}
 
 initial_level = 1
 
-max_level = 1
+max_level = 5
 
 is_passive = false
 

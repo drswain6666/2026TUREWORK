@@ -31,10 +31,8 @@
 [ext_resource type="Texture2D" uid="uid://8lm2a3u46jpw" path="res://assets/character/xiaopao/Doctor_0_4.png" id="32_fpm0o"]
 [ext_resource type="PackedScene" uid="uid://d00y4yk2fyqxx" path="res://src/content/heroes/xiaopao/abilities/rocket_jump.tscn" id="32_q_skill"]
 [ext_resource type="Texture2D" uid="uid://iuimt3pci2bn" path="res://assets/character/xiaopao/Doctor_0_5.png" id="33_2palj"]
-[ext_resource type="PackedScene" uid="uid://b6mjxs1rlq1k3" path="res://src/content/heroes/xiaopao/abilities/rapid_fire.tscn" id="33_w_skill"]
 [ext_resource type="PackedScene" uid="uid://brxldqg712y63" path="res://src/content/heroes/xiaopao/abilities/explosive_charge.tscn" id="34_e_skill"]
 [ext_resource type="Texture2D" uid="uid://njb1k64kx68a" path="res://assets/character/xiaopao/Doctor_0_6.png" id="34_sfuu3"]
-[ext_resource type="PackedScene" uid="uid://bpaaxm13wwwuu" path="res://src/content/heroes/xiaopao/abilities/devastating_shot.tscn" id="35_r_skill"]
 [ext_resource type="Texture2D" uid="uid://cdil3uht14l4k" path="res://assets/character/xiaopao/Doctor_0_7.png" id="35_ts5xe"]
 [ext_resource type="Texture2D" uid="uid://12psolijitih" path="res://assets/character/xiaopao/Doctor_0_8.png" id="36_ibaub"]
 [ext_resource type="Texture2D" uid="uid://majf2etkobng" path="res://assets/character/xiaopao/Doctor_0_9.png" id="37_n30si"]
@@ -173,17 +171,16 @@ target_mask = 32
 [node name="PathfindingComponent" type="Node2D" parent="Components" unique_id=1821442184]
 script = ExtResource("27_path")
 
-[node name="AbilityController" type="Node" parent="Components" unique_id=375160650 node_paths=PackedStringArray("basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4", "slot_reload", "slot_interaction", "slot_d")]
+[node name="AbilityController" type="Node" parent="Components" unique_id=375160650 node_paths=PackedStringArray("basic_attack", "passive_ability", "slot_1", "slot_2", "slot_3", "slot_4", "slot_reload")]
 script = ExtResource("3_u4c7w")
 basic_attack = NodePath("XiaopaoAttack")
 passive_ability = NodePath("XiaopaoPassiveStub")
-slot_1 = NodePath("RapidFire")
+slot_1 = NodePath("UniversalStance")
 slot_2 = NodePath("RocketJump")
-slot_3 = NodePath("ExplosiveCharge")
-slot_4 = NodePath("DevastatingShot")
+slot_3 = NodePath("XiaopaoCrouch")
+slot_4 = NodePath("ExplosiveCharge")
 slot_reload = NodePath("ReloadAbility")
-slot_interaction = NodePath("UniversalStance")
-slot_d = NodePath("XiaopaoCrouch")
+key_reload = &"skill_slot_d"
 
 [node name="XiaopaoAttack" parent="Components/AbilityController" unique_id=1606331870 instance=ExtResource("31_basic_attack")]
 
@@ -191,11 +188,7 @@ slot_d = NodePath("XiaopaoCrouch")
 
 [node name="RocketJump" parent="Components/AbilityController" unique_id=844537162 instance=ExtResource("32_q_skill")]
 
-[node name="RapidFire" parent="Components/AbilityController" unique_id=1745178238 instance=ExtResource("33_w_skill")]
-
 [node name="ExplosiveCharge" parent="Components/AbilityController" unique_id=853405298 instance=ExtResource("34_e_skill")]
-
-[node name="DevastatingShot" parent="Components/AbilityController" unique_id=532090832 instance=ExtResource("35_r_skill")]
 
 [node name="ReloadAbility" parent="Components/AbilityController" unique_id=260673448 instance=ExtResource("50_reload_skill")]
 

@@ -47,6 +47,7 @@ extends BuffEffect
 ## [br]• StatType.Type.MOVE_SPEED - 移动速度
 ## [br]• StatType.Type.DEFENSE - 防御力
 ## [br]• StatType.Type.ATTACK_POWER - 攻击力
+## [br]• StatType.Type.JAM_CHANCE / JAM_AUTO_RELOAD_DELAY_SECONDS - 卡壳概率与自动换弹等待（弹药玩法）
 @export var modifiers: Array[StatModifier] = []
 
 

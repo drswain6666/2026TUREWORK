@@ -41,6 +41,10 @@ static func _stat_name(stat_type: StatType.Type) -> String:
 			return "备弹上限"
 		StatType.Type.RELOAD_TIME_SECONDS:
 			return "换弹时间"
+		StatType.Type.JAM_CHANCE:
+			return "卡壳概率"
+		StatType.Type.JAM_AUTO_RELOAD_DELAY_SECONDS:
+			return "卡壳自动换弹等待"
 		_:
 			return "属性"
 
@@ -52,6 +56,8 @@ static func _format_value(stat_type: StatType.Type, layer: StatModifier.ModifyLa
 			return "%s%.0f%%" % [sign_prefix, value * 100.0]
 		_:
 			if stat_type == StatType.Type.CRIT_RATE:
+				return "%s%d%%" % [sign_prefix, int(round(abs(value) * 100.0))]
+			if stat_type == StatType.Type.JAM_CHANCE:
 				return "%s%d%%" % [sign_prefix, int(round(abs(value) * 100.0))]
 			if stat_type == StatType.Type.CRIT_DAMAGE or stat_type == StatType.Type.ATTACK_SPEED:
 				return "%s%.2f" % [sign_prefix, value]

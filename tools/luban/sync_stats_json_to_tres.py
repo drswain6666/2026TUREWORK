@@ -265,6 +265,10 @@ def _last_resort_level_float(key: str, is_enemy: bool) -> float:
         return 0.0 if is_enemy else 120.0
     if key == "reload_time_seconds":
         return 0.0 if is_enemy else 2.0
+    if key == "jam_chance":
+        return 0.0
+    if key == "jam_auto_reload_delay_seconds":
+        return 0.0 if is_enemy else 2.0
     return 0.0
 
 
@@ -385,6 +389,8 @@ def _sync_stats_tres(path: Path, row: dict, extra_int_fields: list[str] | None =
         "magazine_max",
         "reserve_ammo_max",
         "reload_time_seconds",
+        "jam_chance",
+        "jam_auto_reload_delay_seconds",
         "corruption_value",
     ]
     ## 有 LevelEntry_* 时：max_health/speed 等只应由 _sync_level_entries_from_rows 整段写入子资源。

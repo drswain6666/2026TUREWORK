@@ -352,6 +352,18 @@ def main() -> int:
             ws.cell(row=row, column=col_map["level"], value=level)
             row_by_stats_path[stats_path_res] = row
             row_by_skill_level[(skill_id, level)] = row
+            ## 新追加的等级行：从同 skill_id 的 1 级行复制 icon / 场景路径，避免导表校验缺列。
+            tmpl_row = row_by_skill_level.get((skill_id, 1))
+            if tmpl_row is not None and tmpl_row != row:
+                for field in ("icon_path", "ability_scene_path"):
+                    if field not in col_map:
+                        continue
+                    col = col_map[field]
+                    if ws.cell(row=row, column=col).value not in (None, ""):
+                        continue
+                    val = ws.cell(row=tmpl_row, column=col).value
+                    if val not in (None, ""):
+                        ws.cell(row=row, column=col, value=val)
 
         changed_fields: list[str] = []
         _set_if_diff(ws, row, col_map["skill_id"], skill_id, changed_fields, "skill_id")

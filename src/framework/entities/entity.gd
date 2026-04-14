@@ -194,6 +194,12 @@ func get_stat(stat_type: int) -> float:
 				return float(stats.reserve_ammo_max) if "reserve_ammo_max" in stats else 0.0
 			StatType.Type.RELOAD_TIME_SECONDS:
 				return float(stats.reload_time_seconds) if "reload_time_seconds" in stats else 0.0
+			StatType.Type.JAM_CHANCE:
+				return float(stats.jam_chance) if "jam_chance" in stats else 0.0
+			StatType.Type.JAM_AUTO_RELOAD_DELAY_SECONDS:
+				if "jam_auto_reload_delay_seconds" in stats:
+					return float(stats.jam_auto_reload_delay_seconds)
+				return 0.0
 	return 0.0
 
 

@@ -1,4 +1,4 @@
-## 死亡演出专用 UI 层：黑幕 + 延后出现的死亡文案。
+## 死亡演出专用 UI 层：黑幕 + 延后出现的死亡文案（上浮后保持显示，直至 [method hide_overlay]）。
 class_name PlayerDeathSequenceOverlay
 extends Node
 
@@ -76,27 +76,26 @@ func _play_death_text_anim() -> void:
 		1.0
 	)
 	_death_text_tween = create_tween()
-	_death_text_tween.set_parallel(true)
+	## 死亡演出期间 [member Engine.time_scale] 会拉慢全局时间；此处用真实时间驱动上浮，避免与其它定时竞态。
+	_death_text_tween.set_ignore_time_scale(true)
 	_death_text_tween.tween_property(
 		death_text_label,
 		"position:y",
 		_death_text_base_position.y - death_text_rise_pixels,
 		death_text_anim_duration
 	).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_death_text_tween.tween_property(
-		death_text_label,
-		"modulate:a",
-		0.0,
-		death_text_anim_duration
-	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	_death_text_tween.finished.connect(_on_death_text_anim_finished, CONNECT_ONE_SHOT)
 
 
 func _on_death_text_anim_finished() -> void:
+	## 定格在终点：保持可见与不透明，由 [method hide_overlay] / 下一段演出统一收起。
 	if death_text_label:
-		death_text_label.visible = false
-		death_text_label.position = _death_text_base_position
-		death_text_label.modulate = _death_text_base_modulate
+		death_text_label.modulate = Color(
+			_death_text_base_modulate.r,
+			_death_text_base_modulate.g,
+			_death_text_base_modulate.b,
+			1.0
+		)
 	_death_text_tween = null
 
 

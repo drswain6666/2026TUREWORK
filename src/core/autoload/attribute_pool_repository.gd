@@ -110,6 +110,16 @@ func _parse_stat_type(s: String) -> StatType.Type:
 			return StatType.Type.HEALTH_REGEN
 		"ATTACK_RANGE_POINTS":
 			return StatType.Type.ATTACK_RANGE_POINTS
+		"MAGAZINE_MAX":
+			return StatType.Type.MAGAZINE_MAX
+		"RESERVE_AMMO_MAX":
+			return StatType.Type.RESERVE_AMMO_MAX
+		"RELOAD_TIME_SECONDS":
+			return StatType.Type.RELOAD_TIME_SECONDS
+		"JAM_CHANCE":
+			return StatType.Type.JAM_CHANCE
+		"JAM_AUTO_RELOAD_DELAY_SECONDS":
+			return StatType.Type.JAM_AUTO_RELOAD_DELAY_SECONDS
 		_:
 			return StatType.Type.MAX_HEALTH
 

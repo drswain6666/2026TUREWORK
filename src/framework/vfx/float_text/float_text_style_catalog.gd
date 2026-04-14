@@ -27,6 +27,7 @@ static func build_default_entries() -> Array[FloatTextStyleEntry]:
 		E.create(I.CAST_FAIL_NO_AMMO, S.GENERAL, "", Color.WHITE, true, Color.RED),
 		E.create(I.CAST_FAIL_NO_RESERVE_AMMO, S.GENERAL, "", Color.WHITE, true, Color.RED),
 		E.create(I.CAST_FAIL_RELOADING, S.GENERAL, "", Color.WHITE),
+		E.create(I.JAM_MALFUNCTION, S.GENERAL, "damage_pop", Color(1.0, 0.25, 0.22, 1.0), false, Color(0.35, 0.0, 0.0, 1.0)),
 		E.create(I.COMBAT_UI_NEUTRAL, S.GENERAL, "", Color.WHITE),
 		E.create(I.AMMO_RESERVE_ADD, S.GENERAL, "", Color(0.45, 1.0, 0.55, 1.0)),
 		E.create(I.AMMO_RESERVE_FULL, S.GENERAL, "", Color.CORAL),

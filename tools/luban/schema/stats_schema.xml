@@ -31,6 +31,8 @@
     <var name="magazine_max" type="float" />
     <var name="reserve_ammo_max" type="float" />
     <var name="reload_time_seconds" type="float" />
+    <var name="jam_chance" type="float" />
+    <var name="jam_auto_reload_delay_seconds" type="float" />
   </bean>
 
   <bean name="MonsterBaseRow">

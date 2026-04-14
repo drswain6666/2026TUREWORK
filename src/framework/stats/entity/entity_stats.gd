@@ -79,6 +79,8 @@ extends Resource
 @export_storage var magazine_max: float = 0.0
 @export_storage var reserve_ammo_max: float = 0.0
 @export_storage var reload_time_seconds: float = 0.0
+@export_storage var jam_chance: float = 0.0
+@export_storage var jam_auto_reload_delay_seconds: float = 0.0
 
 @export_group("护盾预留接口")
 ## 特殊效果键（预留，不参与当前逻辑）。

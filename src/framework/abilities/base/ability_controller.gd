@@ -53,6 +53,7 @@ enum CastFailReason {
 	RELOADING,           ## 换弹中无法普攻
 	NO_RESERVE_AMMO,     ## 备弹不足以换弹（按换弹键时）
 	STAMINA_NOT_ENOUGH,  ## 体力不足（持续技开启门槛等）；置末以免改动既有枚举数值
+	JAMMED,              ## 卡壳中无法普攻（需换弹或等待自动换弹）
 }
 
 ## 技能施放失败信号：逻辑层发出，表现层（BattleHUD）负责飘字展示。

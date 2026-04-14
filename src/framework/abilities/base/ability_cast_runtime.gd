@@ -30,6 +30,9 @@ static func execute_cast_internal(
 			if ammo_gate.is_reloading():
 				controller._emit_cast_failed(AbilityController.CastFailReason.RELOADING, ability, 0, true)
 				return
+			if ammo_gate.has_method("is_jam_waiting") and ammo_gate.is_jam_waiting():
+				controller._emit_cast_failed(AbilityController.CastFailReason.JAMMED, ability, 0, true)
+				return
 			if ammo_gate.get_current_magazine() <= 0:
 				controller._emit_cast_failed(AbilityController.CastFailReason.NO_AMMO, ability, 0, true)
 				return
@@ -210,6 +213,10 @@ static func emit_cast_failed(
 					return
 				controller._last_not_activated_warning_time = now
 			AbilityController.CastFailReason.NO_AMMO:
+				if now - controller._last_ammo_gate_warning_time < controller._warning_debounce_ms:
+					return
+				controller._last_ammo_gate_warning_time = now
+			AbilityController.CastFailReason.JAMMED:
 				if now - controller._last_ammo_gate_warning_time < controller._warning_debounce_ms:
 					return
 				controller._last_ammo_gate_warning_time = now

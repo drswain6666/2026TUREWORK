@@ -76,6 +76,12 @@ static func _merge_character_sparse_level_row_from_stats_baseline(cs: CharacterS
 		cs.reload_time_seconds, eff.reload_time_seconds
 	):
 		eff.reload_time_seconds = cs.reload_time_seconds
+	if is_equal_approx(eff.jam_chance, 0.0) and not is_equal_approx(cs.jam_chance, eff.jam_chance):
+		eff.jam_chance = cs.jam_chance
+	if is_equal_approx(eff.jam_auto_reload_delay_seconds, 0.0) and not is_equal_approx(
+		cs.jam_auto_reload_delay_seconds, eff.jam_auto_reload_delay_seconds
+	):
+		eff.jam_auto_reload_delay_seconds = cs.jam_auto_reload_delay_seconds
 	if is_equal_approx(eff.energy_max, 0.0) and not is_equal_approx(cs.energy_max, eff.energy_max):
 		eff.energy_max = cs.energy_max
 	if is_equal_approx(eff.energy_current, 0.0) and not is_equal_approx(cs.energy_current, eff.energy_current):
@@ -190,6 +196,8 @@ static func sync_stats_resource(stats: EntityStats, entry: LevelBaseStatsEntry) 
 	stats.magazine_max = entry.magazine_max
 	stats.reserve_ammo_max = entry.reserve_ammo_max
 	stats.reload_time_seconds = entry.reload_time_seconds
+	stats.jam_chance = entry.jam_chance
+	stats.jam_auto_reload_delay_seconds = entry.jam_auto_reload_delay_seconds
 
 
 static func apply_level(
@@ -229,6 +237,10 @@ static func apply_level(
 		stat_container.set_base_stat(StatType.Type.MAGAZINE_MAX, eff_entry.magazine_max)
 		stat_container.set_base_stat(StatType.Type.RESERVE_AMMO_MAX, eff_entry.reserve_ammo_max)
 		stat_container.set_base_stat(StatType.Type.RELOAD_TIME_SECONDS, eff_entry.reload_time_seconds)
+		stat_container.set_base_stat(StatType.Type.JAM_CHANCE, eff_entry.jam_chance)
+		stat_container.set_base_stat(
+			StatType.Type.JAM_AUTO_RELOAD_DELAY_SECONDS, eff_entry.jam_auto_reload_delay_seconds
+		)
 		ProgressionEventBus.emit_character_stat_changed(StatType.Type.MAX_HEALTH, 0.0, eff_entry.max_health)
 	if hp:
 		hp.max_health = maxf(1.0, eff_entry.max_health)

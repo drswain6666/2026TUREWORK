@@ -42,4 +42,8 @@ enum Type {
 	RESERVE_AMMO_MAX,
 	## 换弹时长（秒），等级表 [LevelBaseStatsEntry.reload_time_seconds]
 	RELOAD_TIME_SECONDS,
+	## 每发普攻开火前卡壳概率（0–1），等级表 [LevelBaseStatsEntry.jam_chance]；触发时不消耗该发弹药；修饰器可改最终值
+	JAM_CHANCE,
+	## 卡壳后未手动换弹时，自动触发换弹前的等待秒数；等级表 [LevelBaseStatsEntry.jam_auto_reload_delay_seconds]
+	JAM_AUTO_RELOAD_DELAY_SECONDS,
 }

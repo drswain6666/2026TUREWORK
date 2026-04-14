@@ -38,6 +38,10 @@ extends Resource
 @export var reserve_ammo_max: float = 0.0
 ## 换弹时长（秒）
 @export var reload_time_seconds: float = 0.0
+## 卡壳概率（0–1）：每发普攻扣弹前抽一次；中则本发不消耗并入卡壳等待
+@export var jam_chance: float = 0.0
+## 卡壳后未手动换弹时，倒计时结束自动换弹（秒）；表为 0 时运行时用默认 2s
+@export var jam_auto_reload_delay_seconds: float = 0.0
 
 @export_group("能量属性")
 @export var energy_max: float = 0.0

@@ -206,7 +206,7 @@ owner_id = "xiaopao"
 skill_id = "19001"
 skill_name = "战斗专注"
 min_learn_level = 0
-default_granted_level = 1
+default_granted_level = 0
 
 [sub_resource type="Resource" id="binding_8"]
 script = ExtResource("2_bind")
@@ -262,7 +262,7 @@ owner_id = "xiaopao"
 skill_id = "21116"
 skill_name = "蹲下"
 min_learn_level = 0
-default_granted_level = 1
+default_granted_level = 0
 
 [sub_resource type="Resource" id="binding_15"]
 script = ExtResource("2_bind")

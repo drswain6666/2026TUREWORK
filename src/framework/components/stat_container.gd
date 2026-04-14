@@ -101,7 +101,15 @@ func initialize(stats) -> void:
 		_base_stats[StatType.Type.RELOAD_TIME_SECONDS] = float(stats.reload_time_seconds)
 	else:
 		_base_stats[StatType.Type.RELOAD_TIME_SECONDS] = 0.0
-	
+	if "jam_chance" in stats:
+		_base_stats[StatType.Type.JAM_CHANCE] = float(stats.jam_chance)
+	else:
+		_base_stats[StatType.Type.JAM_CHANCE] = 0.0
+	if "jam_auto_reload_delay_seconds" in stats:
+		_base_stats[StatType.Type.JAM_AUTO_RELOAD_DELAY_SECONDS] = float(stats.jam_auto_reload_delay_seconds)
+	else:
+		_base_stats[StatType.Type.JAM_AUTO_RELOAD_DELAY_SECONDS] = 0.0
+
 	# 初始化所有属性的脏标记
 	for stat_type in _base_stats.keys():
 		_dirty_flags[stat_type] = true
@@ -211,6 +219,11 @@ func debug_print_stat(stat_type: int) -> String:
 		StatType.Type.ABILITY_RANGE_BONUS: "ABILITY_RANGE_BONUS",
 		StatType.Type.HEALTH_REGEN: "HEALTH_REGEN",
 		StatType.Type.ATTACK_RANGE_POINTS: "ATTACK_RANGE_POINTS",
+		StatType.Type.MAGAZINE_MAX: "MAGAZINE_MAX",
+		StatType.Type.RESERVE_AMMO_MAX: "RESERVE_AMMO_MAX",
+		StatType.Type.RELOAD_TIME_SECONDS: "RELOAD_TIME_SECONDS",
+		StatType.Type.JAM_CHANCE: "JAM_CHANCE",
+		StatType.Type.JAM_AUTO_RELOAD_DELAY_SECONDS: "JAM_AUTO_RELOAD_DELAY_SECONDS",
 	}
 	var stat_name: String = stat_names.get(stat_type, "UNKNOWN")
 	var output := "=== %s ===\n" % stat_name

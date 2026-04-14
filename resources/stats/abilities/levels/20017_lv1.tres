@@ -32,9 +32,7 @@ tracking_range = 1000.0
 ability_range = 0.0
 range_authority = &"hitbox"
 damage_strategy = SubResource("DamageCalculationStrategy_1")
-parameters = {
-"knockback_force": 50.0,
-}
+parameters = {}
 fixed_skill_level_no_points = true
 
 is_passive = false

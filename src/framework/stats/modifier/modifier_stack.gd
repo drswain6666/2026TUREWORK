@@ -124,6 +124,12 @@ func debug_print() -> String:
 		StatType.Type.ENERGY_REGEN: "ENERGY_REGEN",
 		StatType.Type.ABILITY_RANGE_BONUS: "ABILITY_RANGE_BONUS",
 		StatType.Type.HEALTH_REGEN: "HEALTH_REGEN",
+		StatType.Type.ATTACK_RANGE_POINTS: "ATTACK_RANGE_POINTS",
+		StatType.Type.MAGAZINE_MAX: "MAGAZINE_MAX",
+		StatType.Type.RESERVE_AMMO_MAX: "RESERVE_AMMO_MAX",
+		StatType.Type.RELOAD_TIME_SECONDS: "RELOAD_TIME_SECONDS",
+		StatType.Type.JAM_CHANCE: "JAM_CHANCE",
+		StatType.Type.JAM_AUTO_RELOAD_DELAY_SECONDS: "JAM_AUTO_RELOAD_DELAY_SECONDS",
 	}
 	var output: String = "ModifierStack (%d modifiers):\n" % _modifiers.size()
 	for mod in _modifiers:

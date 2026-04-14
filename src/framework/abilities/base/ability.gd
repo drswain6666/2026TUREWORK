@@ -373,6 +373,10 @@ func _consume_basic_attack_ammo_if_needed(_serial: int) -> void:
 	if ammo == null:
 		return
 	if not ammo.consume_one_round():
+		if ammo.has_method("is_jam_waiting") and ammo.is_jam_waiting():
+			var ac: AbilityController = caster.get_component(AbilityController) as AbilityController
+			if ac:
+				ac._emit_cast_failed(AbilityController.CastFailReason.JAMMED, self, 0, true)
 		interrupt(true)
 		return
 	ammo.mark_pending_auto_reload_if_empty()

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-14T11:32:33.658028+00:00",
+  "generated_at": "2026-04-14T13:27:38.126041+00:00",
   "progression_constants": {
     "upgrade_cost_constant": 1,
     "initial_skill_points": 1,
@@ -88,9 +88,7 @@
           }
         ]
       },
-      "parameters": {
-        "knockback_force": 50.0
-      }
+      "parameters": {}
     },
     "20003": {
       "skill_id": "20003",
@@ -929,13 +927,17 @@
     "19001": {
       "skill_id": "19001",
       "initial_level": 1,
-      "max_level": 1,
+      "max_level": 5,
       "level_stats_paths": {
-        "1": "res://resources/stats/abilities/levels/common_19001_lv1.tres"
+        "1": "res://resources/stats/abilities/levels/common_19001_lv1.tres",
+        "2": "res://resources/stats/abilities/levels/common_19001_lv2.tres",
+        "3": "res://resources/stats/abilities/levels/common_19001_lv3.tres",
+        "4": "res://resources/stats/abilities/levels/common_19001_lv4.tres",
+        "5": "res://resources/stats/abilities/levels/common_19001_lv5.tres"
       },
       "skill_type": "sustained_skill",
       "skill_name": "战斗专注",
-      "description": "开关：提升攻速，开启时持续消耗体力。",
+      "description": "开关：提升移速，开启时持续消耗体力。等级提升降低体力消耗。",
       "is_passive": false,
       "cooldown": 0.5,
       "windup_duration": 0.0,
@@ -958,13 +960,17 @@
     "21116": {
       "skill_id": "21116",
       "initial_level": 1,
-      "max_level": 1,
+      "max_level": 5,
       "level_stats_paths": {
-        "1": "res://resources/stats/abilities/levels/xiaopao_21116_lv1.tres"
+        "1": "res://resources/stats/abilities/levels/xiaopao_21116_lv1.tres",
+        "2": "res://resources/stats/abilities/levels/xiaopao_21116_lv2.tres",
+        "3": "res://resources/stats/abilities/levels/xiaopao_21116_lv3.tres",
+        "4": "res://resources/stats/abilities/levels/xiaopao_21116_lv4.tres",
+        "5": "res://resources/stats/abilities/levels/xiaopao_21116_lv5.tres"
       },
       "skill_type": "sustained_skill",
       "skill_name": "蹲下",
-      "description": "开关：降低移速、提高暴击与射程。",
+      "description": "开关：降低移速、提高暴击与射程。升级略微加快姿态切换。",
       "is_passive": false,
       "cooldown": 1.0,
       "windup_duration": 0.0,
@@ -1052,9 +1058,7 @@
           }
         ]
       },
-      "parameters": {
-        "knockback_force": 50.0
-      }
+      "parameters": {}
     }
   },
   "bindings": [
@@ -1112,7 +1116,7 @@
       "skill_id": "19001",
       "skill_name": "战斗专注",
       "min_learn_level": 0,
-      "default_granted_level": 1
+      "default_granted_level": 0
     },
     {
       "owner_id": "xiaopao",
@@ -1161,7 +1165,7 @@
       "skill_id": "21116",
       "skill_name": "蹲下",
       "min_learn_level": 0,
-      "default_granted_level": 1
+      "default_granted_level": 0
     },
     {
       "owner_id": "xiaopao",

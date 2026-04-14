@@ -30,6 +30,8 @@ LEVEL_ENTRY_FLOAT_KEYS: list[str] = [
     "magazine_max",
     "reserve_ammo_max",
     "reload_time_seconds",
+    "jam_chance",
+    "jam_auto_reload_delay_seconds",
 ]
 LEVEL_ENTRY_INT_KEYS: list[str] = ["shield_type", "shield_priority"]
 ## 与 _build_level_entry_block 中 level / required_exp 行一致。
