@@ -31,7 +31,8 @@ metadata/_custom_type_script = "uid://bnfvyftcncsul"
 position = Vector2(0, -1)
 script = ExtResource("10")
 placement_type = 2
-radius = 52.0
+radius = 45.0
+sector_angle = 100.606
 metadata/_custom_type_script = "uid://ckhqhbq5xlyd4"
 
 [node name="HitEffectComponent" type="Node" parent="." unique_id=971661075]

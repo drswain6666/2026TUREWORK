@@ -22,7 +22,7 @@
 [ext_resource type="Texture2D" uid="uid://bvm6fmcon4ayf" path="res://assets/character/xiaopao/Doctor_0_0.png" id="28_nm7yp"]
 [ext_resource type="Texture2D" uid="uid://3fgriiiis0tj" path="res://assets/character/xiaopao/Doctor_0_1.png" id="29_evqes"]
 [ext_resource type="Script" uid="uid://cr4aa6ueqcrpw" path="res://src/framework/components/overhead_vitals_bar_component.gd" id="29_overhead_bar_comp"]
-[ext_resource type="Script" uid="uid://coohd8sfc44b4" path="res://src/framework/data_types/character_hit_feedback_profile.gd" id="29_qhccl"]
+[ext_resource type="Script" path="res://src/framework/data_types/character_hit_feedback_profile.gd" id="29_qhccl"]
 [ext_resource type="Script" uid="uid://dxe6yvkhcqq17" path="res://src/framework/components/shadow_component.gd" id="29_shadow"]
 [ext_resource type="Texture2D" uid="uid://b6rdk0k80ijne" path="res://assets/character/xiaopao/Doctor_0_2.png" id="30_4qqqd"]
 [ext_resource type="PackedScene" uid="uid://cxsa8iqrg6plj" path="res://src/content/heroes/xiaopao/abilities/xiaopao_passive_stub.tscn" id="30_passive_ability"]
@@ -60,7 +60,6 @@ script = ExtResource("29_qhccl")
 "中击屏震倍率" = 2.0
 "重击屏震倍率" = 3.0
 "忽略持续伤害反馈" = false
-metadata/_custom_type_script = "uid://coohd8sfc44b4"
 
 [sub_resource type="Animation" id="Animation_RESET"]
 length = 0.001
