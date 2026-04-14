@@ -692,7 +692,7 @@ func _on_cast_failed(reason: int, _ability: Ability, hint: int) -> void:
 		AbilityController.CastFailReason.NO_AMMO:
 			FloatText.show_with_style(FloatTextStyleTypes.Id.CAST_FAIL_NO_AMMO, "子弹不足", pos)
 		AbilityController.CastFailReason.JAMMED:
-			FloatText.show_with_style(FloatTextStyleTypes.Id.JAM_MALFUNCTION, "卡壳", pos)
+			FloatText.show_with_style(FloatTextStyleTypes.Id.JAM_MALFUNCTION, "子弹卡壳", pos)
 		AbilityController.CastFailReason.NO_RESERVE_AMMO:
 			FloatText.show_with_style(FloatTextStyleTypes.Id.CAST_FAIL_NO_RESERVE_AMMO, "备弹不足", pos)
 		AbilityController.CastFailReason.RELOADING:

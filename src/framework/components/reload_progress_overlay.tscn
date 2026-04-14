@@ -3,6 +3,5 @@
 [ext_resource type="Script" uid="uid://5vxddi2du2o0" path="res://src/framework/components/reload_progress_overlay.gd" id="1_script"]
 
 [node name="ReloadProgressOverlay" type="Node2D" unique_id=1934397892]
-position = Vector2(-1, 0)
 script = ExtResource("1_script")
 offset_from_entity = Vector2(0, -72)
