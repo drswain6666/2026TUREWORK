@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-04-14T13:27:38.126041+00:00",
+  "generated_at": "2026-04-15T03:04:09.454908+00:00",
   "progression_constants": {
     "upgrade_cost_constant": 1,
     "initial_skill_points": 1,
@@ -88,7 +88,9 @@
           }
         ]
       },
-      "parameters": {}
+      "parameters": {
+        "knockback_force": 320.0
+      }
     },
     "20003": {
       "skill_id": "20003",
@@ -1058,7 +1060,9 @@
           }
         ]
       },
-      "parameters": {}
+      "parameters": {
+        "knockback_force": 450.0
+      }
     }
   },
   "bindings": [

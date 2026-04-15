@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="AbilityStats" format=3 uid="uid://chpqate6rutct"]
 
-[ext_resource type="Texture2D" uid="uid://dw8y6xi5yt7mc" path="res://assets/icon/Separated Files/64x64/fc1287.png" id="0_icon"]
+[ext_resource type="Texture2D" path="res://assets/icon/Separated Files/64x64/fc1287.png" id="0_icon"]
 [ext_resource type="Script" uid="uid://q3aml5vfxhh1" path="res://src/framework/abilities/ability_stats.gd" id="1_stats"]
 [ext_resource type="Script" uid="uid://bk740h3g210lp" path="res://src/framework/stats/damage/damage_scaling.gd" id="2_scaling"]
 [ext_resource type="Script" uid="uid://dv7vywtwnonrg" path="res://src/framework/stats/damage/damage_calculation_strategy.gd" id="3_strategy"]
-[ext_resource type="Resource" uid="uid://c2pyosolgc41y" path="res://resources/stats/abilities/levels/20017_lv1.tres" id="lvl_sync_1"]
+[ext_resource type="Resource" path="res://resources/stats/abilities/levels/20017_lv1.tres" id="lvl_sync_1"]
 
 [sub_resource type="Resource" id="DamageScaling_1"]
 script = ExtResource("2_scaling")
@@ -19,6 +19,9 @@ script = ExtResource("3_strategy")
 scalings = Array[ExtResource("2_scaling")]([SubResource("DamageScaling_1"), SubResource("DamageScaling_2")])
 
 [resource]
+parameters = {
+"knockback_force": 450.0,
+}
 script = ExtResource("1_stats")
 inspector_growth_mode = true
 skill_id = &"20017"
@@ -35,6 +38,20 @@ ability_range = 0.0
 range_authority = &"hitbox"
 damage_strategy = SubResource("DamageCalculationStrategy_1")
 fixed_skill_level_no_points = true
-level_stats = {
-1: ExtResource("lvl_sync_1")
-}
+level_stats = {1: ExtResource("lvl_sync_1")}
+
+initial_level = 1
+
+max_level = 1
+
+is_passive = false
+
+can_move_during_recovery = true
+
+energy_cost = 0.0
+
+sustained_energy_drain_per_second = 0.0
+
+sustained_energy_drain_per_basic_attack = 0.0
+
+sustained_stamina_drain_per_second = 0.0

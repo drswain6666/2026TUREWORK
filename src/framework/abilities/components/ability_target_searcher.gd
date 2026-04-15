@@ -33,6 +33,8 @@
 class_name AbilityTargetSearcher
 extends AbilityComponent
 
+const VisionQueryScript = preload("res://src/content/scenes/play_scene/vision/vision_query.gd")
+
 ## 目标类型枚举
 enum TargetType {
 	SELF,              ## 目标是自己（如盖伦W、薇恩R）
@@ -125,12 +127,16 @@ func has_target_out_of_range(context: AbilityContext) -> bool:
 	if _current_selected_entity:
 		var selected = _current_selected_entity
 		if is_instance_valid(selected) and selected.is_in_group("enemy") and selected != context.caster:
+			if not _is_player_visible_enemy_target(context, selected):
+				return false
 			if not _is_target_in_range(selected, context):
 				return true
 	
 	# 检查 CommandReceiver 的攻击目标（仅玩家）
 	var target_entity: Node2D = _get_combat_state_target_entity(context)
 	if target_entity and is_instance_valid(target_entity) and target_entity.is_in_group("enemy"):
+		if not _is_player_visible_enemy_target(context, target_entity):
+			return false
 		if not _is_target_in_range(target_entity, context):
 			return true
 	
@@ -149,6 +155,8 @@ func has_target_out_of_range(context: AbilityContext) -> bool:
 			var entity: Node = NodeUtils.get_first_parent_of_type(collider, Entity)
 			
 			if entity and entity.is_in_group("enemy") and entity != context.caster:
+				if not _is_player_visible_enemy_target(context, entity):
+					continue
 				if not _is_target_in_range(entity, context):
 					return true
 	
@@ -293,3 +301,15 @@ func _get_combat_state_target_entity(context: AbilityContext) -> Node2D:
 		return null
 	var n: Node = CombatEntityRegistry.get_entity(st.target_id)
 	return n as Node2D
+
+
+func _is_player_visible_enemy_target(context: AbilityContext, target: Node) -> bool:
+	if target == null:
+		return false
+	if context == null or context.caster == null:
+		return true
+	if not context.caster.is_in_group("character"):
+		return true
+	if not target.is_in_group("enemy"):
+		return true
+	return VisionQueryScript.is_entity_visible_for_player(self, target)

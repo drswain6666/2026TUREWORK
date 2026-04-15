@@ -19,13 +19,16 @@ script = ExtResource("3_strategy")
 scalings = Array[ExtResource("2_scaling")]([SubResource("DamageScaling_1"), SubResource("DamageScaling_2")])
 
 [resource]
-parameters = {}
+parameters = {
+"knockback_force": 320.0,
+}
 script = ExtResource("1_stats")
 inspector_growth_mode = true
 skill_id = &"20002"
 ability_name = "骨簇攻击"
 icon = ExtResource("0_icon")
 description = "骷髅投掷骨簇"
+skill_type = &"basic_attack"
 cooldown = 0.0
 windup_duration = 0.5
 active_duration = 0.1
@@ -34,15 +37,12 @@ tracking_range = 1000.0
 ability_range = 40.0
 range_authority = &"hitbox"
 damage_strategy = SubResource("DamageCalculationStrategy_1")
+fixed_skill_level_no_points = true
 level_stats = {1: ExtResource("lvl_sync_1")}
 
 initial_level = 1
 
 max_level = 1
-
-skill_type = &"basic_attack"
-
-fixed_skill_level_no_points = true
 
 is_passive = false
 

@@ -484,6 +484,7 @@ func _update_bar_transform(delta: float) -> void:
 	if viewport:
 		viewport_rect = viewport.get_visible_rect()
 	var should_show: bool = viewport_rect.grow(visibility_margin).has_point(screen_pos)
+	should_show = should_show and _is_visible_by_player_vision()
 
 	if _bar_is_visible != should_show:
 		_bar_is_visible = should_show
@@ -494,3 +495,26 @@ func _update_bar_transform(delta: float) -> void:
 		_position_update_timer = 0.0
 	else:
 		_position_update_timer = maxf(0.05, offscreen_position_update_interval)
+
+
+func _is_visible_by_player_vision() -> bool:
+	if not is_instance_valid(_entity):
+		return false
+	if not _entity.is_in_group("enemy"):
+		return true
+	if not _entity.visible:
+		return false
+	var tree := get_tree()
+	if tree == null:
+		return true
+	var current_scene := tree.current_scene
+	if current_scene == null:
+		return true
+	if not current_scene.has_method("get_vision_system"):
+		return true
+	var vision: Node = current_scene.call("get_vision_system") as Node
+	if vision == null or not is_instance_valid(vision):
+		return true
+	if not vision.has_method("is_entity_visible"):
+		return true
+	return bool(vision.call("is_entity_visible", _entity))

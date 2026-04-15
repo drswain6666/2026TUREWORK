@@ -9,6 +9,7 @@ const InventoryRuntimeScript = preload("res://src/core/runtime/inventory_runtime
 const PlayerInventoryRuntimeScript = preload("res://src/core/runtime/player_inventory_runtime.gd")
 const ChestLevelManagerScript = preload("res://src/content/scenes/play_scene/levels/chest_level_manager.gd")
 const EnemyDropHandlerScript = preload("res://src/content/scenes/play_scene/levels/enemy_drop_handler.gd")
+const VisionSystemScript = preload("res://src/content/scenes/play_scene/vision/vision_system.gd")
 
 
 static func initialize(scene: PlayScene) -> void:
@@ -35,6 +36,12 @@ static func initialize(scene: PlayScene) -> void:
 	scene.set_task_manager(scene.get_node_or_null("LevelTaskManager"))
 	scene.apply_configured_map_scene_if_needed()
 	scene.set_entity_layer(scene.get_node_or_null("EntityLayer") as Node2D)
+	var vision_system: Node = scene.get_node_or_null("VisionSystem")
+	if vision_system == null:
+		vision_system = VisionSystemScript.new()
+		vision_system.name = "VisionSystem"
+		scene.add_child(vision_system)
+	scene.set_vision_system(vision_system)
 	var inventory_runtime: Node = PlayerInventoryRuntimeScript.new()
 	inventory_runtime.name = "PlayerInventoryRuntime"
 	scene.add_child(inventory_runtime)

@@ -52,6 +52,7 @@ radius = 12.0
 z_index = 100
 script = ExtResource("1_enemy")
 stats = ExtResource("2_stats")
+affected_by_player_vision = false
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("8_visual")

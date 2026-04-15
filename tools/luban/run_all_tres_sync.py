@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -163,6 +164,13 @@ def main() -> int:
     _configure_stdio_utf8()
     repo_root = _repo_root()
     python_exe = _python_exe(repo_root)
+
+    if os.environ.get("LUBAN_NO_TRES_TO_EXCEL_SYNC", "").strip().lower() in ("1", "true", "yes", "on"):
+        print(
+            "[INFO] 跳过 .tres→Excel 回写：已设置 LUBAN_NO_TRES_TO_EXCEL_SYNC。"
+            " 若要恢复，请从 tools/luban/run_all_tres_sync.bat 移除该环境变量或设为 0。"
+        )
+        return 0
 
     try:
         changed_paths = _git_changed_paths(repo_root)

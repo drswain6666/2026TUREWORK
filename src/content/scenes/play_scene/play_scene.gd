@@ -24,6 +24,7 @@ var _entity_layer: Node2D = null
 var _chest_level_manager: Node = null
 var _task_manager: Node = null
 var _player_death_sequence_controller: Node = null
+var _vision_system: Node = null
 
 const DEFAULT_HERO_ID: String = "garen"
 
@@ -97,10 +98,21 @@ func get_task_manager() -> Node:
 	return _task_manager
 
 
+func set_vision_system(system: Node) -> void:
+	_vision_system = system
+
+
+func get_vision_system() -> Node:
+	return _vision_system
+
+
 func set_current_character(character: Node) -> void:
 	_session_state.current_character = character
 	if character != null:
 		InventoryRuntimeScript.set_owner_entity(character)
+	if _vision_system != null and _vision_system.has_method("set_viewer"):
+		var viewer: Node2D = character as Node2D
+		_vision_system.call("set_viewer", viewer)
 
 
 func get_current_character() -> Node:

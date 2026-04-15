@@ -1,26 +1,20 @@
-## 角色追击状态 (Character Chase State)
-##
-## 角色追击目标敌人的状态。
-## [br]使用寻路组件追踪目标，到达攻击范围后切换到攻击状态。
-## [br][br]
-## [b]状态转换：[/b]
-## [br]• → idle: 无命令或目标无效
-## [br]• → move: 命令变为移动
-## [br]• → attack: 进入攻击范围
 class_name CharacterChaseState
 extends State
+
+const VisionQueryScript = preload("res://src/content/scenes/play_scene/vision/vision_query.gd")
 
 var _pathfinding: PathfindingComponent
 var _ability_controller: AbilityController
 var _mover: MoverComponent
+
 
 func enter() -> void:
 	if entity:
 		_pathfinding = entity.get_component(PathfindingComponent)
 		_ability_controller = entity.get_component(AbilityController) as AbilityController
 		_mover = entity.get_component(MoverComponent) as MoverComponent
-		
 		entity.play_anim("run")
+
 
 func physics_update(_delta: float) -> void:
 	if _ability_controller and not _ability_controller.can_move_now():
@@ -33,58 +27,55 @@ func physics_update(_delta: float) -> void:
 	if command_type == CombatCommand.Type.NONE:
 		fsm.change_state("idle")
 		return
-	
 	if command_type == CombatCommand.Type.MOVE_TO_POSITION:
 		fsm.change_state("move")
 		return
-		
+
 	var target: Node2D = _target_entity_from_combat_state()
 	if not is_instance_valid(target) or target == entity:
-		CombatInputGateway.submit_intent(
-			CombatIntent.stop(entity.get_instance_id(), CombatIntent.Source.SYSTEM)
-		)
-		fsm.change_state("idle")
+		_stop_and_idle()
+		return
+	if target.is_in_group("enemy") and not VisionQueryScript.is_entity_visible_for_player(self, target):
+		_stop_and_idle()
 		return
 	if "is_dead" in target and target.is_dead:
-		CombatInputGateway.submit_intent(
-			CombatIntent.stop(entity.get_instance_id(), CombatIntent.Source.SYSTEM)
-		)
-		fsm.change_state("idle")
+		_stop_and_idle()
 		return
-	
-	var attack_range := 100.0
 
+	var attack_range: float = 100.0
 	if _ability_controller:
 		attack_range = _ability_controller.get_basic_attack_range()
-	
 	var dist: float = entity.get_physics_position().distance_to(target.get_physics_position())
 	if dist <= attack_range:
-		var can_attack: bool = _ability_controller.is_basic_attack_ready()
-
-		if can_attack:
+		if _ability_controller and _ability_controller.is_basic_attack_ready():
 			fsm.change_state("attack")
 			return
-		else:
+		if _ability_controller:
 			AbilityCooldownRuntime.try_emit_basic_attack_ammo_gate_feedback(_ability_controller)
-			entity.play_anim("idle")
-			if _mover:
-				_mover.stop()
-			return
-		
+		entity.play_anim("idle")
+		if _mover:
+			_mover.stop()
+		return
+
 	if _pathfinding:
 		entity.play_anim("run")
 		_pathfinding.set_target_position(target.get_physics_position())
 		var next_pos: Vector2 = _pathfinding.get_next_path_position()
 		var direction: Vector2 = entity.get_physics_position().direction_to(next_pos)
-		
 		if _mover:
 			_mover.move_in_direction(direction)
+
 
 func exit() -> void:
 	if entity:
 		entity.velocity = Vector2.ZERO
 		if _mover:
 			_mover.stop()
+
+
+func _stop_and_idle() -> void:
+	CombatInputGateway.submit_intent(CombatIntent.stop(entity.get_instance_id(), CombatIntent.Source.SYSTEM))
+	fsm.change_state("idle")
 
 
 func _combat_command_type() -> int:

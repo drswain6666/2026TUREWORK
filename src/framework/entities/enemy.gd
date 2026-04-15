@@ -1,10 +1,15 @@
 class_name Enemy
 extends Entity
 
+@export var affected_by_player_vision: bool = true
 
 var enemy_stats: EnemyStats:
 	get:
 		return stats as EnemyStats
+
+
+func is_affected_by_player_vision() -> bool:
+	return affected_by_player_vision
 
 var character: Node2D
 var _fsm_cached: FiniteStateMachine = null

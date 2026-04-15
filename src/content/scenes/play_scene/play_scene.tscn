@@ -9,12 +9,12 @@
 [ext_resource type="Script" uid="uid://ourg48q38a82" path="res://src/content/scenes/play_scene/levels/spawn_points_preview.gd" id="24_spawn_preview"]
 [ext_resource type="Script" uid="uid://dkw1232nqab7l" path="res://src/content/scenes/play_scene/levels/level_task_manager.gd" id="25_task_manager"]
 [ext_resource type="Script" uid="uid://cuc7yc14na7qm" path="res://src/content/scenes/play_scene/levels/reach_task_zone_visuals.gd" id="26_reach_viz"]
+[ext_resource type="Script" uid="uid://ob41oowdifv5" path="res://src/content/scenes/play_scene/play_scene_camera_zoom_bridge.gd" id="27_cam_zoom"]
+[ext_resource type="Script" uid="uid://cp3dpyir1oqf" path="res://src/content/scenes/play_scene/play_scene_camera_shake_bridge.gd" id="28_cam_shake"]
+[ext_resource type="Script" uid="uid://cne7waujw1hqr" path="res://src/content/scenes/play_scene/player_death_sequence_controller.gd" id="30_death_sequence"]
+[ext_resource type="PackedScene" uid="uid://d2au7iekqwyet" path="res://src/content/scenes/play_scene/player_death_sequence_overlay.tscn" id="31_death_overlay"]
+[ext_resource type="Script" uid="uid://cj5p0am1xe4q5" path="res://src/content/scenes/play_scene/vision/vision_system.gd" id="32_vision_system"]
 [ext_resource type="PackedScene" uid="uid://d2yqw3orkhukl" path="res://src/content/scenes/play_scene/map/map_root.tscn" id="99_map_root"]
-[ext_resource type="Script" path="res://src/content/scenes/play_scene/play_scene_camera_zoom_bridge.gd" id="27_cam_zoom"]
-[ext_resource type="Script" path="res://src/content/scenes/play_scene/play_scene_camera_shake_bridge.gd" id="28_cam_shake"]
-[ext_resource type="Resource" path="res://resources/system/camera/follow_camera_shake_default.tres" id="29_cam_shake_profile"]
-[ext_resource type="Script" path="res://src/content/scenes/play_scene/player_death_sequence_controller.gd" id="30_death_sequence"]
-[ext_resource type="PackedScene" path="res://src/content/scenes/play_scene/player_death_sequence_overlay.tscn" id="31_death_overlay"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_y8go1"]
 size = Vector2(1214.5, 30.970139)
@@ -25,23 +25,32 @@ hero_select_scene = ExtResource("18_hero_select")
 
 [node name="Camera2D" parent="." unique_id=191542217 instance=ExtResource("2_play_camera")]
 
-[node name="CameraZoomBridge" type="Node" parent="."]
+[node name="CameraZoomBridge" type="Node" parent="." unique_id=998113205]
 script = ExtResource("27_cam_zoom")
 
-[node name="CameraShakeBridge" type="Node" parent="."]
+[node name="CameraShakeBridge" type="Node" parent="." unique_id=366396099]
 script = ExtResource("28_cam_shake")
-camera_shake_profile = ExtResource("29_cam_shake_profile")
 
-[node name="PlayerDeathSequenceController" type="Node" parent="."]
+[node name="PlayerDeathSequenceController" type="Node" parent="." unique_id=1173354473]
 script = ExtResource("30_death_sequence")
 
-[node name="PlayerDeathOverlay" parent="." instance=ExtResource("31_death_overlay")]
+[node name="PlayerDeathOverlay" parent="." unique_id=843442040 instance=ExtResource("31_death_overlay")]
 
 [node name="Map" parent="." unique_id=1748475296 instance=ExtResource("99_map_root")]
 z_index = -100
+position = Vector2(0, -8)
 
 [node name="EntityLayer" type="Node2D" parent="." unique_id=884203167]
 y_sort_enabled = true
+
+[node name="VisionSystem" type="Node2D" parent="." unique_id=1008180609]
+z_index = 500
+z_as_relative = false
+script = ExtResource("32_vision_system")
+"视野半径" = 300.0
+"环境暗色" = Color(0.7497799, 0.7497801, 0.74977976, 1)
+"光源强度" = 0.4
+"光源边缘柔和度" = 0.5
 
 [node name="ReachTaskZoneVisuals" type="Node2D" parent="." unique_id=2000921001]
 z_index = -25

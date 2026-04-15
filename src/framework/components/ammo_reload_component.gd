@@ -4,8 +4,8 @@ extends Node
 
 signal ammo_counts_changed(current_magazine: int, magazine_max: int, current_reserve: int, reserve_max: int)
 signal reload_state_changed(is_reloading: bool, progress01: float)
-## 卡壳等待中 [code]fuse_progress01[/code] 为「已消耗等待时间比例」；未卡壳时 [code]is_jammed[/code] 为 false，后两参数可忽略。
-signal jam_state_changed(is_jammed: bool, fuse_progress01: float, magazine01: float)
+## 卡壳等待中：[code]fuse_progress01[/code]=自动换弹引信已消耗时间比例（0→1）；[code]magazine_spent01[/code]=本匣已消耗发数/匣容（0=轨左未打，1=轨右打空匣）。未卡壳且 [code]is_jammed==false[/code] 时后两参数可忽略。
+signal jam_state_changed(is_jammed: bool, fuse_progress01: float, magazine_spent01: float)
 
 var _entity: Entity = null
 var _current_magazine: int = 0
@@ -45,7 +45,7 @@ func _physics_process(delta: float) -> void:
 		var fuse_p01: float = 0.0
 		if _jam_fuse_duration > 0.001:
 			fuse_p01 = clampf(1.0 - (_jam_auto_remaining / _jam_fuse_duration), 0.0, 1.0)
-		jam_state_changed.emit(true, fuse_p01, _magazine_ratio01())
+		jam_state_changed.emit(true, fuse_p01, get_magazine_consumed_ratio01())
 		if _jam_auto_remaining <= 0.0:
 			_on_jam_fuse_expired()
 
@@ -207,11 +207,12 @@ func _reserve_max_int() -> int:
 	return maxi(0, int(round(_entity.get_stat(StatType.Type.RESERVE_AMMO_MAX))))
 
 
-func _magazine_ratio01() -> float:
+## 本匣已消耗发数占匣容比例；卡壳条游标从左（未消耗）移向右（打空）。
+func get_magazine_consumed_ratio01() -> float:
 	var mx: int = _magazine_max_int()
 	if mx <= 0:
 		return 0.0
-	return clampf(float(_current_magazine) / float(mx), 0.0, 1.0)
+	return clampf(float(mx - _current_magazine) / float(mx), 0.0, 1.0)
 
 
 func _emit_ammo_changed() -> void:
@@ -274,7 +275,7 @@ func _enter_jam_waiting() -> void:
 	_jam_fuse_duration = _resolve_jam_fuse_seconds()
 	_jam_auto_remaining = _jam_fuse_duration
 	set_physics_process(true)
-	jam_state_changed.emit(true, 0.0, _magazine_ratio01())
+	jam_state_changed.emit(true, 0.0, get_magazine_consumed_ratio01())
 	## 卡壳飘字只走 [signal AbilityController.cast_failed](JAMMED)→BattleHUD，避免与 [method AbilityCooldownRuntime.try_emit_basic_attack_ammo_gate_feedback] 重复。
 
 
@@ -283,7 +284,7 @@ func _clear_jam_waiting_for_reload() -> void:
 		return
 	_jam_waiting = false
 	_jam_auto_remaining = 0.0
-	jam_state_changed.emit(false, 1.0, _magazine_ratio01())
+	jam_state_changed.emit(false, 1.0, get_magazine_consumed_ratio01())
 
 
 func _on_jam_fuse_expired() -> void:

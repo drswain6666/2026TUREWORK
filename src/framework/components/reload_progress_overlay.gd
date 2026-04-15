@@ -1,5 +1,5 @@
 ## 头顶换弹进度条：两侧竖线（中括号感）+ 中间横线，进度为沿轨滑动的竖向游标；白线 + 黑描边 + 轻阴影。
-## 卡壳时游标变红；晃动仅由绕轨上点的转角驱动；游标用三次贝塞尔绘制（非直线）。[member position] 恒为 [member offset_from_entity]。
+## 卡壳时游标变红；轨左→右表示本匣「已消耗发数 / 匣容」（满匣在左，打空在右）；换弹条仍为换弹完成度 0→1。晃动仅由绕轨上点的转角驱动；游标用三次贝塞尔绘制（非直线）。[member position] 恒为 [member offset_from_entity]。
 ## 游标晃动相位用单调时钟，并在 [method Node._physics_process] 中 [method CanvasItem.queue_redraw] 以保持连续动画。
 ## 根节点放在场景中便于在编辑器里调 [member offset_from_entity]、线宽与颜色等。
 class_name ReloadProgressOverlay
@@ -37,6 +37,16 @@ var _is_jammed: bool = false
 var _jam_cursor_pos01: float = 0.0
 
 
+## 本匣已消耗/匣容（与 [method AmmoReloadComponent.get_magazine_consumed_ratio01] 一致），用于卡壳游标；换弹进度见 [method AmmoReloadComponent.get_reload_progress01]。
+func _jam_cursor_consumed_ratio01() -> float:
+	if _ammo == null:
+		return 0.0
+	var mx: int = _ammo.get_magazine_max()
+	if mx <= 0:
+		return 0.0
+	return clampf(float(mx - _ammo.get_current_magazine()) / float(mx), 0.0, 1.0)
+
+
 func setup(ammo: Node) -> void:
 	if _ammo != null:
 		if _ammo.reload_state_changed.is_connected(_on_reload_state_changed):
@@ -51,8 +61,7 @@ func setup(ammo: Node) -> void:
 		_ammo.jam_state_changed.connect(_on_jam_state_changed)
 		if _ammo.is_jam_waiting():
 			_is_jammed = true
-			var mx: int = _ammo.get_magazine_max()
-			_jam_cursor_pos01 = clampf(float(_ammo.get_current_magazine()) / float(mx), 0.0, 1.0) if mx > 0 else 0.0
+			_jam_cursor_pos01 = _jam_cursor_consumed_ratio01()
 	visible = _ammo != null and (_ammo.is_reloading() or _is_jammed)
 	z_as_relative = false
 	z_index = 120
@@ -67,9 +76,10 @@ func _on_reload_state_changed(is_reloading: bool, _progress01: float) -> void:
 		queue_redraw()
 
 
-func _on_jam_state_changed(is_jammed: bool, _fuse_progress01: float, magazine01: float) -> void:
+func _on_jam_state_changed(is_jammed: bool, _fuse_progress01: float, _magazine_spent01: float) -> void:
 	_is_jammed = is_jammed
-	_jam_cursor_pos01 = magazine01
+	## 游标比例以弹药组件为准（已消耗/匣容），避免与 fuse 等参数混淆。
+	_jam_cursor_pos01 = _jam_cursor_consumed_ratio01() if is_jammed else 0.0
 	visible = is_jammed or (_ammo != null and _ammo.is_reloading())
 	position = offset_from_entity
 	queue_redraw()
@@ -98,6 +108,7 @@ func _draw_reloading() -> void:
 
 
 func _draw_jammed() -> void:
+	_jam_cursor_pos01 = _jam_cursor_consumed_ratio01()
 	var t_sec: float = float(Time.get_ticks_usec()) * 1e-6
 	var rot: float = _jam_cursor_rotation_at(t_sec)
 	var cursor_outline_col: Color = Color(jam_cursor_color.r * 0.25, 0.0, 0.0, outline_color.a)

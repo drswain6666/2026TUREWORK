@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://src/content/scenes/play_scene/play_scene_camera_zoom_bridge.gd" id="9_cam_zoom"]
 [ext_resource type="Script" path="res://src/content/scenes/play_scene/play_scene_camera_shake_bridge.gd" id="10_cam_shake"]
 [ext_resource type="Resource" path="res://resources/system/camera/follow_camera_shake_default.tres" id="11_cam_shake_profile"]
+[ext_resource type="Script" path="res://src/content/scenes/play_scene/vision/vision_system.gd" id="12_vision_system"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bounds"]
 size = Vector2(1214.5, 30.970139)
@@ -34,6 +35,11 @@ z_index = -100
 
 [node name="EntityLayer" type="Node2D" parent="." unique_id=1207180954]
 y_sort_enabled = true
+
+[node name="VisionSystem" type="Node2D" parent="."]
+z_index = 500
+z_as_relative = false
+script = ExtResource("12_vision_system")
 
 [node name="BattleHUD" parent="." unique_id=649553277 instance=ExtResource("3_battle_hud")]
 

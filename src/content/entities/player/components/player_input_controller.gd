@@ -5,6 +5,8 @@ extends Node
 
 signal attack_modifier_changed(active: bool)
 
+const VisionQueryScript = preload("res://src/content/scenes/play_scene/vision/vision_query.gd")
+
 @export_group("Collision Config")
 @export_flags_2d_physics var target_mask: int = 8 | 32
 
@@ -129,6 +131,8 @@ func _find_entity_at_position(pos: Vector2) -> Entity:
 			target = NodeUtils.get_first_parent_of_type(collider, Entity)
 
 		if target and target != character:
+			if target.is_in_group("enemy") and not VisionQueryScript.is_entity_visible_for_player(self, target):
+				continue
 			return target
 
 	return null

@@ -1,28 +1,22 @@
 @tool
 extends EditorPlugin
 
-const MENU_EXPORT: String = "Luban/导表生成"
-const MENU_SYNC: String = "Luban/.tres回写"
+## 「工具」菜单中的 Luban 项已关闭；主工具栏保留「导表」快捷方式（与 run_all_export.bat 相同）。
 const DIALOG_MIN_SIZE: Vector2 = Vector2(960, 620)
 
 var _dialog: AcceptDialog
 var _output_view: TextEdit
-## 主工具栏「导表」按钮（[constant EditorPlugin.CONTAINER_TOOLBAR] 在运行按钮左侧区域）。
+## 主工具栏「导表」按钮（[constant EditorPlugin.CONTAINER_TOOLBAR]）。
 var _toolbar_export_btn: Button
 
 
 func _enter_tree() -> void:
-	# 先注册菜单，避免弹窗初始化异常时菜单整体消失。
-	add_tool_menu_item(MENU_EXPORT, Callable(self, "_run_export"))
-	add_tool_menu_item(MENU_SYNC, Callable(self, "_run_sync"))
 	_add_toolbar_export_button()
 	_ensure_dialog()
 
 
 func _exit_tree() -> void:
 	_remove_toolbar_export_button()
-	remove_tool_menu_item(MENU_EXPORT)
-	remove_tool_menu_item(MENU_SYNC)
 	if _dialog and is_instance_valid(_dialog):
 		_dialog.queue_free()
 
@@ -32,7 +26,7 @@ func _add_toolbar_export_button() -> void:
 		return
 	var btn := Button.new()
 	btn.text = "导表"
-	btn.tooltip_text = "运行 Luban 全量导表（tools/luban/run_all_export.bat），与菜单「工具 → Luban/导表生成」相同。"
+	btn.tooltip_text = "运行 Luban 全量导表（tools/luban/run_all_export.bat）。"
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.flat = true
 	btn.pressed.connect(_run_export)
@@ -52,11 +46,6 @@ func _remove_toolbar_export_button() -> void:
 func _run_export() -> void:
 	var script_path := ProjectSettings.globalize_path("res://tools/luban/run_all_export.bat")
 	_run_bat_with_feedback(script_path, "导表完成")
-
-
-func _run_sync() -> void:
-	var script_path := ProjectSettings.globalize_path("res://tools/luban/run_all_tres_sync.bat")
-	_run_bat_with_feedback(script_path, "回写完成")
 
 
 func _run_bat_with_feedback(script_path: String, title: String) -> void:
@@ -92,16 +81,12 @@ func _build_dialog_message(title: String, exit_code: int, raw_output: String) ->
 		match title:
 			"导表完成":
 				summary = "导表成功；stats 类会据合并结果同步 resources/stats 下 .tres（luban_json 为中间产物）。"
-			"回写完成":
-				summary = ".tres 回写成功，已自动识别并处理变更的配置系统。"
 			_:
 				summary = "执行成功。"
 	else:
 		match title:
 			"导表完成":
 				summary = "导表失败，请按日志修复后重试。"
-			"回写完成":
-				summary = "回写失败，常见原因是 Excel 文件被占用或字段格式异常。"
 			_:
 				summary = "执行失败。"
 
@@ -136,7 +121,6 @@ func _show_dialog(message: String) -> void:
 
 	var has_valid_output_view: bool = _output_view and is_instance_valid(_output_view)
 	if has_valid_output_view:
-		# 先重置光标，避免文本变短时触发内部越界警告。
 		_output_view.text = ""
 		_output_view.set_caret_line(0)
 		_output_view.set_caret_column(0)
@@ -145,10 +129,8 @@ func _show_dialog(message: String) -> void:
 		_output_view.set_caret_column(0)
 		_output_view.scroll_vertical = 0
 		_output_view.scroll_horizontal = 0
-		# 避免与 TextEdit 内容重叠导致“重影”。
 		_dialog.dialog_text = ""
 	else:
-		# 兜底：若 TextEdit 不可用，仍保证弹窗中有最新消息，避免空白/陈旧内容。
 		_dialog.dialog_text = message
 	_dialog.popup_centered(DIALOG_MIN_SIZE)
 
@@ -194,7 +176,6 @@ func _rescan_filesystem() -> void:
 
 
 func _refresh_generated_resource_cache() -> void:
-	# 外部脚本改磁盘后，统一替换 stats 下 .tres 缓存，减少 Inspector 显示旧值。
 	_refresh_tres_cache_in_dir("res://resources/stats")
 
 
